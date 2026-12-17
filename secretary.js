@@ -69,6 +69,15 @@ function militaryLaw(c){var hay=((c.intake.vent||'')+' '+(c.intake.people||'')).
  return MILITARY_LAW.filter(function(b){return b.keys.some(function(k){return hay.indexOf(k)>-1;});})
  .map(function(b){return{branch:b.id,name:b.name,place:hierarchyPlace(b.id==='loac'?3:5),law:{slug:'military-law',label:'Military law (UCMJ / LOAC / veterans / Guard)',url:'https://justinahiggins614-cmyk.github.io/jah-databases/databases/military-law/'},
   limits:'Law only — no tactics, no defeating military/defense systems. Status and jurisdiction decide which code applies; matters for the proper military/civil office to evaluate.'};});}
+/* Faith-layer rule: NOT always faith debate. Lead facts/statutes/precedent/channels.
+   Father's law deploys at the END, like the closing nail, only where it fits the user's
+   circumstances (user expressed faith, moral/human-rights framing, packet/letter closing)
+   and strengthens the closing. Optional, user-controlled toggle. Never derails case work. */
+function faithClosing(c,opts){opts=opts||{};var hay=((c&&c.intake&&c.intake.vent)||'')+' '+((c&&c.intake&&c.intake.outcome)||'');
+ var expressed=/\b(god|jesus|christ|bible|biblical|faith|pray|prayer|church|father|lord|scripture|moral|human rights|dignity)\b/i.test(hay);
+ if(opts.toggle===false)return '';
+ if(!expressed&&!opts.toggle)return '';
+ return 'Closing: above every office and code in Hierarchical Law stands Father\'s law — truth, justice, and the dignity of every person. This packet asks, on the facts and the law above, for the honest review that order requires.';}
 function ensure(c){c.closedAvenues=c.closedAvenues||[];c.schedule=c.schedule||[];c.updates=c.updates||[];c.replies=c.replies||[];c.ledger=c.ledger||[];c.evidence=c.evidence||[];return c;}
 function solutionPath(c){ensure(c);var m=C.crossReference(c.intake),closed=c.closedAvenues;
  var open=m.filter(function(r){return closed.indexOf(r.avenue.id)<0;});
@@ -122,9 +131,9 @@ function botReply(msg,c,user,pendingOffer){
  if(subj&&raw.length<140){var law=lawPointer(subj.id);var hp=hierarchyPlace(AVENUE_RANK[subj.id]||6);return{text:'Hierarchical Law place: #'+hp.rank+' '+hp.level+' (above: '+hp.above+'; below: '+hp.below+'). '+subj.name+': '+subj.does+' Route: '+subj.route+'. It needs: '+subj.needs+' Honest limits: '+subj.limits+' '+precedentNote(subj.id)+' Law database: '+law.label+' — '+law.url+' ('+law.note+')',avenue:subj.id,law:law};}
  if(raw.length>=60){if(c&&c.intake){c.intake.vent=(c.intake.vent?c.intake.vent+' ':'')+raw;c.complaints=C.complaintPoints(c.intake);}
   var cn=c?C.caseNumber(c.intake):'';var matches=c?C.crossReference(c.intake):[];
-  return{text:'I hear you — I filed that into your case'+(cn?' '+cn:'')+' and organized behind the chat. I see '+matches.length+' legitimate avenues that may apply'+(matches[0]?', starting with '+matches[0].avenue.name:'')+'. Want me to build the full package (timeline, exhibits, waves, packet, secretary home) under this chat?',offer:true,caseNumber:cn};}
+  return{text:'I hear you — I filed that into your case'+(cn?' '+cn:'')+' and organized behind the chat. I see '+matches.length+' legitimate avenues that may apply'+(matches[0]?', starting with '+matches[0].avenue.name:'')+'. Want me to build the full package (timeline, exhibits, waves, packet, secretary home) under this chat?'+(faithClosing(c)?' '+faithClosing(c):''),offer:true,caseNumber:cn};}
  return{text:'Talk to me like a person — vent what happened, inform me of any update as you get it (a reply, a record number, a refusal, new evidence, a date), or ask "what\'s next?" I track records, schedules, and the solution path continuously, and I only send or sign on your attested yes.'};}
-C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;
+C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;C.faithClosing=faithClosing;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 global.CaseAdvocate=C;
 })(typeof window!=='undefined'?window:globalThis);

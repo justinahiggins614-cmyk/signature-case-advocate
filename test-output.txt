@@ -74,5 +74,8 @@ PASS hierarchy top is Father/biblical, order preserved
 PASS hierarchy place above/below (state)
 PASS precedence order federal above state above policy
 PASS military law branch mapped (4)
+PASS faith closing absent when not fitting
+PASS faith closing present when user expresses faith
+PASS faith closing toggle off overrides
 
-76 passed, 0 failed
+79 passed, 0 failed

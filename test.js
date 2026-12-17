@@ -96,4 +96,8 @@ const hp=C.hierarchyPlace(6);ok('hierarchy place above/below (state)',hp.above.i
 const po=C.precedenceOrder(m);ok('precedence order federal above state above policy',po[0].place.rank<=5&&po[po.length-1].place.rank>=8);
 const c4=C.newCase({...intake,vent:'I am a veteran and National Guard member; UCMJ and Geneva questions, discharge upgrade.'},user);
 const ml=C.militaryLaw(c4);ok('military law branch mapped ('+ml.length+')',ml.length>=3&&ml.every(x=>/Law only/.test(x.limits)));
+
+ok('faith closing absent when not fitting',C.faithClosing(c2)==='');
+ok('faith closing present when user expresses faith',C.faithClosing(C.newCase({...intake,vent:'I pray to God for justice and human rights dignity'},user)).includes("Father"));
+ok('faith closing toggle off overrides',C.faithClosing(C.newCase({...intake,vent:'God faith prayer'},user),{toggle:false})==='');
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

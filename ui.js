@@ -49,7 +49,7 @@ function renderWaves(){ensureCase();var m=C.crossReference(cur.intake),w=C.waveP
 function renderPacket(){ensureCase();var m=C.crossReference(cur.intake);
  $('pkt-recipient').innerHTML=m.map(function(r){return '<option>'+esc(r.avenue.name)+'</option>';}).join('')+'<option>Recipient office</option>';
  updatePacket();}
-function updatePacket(){ensureCase();$('pkt-text').value=C.buildPacket(cur,$('pkt-recipient').value);}
+function updatePacket(){ensureCase();var t=C.buildPacket(cur,$('pkt-recipient').value);var fc=C.faithClosing(cur,{toggle:$('faith-toggle')&&$('faith-toggle').checked});if(fc)t+='\n\n'+fc;$('pkt-text').value=t;}
 $('pkt-recipient').onchange=updatePacket;
 $('pkt-copy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($('pkt-text').value);alert('Packet copied as plain text.');};
 $('pkt-download').onclick=function(){ensureCase();download(cur.caseNumber+'-packet.txt',$('pkt-text').value,'text/plain');};
