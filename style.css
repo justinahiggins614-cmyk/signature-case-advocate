@@ -24,3 +24,33 @@ header h1{font-size:2em}header .legal{color:#16181d}header .card{color:#16181d}
 #rec-video{background:#b00020;border-color:#b00020;font-size:1.2em}
 #showcase{border:2px solid #c9a227;background:#fffdf2}
 .tabbtn{min-height:48px}
+
+/* ---- Flagship polish: sleek, calm, phone-first (stressed non-technical users) ---- */
+:root{--ink:#17202b;--navy:#1d3557;--green:#2a5a3c;--gold:#c9a227;--bg:#f4f6f8;--card:#fff;--line:#d9e0e7;--soft:#eef3f7}
+body{background:linear-gradient(180deg,#e9eef3,var(--bg) 220px);color:var(--ink);font-size:17px}
+header{box-shadow:0 10px 28px rgba(23,32,43,.22)}
+header h1{letter-spacing:.2px}
+.tabs{position:sticky;top:0;z-index:20;background:rgba(244,246,248,.96);backdrop-filter:blur(6px);padding:10px 0;border-bottom:1px solid var(--line)}
+.tabbtn{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:1rem;transition:transform .08s,background .15s}
+.tabbtn:active{transform:scale(.98)}
+.tabbtn.active{background:linear-gradient(135deg,var(--navy),var(--green));border-color:transparent;box-shadow:0 4px 14px rgba(29,53,87,.3)}
+#next-action-bar{position:sticky;top:132px;z-index:15;border:2px solid var(--gold);background:#fffdf2;border-radius:16px;box-shadow:0 6px 20px rgba(23,32,43,.14);font-size:1.02rem}
+@media(max-width:640px){#next-action-bar{top:176px}}
+.card{border-radius:16px;border:1px solid var(--line);padding:16px}
+.nextcard{border:2px solid var(--gold);background:#fffdf2}
+button{min-height:52px;border-radius:14px;font-size:1rem;background:linear-gradient(135deg,var(--navy),#274b7a)}
+button:active{transform:scale(.98)}
+button.big{min-height:64px;font-size:1.15rem}
+input,textarea,select{border-radius:12px;padding:14px;background:#fff}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid rgba(42,90,60,.45);outline-offset:1px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:.82em;font-weight:700}
+.pill-client-side-now{background:#e3f2e7;border-color:#9fc7ab}
+.pill-user-assisted{background:#fff3cd;border-color:#e0c36a}
+.pill-apex-cloud-design{background:#e8e4f5;border-color:#bdb2dd}
+.chatmsg{border-radius:16px;padding:14px}
+.caseno{border-radius:14px}
+h2{font-size:1.45rem;line-height:1.25}h3{margin-top:1.2em}
+a{color:var(--navy);font-weight:600;overflow-wrap:anywhere}
+pre{border-radius:14px}
+@media(max-width:640px){body{font-size:17px;padding:10px}.tabbtn{flex:1 1 31%}button{width:auto}button.big{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

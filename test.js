@@ -1,4 +1,4 @@
-const C=require('./tools.js');let pass=0,fail=0;
+const C=require('./engine.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2026-01-10',eventPlace:'Example City (fictional)',vent:'On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor. unrelated hobby material here.',people:'Visitor; officer badge unknown',outcome:'review and record number',excluded:'unrelated hobby material'};
 // deterministic case number
@@ -121,7 +121,7 @@ ok('never claims licensed-attorney law firm',idx.includes('not a law firm of lic
 
 // --- organization / showpiece / pathways ---
 const tabs=[...idx.matchAll(/data-tab="(\w+)"/g)].map(x=>x[1]);
-ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['record','chat','vent','case','xref','waves','packet','manager','tools','archive']));
+ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['record','chat','vent','case','xref','access','waves','packet','manager','tools','archive']));
 ok('hierarchy explorer in Law tab, showcase in Archive',idx.indexOf('Hierarchical Law')>idx.indexOf('id="tab-xref"')&&idx.indexOf('Hierarchical Law')<idx.indexOf('id="tab-waves"')&&idx.includes('Showpiece')&&idx.includes('Merged is not served'));
 ok('design spec in repo',fs.existsSync(__dirname+'/DESIGN-SPEC.md')&&fs.readFileSync(__dirname+'/DESIGN-SPEC.md','utf8').includes('Intended use'));
 ok('offline service worker present',fs.existsSync(__dirname+'/sw.js')&&idx.includes('Offline mode'));
@@ -138,6 +138,43 @@ ok('forms filler + library',C.FORMS_LIBRARY.length>=6&&C.fillForm('records',{nam
 ok('witness/hearing/settlement/handoff',C.witnessStatement({name:'W',text:'saw it'}).includes('personal knowledge')&&C.hearingPrep(c2).questions.length>=4&&C.settlementPath().steps.length>=5&&C.attorneyHandoff(c2).includes('HANDOFF'));
 ok('email import + ics + records/service trackers',C.parseEmailThread('From: a@b\nDate: 2026-01-12\nSubject: Reply\nBody text').length===1&&C.generateICS([{date:'2026-02-01',title:'Viewing'}]).includes('BEGIN:VEVENT')&&C.recordsTracker([{agency:'X',sentDate:'2026-01-01',status:'sent'}],'2026-01-20')[0].next.includes('Follow up')&&C.serviceTracker([{party:'P',status:'served'}])[0].next.includes('proof of service'));
 ok('safety/ocr/legal-aid honest labels',/988/.test(C.safetyPlan({}).emergency)&&/Honest OCR limits/.test(C.ocrIntake({name:'a.png'},'').note)&&C.LEGAL_AID_DIRECTORY.length>=4);
+
+// --- access map / contact engine / next action / daily briefing (2026-12-17) ---
+const am=C.accessMap();
+ok('access map covers law/records/court/directories/network/web',am.entries.length>=14&&['Law databases','Public records / FOIA','Court / agency systems','Directories','Network tools','Web research'].every(cat=>am.entries.some(e=>e.cat===cat)));
+ok('access honesty labels only the three, all used',am.entries.every(e=>['client-side-now','apex-cloud-design','user-assisted'].includes(e.label))&&am.counts['client-side-now']>=4&&am.counts['user-assisted']>=4&&am.counts['apex-cloud-design']>=3);
+ok('every access wall has a path around',am.entries.every(e=>e.wall&&e.pathAround&&e.pathAround.length>30));
+ok('eCourts phone wall -> in-person/mail path',/phone/.test(C.accessForNeed('ecourts')[0].wall)&&/in person|clerk/.test(C.accessForNeed('ecourts')[0].pathAround)&&C.accessForNeed('ecourts')[0].label==='user-assisted');
+ok('backend claims labeled design, never now',am.entries.filter(e=>/backend|Live web|notification/i.test(e.system)).every(e=>e.label==='apex-cloud-design'));
+ok('access map in HTML/accessible static (curl visible)',idx.includes('Access Map')&&idx.includes('never claims access it does not have')&&idx.includes('Apex-cloud backend design')&&acc.includes('Access map'));
+const c6=C.newCase(intake,user);
+ok('contact directory categories + matched',C.CONTACT_CATEGORIES.every(cat=>C.searchContacts(c6,'',cat).length>=0)&&C.searchContacts(c6,'internal affairs').length>=1&&C.contactDirectory(c6).some(x=>x.category==='legal-aid')&&C.contactDirectory(c6).some(x=>x.category==='press'));
+ok('witness add blocked without user approval',C.addContact(c6,{name:'Neighbor',category:'witnesses'}).ok===false);
+ok('witness add ok with user approval',C.addContact(c6,{name:'Neighbor (fictional)',category:'witnesses',route:'email',userApproved:true}).ok===true);
+ok('press prepare blocked unapproved',C.prepareContact(c6,'press').ok===false);
+const prep=C.prepareContact(c6,'internal-affairs');
+ok('prepare contact fitted cover + exact gate',prep.ok&&prep.body.includes('Internal Affairs')&&prep.body.includes('filer of record')&&/exact recipient, subject, and body/.test(prep.gate));
+ok('contact send blocked unattested',C.approveContactSend(c6,null,prep,{approved:true}).ok===false);
+ok('contact send blocked without approval',C.approveContactSend(c6,user,prep,{approved:false}).ok===false);
+const cs=C.approveContactSend(c6,user,prep,{approved:true},'2026-01-12T12:00:00.000Z');
+ok('contact consent gate: log+audit+ledger approved not sent',cs.ok&&c6.consentLog.length===1&&c6.auditTrail.length===1&&c6.ledger.some(r=>r.state==='approved')&&!c6.ledger.some(r=>r.state==='sent'));
+ok('contact waves grouped 1/2/3',C.contactWaves(c6).length===3&&C.contactWaves(c6)[0].contacts.length>=1);
+const na1=C.nextBestAction(C.newCase(intake,user),'2026-01-12T12:00:00Z');
+ok('next-best-action always present + draft ready',!!na1.action&&!!na1.draft&&na1.draft.body.length>100);
+const c7=C.newCase(intake,user);c7.closedAvenues=['internal-affairs','preservation','protective-orders','state-criminal'];
+const na2=C.nextBestAction(c7,'2026-01-12T12:00:00Z');
+ok('next-action reroute: closed avenue -> next ready with draft',!!na2.action&&!c7.closedAvenues.includes(na2.avenueId)&&!!na2.draft&&/rerouted|open avenue/.test(na2.why));
+const u7=C.informUpdate(c7,'Internal affairs closed, denied','2026-01-13T12:00:00Z');
+ok('inform-update surfaces next best action',!!u7.nextAction&&/Next best action:/.test(u7.text));
+ok('next action bar + contact/daily static in HTML',idx.includes('next-action-bar')&&idx.includes('always knows what to do')&&idx.includes('contact anyone legitimate')&&idx.includes('Daily case update'));
+const c8=C.newCase(intake,user);c8.ledger.push({recipient:'Agency Internal Affairs',state:'sent',date:'2026-01-12',recordNumber:'IA-123',notes:''});
+C.informUpdate(c8,'Reply landed, record number PRR-99999-2026','2026-01-14T10:00:00Z');
+const db=C.dailyBriefing(c8,'2026-01-14T15:00:00Z');
+ok('daily briefing generation: changed/replies/deadlines/next/owed',db.text.includes('DAILY CASE UPDATE')&&db.changed.length>=1&&db.replies.length>=1&&!!db.nextAction.action&&db.owedByUser.length>=1&&db.owedByAuthorities.length>=1&&/OWED BY YOU/.test(db.text)&&/OWED BY AUTHORITIES/.test(db.text));
+ok('daily window default daytime + settable + invalid rejected',db.window.startHour===9&&db.window.endHour===18&&C.setDailyWindow(c8,8,20).ok&&C.dailyBriefing(c8,'2026-01-14T15:00:00Z').window.startHour===8&&C.setDailyWindow(c8,20,8).ok===false);
+ok('daily delivery honest: in-site now, email backend design, ics',/client-side now/.test(db.delivery.inSite)&&/backend design/.test(db.delivery.emailNotification)&&db.ics.includes('BEGIN:VEVENT')&&/Apex-cloud backend design/.test(db.text));
+ok('bot daily/access/contact intents',/DAILY CASE UPDATE/.test(C.botReply('daily briefing please',c8,user,false).text)&&/Access map/.test(C.botReply('how does ecourts access work?',c8,user,false).text)&&/Contact engine/.test(C.botReply('who should I contact to get this rolling?',c8,user,false).text));
+ok('engine.js wired + offline shell',idx.includes('engine.js')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('engine.js'));
 (async()=>{
  ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
  // mocked MediaRecorder state machine

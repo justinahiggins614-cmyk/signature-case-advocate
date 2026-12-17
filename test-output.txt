@@ -108,6 +108,30 @@ PASS forms filler + library
 PASS witness/hearing/settlement/handoff
 PASS email import + ics + records/service trackers
 PASS safety/ocr/legal-aid honest labels
+PASS access map covers law/records/court/directories/network/web
+PASS access honesty labels only the three, all used
+PASS every access wall has a path around
+PASS eCourts phone wall -> in-person/mail path
+PASS backend claims labeled design, never now
+PASS access map in HTML/accessible static (curl visible)
+PASS contact directory categories + matched
+PASS witness add blocked without user approval
+PASS witness add ok with user approval
+PASS press prepare blocked unapproved
+PASS prepare contact fitted cover + exact gate
+PASS contact send blocked unattested
+PASS contact send blocked without approval
+PASS contact consent gate: log+audit+ledger approved not sent
+PASS contact waves grouped 1/2/3
+PASS next-best-action always present + draft ready
+PASS next-action reroute: closed avenue -> next ready with draft
+PASS inform-update surfaces next best action
+PASS next action bar + contact/daily static in HTML
+PASS daily briefing generation: changed/replies/deadlines/next/owed
+PASS daily window default daytime + settable + invalid rejected
+PASS daily delivery honest: in-site now, email backend design, ics
+PASS bot daily/access/contact intents
+PASS engine.js wired + offline shell
 PASS sha256 known vector
 PASS recorder recording state
 PASS recorder paused
@@ -117,4 +141,4 @@ PASS file recording blocked unattested
 PASS file recording exhibit + hash + offer
 PASS evidence vault hash chain verifies
 
-118 passed, 0 failed
+142 passed, 0 failed

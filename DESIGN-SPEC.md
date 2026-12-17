@@ -156,3 +156,31 @@ law/case database sets with AIs + generators), plain-text links, honest
 live-serving vs merged counts labeled with snapshot date. THE JAH NETWORK nav
 bottom only. Final link shown only when verified working live (curl content +
 end-to-end flow test, phone-width layout audit).
+
+## Additions 2026-12-17 16:25–16:26 EST — access / contact / next-action / daily + flagship polish
+
+Organized under the journey, Archive still LAST, THE JAH NETWORK bottom only:
+- 🔑 Access Map tab (after Law & Cross-Reference, before Waves): any possible
+  information/system — law databases, public records/FOIA, court/agency systems
+  (eCourts, complaint portals, case status, bodycam), directories, network
+  tools, web research paths. Honest labels on every entry: works client-side
+  now / Apex-cloud backend design / user-assisted. Never claim access ELF does
+  not have; every wall gets a legitimate path around (phone-required wall ->
+  stop form unsubmitted, in-person/mail clerk filing, fee-waiver ask).
+- Contact engine inside Waves & Contacts: authorities, oversight,
+  organizations, press, legal aid, witnesses (user-approved only, press your
+  choice only); fitted covers; Wave 1/2/3; directory search/add; consent-gated
+  sends (attestation + exact recipient/subject/body approval + consent/audit
+  log), never fake sent.
+- Always knows what to do: next-best-action decision engine always visible
+  (sticky bar above tabs + secretary home + bot/inform answers), fitted draft
+  ready, solution path never empty, avenue closes -> next avenue queued.
+- Daily case updates: per-case briefing in Ledger & Schedule + secretary home
+  (changed/replies/deadlines/next action/owed by user/owed by authorities)
+  from case file + inform-updates; copyable text + .ics reminder; user-set
+  window, default daytime 9-18; email/notification = Apex-cloud design label.
+- Flagship polish ("platform everyone wanted"): sleek calm design, big tap
+  targets, plain words, one clear next step, sticky tabs + next-action bar,
+  honesty pills, focus rings, reduced-motion respect, phone-first.
+- Tests: daily briefing generation, next-action reroute, access-map honesty
+  labels, contact consent gate (plus witness/press approval, directory, bot).
