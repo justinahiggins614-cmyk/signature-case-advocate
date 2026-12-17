@@ -121,8 +121,8 @@ ok('never claims licensed-attorney law firm',idx.includes('not a law firm of lic
 
 // --- organization / showpiece / pathways ---
 const tabs=[...idx.matchAll(/data-tab="(\w+)"/g)].map(x=>x[1]);
-ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['record','chat','vent','case','xref','access','waves','packet','manager','tools','archive']));
-ok('hierarchy explorer in Law tab, showcase in Archive',idx.indexOf('Hierarchical Law')>idx.indexOf('id="tab-xref"')&&idx.indexOf('Hierarchical Law')<idx.indexOf('id="tab-waves"')&&idx.includes('Showpiece')&&idx.includes('Merged is not served'));
+ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['howto','record','chat','vent','case','xref','access','waves','packet','manager','tools','archive']));
+ok('hierarchy explorer in Law tab, showcase in Archive',idx.indexOf('Hierarchical Law',idx.indexOf('id="tab-xref"'))>idx.indexOf('id="tab-xref"')&&idx.indexOf('Hierarchical Law',idx.indexOf('id="tab-xref"'))<idx.indexOf('id="tab-waves"')&&idx.includes('Showpiece')&&idx.includes('Merged is not served'));
 ok('design spec in repo',fs.existsSync(__dirname+'/DESIGN-SPEC.md')&&fs.readFileSync(__dirname+'/DESIGN-SPEC.md','utf8').includes('Intended use'));
 ok('offline service worker present',fs.existsSync(__dirname+'/sw.js')&&idx.includes('Offline mode'));
 const pathIds=C.crossReference({vent:'protective order stalking, expunge old charge dismissed, landlord evict lease deposit, fired from job wages, snap benefits denied, immigration visa, debt collector scam credit report, custody child support, probate estate will',people:'',outcome:'',eventPlace:''}).map(x=>x.avenue.id);
@@ -252,6 +252,9 @@ ok('ui namespaced storage + switch/clear + no legacy unscoped case keys',
 ok('sign-in form: legal name/address/phone/email + email-only preference',
  ['si-name','si-address','si-phone','si-email','si-contact-pref'].every(id=>idxSrc.includes('id="'+id+'"'))&&idxSrc.includes('Email-only'));
 ok('fictional example labeled + process-only in ui',uiSrc.includes('Jordan Example (fictional)')&&uiSrc.includes('clearly fictional example')&&uiSrc.includes('not any real person or case'));
+
+ok('how-to-use guide tab + front card + txt + accessible',idxSrc.includes('data-tab="howto"')&&idxSrc.includes('id="howto-front"')&&idxSrc.includes('id="tab-howto"')&&require('fs').existsSync('how-to-use.txt')&&require('fs').readFileSync('how-to-use.txt','utf8').includes('STEP 14')&&require('fs').readFileSync('accessible.html','utf8').includes('id="howto"'));
+ok('how-to-use guide steps 1-14 + jump + copy',Array.from({length:14},(_,i)=>i+1).every(n=>idxSrc.includes('Step '+n+' —'))&&idxSrc.includes('data-goto-tab="record"')&&idxSrc.includes('id="howto-copy"')&&uiSrc.includes('data-goto-tab'));
 
 (async()=>{
  ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');

@@ -1,0 +1,169 @@
+HOW TO USE ELF — THE LEGAL AIDS AI
+EMPIRE LAW (PRE-LAW) FIRM — FULLY PRO BONO
+Plain words. One step at a time. Copy this guide and keep it.
+
+ELF is the elf on your shoulder: a secretary bot that helps you
+organize your case and move it forward. Free forever. No keys, ever.
+
+PLAIN STATEMENT FIRST
+(PRE-LAW) means pre-law. ELF is not a law firm of licensed attorneys.
+No one here is your lawyer. This is not legal advice or
+representation, and no attorney-client relationship is created.
+ELF gives general legal information and pro bono self-help organizing
+help only. You decide. You sign. You are the filer of record.
+For advice about your situation, talk to an attorney licensed in
+your state. No outcome is guaranteed. Legitimate channels only.
+
+START HERE — PICK YOUR DOOR
+- It is happening NOW? Tap "Live Record" (Step 1).
+- It already happened? Tap "ELF Bot" and just vent (Step 2).
+- You only want to learn? Use general mode, no sign-in (Step 8).
+You do not need to do every step. ELF always shows one clear
+next step at the top of the page.
+
+STEP 1 — LIVE RECORD (IF IT IS HAPPENING NOW)
+1. Tap the "Live Record" tab.
+2. Pick your state. Read the recording warning ELF shows you.
+   Recording law is different in every state. Some states need
+   everyone to agree before you record a private talk
+   (all-party / two-party consent). Never record illegally.
+3. If it is a private talk, get consent first and check the box.
+   If it is a public place, or police doing their duties in
+   public, check that box instead.
+4. Tap "Record video + audio" or "Record audio only."
+   Allow camera/microphone if your phone asks.
+5. While it records, type or speak what is happening: who,
+   badge numbers, what they said, what you need. Messy is OK.
+6. Tap "ELF solve now" to get your rights and the exact short
+   words to say, in plain words.
+7. Tap "Stop recording." Download the recording file and keep
+   it safe. ELF shows the time, length, and a SHA-256 hash
+   (a fingerprint that proves the file was not changed).
+8. Sign in (Step 8) and tap "File recording as exhibit" to
+   put it in your case file.
+If your browser blocks the camera or microphone, record with
+your phone camera app, then upload the file in Live Record.
+ELF will still time-stamp, hash, and file it.
+
+STEP 2 — VENT TO THE ELF BOT
+1. Tap the "ELF Bot" tab.
+2. Talk like you talk to a person. Typos are fine. Angry is fine.
+   Tell ELF what happened, in your own words.
+3. ELF answers in plain sentences and asks only the questions
+   it truly needs. It organizes behind the chat.
+4. You can come back and vent more any time. New facts, a reply
+   you got, a date, a refusal — just inform ELF as you get info.
+
+STEP 3 — INTAKE AND YOUR CASE NUMBER
+1. Tap "Vent / Intake."
+2. Fill in your name, contact email, event date, and place.
+3. Write what happened in the vent box. Dates and times help.
+4. Add the people involved and the outcome you want.
+5. If some topic must never appear in your paperwork, list it
+   in the exclude box. ELF strips it from every version.
+6. Tap "Organize my case." ELF issues your case number:
+   JAH-CASE-YYYY-######. Write it down. It is your case's name.
+
+STEP 4 — EVIDENCE AND EXHIBITS
+1. In "Vent / Intake," add each piece of evidence: type, date,
+   what it shows, and the file name.
+2. Notice/warning proof goes first. Then conduct. Then replies.
+   ELF numbers them as exhibits in order.
+3. Evidence stays on your device unless you approve sending it.
+   Nothing sends without your yes (Step 9).
+
+STEP 5 — ORGANIZE: TIMELINE AND COMPLAINTS
+1. Tap "My Case."
+2. ELF builds your timeline (notice first, then every day since),
+   your complaints lettered a, b, c..., and your exhibit list.
+3. Read it. Fix anything wrong by telling the ELF Bot.
+   Your own words are kept with context, not clipped away.
+
+STEP 6 — CROSS-REFERENCE: LAW AND VIOLATIONS
+1. Tap "Law & Cross-Reference."
+2. ELF checks every avenue: state and federal, civil and
+   criminal, agency, oversight, records, global/human-rights.
+3. Law is shown in Hierarchical Law order, top to bottom:
+   Father's law, human rights, international, constitutional,
+   federal, state, county, city, policy. Higher law wins.
+   Faith is never a debate here: facts and statutes lead, and
+   the faith closing layer is used only if it fits your
+   circumstances and you turn it on.
+4. Use the Violations explorer: search what was done to you.
+   Each violation shows what must be proved, evidence that
+   proves it, course of action, deadlines, and defenses.
+5. Tap "Generate case plan" or "Run expert analysis" for
+   lawyer-style logic with plain English under every part.
+
+STEP 7 — WAVES AND PACKET (THE PAPERWORK)
+1. Tap "Waves & Contacts." ELF plans Wave 1, Wave 2, Wave 3:
+   who gets contacted, in what order, and why.
+2. Tap "Packet." ELF builds one ordered packet plus a fitted
+   cover letter for each recipient. Plain text is included,
+   so you can copy it anywhere.
+3. Drafted does not mean sent. Nothing is sent until Step 9.
+
+STEP 8 — SIGN IN FOR LEGAL PURPOSES, OR GENERAL MODE
+General mode (no sign-in): vent, organize, cross-reference,
+plan waves, draft packets, browse. Your general space is
+separate and private — nothing of yours is spoken to anyone else.
+Sign in when it becomes legal and personal: saving your case
+file, evidence, ledger, signing, and anything filed or sent
+in your name. Sign-in asks legal name and email; address and
+phone are your choice. Pick email-only if you never want phone
+contact — ELF honors it. Check the attestation box: these are
+your facts, your evidence, you are the filer of record.
+
+STEP 9 — APPROVE SENDS (YOU SAY GO)
+1. Before anything sends, ELF shows the exact recipient,
+   subject, and body. Read it.
+2. Tap approve only if it is right. Your approval is logged
+   with the date and time in your consent log.
+3. Sends go by the route shown (your email app or copy/paste
+   today; cloud email when that path is live). ELF never
+   pretends a draft was sent. The ledger shows the real state:
+   drafted, approved, sent, replied, closed.
+
+STEP 10 — LEDGER, SCHEDULE, DAILY BRIEFING
+1. Tap "Ledger & Schedule."
+2. See every filing, record number, reply, and deadline.
+3. Read your daily briefing: what changed, what is owed by
+   you, what is owed by authorities, and the next action.
+4. Add deadlines to your calendar with the .ics download.
+
+STEP 11 — KEEP INFORMING YOUR SECRETARY
+Any time something happens — a reply lands, a date is set,
+someone refuses you, new evidence appears — tell the ELF Bot.
+ELF files it, updates the timeline and ledger, re-plans the
+next step, and keeps solving toward a solution. If one door
+closes, ELF already has the next avenue ready. "Nothing can
+be done" is never the final answer.
+
+STEP 12 — YOUR CASE FILE: SAVE, EXPORT, IMPORT
+1. Your case saves in your file on this device.
+2. Export it any time: plain text (copyable) and JSON.
+   Keep a copy somewhere safe.
+3. Import it on another device to pick up where you left off.
+4. On a shared device, use "Switch user" or "Clear my space"
+   when you finish, so the next person sees nothing of yours.
+
+STEP 13 — ELF TOOLS
+Tap "ELF Tools" for: evidence vault with hash chain, witness
+statements, timeline builder, damages calculator, deadline
+(limitations) tracker, forms filler, service and records
+trackers, hearing prep questions, mediation path, attorney
+handoff packet, legal-aid directory, and safety planning.
+
+STEP 14 — ARCHIVE AND SHOWCASE
+The "Archive" tab is last. It links the databases, generators,
+AIs, and websites behind ELF — the whole network that powers
+your case. Browse it any time. A link that does not open yet
+is honestly marked as awaiting deploy, never dressed up as live.
+
+IF YOU GET STUCK
+- Read the "next best action" bar at the top. Do that one thing.
+- Tell the ELF Bot what is confusing. Plain words back.
+- For advice on your specific situation, consult an attorney
+  licensed in your state. ELF gets you organized and ready.
+
+Works by Anonymous of Peace. Free forever.
