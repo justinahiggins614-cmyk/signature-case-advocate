@@ -14,12 +14,18 @@ help only. You decide. You sign. You are the filer of record.
 For advice about your situation, talk to an attorney licensed in
 your state. No outcome is guaranteed. Legitimate channels only.
 
-START HERE — PICK YOUR DOOR
-- It is happening NOW? Tap "Live Record" (Step 1).
-- It already happened? Tap "ELF Bot" and just vent (Step 2).
+START HERE — JUST CHAT
+The main page is just a chat with ELF. Hop on and start ranting,
+ask case law, add evidence, or give an update. ELF organizes
+your case behind the chat and offers the package under it.
+The second page is the full ELF system (system.html) — tap
+"Open full ELF system" for record, intake, case, law, waves,
+packet, ledger, tools, and archive.
+- It is happening NOW? Tap the record button in chat (Step 1).
+- It already happened? Just vent in the chat (Step 2).
 - You only want to learn? Use general mode, no sign-in (Step 8).
 You do not need to do every step. ELF always shows one clear
-next step at the top of the page.
+next step in the chat.
 
 STEP 1 — LIVE RECORD (IF IT IS HAPPENING NOW)
 1. Tap the "Live Record" tab.

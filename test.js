@@ -108,7 +108,7 @@ ok('brand exact: EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI'
 ok('swarm names exact seven',JSON.stringify(C.SWARM.map(a=>a.name))===JSON.stringify(['Organizer','Cross-Referencer','Researcher','Wave Planner','Packet Builder','Tracker/Manager','Emailer']));
 ok('swarm deterministic vs probabilistic labeled',C.SWARM.every(a=>/deterministic/.test(a.mode))&&C.SWARM.some(a=>/probabilistic/.test(a.mode)));
 ok('paperwork steps vent-event-evidence-waves 30min',C.PAPERWORK_STEPS.map(s=>s.step).join(',')==='Vent,Event,Evidence,Waves of paperwork'&&/30-minute/.test(pq.note)&&/never fake sent/.test(pq.note)&&/attested consent/.test(pq.note));
-const fs=require('fs');const idx=fs.readFileSync(__dirname+'/index.html','utf8'),acc=fs.readFileSync(__dirname+'/accessible.html','utf8'),rm=fs.readFileSync(__dirname+'/README.md','utf8');
+const fs=require('fs');const chatIdx=fs.readFileSync(__dirname+'/index.html','utf8'),idx=fs.readFileSync(__dirname+'/system.html','utf8'),acc=fs.readFileSync(__dirname+'/accessible.html','utf8'),rm=fs.readFileSync(__dirname+'/README.md','utf8');
 ok('naming in title/header/README/accessible',[idx,acc,rm].every(t=>t.includes('The Legal AIDS AI')&&t.includes('EMPIRE LAW (PRE-LAW) FIRM')&&t.includes('FULLY PROBONO')));
 ok('pre-law plain + Anonymous + free forever on site',idx.includes('not a law firm')&&idx.includes('no one here is your lawyer')&&idx.includes('Anonymous of Peace')&&/free forever/i.test(idx)&&idx.includes('FULLY PROBONO')&&acc.includes('not a law firm'));
 ok('static swarm+paperwork panels in HTML (curl/no-JS visible)',idx.includes('Specialist swarm')&&idx.includes('Tracker/Manager')&&idx.includes('30-minute paperwork flood')&&idx.includes('never fake sent')&&acc.includes('30-minute paperwork flood'));
@@ -245,7 +245,7 @@ ok('phone-ok packet includes chosen phone, no other user info',pktB.includes('55
 const generalCase=C.newCase({...intake,sessionId:'session-one'},null);
 ok('general case has session scope + no owner identity',generalCase.scopeId===scopeG1&&generalCase.owner===null);
 // UI isolation wiring present in shipped files
-const uiSrc=fs.readFileSync(__dirname+'/ui.js','utf8'),idxSrc=fs.readFileSync(__dirname+'/index.html','utf8');
+const uiSrc=fs.readFileSync(__dirname+'/ui.js','utf8'),idxSrc=fs.readFileSync(__dirname+'/system.html','utf8'),chatSrc=fs.readFileSync(__dirname+'/chat.js','utf8');
 ok('ui namespaced storage + switch/clear + no legacy unscoped case keys',
  uiSrc.includes('createIsolatedStore')&&uiSrc.includes('switchUser')&&uiSrc.includes('clearMySpace')&&
  uiSrc.includes('sessionStorage')&&!uiSrc.includes("localStorage.setItem('sca-case-'")&&!uiSrc.includes("localStorage.setItem('sca-user'"));
@@ -253,8 +253,20 @@ ok('sign-in form: legal name/address/phone/email + email-only preference',
  ['si-name','si-address','si-phone','si-email','si-contact-pref'].every(id=>idxSrc.includes('id="'+id+'"'))&&idxSrc.includes('Email-only'));
 ok('fictional example labeled + process-only in ui',uiSrc.includes('Jordan Example (fictional)')&&uiSrc.includes('clearly fictional example')&&uiSrc.includes('not any real person or case'));
 
-ok('how-to-use guide tab + front card + txt + accessible',idxSrc.includes('data-tab="howto"')&&idxSrc.includes('id="howto-front"')&&idxSrc.includes('id="tab-howto"')&&require('fs').existsSync('how-to-use.txt')&&require('fs').readFileSync('how-to-use.txt','utf8').includes('STEP 14')&&require('fs').readFileSync('accessible.html','utf8').includes('id="howto"'));
+ok('how-to-use guide tab + front card + txt + accessible',idxSrc.includes('data-tab="howto"')&&idxSrc.includes('id="howto-front"')&&idxSrc.includes('id="tab-howto"')&&require('fs').existsSync(__dirname+'/how-to-use.txt')&&require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8').includes('STEP 14')&&require('fs').readFileSync(__dirname+'/accessible.html','utf8').includes('id="howto"'));
 ok('how-to-use guide steps 1-14 + jump + copy',Array.from({length:14},(_,i)=>i+1).every(n=>idxSrc.includes('Step '+n+' —'))&&idxSrc.includes('data-goto-tab="record"')&&idxSrc.includes('id="howto-copy"')&&uiSrc.includes('data-goto-tab'));
+
+// ---- Chat-first main page + full system second page ----
+ok('main page is just chat: greeting/input/record/system link',chatIdx.includes('id="chat-log"')&&chatIdx.includes('id="chat-input"')&&chatIdx.includes('Record now')&&chatIdx.includes('Open full ELF system')&&chatIdx.includes('system.html')&&!chatIdx.includes('data-tab='));
+ok('main page minimal chrome, no tabs/tools dump',!chatIdx.includes('tab-archive')&&!chatIdx.includes('Violations explorer')&&chatIdx.length<9000);
+ok('second page system as-is: tabs/archive/guide/signin',idx.includes('data-tab="archive"')&&idx.includes('id="howto-front"')&&idx.includes('id="signinbox"')&&idx.includes('Back to ELF chat'));
+ok('chat persona manner: tracks/answers/moves ball, honest limits, never nothing',chatSrc.includes('move the ball')&&chatSrc.includes('honestly')&&chatSrc.includes('Nothing can be done')&&chatSrc.includes('context')&&chatSrc.includes('email-only'));
+ok('chat classifies rant/caselaw/evidence/update/next/daily',["'rant'","'caselaw'","'evidence'","'update'","'next'","'daily'"].every(k=>chatSrc.includes(k)));
+ok('chat sign-in prompt only legal/save/send',chatSrc.includes('signInPrompt')&&chatSrc.includes('filer of record'));
+ok('chat package under chat + one-tap decisions',chatSrc.includes('packageCard')&&chatSrc.includes('Yes — build my package')&&chatIdx.includes('chat-package'));
+ok('chat honest backend design, no fake live brain',chatIdx.includes('cloud Singularity brain')&&chatIdx.includes('design, not live yet'));
+ok('accessible/howto describe chat main + system second',acc.includes('just a chat with ELF')&&acc.includes('system.html')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('JUST CHAT'));
+ok('sw shell includes system+chat',fs.readFileSync(__dirname+'/sw.js','utf8').includes('system.html')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('chat.js'));
 
 (async()=>{
  ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');

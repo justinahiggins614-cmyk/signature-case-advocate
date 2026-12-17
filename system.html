@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full ELF System — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI</title>
+<meta name="description" content="EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI is its AI, fully pro bono, free forever. Free case-advocate system by Anonymous of Peace: vent, organize evidence, cross-reference state/federal/civil/criminal/global avenues, plan waves, build packets, manage your case file. Not a lawyer.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><p class="tag"><b>EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO</b></p><h1>⚖️ The Legal AIDS AI</h1><p class="tag"><b>The Legal AIDS AI is its AI</b> — Legal Aids, fully pro bono, free forever.</p><p class="tag">🧝 ELF — the elf on your shoulder: EMPIRE LAW (PRE-LAW) FIRM initials, a small helper always with you, whispering guidance as your secretary bot.</p>
+<p class="tag">A police officer and God inspired deterministic/probabilistic even swarm boundless ecosystem Singularity AI secretary and case creator and researcher and manager and emailer.</p><p class="tag"><b>One clear next step, always.</b> Stressed? Start at 🔴 Live Record if it is happening now, or 🧝 ELF Bot and just vent — ELF organizes the rest, in plain words, one step at a time. Free forever.</p>
+<div class="card" id="howto-front"><h3>📖 New here? How To Use ELF</h3>
+<p>Plain words, one step at a time. Happening now → Live Record. Already happened → vent to the ELF Bot. ELF organizes the rest.</p>
+<button class="big" data-goto-tab="howto">📖 Read the How To Use guide</button>
+<p class="small"><a href="how-to-use.txt">Plain-text guide (copyable)</a> · <a href="accessible.html#howto">Accessible guide</a></p></div>
+<p class="tag">Vent → record event → add evidence → floods of paperwork, organized. Vent → Organize → Cross-Reference → Waves → Packet → Manage. One main working website, per-user case number, your case saved in your file.</p>
+<p class="legal"><b>Plain statement:</b> ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI provides general legal information and fully pro bono self-help organizing/advocacy assistance only — it helps you organize your own facts, evidence, and paperwork. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes. Legitimate channels only. No login to start, no keys ever — you never enter a key. Works by Anonymous of Peace.</p>
+<div class="card" id="signinbox"><h3>Sign in — for legal purposes</h3>
+<p id="userbox"></p>
+<p><b>General mode (no sign-in):</b> vent, organize, cross-reference, wave plan, packet draft, browse databases/directory.<br>
+<b>Sign-in required:</b> save/open/manage your personal case file, evidence, ledger, signing, and anything filed/sent/signed in your name — tied to your attested legal identity (legal name, address, phone, email; address/phone are your choice to provide), with a consent log and audit trail in your case file. Email-only contact preference is honored: your phone is never used or put on a packet when email-only is chosen.</p>
+<label>Legal name <input id="si-name" autocomplete="name"></label>
+<label>Address (your choice to provide — used only on filings you approve) <input id="si-address" autocomplete="street-address"></label>
+<label>Phone number (your choice to provide — never required, never used if you choose email-only) <input id="si-phone" type="tel" autocomplete="tel"></label>
+<label>Email <input id="si-email" type="email" autocomplete="email"></label>
+<label>Contact preference <select id="si-contact-pref"><option value="email-only" selected>Email-only — never contact me by phone</option><option value="phone-ok">Phone is OK too</option></select></label>
+<p class="small"><b>Privacy isolation, both modes:</b> signed-in legal identity (legal name, address, phone, email) is stored only in your own profile space on this device. General (no sign-in) use gets its own separate session space. Nothing from one user's vent, case, identity, or chat surfaces to another user or session. Use <b>Switch user</b> or <b>Clear my space</b> on a shared device — switching clears the screen, chat, and in-memory case before the next person starts.</p>
+<label class="check"><input type="checkbox" id="si-attest"> I attest I am the person named above; these are my facts and my evidence; I am the filer of record. I understand ELF — EMPIRE LAW (PRE-LAW) FIRM is (PRE-LAW): not a law firm of licensed attorneys, not legal advice or representation, and no attorney-client relationship is created; I decide and sign in my own behalf, and for advice on my specific situation I will consult an attorney licensed in my state.</label>
+<button id="signin-btn">Sign in (local profile, works now)</button>
+<button id="google-btn">Continue with Google (passwordless — cloud path)</button>
+<p class="small">Passwordless by design: Continue with Google/provider is the Apex/Worker cloud path when deployed — labeled design, not established fact. No password is collected on this page, no keys are baked in, users never enter keys. Today your account is a local profile on this device + your exportable case file (plain-text + JSON, copyable).</p></div>
+</header>
+<div class="card" id="back-to-chat"><p><b>🧝 This is the full ELF system</b> — record, intake, case, law, waves, packet, ledger, tools, archive.</p><p><a href="index.html">← Back to ELF chat (main page — just talk)</a></p></div>
+<nav class="tabs">
+<button class="tabbtn" data-tab="howto">📖 How To Use</button>
+<button class="tabbtn active" data-tab="record">🔴 Live Record</button>
+<button class="tabbtn" data-tab="chat">🧝 ELF Bot</button>
+<button class="tabbtn" data-tab="vent">Vent / Intake</button>
+<button class="tabbtn" data-tab="case">My Case</button>
+<button class="tabbtn" data-tab="xref">Law &amp; Cross-Reference</button>
+<button class="tabbtn" data-tab="access">🔑 Access Map</button>
+<button class="tabbtn" data-tab="waves">Waves &amp; Contacts</button>
+<button class="tabbtn" data-tab="packet">Packet</button>
+<button class="tabbtn" data-tab="manager">Ledger &amp; Schedule</button>
+<button class="tabbtn" data-tab="tools">🧰 ELF Tools</button>
+<button class="tabbtn" data-tab="archive">Archive</button>
+</nav>
+<div class="card" id="next-action-bar"><b>🧝 ELF next best action — always knows what to do:</b> <span id="next-action-text">Vent what happened and ELF organizes your case, avenues, and waves. The solution path is never empty.</span></div>
+<main>
+<section class="tab" id="tab-howto" style="display:none"><h2>📖 How To Use ELF</h2><p>Plain words, one step at a time. Happening now → Live Record. Already happened → vent to the ELF Bot. ELF organizes the rest.</p><p><button class="big" id="howto-copy">📋 Copy the plain-text guide</button> <a href="how-to-use.txt" download>Download how-to-use.txt</a> · <a href="accessible.html#howto">Accessible guide</a></p><p class="small" id="howto-copy-status"></p><p>ELF is the elf on your shoulder: a secretary bot that helps you organize your case and move it forward. Free forever. No keys, ever.</p><p>PLAIN STATEMENT FIRST (PRE-LAW) means pre-law. ELF is not a law firm of licensed attorneys. No one here is your lawyer. This is not legal advice or representation, and no attorney-client relationship is created. ELF gives general legal information and pro bono self-help organizing help only. You decide. You sign. You are the filer of record. For advice about your situation, talk to an attorney licensed in your state. No outcome is guaranteed. Legitimate channels only.</p><p>START HERE — PICK YOUR DOOR - It is happening NOW? Tap &quot;Live Record&quot; (Step 1). - It already happened? Tap &quot;ELF Bot&quot; and just vent (Step 2). - You only want to learn? Use general mode, no sign-in (Step 8). You do not need to do every step. ELF always shows one clear next step at the top of the page.</p><div class="card"><h3>Step 1 — Live Record (If It Is Happening Now)</h3><p>1. Tap the &quot;Live Record&quot; tab. 2. Pick your state. Read the recording warning ELF shows you. Recording law is different in every state. Some states need everyone to agree before you record a private talk (all-party / two-party consent). Never record illegally. 3. If it is a private talk, get consent first and check the box. If it is a public place, or police doing their duties in public, check that box instead. 4. Tap &quot;Record video + audio&quot; or &quot;Record audio only.&quot; Allow camera/microphone if your phone asks. 5. While it records, type or speak what is happening: who, badge numbers, what they said, what you need. Messy is OK. 6. Tap &quot;ELF solve now&quot; to get your rights and the exact short words to say, in plain words. 7. Tap &quot;Stop recording.&quot; Download the recording file and keep it safe. ELF shows the time, length, and a SHA-256 hash (a fingerprint that proves the file was not changed). 8. Sign in (Step 8) and tap &quot;File recording as exhibit&quot; to put it in your case file. If your browser blocks the camera or microphone, record with your phone camera app, then upload the file in Live Record. ELF will still time-stamp, hash, and file it.</p><button class="big" data-goto-tab="record">🔴 Go to Live Record</button></div><div class="card"><h3>Step 2 — Vent To The ELF Bot</h3><p>1. Tap the &quot;ELF Bot&quot; tab. 2. Talk like you talk to a person. Typos are fine. Angry is fine. Tell ELF what happened, in your own words. 3. ELF answers in plain sentences and asks only the questions it truly needs. It organizes behind the chat. 4. You can come back and vent more any time. New facts, a reply you got, a date, a refusal — just inform ELF as you get info.</p><button class="big" data-goto-tab="chat">🧝 Go to ELF Bot</button></div><div class="card"><h3>Step 3 — Intake And Your Case Number</h3><p>1. Tap &quot;Vent / Intake.&quot; 2. Fill in your name, contact email, event date, and place. 3. Write what happened in the vent box. Dates and times help. 4. Add the people involved and the outcome you want. 5. If some topic must never appear in your paperwork, list it in the exclude box. ELF strips it from every version. 6. Tap &quot;Organize my case.&quot; ELF issues your case number: JAH-CASE-YYYY-######. Write it down. It is your case&#x27;s name.</p><button class="big" data-goto-tab="vent">Go to Vent / Intake</button></div><div class="card"><h3>Step 4 — Evidence And Exhibits</h3><p>1. In &quot;Vent / Intake,&quot; add each piece of evidence: type, date, what it shows, and the file name. 2. Notice/warning proof goes first. Then conduct. Then replies. ELF numbers them as exhibits in order. 3. Evidence stays on your device unless you approve sending it. Nothing sends without your yes (Step 9).</p><button class="big" data-goto-tab="vent">Go to Vent / Intake — evidence</button></div><div class="card"><h3>Step 5 — Organize: Timeline And Complaints</h3><p>1. Tap &quot;My Case.&quot; 2. ELF builds your timeline (notice first, then every day since), your complaints lettered a, b, c..., and your exhibit list. 3. Read it. Fix anything wrong by telling the ELF Bot. Your own words are kept with context, not clipped away.</p><button class="big" data-goto-tab="case">Go to My Case</button></div><div class="card"><h3>Step 6 — Cross-Reference: Law And Violations</h3><p>1. Tap &quot;Law &amp; Cross-Reference.&quot; 2. ELF checks every avenue: state and federal, civil and criminal, agency, oversight, records, global/human-rights. 3. Law is shown in Hierarchical Law order, top to bottom: Father&#x27;s law, human rights, international, constitutional, federal, state, county, city, policy. Higher law wins. Faith is never a debate here: facts and statutes lead, and the faith closing layer is used only if it fits your circumstances and you turn it on. 4. Use the Violations explorer: search what was done to you. Each violation shows what must be proved, evidence that proves it, course of action, deadlines, and defenses. 5. Tap &quot;Generate case plan&quot; or &quot;Run expert analysis&quot; for lawyer-style logic with plain English under every part.</p><button class="big" data-goto-tab="xref">Go to Law & Cross-Reference</button></div><div class="card"><h3>Step 7 — Waves And Packet (The Paperwork)</h3><p>1. Tap &quot;Waves &amp; Contacts.&quot; ELF plans Wave 1, Wave 2, Wave 3: who gets contacted, in what order, and why. 2. Tap &quot;Packet.&quot; ELF builds one ordered packet plus a fitted cover letter for each recipient. Plain text is included, so you can copy it anywhere. 3. Drafted does not mean sent. Nothing is sent until Step 9.</p><button class="big" data-goto-tab="waves">Go to Waves & Contacts</button></div><div class="card"><h3>Step 8 — Sign In For Legal Purposes, Or General Mode</h3><p>General mode (no sign-in): vent, organize, cross-reference, plan waves, draft packets, browse. Your general space is separate and private — nothing of yours is spoken to anyone else. Sign in when it becomes legal and personal: saving your case file, evidence, ledger, signing, and anything filed or sent in your name. Sign-in asks legal name and email; address and phone are your choice. Pick email-only if you never want phone contact — ELF honors it. Check the attestation box: these are your facts, your evidence, you are the filer of record.</p><button class="big" data-goto-tab="vent">Go to sign-in / Vent</button></div><div class="card"><h3>Step 9 — Approve Sends (You Say Go)</h3><p>1. Before anything sends, ELF shows the exact recipient, subject, and body. Read it. 2. Tap approve only if it is right. Your approval is logged with the date and time in your consent log. 3. Sends go by the route shown (your email app or copy/paste today; cloud email when that path is live). ELF never pretends a draft was sent. The ledger shows the real state: drafted, approved, sent, replied, closed.</p><button class="big" data-goto-tab="packet">Go to Packet — approve sends</button></div><div class="card"><h3>Step 10 — Ledger, Schedule, Daily Briefing</h3><p>1. Tap &quot;Ledger &amp; Schedule.&quot; 2. See every filing, record number, reply, and deadline. 3. Read your daily briefing: what changed, what is owed by you, what is owed by authorities, and the next action. 4. Add deadlines to your calendar with the .ics download.</p><button class="big" data-goto-tab="manager">Go to Ledger & Schedule</button></div><div class="card"><h3>Step 11 — Keep Informing Your Secretary</h3><p>Any time something happens — a reply lands, a date is set, someone refuses you, new evidence appears — tell the ELF Bot. ELF files it, updates the timeline and ledger, re-plans the next step, and keeps solving toward a solution. If one door closes, ELF already has the next avenue ready. &quot;Nothing can be done&quot; is never the final answer.</p><button class="big" data-goto-tab="chat">🧝 Tell the ELF Bot</button></div><div class="card"><h3>Step 12 — Your Case File: Save, Export, Import</h3><p>1. Your case saves in your file on this device. 2. Export it any time: plain text (copyable) and JSON. Keep a copy somewhere safe. 3. Import it on another device to pick up where you left off. 4. On a shared device, use &quot;Switch user&quot; or &quot;Clear my space&quot; when you finish, so the next person sees nothing of yours.</p><button class="big" data-goto-tab="manager">Go to Ledger & case file</button></div><div class="card"><h3>Step 13 — ELF Tools</h3><p>Tap &quot;ELF Tools&quot; for: evidence vault with hash chain, witness statements, timeline builder, damages calculator, deadline (limitations) tracker, forms filler, service and records trackers, hearing prep questions, mediation path, attorney handoff packet, legal-aid directory, and safety planning.</p><button class="big" data-goto-tab="tools">🧰 Go to ELF Tools</button></div><div class="card"><h3>Step 14 — Archive And Showcase</h3><p>The &quot;Archive&quot; tab is last. It links the databases, generators, AIs, and websites behind ELF — the whole network that powers your case. Browse it any time. A link that does not open yet is honestly marked as awaiting deploy, never dressed up as live.</p><button class="big" data-goto-tab="archive">Go to Archive</button></div><div class="card"><h3>If you get stuck</h3><p>Read the next-best-action bar at the top and do that one thing. Tell the ELF Bot what is confusing. For advice on your specific situation, consult an attorney licensed in your state.</p><button class="big" data-goto-tab="chat">🧝 Ask the ELF Bot</button></div></section>
+<section class="tab" id="tab-record"><h2>🔴 Live Record — ELF on your shoulder, solving while it records</h2>
+<p><b>Crisis first, one tap:</b> turn on video or audio and your phone records the event while ELF solves what is happening legally — rights, exact short wording to say, what not to do, preservation, next filings. General legal information / self-help organizing only: not legal advice or representation, no attorney-client relationship.</p>
+<label>Your state (recording-consent law) <select id="rec-state"></select></label>
+<label class="check"><input type="checkbox" id="rec-consent"> Everyone being recorded has consented (required for private conversations in all-party/two-party states)</label>
+<label class="check"><input type="checkbox" id="rec-public"> This is a public place / police performing duties in public (no reasonable expectation of privacy)</label>
+<p id="rec-warning" class="legal"></p>
+<p class="small" id="rec-police-right"></p>
+<button class="big" id="rec-video">🔴 Record video + audio</button>
+<button class="big" id="rec-audio">🎙️ Record audio only</button>
+<button id="rec-pause">Pause / Resume</button> <button id="rec-stop">⏹ Stop recording</button>
+<p id="rec-status" class="caseno">Not recording. General record + download is open to anyone; filing into your personal case needs sign-in + attestation.</p>
+<video id="rec-preview" controls playsinline style="width:100%;display:none"></video>
+<h3>Narrate / vent while recording — ELF solves live</h3>
+<p class="small" id="rec-speech-note"></p>
+<textarea id="rec-narration" rows="4" placeholder="Say/type what is happening: who, badge number, what they said, what you need. Messy is OK."></textarea>
+<button id="rec-speech">🎤 Speech-to-text narration</button> <button id="rec-solve">🧝 ELF solve now — exact words</button>
+<div id="rec-solve-out"></div>
+<h3>After stop: file it as evidence</h3>
+<p id="rec-meta" class="small">Timestamp, duration, size, and SHA-256 hash appear here. Download/export the recording file itself: browser storage keeps metadata only, because recording blobs can exceed the ~5 MB localStorage limit — keep the downloaded file with your case file.</p>
+<p><a id="rec-download" style="display:none">⬇ Download recording</a></p>
+<button id="rec-file">File recording as exhibit in my case (sign-in + attestation)</button>
+<p id="rec-file-out"></p>
+<h3>Fallback: upload a recording file</h3>
+<p class="small">If the browser blocks camera/mic (permission denied, unsupported), record with your phone camera app and upload here — ELF still timestamps, hashes (SHA-256), and files it as an exhibit.</p>
+<label>Recording file <input type="file" id="rec-upload" accept="video/*,audio/*"></label>
+</section>
+<section class="tab" id="tab-vent" style="display:none">
+<h2>Vent / Intake</h2><p>Tell it your way first. The system organizes after. <button id="example-btn">Load fictional example (labeled fictional)</button></p>
+<label>Your name <input id="f-name"></label>
+<label>Contact email <input id="f-email" type="email"></label>
+<label class="check"><input type="checkbox" id="f-emailonly"> Email-only contact (never require my phone — if a form demands a phone, stop that form and use another route)</label>
+<label>Event date <input id="f-date" type="date"></label>
+<label>Event place <input id="f-place" placeholder="City, state, address/place"></label>
+<label>What happened — vent box <textarea id="f-vent" rows="8" placeholder="Everything, in your own words. Dates and times help the timeline."></textarea></label>
+<label>People involved <textarea id="f-people" rows="2" placeholder="Names, roles, badge numbers if known"></textarea></label>
+<label>What outcome do you want? <textarea id="f-outcome" rows="2"></textarea></label>
+<label>Irrelevant material to exclude from every version <textarea id="f-excluded" rows="2" placeholder="Comma-separated topics/phrases to strip from packets"></textarea></label>
+<p id="caseno" class="caseno"></p>
+<h3>Evidence list (sign-in to save; file names only — evidence stays on your device)</h3>
+<label>Type <select id="ev-type"><option value="notice">Notice/warning (Exhibit first)</option><option value="conduct">Conduct complained of</option><option value="response">Response being challenged</option><option value="video">Video/bodycam</option><option value="audio">Audio recording</option><option value="photo">Photo/screenshot</option><option value="document">Document</option><option value="other">Other</option></select></label>
+<label>Date <input id="ev-date" type="date"></label>
+<label>Description <input id="ev-desc" placeholder="What this proves / shows"></label>
+<label>File name only <input id="ev-file" placeholder="e.g. screenshot-1.png (stays on your device)"></label>
+<button id="ev-add">Add evidence item</button><ul id="ev-list"></ul>
+<p class="small">Privacy: evidence stays on your device unless you approve sending it. Nothing sends without your explicit approval of the exact recipient, subject, and body.</p>
+<button class="big" id="organize-btn">Organize my case →</button>
+</section>
+<section class="tab" id="tab-case" style="display:none"><h2>My Case</h2><div id="case-out"></div></section>
+<section class="tab" id="tab-xref" style="display:none"><h2>Law &amp; Cross-Reference — every applicable avenue</h2><p>State &amp; federal, civil &amp; criminal, agency, oversight, records, and global/human-rights, resolved by Hierarchical Law precedence.</p><div id="xref-out"></div>
+<h3>⚖️ Violations explorer — every violation, elements to course of action</h3>
+<p>Browse and search violations across <b>criminal, civil, administrative, constitutional, and human-rights</b> law, by actor — <b>police, military (law only), landlord, employer, consumer</b>, private person, government agency, business. Each violation shows its <b>elements, evidence that proves it, course of action, forums, precedence rank</b> (its place in Hierarchical Law, above/below), <b>precedent on both sides, history/lineage, deadlines, remedies, defenses, and burden of proof</b>. Pick one and tap <b>Generate case plan</b> — the plan feeds your Wave 1/2/3 queue, your packet, and your ledger (drafted only; nothing sends without your attested approval).</p>
+<p class="legal"><b>Pre-law disclaimer:</b> ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. General legal information and fully pro bono self-help organizing only; you decide, sign, and are the filer of record. Consult an attorney licensed in your state for advice on your specific situation. No guaranteed outcomes. Verify deadlines and the law in force at your event date.</p>
+<label>Search violations <input id="viol-search" placeholder="e.g. bodycam, landlord, wages, force, trespass"></label>
+<label>Type <select id="viol-type"><option value="">All types</option><option>criminal</option><option>civil</option><option>administrative</option><option>constitutional</option><option>human-rights</option></select></label>
+<label>Actor <select id="viol-actor"><option value="">All actors</option><option>police</option><option>military</option><option>landlord</option><option>employer</option><option>consumer</option><option>private person</option><option>government agency</option><option>business</option></select></label>
+<div id="viol-out"></div>
+<div id="viol-detail"></div>
+<p class="small">Violations databases (public + Signature editions, each with its own AI + boundless generator): legal-violations, criminal-violations, civil-violations, administrative-violations, constitutional-violations, human-rights-violations, police-violations, military-violations, landlord-tenant-violations, employer-violations, consumer-violations — category paths under https://justinahiggins614-cmyk.github.io/jah-databases/databases/ (e.g. https://justinahiggins614-cmyk.github.io/jah-databases/databases/legal-violations/ ). Honest note: a set that does not open yet is pushed and awaiting GitHub Pages deploy — stated honestly, never dressed up as live.</p>
+<h3>⚖️ Expert-lawyer-feel analysis — case law, precedence, history, each applicable law</h3>
+<p>The lawyer everyone wanted: super-smart lawyer talk and logic at senior-counsel depth — <b>Issue → Applicable law in hierarchy (precedence) order → Case law / precedent on both sides → History / lineage → Elements vs your facts → Burden &amp; evidence strength → Defenses / counterarguments → Strategy / course of action → Plain-English bottom line</b>. <b>Every section of lawyer talk carries a plain-English translation under it</b>, so you understand every line. Ask the ELF Bot for "expert analysis", or run it here on your matched violation. The pre-law disclaimer above stands, prominent, always: not a law firm, not legal advice, no attorney-client relationship, no guaranteed outcomes.</p>
+<button id="expert-btn" class="big">⚖️ Run expert analysis on my case</button>
+<div id="expert-out"></div>
+<h3>Hierarchical Law — law in order, top-down</h3>
+<p>His design order, preserved. Honest note: U.S. civil courts recognize and enforce from the constitutional level down; Father's/biblical law and natural/human-rights law sit at the top of this hierarchy as its foundational/moral order, documented factually. Federal law applies nationwide (in NC, NY, everywhere); state law sits below federal and governs only in that state; county below state; city below county; agency policy lowest and yields to everything above.</p>
+<ol>
+<li><b>Father's law (God / biblical law)</b> — top; below it: natural/human-rights law</li>
+<li><b>Natural law / human-rights law</b> — above: Father's law; below: international law</li>
+<li><b>International law</b> (treaties, Geneva Conventions, customary) — above: natural/human-rights; below: constitutional</li>
+<li><b>Constitutional law</b> (U.S. Constitution, then state constitutions) — above: international; below: federal</li>
+<li><b>Federal law</b> (U.S. Code, CFR; UCMJ for service members) — nationwide; below: state</li>
+<li><b>State law</b> — that state only; below: county</li>
+<li><b>County law</b> — below: city</li>
+<li><b>City / municipal law</b> — below: policy</li>
+<li><b>Agency policy / rules</b> — lowest; yields to all above</li>
+</ol>
+<p><b>Faith-layer rule:</b> this system is not a faith debate. Facts, statutes, precedent, and channels lead. Father's law is the closing layer — like the closing nail in the coffin of the argument — deployed at the end only where it fits your circumstances (your faith expressed, moral/human-rights framing, a packet/letter closing) and strengthens the close. Optional and user-controlled: <label class="check" style="display:inline"><input type="checkbox" id="faith-toggle"> Include faith closing layer in my packet</label></p>
+<p>Cross-reference results resolve by this authority rank + jurisdiction scope, and bot answers show each avenue's place with what sits above and below it.</p>
+<h3>Military law branch (law only)</h3>
+<p>UCMJ, courts-martial, Geneva Conventions / law of armed conflict, veterans law, and National Guard status (Title 10 vs Title 32 vs state active duty). Law only — no tactics, nothing for defeating military or defense systems.</p>
+<h3>Statutes for cops — police law, first-class branch</h3>
+<p>The bot knows police law cold: powers/limits, use of force, arrest/search/seizure, trespass enforcement, badge ID, bodycam, records, internal affairs/discipline, certification, qualified immunity, 42 U.S.C. § 1983 / 18 U.S.C. § 242, failure-to-act, duty to assess, complaint rights, and review boards. Police-conduct fact patterns map to those avenues plus law-database pointers, with honest limits on both sides.</p>
+</section>
+<section class="tab" id="tab-access" style="display:none"><h2>🔑 Access Map — any possible information / system, honestly labeled</h2>
+<p>ELF reaches for every legitimate information source and system your case needs — law databases, public records/FOIA, court and agency systems (eCourts, complaint portals, case status), directories, network tools, and web research paths. <b>ELF never claims access it does not have.</b> Every system is labeled one of three ways, and <b>every wall gets a legitimate path around it</b>:</p>
+<ul>
+<li><b>Works client-side now</b> — in your browser, no account, no key (ELF law databases, records/FOIA drafting + tracking, directories, network tools, prepared web searches).</li>
+<li><b>Apex-cloud backend design</b> — labeled design, not built/deployed yet (live web research agent, backend email + Google sign-in sync, daily email/notification delivery).</li>
+<li><b>User-assisted</b> — you open/file it; ELF prepares, tracks, and routes around walls (court records, eCourts e-filing, agency portals, bodycam disclosure, restricted databases).</li>
+</ul>
+<p><b>Example wall → path around:</b> eCourts registration demands a phone number you will not give → do not invent one; stop that form unsubmitted and file on paper in person with the clerk or by mail, ask about registration help and fee waivers, keep the stamped copy. Same stop rule for any portal: email/mail the full packet to the office instead.</p>
+<label>Search the access map <input id="access-search" placeholder="e.g. ecourts, foia, court records, portal"></label>
+<div id="access-out"></div></section>
+<section class="tab" id="tab-waves" style="display:none"><h2>Waves &amp; Contacts — contact anyone legitimate to get your case rolling</h2>
+<p><b>Full contact engine:</b> authorities, oversight, organizations, press, legal aid, and witnesses — legitimate channels only, in Wave 1/2/3 order, same ordered packet behind a cover fitted per recipient. <b>Witnesses and press are contacted only with your approval.</b> Every send is consent-gated: attested identity + your approval of the exact recipient, subject, and body, written to the consent log + audit trail. Nothing sends without your yes; never fake sent.</p>
+<div id="waves-out"></div>
+<h3>Contact directory — search / add</h3>
+<label>Search contacts <input id="contact-search" placeholder="e.g. internal affairs, press, legal aid"></label>
+<label>Category <select id="contact-cat"><option value="">All categories</option><option>authorities</option><option>oversight</option><option>organizations</option><option>press</option><option>legal-aid</option><option>witnesses</option></select></label>
+<div id="contact-out"></div>
+<h4>Add a contact</h4>
+<label>Name / office <input id="contact-name"></label>
+<label>Category <select id="contact-new-cat"><option>authorities</option><option>oversight</option><option>organizations</option><option>press</option><option>legal-aid</option><option>witnesses</option></select></label>
+<label>Route / address <input id="contact-route" placeholder="email, office, or mail route (verified by you)"></label>
+<label class="check"><input type="checkbox" id="contact-approved"> I approve contacting this person/office (required for witnesses and press)</label>
+<button id="contact-add">Add contact to my directory</button><p id="contact-add-out"></p>
+<h3>Prepare a contact (fitted cover + packet, consent gate)</h3>
+<div id="contact-prepare-out"><p class="small">Pick “Prepare” beside any contact above. ELF shows the exact recipient, subject, and body; you approve that exact send — or edit it — before anything goes out.</p></div>
+</section>
+<section class="tab" id="tab-packet" style="display:none"><h2>Packet Generator</h2>
+<p>Same ordered packet, cover fitted per recipient. Copyable plain text, download .txt, print view. A plain-text copy always ships beside any PDF you make.</p>
+<label>Recipient (fitted cover) <select id="pkt-recipient"></select></label>
+<textarea id="pkt-text" rows="24" style="width:100%"></textarea>
+<button id="pkt-copy">Copy packet</button> <button id="pkt-download">Download .txt</button> <button id="pkt-print">Print view</button>
+<h3>Signature (forms/petitions — stored only in your case file)</h3>
+<label>Typed legal name <input id="sig-name"></label><label>Date <input id="sig-date" type="date"></label>
+<label>Drawn/uploaded signature note or file name (optional, client-side only) <input id="sig-drawn"></label>
+<button id="sig-save">Save signature to case file (sign-in)</button>
+<h3>Send-gate — nothing sends without your approval</h3>
+<button id="send-prepare">Prepare exact send (recipient / subject / body)</button>
+<div id="send-gate" style="display:none">
+<label>Exact recipient (email or office) <input id="send-to"></label>
+<label>Exact subject <input id="send-subject"></label>
+<label>Exact body <textarea id="send-body" rows="12" style="width:100%"></textarea></label>
+<label class="check"><input type="checkbox" id="send-check"> I approve sending this exact recipient, subject, and body in my name, as filer of record. Optional permissions (e.g. media sharing) not stated here are NOT granted.</label>
+<button id="send-approve">Approve send + write consent/audit log</button>
+<p id="send-result"></p></div>
+<p class="small">Send paths today: mailto (your email app) + copy-paste into official forms/mail. Backend email sending needs the Apex/Worker cloud path (Singularity backend design, labeled design not established fact).</p>
+</section>
+<section class="tab" id="tab-manager" style="display:none"><h2>Ledger &amp; Schedule — Case Manager</h2>
+<div class="card" id="daily-card"><h3>📅 Daily case update — generated from your case file</h3>
+<p>Every day ELF briefs you per case: what changed, replies, deadlines, next best action, owed by you, owed by authorities — built from your case file and the updates you inform ELF of. <b>In-site briefing works now</b> (copyable text + .ics reminder). <b>Email/notification delivery is Apex-cloud backend design</b> — labeled design, not deployed; a static page cannot email you.</p>
+<label>Daily window start hour (0-23, default daytime 9) <input id="daily-start" type="number" min="0" max="23" value="9"></label>
+<label>Daily window end hour (default 18) <input id="daily-end" type="number" min="1" max="24" value="18"></label>
+<button id="daily-btn">Generate today's briefing</button> <button id="daily-copy">Copy daily update</button> <button id="daily-ics">Download .ics reminder</button>
+<textarea id="daily-text" rows="16" style="width:100%"></textarea><p id="daily-out" class="small"></p></div>
+<div id="mgr-out"></div></section>
+<section class="tab" id="tab-chat" style="display:none"><h2>🧝 ELF, the elf on your shoulder — The Legal AIDS AI Secretary Bot, just talk to it</h2><p>🧝 ELF — the elf on your shoulder: EMPIRE LAW (PRE-LAW) FIRM initials, a small helper always with you, whispering guidance as your secretary bot. One small helper face; the specialist swarm works behind it.</p>
+<p><b>Chat-first front door, like a bot.</b> Vent in natural language (typos understood), inform it as you get info — a reply, a record number, a refusal, new evidence, a date — and it files, tracks records, schedules, investigates, solves toward a solution path, and executes drafts behind the chat. It asks only gating questions. Sends/signatures only on your attested yes. Case file and dashboard live under the chat. The intake form is the structured view of what the bot collected.</p>
+<p>Conversational secretary model: chat on top, package offered under it, builds only when you say yes. Works now client-side over your case data + the cross-reference engine. Backend system: <a href="https://justinahiggins614-cmyk.github.io/technological-singularity/">Technological Singularity</a> — the Singularity/Signature Llama cloud path applies when the Apex backend is deployed (design, labeled honestly; no keys for you, ever).</p>
+<div id="chat-log"></div>
+<h3>Inform the secretary (any update, anytime)</h3>
+<input id="inform-input" placeholder="e.g. Reply landed, record number PRR-12345-2026 / federal review closed / viewing appointment 2026-02-01" style="width:78%"> <button id="inform-send">File update</button>
+<div class="card" id="swarm-static"><h3>Specialist swarm — seven specialists behind one secretary bot face</h3>
+<p>You talk to one secretary bot. Behind that one face, the even swarm works your case:</p>
+<ul>
+<li><b>Organizer</b> [deterministic] — timeline, facts vs allegations, complaint points a–f, exhibits in order.</li>
+<li><b>Cross-Referencer</b> [deterministic matching + probabilistic strategy] — every applicable avenue: state/federal, civil/criminal, global/human-rights.</li>
+<li><b>Researcher</b> [deterministic records] — channels, statutes, precedent on both sides, law-database pointers.</li>
+<li><b>Wave Planner</b> [deterministic plan] — Wave 1/2/3 recipients, routes, required fields, gating questions.</li>
+<li><b>Packet Builder</b> [deterministic] — ordered packet, cover fitted per recipient, preservation demand, plain-text copy.</li>
+<li><b>Tracker/Manager</b> [deterministic records + probabilistic forecast, labeled] — ledger, record numbers, schedules, reply watch, solution path.</li>
+<li><b>Emailer</b> [deterministic gate] — exact recipient/subject/body prepared; sends only on your attested consent, with consent log + audit trail.</li>
+</ul>
+<p class="small"><b>Deterministic</b> = records, counts, dates, and case numbers — exact and repeatable. <b>Probabilistic</b> = odds and strategy — always labeled speculation, never a promise. Singularity AI secretary and case creator and researcher and manager and emailer, in a boundless ecosystem (design, labeled honestly).</p></div>
+<div class="card" id="paperwork-static"><h3>30-minute paperwork flood — vent → event → evidence → waves of paperwork</h3>
+<ol>
+<li><b>0–5 min · Vent:</b> tell it in your own words.</li>
+<li><b>5–10 min · Event:</b> date, place, people, outcome wanted — timeline and complaint points form.</li>
+<li><b>10–15 min · Evidence:</b> exhibits listed in order (notice, conduct, response, video, documents).</li>
+<li><b>15–30 min · Waves of paperwork:</b> the cross-referenced Wave 1/2/3 queue below fills your ledger; review each fitted packet and approve exact sends.</li>
+</ol>
+<p>Ledger states are <b>real only: drafted → approved → sent → replied</b> (then closed). Sends happen <b>only on attested consent</b> to the exact recipient, subject, and body — <b>never fake sent</b>. Thirty minutes later: floods of paperwork, organized.</p></div>
+<p><b>ELF always knows what to do:</b> the next-best-action bar above the tabs and the secretary home below always show the one next step, with a fitted draft ready. An avenue closes → the next avenue is already queued with its draft; the solution path is never empty. Ask the bot for your <b>daily briefing</b>, the <b>access map</b>, or <b>who to contact</b> to get your case rolling.</p><div id="swarm-panel"></div><div id="paperwork-queue"></div><div id="secretary-home"></div>
+<p><button id="chat-expert-btn">⚖️ Expert analysis (lawyer talk + plain English)</button> <button id="chat-viol-btn">Browse violations</button></p>
+<input id="chat-input" placeholder="Vent here, or ask: what avenues apply? draft my packet? send it?" style="width:78%"> <button id="chat-send">Send</button>
+</section>
+<section class="tab" id="tab-tools" style="display:none"><h2>🧰 ELF Tools — every tool, organized by journey stage</h2>
+<p>Each tool works client-side on your case data, or is honestly labeled design. General legal information / self-help organizing only — not legal advice or representation.</p>
+<h3>1 · Safety first</h3><div class="card"><h4>Emergency contacts &amp; safety planning</h4>
+<label>Trusted person <input id="tool-trusted"></label><label>Safe place <input id="tool-safeplace"></label>
+<button id="tool-safety">Build safety plan</button><pre id="tool-safety-out"></pre></div>
+<h3>2 · Evidence</h3><div class="card"><h4>Evidence vault — SHA-256 hash chain</h4>
+<button id="tool-vault">Seal exhibit hash chain</button><pre id="tool-vault-out"></pre>
+<h4>Witness statement</h4><label>Witness name <input id="tool-wit-name"></label>
+<label>What they personally saw/heard <textarea id="tool-wit-text" rows="3"></textarea></label>
+<button id="tool-witness">Generate witness statement</button><pre id="tool-witness-out"></pre>
+<h4>Document scanner / OCR intake (upload + manual, honest OCR limits)</h4>
+<label>Scan/photo file <input type="file" id="tool-scan" accept="image/*,.pdf"></label>
+<label>Typed/pasted text from the document <textarea id="tool-scan-text" rows="3"></textarea></label>
+<button id="tool-scan-btn">Intake document</button><pre id="tool-scan-out"></pre>
+<h4>Email thread import (paste)</h4><textarea id="tool-email" rows="5" placeholder="Paste email thread with From:/Date:/Subject: lines"></textarea>
+<button id="tool-email-btn">Import thread to timeline</button><pre id="tool-email-out"></pre></div>
+<h3>3 · Organize</h3><div class="card"><h4>Timeline builder</h4>
+<button id="tool-timeline">Build sorted timeline from my case</button><pre id="tool-timeline-out"></pre></div>
+<h3>4 · Money &amp; deadlines</h3><div class="card"><h4>Damages / relief calculator (labeled estimate)</h4>
+<label>Property damage $ <input id="tool-dmg-property" type="number" min="0"></label>
+<label>Medical $ <input id="tool-dmg-medical" type="number" min="0"></label>
+<label>Lost income $ <input id="tool-dmg-income" type="number" min="0"></label>
+<label>Other documented $ <input id="tool-dmg-other" type="number" min="0"></label>
+<button id="tool-damages">Add up documented losses</button><pre id="tool-damages-out"></pre>
+<h4>Statute-of-limitations tracker (general info — verify warning)</h4>
+<button id="tool-sol">Show example deadline tracker from event date</button><pre id="tool-sol-out"></pre></div>
+<h3>5 · Forms &amp; service</h3><div class="card"><h4>Forms library + forms filler</h4>
+<label>Form <select id="tool-form"></select></label>
+<label>Recipient / agency <input id="tool-form-to"></label>
+<label>Records / event detail <input id="tool-form-detail"></label>
+<button id="tool-form-btn">Fill form from my case</button><textarea id="tool-form-out" rows="8" style="width:100%"></textarea>
+<h4>Service-of-process tracker</h4><label>Party to serve <input id="tool-svc-party"></label>
+<label>Status <select id="tool-svc-status"><option>pending</option><option>attempted</option><option>served</option></select></label>
+<button id="tool-svc-btn">Track service step</button><pre id="tool-svc-out"></pre>
+<h4>Public-records / FOIA tracker</h4><button id="tool-records">Track records requests from ledger</button><pre id="tool-records-out"></pre></div>
+<h3>6 · Hearing &amp; settlement</h3><div class="card"><h4>Hearing prep + questions</h4>
+<button id="tool-hearing">Build hearing prep</button><pre id="tool-hearing-out"></pre>
+<h4>Settlement / mediation path</h4><button id="tool-settle">Show settlement/mediation path</button><pre id="tool-settle-out"></pre></div>
+<h3>7 · Handoff &amp; help</h3><div class="card"><h4>Attorney referral handoff packet</h4>
+<button id="tool-handoff">Build handoff packet</button><textarea id="tool-handoff-out" rows="10" style="width:100%"></textarea>
+<h4>Legal-aid directory</h4><ul id="tool-legalaid"></ul>
+<p class="small"><b>Language / translation:</b> ELF works in plain English today; bring a trusted interpreter or ask the agency/court for language access (many must provide it) — never sign what you cannot read. Translation of ELF itself is design, labeled honestly, not yet built.</p>
+<p class="small"><b>Accessibility:</b> plain no-JS version at <a href="accessible.html">accessible.html</a>; large tap targets, 16px inputs, one column on phones.</p>
+<p class="small"><b>Offline mode:</b> a service worker caches the ELF app shell after first load so it opens without a connection; case data stays on your device. <span id="tool-offline"></span></p>
+<h4>Calendar / reminders (.ics export)</h4><button id="tool-ics">Download calendar reminders (.ics)</button><pre id="tool-ics-out"></pre></div>
+</section>
+<section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2><div class="card" id="showcase"><h3>⭐ Showpiece — ELF, flagship of the 'Merica-L network</h3>
+<p>ELF is the working front door to the whole network: its databases, generators, AIs, calculators, and hubs are ELF's working organs. Plain-text links (copyable):</p>
+<ul>
+<li>'Merica-L Internet / Databases hub — https://justinahiggins614-cmyk.github.io/jah-databases/</li>
+<li>'Merica-L Virtual Internet — https://justinahiggins614-cmyk.github.io/jah-databases/the-merica-l-virtual-internet</li>
+<li>Boundless Ecosystem OS — https://justinahiggins614-cmyk.github.io/jah-databases/the-merica-l-boundless-ecosystem-os</li>
+<li>Technological Singularity (backend system / AI organ) — https://justinahiggins614-cmyk.github.io/technological-singularity/</li>
+<li>Universal Calculator Directory — https://justinahiggins614-cmyk.github.io/jah-databases/db/calculators/universal-calculator-directory</li>
+<li>Signature Dictionary, JAH Wiki, AI Phone Book, master links — reached through the 'Merica-L hub above (one link for all websites, one for all databases).</li>
+<li>ELF law + case database sets (public + Signature, each with its own AI + boundless generator) — listed below in this Archive.</li>
+</ul>
+<p class="small"><b>Counts, honest states (last verified snapshot 2026-12-17):</b> merged/pushed manifest 86,888 databases / 90,799 repo websites — <b>not all live</b>; served GitHub Pages at last check 72,700 databases / 76,611 websites. Merged is not served; ELF states which is which and never dresses a pushed count up as live.</p></div>
+
+<p>Catalog/archive lives here, last, as always. Database sets (public + Signature editions) in the 'Merica-L Databases network. If a link does not open yet, that set is pushed and awaiting GitHub Pages deploy — stated honestly, not dressed up as live.</p>
+<ul id="archive-list"></ul>
+<script>
+(function(){var slugs=['signature-case-advocate','case-advocate-ai','complaint-evidence-organizer','legal-cross-reference-advocate','authority-organization-directory','complaint-wave-planner','evidence-packet-generator','case-manager-ledger'];
+var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-signature'].forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/">'+x+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/';ul.appendChild(li);});});})();
+</script>
+<h3>Law databases — every level, USA + global, all of history</h3>
+<p>Cross-reference is fed by vast law databases: federal civil rights, U.S. Code/CFR, state criminal/civil, landlord-tenant, police accountability, public records, bodycam, court forms, international human rights, treaties, ordinances, per-state sets in queued waves — <b>and precedent/precedence databases</b> (binding vs persuasive, supremacy, stare decisis, overruled lineage, both-sides precedent). Historical spine: <b>biblical → ancient → Roman → medieval → colonial → founding → current</b>, across common-law, civil-law, religious, and customary tradition paths, with lineage into modern law. Every law incl. past/historical versions with effective dates, status, and lineage. <b>Phased harvest, honestly:</b> matrix mapped, Wave 1 built, further waves queued — never claimed complete. Always check the version in force at your event date.</p>
+<ul id="law-list"></ul>
+<script>(function(){var cats=[['federal-civil-rights-law','Federal civil-rights law'],['usc-cfr-law','U.S. Code / CFR'],['state-criminal-law','State criminal law'],['state-civil-law','State civil law'],['landlord-tenant-law','Landlord-tenant law'],['police-accountability-law','Police accountability law'],['public-records-law','Public records law'],['bodycam-records-law','Body-camera law'],['court-forms-law','Court forms'],['international-human-rights-law','International human-rights law & treaties'],['local-ordinances-law','Local ordinances'],['precedent-law','Precedent / precedence'],['historical-law','Historical law (biblical → current)']];var ul=document.getElementById('law-list');cats.forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/">'+x[1]+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/ (category link; Wave 1 built / waves queued, pushed-awaiting-Pages if not yet serving)';ul.appendChild(li);});})();</script>
+
+<h3>All helpful databases — law, precedent, police, military, forms, legal aid, AIs</h3>
+<p>Every database ELF works from, plain-text copyable links. Honest note on every set: <b>pushed-awaiting-Pages if not yet serving</b> — stated honestly, never dressed up as live. Merged is not served.</p>
+<ul>
+<li><b>Violations:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/legal-violations/ · criminal-violations · civil-violations · administrative-violations · constitutional-violations · human-rights-violations · police-violations · military-violations · landlord-tenant-violations · employer-violations · consumer-violations (same /databases/ path)</li>
+<li><b>Law:</b> federal-civil-rights-law · usc-cfr-law · state-criminal-law · state-civil-law · landlord-tenant-law · international-human-rights-law · local-ordinances-law · historical-law (biblical → current)</li>
+<li><b>Precedent / precedence:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/precedent-law/ (binding vs persuasive, both sides, overruled lineage)</li>
+<li><b>Police:</b> police-accountability-law · bodycam-records-law · public-records-law</li>
+<li><b>Military (law only):</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/military-law/</li>
+<li><b>Forms &amp; packet:</b> court-forms-law · complaint-evidence-organizer · evidence-packet-generator</li>
+<li><b>Case system:</b> signature-case-advocate · case-advocate-ai · legal-cross-reference-advocate · authority-organization-directory · complaint-wave-planner · case-manager-ledger</li>
+<li><b>Legal aid:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/legal-aid-directory/</li>
+<li><b>AIs we have — AI Phone Book, incl. The Legal AIDS AI entry:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/ai-phone-book/ — The Legal AIDS AI (ELF, EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO) is listed among the network AIs; its home is this site: https://justinahiggins614-cmyk.github.io/signature-case-advocate/</li>
+</ul>
+<div id="helpful-db-out"></div>
+<p>Accessible plain version (no JavaScript, no login): <a href="accessible.html">accessible.html</a></p>
+</section>
+</main>
+<noscript><p><b>No-JavaScript note:</b> the organizer needs JavaScript. Read the plain version: <a href="accessible.html">accessible.html</a> — what the system does, the avenues, the wave method, and how to build the packet by hand.</p></noscript>
+<footer>
+<p class="small"><b>Disclaimer:</b> ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI provides general legal information and fully pro bono self-help organizing/advocacy assistance only — it helps you organize your own facts, evidence, and paperwork. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes.</p>
+<h3>THE JAH NETWORK</h3>
+<p>
+<a href="https://justinahiggins614-cmyk.github.io/jah-databases/">'Merica-L Internet / Databases hub</a> ·
+<a href="https://justinahiggins614-cmyk.github.io/technological-singularity/">Technological Singularity (backend system)</a> ·
+<a href="accessible.html">Accessible plain version</a>
+</p>
+<p class="small">EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO · The Legal AIDS AI · By Anonymous of Peace · Fully pro bono, free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
+</footer>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="ui.js"></script>
+</body></html>
