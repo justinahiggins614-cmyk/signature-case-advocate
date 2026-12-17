@@ -78,6 +78,32 @@ function faithClosing(c,opts){opts=opts||{};var hay=((c&&c.intake&&c.intake.vent
  if(opts.toggle===false)return '';
  if(!expressed&&!opts.toggle)return '';
  return 'Closing: above every office and code in Hierarchical Law stands Father\'s law — truth, justice, and the dignity of every person. This packet asks, on the facts and the law above, for the honest review that order requires.';}
+/* Specialist swarm behind one secretary bot face. Deterministic = records/counts/dates;
+   probabilistic = odds/strategy, always labeled speculation. */
+var SWARM=[
+{id:'organizer',name:'Organizer',job:'Timeline, facts vs allegations, complaint points a-f, exhibits in order',mode:'deterministic'},
+{id:'cross-referencer',name:'Cross-Referencer',job:'Every applicable avenue: state/federal, civil/criminal, global/human, Hierarchical Law rank',mode:'deterministic matching + probabilistic strategy'},
+{id:'researcher',name:'Researcher',job:'Channels, statutes, precedent both sides, law-database pointers',mode:'deterministic records'},
+{id:'wave-planner',name:'Wave Planner',job:'Wave 1/2/3 recipients, routes, required fields, gating questions',mode:'deterministic plan'},
+{id:'packet-builder',name:'Packet Builder',job:'Ordered packet, fitted covers, preservation demand, plain-text copy',mode:'deterministic'},
+{id:'tracker-manager',name:'Tracker / Manager',job:'Ledger real states, record numbers, schedules, reply watch, solution path',mode:'deterministic records + probabilistic forecast (labeled)'},
+{id:'emailer',name:'Emailer',job:'Exact recipient/subject/body prepared; sends ONLY on attested consent, consent log + audit',mode:'deterministic gate'}];
+function swarmStatus(c){var m=c&&c.intake?C.crossReference(c.intake):[];
+ return SWARM.map(function(a){var did='ready';
+  if(a.id==='organizer'&&c)did=C.parseTimeline(c.intake).length+' timeline entries, '+((c.complaints||[]).length)+' complaint points, '+((c.evidence||[]).length)+' exhibits';
+  if(a.id==='cross-referencer')did=m.length+' avenues matched';
+  if(a.id==='researcher')did=Math.min(6,m.length)+' research cards';
+  if(a.id==='wave-planner')did=C.wavePlan(m).map(function(w){return 'W'+w.wave+':'+w.items.length;}).join(' ');
+  if(a.id==='packet-builder'&&c)did='packet '+(C.buildPacket(c,'Recipient office').length)+' chars drafted';
+  if(a.id==='tracker-manager'&&c)did=((c.ledger||[]).length)+' ledger filings, '+((c.replies||[]).length)+' replies logged';
+  if(a.id==='emailer'&&c)did=((c.consentLog||[]).length)+' consented sends logged (never fake sent)';
+  return{specialist:a.name,job:a.job,mode:a.mode,status:did};});}
+function paperworkQueue(c){ensure(c);var m=C.crossReference(c.intake),q=[];
+ C.wavePlan(m).forEach(function(w){w.items.forEach(function(i){
+  var led=c.ledger.filter(function(r){return r.recipient===i.name;})[0];
+  q.push({wave:w.wave,recipient:i.name,route:i.route,state:led?led.state:'drafted',recordNumber:led?led.recordNumber:'',paper:'Cover + packet + exhibits + preservation demand'});});});
+ return{queue:q,counts:{drafted:q.filter(function(x){return x.state==='drafted';}).length,approved:q.filter(function(x){return x.state==='approved';}).length,sent:q.filter(function(x){return x.state==='sent';}).length,replied:q.filter(function(x){return x.state==='replied';}).length,total:q.length},
+  note:'Paperwork flood view: vent, record the event, add evidence — waves of paperwork generate fast into this queue. Real states only; nothing is marked sent without attested consent. Thirty minutes later, floods of paperwork, organized.'};}
 function ensure(c){c.closedAvenues=c.closedAvenues||[];c.schedule=c.schedule||[];c.updates=c.updates||[];c.replies=c.replies||[];c.ledger=c.ledger||[];c.evidence=c.evidence||[];return c;}
 function solutionPath(c){ensure(c);var m=C.crossReference(c.intake),closed=c.closedAvenues;
  var open=m.filter(function(r){return closed.indexOf(r.avenue.id)<0;});
@@ -133,7 +159,7 @@ function botReply(msg,c,user,pendingOffer){
   var cn=c?C.caseNumber(c.intake):'';var matches=c?C.crossReference(c.intake):[];
   return{text:'I hear you — I filed that into your case'+(cn?' '+cn:'')+' and organized behind the chat. I see '+matches.length+' legitimate avenues that may apply'+(matches[0]?', starting with '+matches[0].avenue.name:'')+'. Want me to build the full package (timeline, exhibits, waves, packet, secretary home) under this chat?'+(faithClosing(c)?' '+faithClosing(c):''),offer:true,caseNumber:cn};}
  return{text:'Talk to me like a person — vent what happened, inform me of any update as you get it (a reply, a record number, a refusal, new evidence, a date), or ask "what\'s next?" I track records, schedules, and the solution path continuously, and I only send or sign on your attested yes.'};}
-C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;C.faithClosing=faithClosing;
+C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;C.faithClosing=faithClosing;C.SWARM=SWARM;C.swarmStatus=swarmStatus;C.paperworkQueue=paperworkQueue;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 global.CaseAdvocate=C;
 })(typeof window!=='undefined'?window:globalThis);

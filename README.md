@@ -1,4 +1,6 @@
-# Signature Case Advocate — Main Working Website
+# The Legal AIDS AI — Empire Pre-Law Firm
+
+A police officer and God inspired deterministic/probabilistic even swarm boundless ecosystem Singularity AI secretary and case creator and researcher and manager and emailer. Empire Pre-Law Firm is not a law firm, not lawyers — pre-law organizing/advocacy, user filer of record. Specialist swarm: Organizer, Cross-Referencer, Researcher, Wave Planner, Packet Builder, Tracker/Manager, Emailer.
 
 By Anonymous of Peace. Free forever. Not a lawyer/law firm; no guaranteed outcomes; user is filer of record; legitimate channels only.
 

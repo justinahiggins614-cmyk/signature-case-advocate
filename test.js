@@ -100,4 +100,7 @@ const ml=C.militaryLaw(c4);ok('military law branch mapped ('+ml.length+')',ml.le
 ok('faith closing absent when not fitting',C.faithClosing(c2)==='');
 ok('faith closing present when user expresses faith',C.faithClosing(C.newCase({...intake,vent:'I pray to God for justice and human rights dignity'},user)).includes("Father"));
 ok('faith closing toggle off overrides',C.faithClosing(C.newCase({...intake,vent:'God faith prayer'},user),{toggle:false})==='');
+
+const sw=C.swarmStatus(c2);ok('swarm 7 specialists w/ status',sw.length===7&&sw.every(a=>a.status&&a.mode));
+const pq=C.paperworkQueue(c2);ok('paperwork queue real states, no fake sent',pq.counts.total>=8&&pq.counts.sent===0&&pq.queue.every(x=>['drafted','approved','sent','replied','closed'].includes(x.state)));
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
