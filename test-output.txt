@@ -88,5 +88,10 @@ PASS naming in title/header/README/accessible
 PASS pre-law plain + Anonymous + free forever on site
 PASS static swarm+paperwork panels in HTML (curl/no-JS visible)
 PASS packet branded pre-law, honest
+PASS ELF elf-on-shoulder branding
+PASS disclaimer: not advice/representation, no attorney-client, licensed attorney
+PASS disclaimer in header/footer/attestation/accessible/README
+PASS (PRE-LAW) qualifier on every firm-name use in HTML
+PASS never claims licensed-attorney law firm
 
-90 passed, 0 failed
+95 passed, 0 failed
