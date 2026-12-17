@@ -43,6 +43,32 @@ function policeLaw(c){var hay=((c.intake.vent||'')+' '+(c.intake.people||'')).to
  return POLICE_LAW.filter(function(b){return b.keys.some(function(k){return hay.indexOf(k)>-1;});})
  .map(function(b){return{branch:b.id,name:b.name,avenues:b.avenues,law:lawPointer('internal-affairs'),precedent:precedentNote(b.id),
   limits:'Honest both sides: officers have lawful authority and discretion, and constitutional/policy limits; discretion and immunity defenses are real, and so are complaint, records, certification, and civil-rights avenues. Matters for the receiving office/court to evaluate, never proven here. Check law/precedent version in force at event date.'};});}
+/* Hierarchical Law — Justin's design order, preserved. Presented top-down; each item shows place + above/below.
+   Honest note: civil courts recognize/enforce from constitutional level down in U.S. practice; Father's/biblical and natural/human-rights law sit at the top of this hierarchy as its moral/foundational order, documented factually. */
+var HIERARCHY=[
+{rank:1,level:"Father's law (God / biblical law)",scope:'universal — top of Hierarchical Law'},
+{rank:2,level:'Natural law / human-rights law',scope:'universal'},
+{rank:3,level:'International law (treaties, Geneva Conventions, customary)',scope:'global / treaty parties'},
+{rank:4,level:'Constitutional law (U.S. Constitution, then state constitutions)',scope:'federal, then state'},
+{rank:5,level:'Federal law (U.S. Code, CFR, UCMJ for service members)',scope:'nationwide — applies in NC, NY, everywhere in the U.S.'},
+{rank:6,level:'State law (statutes, state regulations)',scope:'within that state only — e.g. NC law below federal law, and does not govern in NY'},
+{rank:7,level:'County law (ordinances, county regulations)',scope:'within that county'},
+{rank:8,level:'City / municipal law (ordinances)',scope:'within that city'},
+{rank:9,level:'Agency policy / regulation / rules',scope:'within that agency — lowest, must yield to everything above'}];
+function hierarchyPlace(rank){var h=HIERARCHY[rank-1];if(!h)return null;return{rank:rank,level:h.level,scope:h.scope,above:rank>1?HIERARCHY[rank-2].level:'(top — nothing above)',below:rank<HIERARCHY.length?HIERARCHY[rank].level:'(bottom)'};}
+var AVENUE_RANK={'global-human':3,'federal-criminal-cr':5,'federal-civil-1983':4,'fbi-tip':5,'congressional':5,'state-criminal':6,'magistrate':6,'state-civil':6,'state-ag':6,'certification':6,'public-records':6,'bodycam':6,'preservation':6,'aclu-legalaid':4,'internal-affairs':9,'community-review':8,'mayor-council':8,'press':2};
+function precedenceOrder(matches){return matches.slice().sort(function(a,b){return (AVENUE_RANK[a.avenue.id]||6)-(AVENUE_RANK[b.avenue.id]||6)||a.avenue.wave-b.avenue.wave;})
+ .map(function(r){var rank=AVENUE_RANK[r.avenue.id]||6;return{avenue:r.avenue.id,name:r.avenue.name,place:hierarchyPlace(rank)};});}
+var MILITARY_LAW=[
+{id:'ucmj',name:'UCMJ (Uniform Code of Military Justice, 10 U.S.C. ch. 47) — law only',keys:['military','ucmj','service member','soldier','marine','sailor','airman']},
+{id:'courts-martial',name:'Courts-martial & military justice process (MCM, Article 31 rights, command vs judicial roles)',keys:['court-martial','courts-martial','commander','article 31']},
+{id:'loac',name:'Geneva Conventions / law of armed conflict (LOAC/IHL)',keys:['geneva','armed conflict','prisoner','civilian','war crime']},
+{id:'veterans',name:'Veterans law (VA benefits, discharge upgrades, USERRA)',keys:['veteran','va ','discharge','benefits']},
+{id:'guard-status',name:'National Guard status (Title 10 federal vs Title 32 vs state active duty — which law applies depends on status)',keys:['national guard','guard','title 10','title 32']}];
+function militaryLaw(c){var hay=((c.intake.vent||'')+' '+(c.intake.people||'')).toLowerCase();
+ return MILITARY_LAW.filter(function(b){return b.keys.some(function(k){return hay.indexOf(k)>-1;});})
+ .map(function(b){return{branch:b.id,name:b.name,place:hierarchyPlace(b.id==='loac'?3:5),law:{slug:'military-law',label:'Military law (UCMJ / LOAC / veterans / Guard)',url:'https://justinahiggins614-cmyk.github.io/jah-databases/databases/military-law/'},
+  limits:'Law only — no tactics, no defeating military/defense systems. Status and jurisdiction decide which code applies; matters for the proper military/civil office to evaluate.'};});}
 function ensure(c){c.closedAvenues=c.closedAvenues||[];c.schedule=c.schedule||[];c.updates=c.updates||[];c.replies=c.replies||[];c.ledger=c.ledger||[];c.evidence=c.evidence||[];return c;}
 function solutionPath(c){ensure(c);var m=C.crossReference(c.intake),closed=c.closedAvenues;
  var open=m.filter(function(r){return closed.indexOf(r.avenue.id)<0;});
@@ -65,7 +91,7 @@ function secretaryHome(c,nowISO){ensure(c);var path=solutionPath(c),sched=buildS
  if(!owedAuth.length)owedAuth.push('Nothing sent yet — Wave 1 complaint + preservation are the first sends, on your yes.');
  return{caseNumber:c.caseNumber,stands:c.ledger.length?c.ledger.map(function(r){return r.recipient+': '+r.state+(r.recordNumber?' ['+r.recordNumber+']':'');}).join('; '):'Intake organized; no filings sent yet.',
   owedByUser:owedUser,owedByAuthorities:owedAuth,nextScheduled:sched[0]||null,schedule:sched,path:path,
-  policeLaw:policeLaw(c),records:c.ledger.filter(function(r){return r.recordNumber;}).map(function(r){return{recipient:r.recipient,recordNumber:r.recordNumber};}),
+  policeLaw:policeLaw(c),militaryLaw:militaryLaw(c),precedence:precedenceOrder(C.crossReference(c.intake)),records:c.ledger.filter(function(r){return r.recordNumber;}).map(function(r){return{recipient:r.recipient,recordNumber:r.recordNumber};}),
   replies:c.replies};}
 function informUpdate(c,text,nowISO){ensure(c);var raw=String(text||''),m=normalize(raw),filed=[],ts=nowISO||new Date().toISOString();
  c.updates.push({timestamp:ts,text:raw});filed.push('update logged to case file');
@@ -93,12 +119,12 @@ function botReply(msg,c,user,pendingOffer){
   var pkt=c?C.buildPacket(c,'Recipient office'):'';return{text:'Here is the consent gate: exact recipient, subject, and body are prepared in the Packet tab for your approval. Nothing sends until you check approval there — that writes the consent log + audit trail to your case file.',consentGate:true,packet:pkt};}
  if(/reply|record number|closed|denied|refused|appointment|viewing|new evidence|screenshot/.test(m)&&c&&c.intake&&c.intake.vent){var u=informUpdate(c,raw);return{text:u.text,update:u};}
  var subj=C.AVENUES.filter(function(a){return a.applies.some(function(k){return m.indexOf(k)>-1;})&&/what|how|who|where|explain|\?/.test(m);})[0];
- if(subj&&raw.length<140){var law=lawPointer(subj.id);return{text:subj.name+': '+subj.does+' Route: '+subj.route+'. It needs: '+subj.needs+' Honest limits: '+subj.limits+' '+precedentNote(subj.id)+' Law database: '+law.label+' — '+law.url+' ('+law.note+')',avenue:subj.id,law:law};}
+ if(subj&&raw.length<140){var law=lawPointer(subj.id);var hp=hierarchyPlace(AVENUE_RANK[subj.id]||6);return{text:'Hierarchical Law place: #'+hp.rank+' '+hp.level+' (above: '+hp.above+'; below: '+hp.below+'). '+subj.name+': '+subj.does+' Route: '+subj.route+'. It needs: '+subj.needs+' Honest limits: '+subj.limits+' '+precedentNote(subj.id)+' Law database: '+law.label+' — '+law.url+' ('+law.note+')',avenue:subj.id,law:law};}
  if(raw.length>=60){if(c&&c.intake){c.intake.vent=(c.intake.vent?c.intake.vent+' ':'')+raw;c.complaints=C.complaintPoints(c.intake);}
   var cn=c?C.caseNumber(c.intake):'';var matches=c?C.crossReference(c.intake):[];
   return{text:'I hear you — I filed that into your case'+(cn?' '+cn:'')+' and organized behind the chat. I see '+matches.length+' legitimate avenues that may apply'+(matches[0]?', starting with '+matches[0].avenue.name:'')+'. Want me to build the full package (timeline, exhibits, waves, packet, secretary home) under this chat?',offer:true,caseNumber:cn};}
  return{text:'Talk to me like a person — vent what happened, inform me of any update as you get it (a reply, a record number, a refusal, new evidence, a date), or ask "what\'s next?" I track records, schedules, and the solution path continuously, and I only send or sign on your attested yes.'};}
-C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;
+C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 global.CaseAdvocate=C;
 })(typeof window!=='undefined'?window:globalThis);

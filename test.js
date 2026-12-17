@@ -90,4 +90,10 @@ b=C.botReply('reply recieved, record number 20260110-2102-00',c3,user,false);ok(
 const pl=C.policeLaw(c2);
 ok('police-law branches mapped ('+pl.length+')',pl.length>=5&&pl.some(x=>x.branch==='badge-id')&&pl.some(x=>x.branch==='trespass-enforcement')&&pl.some(x=>x.branch==='failure-to-act'));
 ok('police-law honest both sides + avenues',pl.every(x=>/both sides/.test(x.limits)&&x.avenues.length>=1));
+
+ok('hierarchy top is Father/biblical, order preserved',C.HIERARCHY[0].level.includes("Father")&&C.HIERARCHY[1].level.includes('Natural')&&C.HIERARCHY[8].level.includes('policy'));
+const hp=C.hierarchyPlace(6);ok('hierarchy place above/below (state)',hp.above.includes('Federal')&&hp.below.includes('County'));
+const po=C.precedenceOrder(m);ok('precedence order federal above state above policy',po[0].place.rank<=5&&po[po.length-1].place.rank>=8);
+const c4=C.newCase({...intake,vent:'I am a veteran and National Guard member; UCMJ and Geneva questions, discharge upgrade.'},user);
+const ml=C.militaryLaw(c4);ok('military law branch mapped ('+ml.length+')',ml.length>=3&&ml.every(x=>/Law only/.test(x.limits)));
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

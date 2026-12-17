@@ -70,5 +70,9 @@ PASS bot subject question structured + law pointer
 PASS bot inform-update (typo) files
 PASS police-law branches mapped (7)
 PASS police-law honest both sides + avenues
+PASS hierarchy top is Father/biblical, order preserved
+PASS hierarchy place above/below (state)
+PASS precedence order federal above state above policy
+PASS military law branch mapped (4)
 
-72 passed, 0 failed
+76 passed, 0 failed
