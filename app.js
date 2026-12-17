@@ -1,4 +1,4 @@
-/* Signature Case Advocate — main working website. By Anonymous of Peace. Free forever.
+/* The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM — main working website. By Anonymous of Peace. Free forever.
    Client-side system. No keys baked in; users never enter keys. Not a lawyer. */
 (function(global){
 'use strict';
@@ -57,7 +57,7 @@ function stripExcluded(text,excluded){if(!excluded)return text;var terms=String(
 function buildPacket(c,recipient){
  var intake=c.intake,ex=orderExhibits(c.evidence),tl=parseTimeline(intake);
  var L=[];L.push('FORMAL COMPLAINT PACKET — '+(c.caseNumber||caseNumber(intake)));
- L.push('Prepared by the filer of record with the Signature Case Advocate organizer tool (not a law firm; no outcome guaranteed).');
+ L.push('Prepared by the filer of record with The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM (pre-law organizing/advocacy; not a law firm, not lawyers; FULLY PROBONO, fully pro bono, free forever; no outcome guaranteed).');
  L.push('');L.push('COVER — fitted to: '+(recipient||'Recipient office'));
  L.push('Dear '+(recipient||'Sir or Madam')+':');
  L.push('I, '+(intake.name||'[your name]')+', submit this packet and ask your office to evaluate the matters below, tied to the evidence listed. I frame each offense/violation as a matter for your office to evaluate, not as already proven.');
@@ -106,7 +106,7 @@ function importCaseJSON(text){var c=JSON.parse(text);if(!c||!c.caseNumber||!c.in
 function caseFileText(c){
  var matches=crossReference(c.intake),waves=wavePlan(matches),L=[];
  L.push('CASE FILE — '+c.caseNumber);L.push('Owner / filer of record: '+((c.owner&&c.owner.name)||c.intake.name||'')+' <'+((c.owner&&c.owner.email)||c.intake.email||'')+'>');
- L.push('Not a lawyer/law firm. User is filer of record. No guaranteed outcomes.');L.push('');
+ L.push('The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM. Not a law firm, not lawyers — pre-law organizing/advocacy. User is filer of record. No guaranteed outcomes. FULLY PROBONO — fully pro bono. By Anonymous of Peace. Free forever.');L.push('');
  L.push('== INTAKE ==');L.push('Name: '+c.intake.name);L.push('Email: '+c.intake.email+(c.intake.emailOnly?' (email-only)':''));L.push('Event: '+c.intake.eventDate+' '+c.intake.eventPlace);L.push('People: '+c.intake.people);L.push('Outcome wanted: '+c.intake.outcome);L.push('Excluded/irrelevant material: '+(c.intake.excluded||'(none)'));L.push('');L.push('VENT (filer\u2019s words):');L.push(c.intake.vent||'');
  L.push('');L.push('== TIMELINE ==');parseTimeline(c.intake).forEach(function(t){L.push('- '+t.when+': '+t.what);});
  L.push('');L.push('== COMPLAINT POINTS ==');(c.complaints||[]).forEach(function(p){L.push(p.label+') '+p.text);});

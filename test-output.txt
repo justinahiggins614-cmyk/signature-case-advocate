@@ -78,6 +78,15 @@ PASS faith closing absent when not fitting
 PASS faith closing present when user expresses faith
 PASS faith closing toggle off overrides
 PASS swarm 7 specialists w/ status
-PASS paperwork queue real states, no fake sent
+PASS paperwork queue real states from ledger (replied, not fake)
+PASS paperwork queue fresh: all drafted, never fake sent
+PASS brand exact: EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI
+PASS swarm names exact seven
+PASS swarm deterministic vs probabilistic labeled
+PASS paperwork steps vent-event-evidence-waves 30min
+PASS naming in title/header/README/accessible
+PASS pre-law plain + Anonymous + free forever on site
+PASS static swarm+paperwork panels in HTML (curl/no-JS visible)
+PASS packet branded pre-law, honest
 
-81 passed, 0 failed
+90 passed, 0 failed

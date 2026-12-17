@@ -78,6 +78,12 @@ function faithClosing(c,opts){opts=opts||{};var hay=((c&&c.intake&&c.intake.vent
  if(opts.toggle===false)return '';
  if(!expressed&&!opts.toggle)return '';
  return 'Closing: above every office and code in Hierarchical Law stands Father\'s law — truth, justice, and the dignity of every person. This packet asks, on the facts and the law above, for the honest review that order requires.';}
+var BRAND={name:'The Legal AIDS AI',firm:'EMPIRE LAW (PRE-LAW) FIRM',probono:'FULLY PROBONO',header:'EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI',descriptor:'A police officer and God inspired deterministic/probabilistic even swarm boundless ecosystem Singularity AI secretary and case creator and researcher and manager and emailer.',plain:'EMPIRE LAW (PRE-LAW) FIRM is not a law firm and we are not lawyers — pre-law organizing/advocacy only; the user is the filer of record; no guaranteed outcomes.',by:'Anonymous of Peace',free:'Fully pro bono, free forever'};
+var PAPERWORK_STEPS=[
+{minutes:'0-5',step:'Vent',does:'Tell it in your own words to the one secretary bot face.'},
+{minutes:'5-10',step:'Event',does:'Date, place, people, outcome wanted — timeline and complaint points form.'},
+{minutes:'10-15',step:'Evidence',does:'List exhibits in order: notice, conduct, response, video, documents.'},
+{minutes:'15-30',step:'Waves of paperwork',does:'Cross-referenced Wave 1/2/3 queue fills the ledger; review each fitted packet and approve exact sends.'}];
 /* Specialist swarm behind one secretary bot face. Deterministic = records/counts/dates;
    probabilistic = odds/strategy, always labeled speculation. */
 var SWARM=[
@@ -86,7 +92,7 @@ var SWARM=[
 {id:'researcher',name:'Researcher',job:'Channels, statutes, precedent both sides, law-database pointers',mode:'deterministic records'},
 {id:'wave-planner',name:'Wave Planner',job:'Wave 1/2/3 recipients, routes, required fields, gating questions',mode:'deterministic plan'},
 {id:'packet-builder',name:'Packet Builder',job:'Ordered packet, fitted covers, preservation demand, plain-text copy',mode:'deterministic'},
-{id:'tracker-manager',name:'Tracker / Manager',job:'Ledger real states, record numbers, schedules, reply watch, solution path',mode:'deterministic records + probabilistic forecast (labeled)'},
+{id:'tracker-manager',name:'Tracker/Manager',job:'Ledger real states, record numbers, schedules, reply watch, solution path',mode:'deterministic records + probabilistic forecast (labeled)'},
 {id:'emailer',name:'Emailer',job:'Exact recipient/subject/body prepared; sends ONLY on attested consent, consent log + audit',mode:'deterministic gate'}];
 function swarmStatus(c){var m=c&&c.intake?C.crossReference(c.intake):[];
  return SWARM.map(function(a){var did='ready';
@@ -99,11 +105,16 @@ function swarmStatus(c){var m=c&&c.intake?C.crossReference(c.intake):[];
   if(a.id==='emailer'&&c)did=((c.consentLog||[]).length)+' consented sends logged (never fake sent)';
   return{specialist:a.name,job:a.job,mode:a.mode,status:did};});}
 function paperworkQueue(c){ensure(c);var m=C.crossReference(c.intake),q=[];
+ var rank={drafted:0,approved:1,sent:2,replied:3,closed:4};
  C.wavePlan(m).forEach(function(w){w.items.forEach(function(i){
-  var led=c.ledger.filter(function(r){return r.recipient===i.name;})[0];
-  q.push({wave:w.wave,recipient:i.name,route:i.route,state:led?led.state:'drafted',recordNumber:led?led.recordNumber:'',paper:'Cover + packet + exhibits + preservation demand'});});});
- return{queue:q,counts:{drafted:q.filter(function(x){return x.state==='drafted';}).length,approved:q.filter(function(x){return x.state==='approved';}).length,sent:q.filter(function(x){return x.state==='sent';}).length,replied:q.filter(function(x){return x.state==='replied';}).length,total:q.length},
-  note:'Paperwork flood view: vent, record the event, add evidence — waves of paperwork generate fast into this queue. Real states only; nothing is marked sent without attested consent. Thirty minutes later, floods of paperwork, organized.'};}
+  var matches=c.ledger.filter(function(r){var rec=String(r.recipient||'').toLowerCase(),nm=i.name.toLowerCase();
+   return r.avenueId===i.id||rec===nm||(rec.length>3&&nm.indexOf(rec)===0)||(rec.length>3&&rec.indexOf(nm)>-1)||String(r.notes||'').indexOf(i.name)>-1;});
+  matches.sort(function(a,b){return (rank[b.state]||0)-(rank[a.state]||0);});
+  var led=matches[0];
+  q.push({wave:w.wave,avenueId:i.id,recipient:i.name,route:i.route,state:led?led.state:'drafted',recordNumber:led?led.recordNumber:'',paper:'Cover + packet + exhibits + preservation demand'});});});
+ function n(st){return q.filter(function(x){return x.state===st;}).length;}
+ return{queue:q,steps:PAPERWORK_STEPS,counts:{drafted:n('drafted'),approved:n('approved'),sent:n('sent'),replied:n('replied'),closed:n('closed'),total:q.length},
+  note:'30-minute paperwork flood: vent (0-5) -> event (5-10) -> evidence (10-15) -> waves of paperwork queue (15-30), ledger filling with REAL states drafted/approved/sent/replied. Sends only on attested consent — nothing is ever marked sent without it; never fake sent. Thirty minutes later, floods of paperwork, organized.'};}
 function ensure(c){c.closedAvenues=c.closedAvenues||[];c.schedule=c.schedule||[];c.updates=c.updates||[];c.replies=c.replies||[];c.ledger=c.ledger||[];c.evidence=c.evidence||[];return c;}
 function solutionPath(c){ensure(c);var m=C.crossReference(c.intake),closed=c.closedAvenues;
  var open=m.filter(function(r){return closed.indexOf(r.avenue.id)<0;});
@@ -159,7 +170,7 @@ function botReply(msg,c,user,pendingOffer){
   var cn=c?C.caseNumber(c.intake):'';var matches=c?C.crossReference(c.intake):[];
   return{text:'I hear you — I filed that into your case'+(cn?' '+cn:'')+' and organized behind the chat. I see '+matches.length+' legitimate avenues that may apply'+(matches[0]?', starting with '+matches[0].avenue.name:'')+'. Want me to build the full package (timeline, exhibits, waves, packet, secretary home) under this chat?'+(faithClosing(c)?' '+faithClosing(c):''),offer:true,caseNumber:cn};}
  return{text:'Talk to me like a person — vent what happened, inform me of any update as you get it (a reply, a record number, a refusal, new evidence, a date), or ask "what\'s next?" I track records, schedules, and the solution path continuously, and I only send or sign on your attested yes.'};}
-C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;C.faithClosing=faithClosing;C.SWARM=SWARM;C.swarmStatus=swarmStatus;C.paperworkQueue=paperworkQueue;
+C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;C.HIERARCHY=HIERARCHY;C.hierarchyPlace=hierarchyPlace;C.precedenceOrder=precedenceOrder;C.MILITARY_LAW=MILITARY_LAW;C.militaryLaw=militaryLaw;C.faithClosing=faithClosing;C.SWARM=SWARM;C.swarmStatus=swarmStatus;C.paperworkQueue=paperworkQueue;C.BRAND=BRAND;C.PAPERWORK_STEPS=PAPERWORK_STEPS;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 global.CaseAdvocate=C;
 })(typeof window!=='undefined'?window:globalThis);

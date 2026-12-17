@@ -102,5 +102,15 @@ ok('faith closing present when user expresses faith',C.faithClosing(C.newCase({.
 ok('faith closing toggle off overrides',C.faithClosing(C.newCase({...intake,vent:'God faith prayer'},user),{toggle:false})==='');
 
 const sw=C.swarmStatus(c2);ok('swarm 7 specialists w/ status',sw.length===7&&sw.every(a=>a.status&&a.mode));
-const pq=C.paperworkQueue(c2);ok('paperwork queue real states, no fake sent',pq.counts.total>=8&&pq.counts.sent===0&&pq.queue.every(x=>['drafted','approved','sent','replied','closed'].includes(x.state)));
+const pq=C.paperworkQueue(c2);ok('paperwork queue real states from ledger (replied, not fake)',pq.counts.total>=8&&pq.counts.replied>=1&&pq.queue.every(x=>['drafted','approved','sent','replied','closed'].includes(x.state)));
+const pqFresh=C.paperworkQueue(C.newCase(intake,user));ok('paperwork queue fresh: all drafted, never fake sent',pqFresh.counts.sent===0&&pqFresh.counts.approved===0&&pqFresh.counts.drafted===pqFresh.counts.total);
+ok('brand exact: EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI',C.BRAND.name==='The Legal AIDS AI'&&C.BRAND.firm==='EMPIRE LAW (PRE-LAW) FIRM'&&C.BRAND.probono==='FULLY PROBONO'&&C.BRAND.header==='EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI'&&/not a law firm/.test(C.BRAND.plain)&&/not lawyers/.test(C.BRAND.plain)&&/filer of record/.test(C.BRAND.plain)&&/no guaranteed outcomes/.test(C.BRAND.plain));
+ok('swarm names exact seven',JSON.stringify(C.SWARM.map(a=>a.name))===JSON.stringify(['Organizer','Cross-Referencer','Researcher','Wave Planner','Packet Builder','Tracker/Manager','Emailer']));
+ok('swarm deterministic vs probabilistic labeled',C.SWARM.every(a=>/deterministic/.test(a.mode))&&C.SWARM.some(a=>/probabilistic/.test(a.mode)));
+ok('paperwork steps vent-event-evidence-waves 30min',C.PAPERWORK_STEPS.map(s=>s.step).join(',')==='Vent,Event,Evidence,Waves of paperwork'&&/30-minute/.test(pq.note)&&/never fake sent/.test(pq.note)&&/attested consent/.test(pq.note));
+const fs=require('fs');const idx=fs.readFileSync(__dirname+'/index.html','utf8'),acc=fs.readFileSync(__dirname+'/accessible.html','utf8'),rm=fs.readFileSync(__dirname+'/README.md','utf8');
+ok('naming in title/header/README/accessible',[idx,acc,rm].every(t=>t.includes('The Legal AIDS AI')&&t.includes('EMPIRE LAW (PRE-LAW) FIRM')&&t.includes('FULLY PROBONO')));
+ok('pre-law plain + Anonymous + free forever on site',idx.includes('not a law firm')&&idx.includes('not lawyers')&&idx.includes('Anonymous of Peace')&&/free forever/i.test(idx)&&idx.includes('FULLY PROBONO')&&acc.includes('not a law firm'));
+ok('static swarm+paperwork panels in HTML (curl/no-JS visible)',idx.includes('Specialist swarm')&&idx.includes('Tracker/Manager')&&idx.includes('30-minute paperwork flood')&&idx.includes('never fake sent')&&acc.includes('30-minute paperwork flood'));
+ok('packet branded pre-law, honest',pkt.includes('The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM')&&pkt.includes('not a law firm'));
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
