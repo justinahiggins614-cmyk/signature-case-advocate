@@ -268,6 +268,10 @@ ok('chat honest backend design, no fake live brain',chatIdx.includes('cloud Sing
 ok('accessible/howto describe chat main + system second',acc.includes('just a chat with ELF')&&acc.includes('system.html')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('JUST CHAT'));
 ok('sw shell includes system+chat',fs.readFileSync(__dirname+'/sw.js','utf8').includes('system.html')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('chat.js'));
 
+ok('universal ecosystem in chat: abilities/data/generators/tools/libraries/caseload',chatSrc.includes('ECOSYSTEM')&&['Abilities','Data','Generators','Online tools','Libraries','Caseload'].every(k=>chatSrc.includes("kind:'"+k+"'"))&&chatSrc.includes('ecosystemAnswer'));
+ok('ecosystem honest labels + chip',chatSrc.includes('backend design, not live yet')&&chatSrc.includes('pushed-awaiting-Pages')&&chatIdx.includes('data-chip="ecosystem"'));
+ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes your case forward'));
+
 (async()=>{
  ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
  // mocked MediaRecorder state machine

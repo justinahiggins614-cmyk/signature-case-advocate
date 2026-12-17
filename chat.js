@@ -42,6 +42,7 @@ function packageCard(){
  +'<p><b>Avenues that may apply ('+m.length+'):</b> '+esc(m.slice(0,5).map(function(x){return x.avenue.name;}).join(' · ')||'tell me more and I will cross-reference')+'</p>'
  +(v.length?'<p><b>Violations matched ('+v.length+'):</b> '+esc(v.slice(0,4).map(function(x){return x.violation.name;}).join(' · '))+'</p>':'')
  +(home?'<p><b>Next best action:</b> '+esc(home.owedByUser[0]||'Nothing owed by you right now.')+' '+(home.path?esc(home.path.message):'')+'</p>':'')
+ +'<p><b>Universal ecosystem behind this:</b> abilities, data, generators, online tools, libraries, and caseload in one tool — ask me for any of it right here.</p>'
  +'<p><a class="chatbtn" href="system.html#case">Open my case in full ELF system →</a> '
  +'<a class="chatbtn ghost" href="system.html#packet">Packet &amp; waves</a></p>'
  +'<p class="small">Advocacy drafts and honest forecast stay separate: I will draft strong, and I will tell you the real odds straight, labeled speculation. Sending or signing needs sign-in for legal purposes and your yes on the exact text.</p></div>';
@@ -52,12 +53,51 @@ function signInPrompt(why){
  taps([{label:'Sign in in the full ELF system',go:function(){location.href='system.html';}},
        {label:'Keep chatting general for now',go:function(){say('🧝 ELF','Done. We keep organizing here. Nothing sends, nothing signs, until you say so.');}}]);}
 
+
+/* Universal ecosystem behind the chat: all abilities, data, generators,
+   online tools, libraries, and caseload management in one tool. Whatever
+   is needed to push the case forward, ELF reaches for it — honestly
+   labeled works-now / backend-design / user-assisted. */
+var ECOSYSTEM=[
+ {kind:'Abilities',name:'Live record + live legal solve',label:'works client-side now',go:'system.html#record'},
+ {kind:'Abilities',name:'Organize: timeline, complaints a-f, exhibits, context note',label:'works client-side now',go:'system.html#case'},
+ {kind:'Abilities',name:'Cross-reference every avenue, Hierarchical Law order',label:'works client-side now',go:'system.html#xref'},
+ {kind:'Abilities',name:'Expert-lawyer analysis, plain English under it',label:'works client-side now',go:'system.html#xref'},
+ {kind:'Abilities',name:'Waves + contact engine, legitimate channels, consent-gated',label:'works client-side now',go:'system.html#waves'},
+ {kind:'Data',name:'Law databases every level, biblical to now (Wave 1 built, harvest queued)',label:'pushed-awaiting-Pages if not yet serving',go:'system.html#archive'},
+ {kind:'Data',name:'Violations databases: elements, course of action, precedence',label:'pushed-awaiting-Pages if not yet serving',go:'system.html#xref'},
+ {kind:'Data',name:'Precedent / precedence, both sides, overruled lineage',label:'pushed-awaiting-Pages if not yet serving',go:'system.html#archive'},
+ {kind:'Generators',name:'Packet generator: ordered packet, fitted covers, plain text',label:'works client-side now',go:'system.html#packet'},
+ {kind:'Generators',name:'Violation to case-plan generator: waves + packet addendum',label:'works client-side now',go:'system.html#xref'},
+ {kind:'Generators',name:'Forms filler, witness statement, hearing prep, handoff packet',label:'works client-side now',go:'system.html#tools'},
+ {kind:'Generators',name:'Boundless generators behind every database set (public + Signature)',label:'pushed-awaiting-Pages if not yet serving',go:'system.html#archive'},
+ {kind:'Online tools',name:'Access map: records/FOIA, courts, eCourts, portals, directories',label:'user-assisted where a wall exists, path around always',go:'system.html#access'},
+ {kind:'Online tools',name:'Evidence vault hash chain, damages, limitations, service/records trackers',label:'works client-side now',go:'system.html#tools'},
+ {kind:'Online tools',name:'Backend email, cloud sign-in/sync, Singularity cloud brain',label:'Apex-cloud backend design, not live yet',go:'system.html'},
+ {kind:'Libraries',name:'Forms library, legal-aid directory, authority/organization directory',label:'works client-side now',go:'system.html#tools'},
+ {kind:'Libraries',name:'Signature Dictionary, JAH Wiki, AI Phone Book, calculators — network libraries',label:'live through the Merica-L hub where serving',go:'system.html#archive'},
+ {kind:'Caseload',name:'Ledger real states, record numbers, reply watch, follow-up ladder',label:'works client-side now',go:'system.html#manager'},
+ {kind:'Caseload',name:'Schedule, deadlines, preservation windows, daily briefing',label:'works client-side now; email delivery is backend design',go:'system.html#manager'},
+ {kind:'Caseload',name:'Next best action always, avenue closes -> reroute, never nothing can be done',label:'works client-side now',go:'system.html#manager'}];
+function ecosystemAnswer(msg){
+ var q=msg.toLowerCase();
+ var hits=ECOSYSTEM.filter(function(e){return q.split(/[^a-z]+/).some(function(w){return w.length>3&&(e.kind+' '+e.name).toLowerCase().indexOf(w)>-1;});});
+ var list=(hits.length?hits:ECOSYSTEM);
+ var byKind={};list.forEach(function(e){(byKind[e.kind]=byKind[e.kind]||[]).push(e);});
+ var lines=['Universal ecosystem, all in one tool — whatever pushes your case forward, I reach for it. Honest labels on every piece:'];
+ Object.keys(byKind).forEach(function(k){lines.push(k+': '+byKind[k].map(function(e){return e.name+' ['+e.label+']';}).join(' · '));});
+ if(C.HELPFUL_DATABASES)lines.push('Data linked: '+C.HELPFUL_DATABASES.length+' helpful database sets (law, precedent, police, military, forms, legal aid, AIs) — pushed-awaiting-Pages if not yet serving, never dressed up as live.');
+ if(C.accessMap)lines.push('Online systems mapped: '+C.accessMap().entries.length+' (records, courts, portals, directories, research) — every wall gets a legitimate path around.');
+ lines.push('Tell me the need in plain words and I pick the tool, run it behind this chat, and show you the result as a package under it.');
+ return lines.join('\n');}
+
 function classify(msg){
  var m=msg.toLowerCase();
  if(mode){var md=mode;mode=null;return md;}
  if(/^(hi|hey|hello|yo)\b/.test(m)&&msg.length<40)return 'greet';
  if(/\b(send it|send the|file it|email them|sign it)\b/.test(m))return 'send';
  if(/\b(save my case|save this|sign in)\b/.test(m))return 'save';
+ if(/\b(ecosystem|generator|library|libraries|database|caseload|every tool|all tools|abilities)\b/.test(m))return 'ecosystem';
  if(/\b(daily|briefing|update me)\b/.test(m))return 'daily';
  if(/\b(what'?s next|what next|where.*stand|status)\b/.test(m))return 'next';
  if(/\b(reply|replied|record number|closed|denied|refused|appointment|hearing|viewing)\b/.test(m)&&msg.length<300)return 'update';
@@ -73,6 +113,10 @@ function handle(msg){
    if(!C.attested(user)){signInPrompt(kind==='send'?'sending in your name':'saving your personal case file');return;}
    say('🧝 ELF','You are signed in and attested. I prepared it in the full system where you approve the exact recipient, subject, and body — that approval is logged, and nothing sends before your yes.');
    taps([{label:'Open packet & consent gate',go:function(){location.href='system.html#packet';}}]);return;}
+ if(kind==='ecosystem'){say('🧝 ELF',ecosystemAnswer(msg));
+   taps([{label:'Open full ELF system',go:function(){location.href='system.html';}},
+         {label:'Archive — databases & generators',go:function(){location.href='system.html#archive';}},
+         {label:'Tools',go:function(){location.href='system.html#tools';}}]);return;}
  if(kind==='daily'){
    if(C.dailyBriefing){var db=C.dailyBriefing(cur);say('🧝 ELF',db.text);}
    else say('🧝 ELF','Daily briefing lives in the full system ledger. Tell me any reply or date and I file it for today\'s update.');
@@ -112,6 +156,7 @@ $('chat-input').addEventListener('keydown',function(e){
 document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
  b.onclick=function(){var k=b.dataset.chip;
   if(k==='next'){say('You',"What's next?");handle("what's next");}
+  else if(k==='ecosystem'){say('You','Show me the ecosystem — every tool');handle('ecosystem every tool');}
   else if(k==='daily'){say('You','Daily update');handle('daily briefing');}
   else{mode=k;
    say('🧝 ELF',{rant:'Go. Rant it all — who, what, when, where. Angry is fine, typos are fine. I organize behind the chat and keep your words with context.',
