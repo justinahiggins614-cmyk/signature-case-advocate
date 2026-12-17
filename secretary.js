@@ -25,6 +25,24 @@ var LAW_DB={
  'global-human':['international-human-rights-law','International human-rights law & treaties']};
 function lawPointer(avenueId){var x=LAW_DB[avenueId]||['law-matrix','Law matrix'];return{slug:x[0],label:x[1],url:'https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/',note:'Law databases include historical versions with effective dates, status, and lineage — check the version in force at your event date. Phased harvest: matrix mapped, Wave 1 built, further waves queued; never claimed complete.'};}
 function precedentNote(id){return 'Precedent + precedence weighed, not statute text alone: binding vs persuasive authority, supremacy hierarchy (constitution > statute > regulation > ordinance), stare decisis, overruled/abrogated lineage, and both-sides precedent (helpful and adverse) from the precedent databases (phased harvest, honestly noted). Check the law/precedent version in force at your event date.';}
+var POLICE_LAW=[
+{id:'powers-limits',name:'Police powers & limits (authority, jurisdiction, color of law)',keys:['officer','police','authority','jurisdiction'],avenues:['internal-affairs','federal-criminal-cr']},
+{id:'use-of-force',name:'Use of force (reasonableness, Graham factors, policy vs constitution)',keys:['force','hit','struck','tased','weapon','injured'],avenues:['internal-affairs','federal-criminal-cr','federal-civil-1983']},
+{id:'arrest-search-seizure',name:'Arrest / search / seizure (4th Amendment, warrants, probable cause)',keys:['arrest','search','seizure','entered','warrant','detained'],avenues:['federal-civil-1983','federal-criminal-cr','state-civil']},
+{id:'trespass-enforcement',name:'Trespass enforcement & property-owner rights (notice, refusal to leave, duty to assess)',keys:['trespass','would not leave','not welcome','visitor','my own house','my own home'],avenues:['state-criminal','magistrate','internal-affairs']},
+{id:'badge-id',name:'Badge / identification duties (name, badge number, agency policy)',keys:['badge','refused to identify','no name'],avenues:['internal-affairs','certification','mayor-council']},
+{id:'bodycam-duty',name:'Bodycam duties (activation, retention, disclosure vs release)',keys:['bodycam','body camera','footage','camera'],avenues:['bodycam','preservation','public-records']},
+{id:'records-duty',name:'Records duties (reports, dispatch/911, public records)',keys:['records','report','dispatch','911'],avenues:['public-records','preservation']},
+{id:'ia-discipline',name:'Internal affairs & discipline (complaint rights, findings, Garrity/Kalkines limits)',keys:['complaint','internal affairs','discipline','misconduct'],avenues:['internal-affairs','certification','community-review']},
+{id:'certification',name:'Certification / decertification standards',keys:['certified','license','misconduct','badge'],avenues:['certification','state-ag']},
+{id:'qualified-immunity',name:'Qualified immunity (1983 defense, clearly-established-law test, both sides)',keys:['immunity','1983','sue','lawsuit'],avenues:['federal-civil-1983','aclu-legalaid']},
+{id:'1983-242',name:'42 U.S.C. § 1983 (civil) & 18 U.S.C. § 242 (criminal, willfulness)',keys:['rights','1983','242','color of law'],avenues:['federal-civil-1983','federal-criminal-cr','fbi-tip']},
+{id:'failure-to-act',name:'Failure to act / failure to protect (DeShaney limits, special-relationship & state-created-danger exceptions)',keys:['refused','would not help','ignored','no response','told me to leave'],avenues:['internal-affairs','mayor-council','federal-civil-1983']},
+{id:'complaint-rights',name:'Complaint rights & review boards (citizens review, appeal after decision)',keys:['complaint','review','appeal'],avenues:['community-review','mayor-council','certification']}];
+function policeLaw(c){var hay=((c.intake.vent||'')+' '+(c.intake.people||'')).toLowerCase();
+ return POLICE_LAW.filter(function(b){return b.keys.some(function(k){return hay.indexOf(k)>-1;});})
+ .map(function(b){return{branch:b.id,name:b.name,avenues:b.avenues,law:lawPointer('internal-affairs'),precedent:precedentNote(b.id),
+  limits:'Honest both sides: officers have lawful authority and discretion, and constitutional/policy limits; discretion and immunity defenses are real, and so are complaint, records, certification, and civil-rights avenues. Matters for the receiving office/court to evaluate, never proven here. Check law/precedent version in force at event date.'};});}
 function ensure(c){c.closedAvenues=c.closedAvenues||[];c.schedule=c.schedule||[];c.updates=c.updates||[];c.replies=c.replies||[];c.ledger=c.ledger||[];c.evidence=c.evidence||[];return c;}
 function solutionPath(c){ensure(c);var m=C.crossReference(c.intake),closed=c.closedAvenues;
  var open=m.filter(function(r){return closed.indexOf(r.avenue.id)<0;});
@@ -47,7 +65,7 @@ function secretaryHome(c,nowISO){ensure(c);var path=solutionPath(c),sched=buildS
  if(!owedAuth.length)owedAuth.push('Nothing sent yet — Wave 1 complaint + preservation are the first sends, on your yes.');
  return{caseNumber:c.caseNumber,stands:c.ledger.length?c.ledger.map(function(r){return r.recipient+': '+r.state+(r.recordNumber?' ['+r.recordNumber+']':'');}).join('; '):'Intake organized; no filings sent yet.',
   owedByUser:owedUser,owedByAuthorities:owedAuth,nextScheduled:sched[0]||null,schedule:sched,path:path,
-  records:c.ledger.filter(function(r){return r.recordNumber;}).map(function(r){return{recipient:r.recipient,recordNumber:r.recordNumber};}),
+  policeLaw:policeLaw(c),records:c.ledger.filter(function(r){return r.recordNumber;}).map(function(r){return{recipient:r.recipient,recordNumber:r.recordNumber};}),
   replies:c.replies};}
 function informUpdate(c,text,nowISO){ensure(c);var raw=String(text||''),m=normalize(raw),filed=[],ts=nowISO||new Date().toISOString();
  c.updates.push({timestamp:ts,text:raw});filed.push('update logged to case file');
@@ -80,7 +98,7 @@ function botReply(msg,c,user,pendingOffer){
   var cn=c?C.caseNumber(c.intake):'';var matches=c?C.crossReference(c.intake):[];
   return{text:'I hear you — I filed that into your case'+(cn?' '+cn:'')+' and organized behind the chat. I see '+matches.length+' legitimate avenues that may apply'+(matches[0]?', starting with '+matches[0].avenue.name:'')+'. Want me to build the full package (timeline, exhibits, waves, packet, secretary home) under this chat?',offer:true,caseNumber:cn};}
  return{text:'Talk to me like a person — vent what happened, inform me of any update as you get it (a reply, a record number, a refusal, new evidence, a date), or ask "what\'s next?" I track records, schedules, and the solution path continuously, and I only send or sign on your attested yes.'};}
-C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;
+C.normalize=normalize;C.lawPointer=lawPointer;C.LAW_DB=LAW_DB;C.solutionPath=solutionPath;C.buildSchedule=buildSchedule;C.researchCards=researchCards;C.secretaryHome=secretaryHome;C.informUpdate=informUpdate;C.botReply=botReply;C.precedentNote=precedentNote;C.POLICE_LAW=POLICE_LAW;C.policeLaw=policeLaw;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 global.CaseAdvocate=C;
 })(typeof window!=='undefined'?window:globalThis);

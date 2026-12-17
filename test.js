@@ -86,4 +86,8 @@ b=C.botReply('send it',c3,null,false);ok('bot send-it blocked unattested',b.need
 b=C.botReply('send it',c3,user,false);ok('bot send-it -> consent gate',b.consentGate===true);
 b=C.botReply('what is bodycam disclosure?',c3,user,false);ok('bot subject question structured + law pointer',!!b.avenue&&b.text.includes('jah-databases')&&/precedent/i.test(b.text));
 b=C.botReply('reply recieved, record number 20260110-2102-00',c3,user,false);ok('bot inform-update (typo) files',!!b.update&&c3.replies.length>=1);
+
+const pl=C.policeLaw(c2);
+ok('police-law branches mapped ('+pl.length+')',pl.length>=5&&pl.some(x=>x.branch==='badge-id')&&pl.some(x=>x.branch==='trespass-enforcement')&&pl.some(x=>x.branch==='failure-to-act'));
+ok('police-law honest both sides + avenues',pl.every(x=>/both sides/.test(x.limits)&&x.avenues.length>=1));
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

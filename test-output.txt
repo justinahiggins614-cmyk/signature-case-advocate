@@ -68,5 +68,7 @@ PASS bot send-it blocked unattested
 PASS bot send-it -> consent gate
 PASS bot subject question structured + law pointer
 PASS bot inform-update (typo) files
+PASS police-law branches mapped (7)
+PASS police-law honest both sides + avenues
 
-70 passed, 0 failed
+72 passed, 0 failed
