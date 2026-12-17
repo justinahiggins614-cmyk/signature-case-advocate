@@ -14,7 +14,7 @@ $('signin-btn').onclick=function(){var name=$('si-name').value.trim(),email=$('s
  user={name:name,email:email,attestation:{agreed:true,name:name,timestamp:new Date().toISOString(),statement:'I attest I am '+name+'; these are my facts and my evidence; I am the filer of record.'}};
  localStorage.setItem('sca-user',JSON.stringify(user));$('f-name').value=name;$('f-email').value=email;renderUser();alert('Signed in locally as '+name+'. Your case file is tied to this identity on this device. Cloud account sync is the Apex/Worker backend path when deployed (design, labeled honestly).');};
 $('google-btn').onclick=function(){alert('Passwordless sign-in design: "Continue with Google" (or another provider) is the cloud path when the Apex/Worker backend is deployed — no password, no keys for you to enter, ever. Until then, use the local profile sign-in above; it works now on this device.');};
-function showTab(id){document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===id);});document.querySelectorAll('.tab').forEach(function(t){t.style.display=t.id==='tab-'+id?'block':'none';});if(id==='case')renderCase();if(id==='xref')renderXref();if(id==='waves')renderWaves();if(id==='packet')renderPacket();if(id==='manager')renderManager();if(id==='chat')renderSecretary();window.scrollTo(0,0);}
+function showTab(id){document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===id);});document.querySelectorAll('.tab').forEach(function(t){t.style.display=t.id==='tab-'+id?'block':'none';});if(id==='case')renderCase();if(id==='xref')renderXref();if(id==='waves')renderWaves();if(id==='packet')renderPacket();if(id==='manager')renderManager();if(id==='chat')renderSecretary();if(id==='record')recWarning();window.scrollTo(0,0);}
 document.querySelectorAll('.tabbtn').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab);};});
 $('example-btn').onclick=function(){$('f-name').value='Jordan Example (fictional)';$('f-email').value='jordan@example.org';$('f-emailonly').checked=true;$('f-date').value='2026-01-10';$('f-place').value='Example City (fictional example)';$('f-vent').value='On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor.';$('f-people').value='Visitor (fictional); responding officer, badge unknown';$('f-outcome').value='Written review, preservation of bodycam footage, and a record number';$('f-excluded').value='unrelated hobby material';cur=null;updateCaseNo();};
 function updateCaseNo(){var i=intake();$('caseno').textContent=(i.name||i.vent)?('Your case number: '+C.caseNumber(i)+'  (deterministic — same intake, same number)'):'Fill in name + event to get your case number (JAH-CASE-YYYY-######).';}
@@ -81,6 +81,117 @@ function renderSecretary(){ensureCase();
  $('paperwork-queue').innerHTML='<div class="card"><h3>Paperwork queue — 30-minute paperwork flood, ledger filling</h3><p>'+esc(pq.note)+'</p><p><b>'+pq.counts.total+' filings queued</b> — drafted '+pq.counts.drafted+' · approved '+pq.counts.approved+' · sent '+pq.counts.sent+' · replied '+pq.counts.replied+' · closed '+pq.counts.closed+'</p>'+pq.queue.map(function(x){return '<p>Wave '+x.wave+' · <b>'+esc(x.recipient)+'</b> ['+esc(x.route)+'] — '+esc(x.state)+(x.recordNumber?' ['+esc(x.recordNumber)+']':'')+'<br><span class="small">'+esc(x.paper)+'</span></p>';}).join('')+'</div>';var h=C.secretaryHome(cur);$('secretary-home').innerHTML='<div class="card"><h3>Secretary home — '+esc(h.caseNumber)+'</h3><p><b>Where it stands:</b> '+esc(h.stands)+'</p><p><b>Owed by you:</b> '+esc(h.owedByUser.join(' | ')||'nothing')+'</p><p><b>Owed by authorities:</b> '+esc(h.owedByAuthorities.join(' | '))+'</p><p><b>Next scheduled:</b> '+(h.nextScheduled?esc(h.nextScheduled.date+' — '+h.nextScheduled.action):'none yet')+'</p><p><b>Solution path:</b> '+esc(h.path.message)+' Open: '+esc(h.path.open.join(', '))+(h.path.closed.length?' · Closed: '+esc(h.path.closed.join(', ')):'')+'</p><p><b>Records:</b> '+esc(h.records.map(function(r){return r.recipient+' '+r.recordNumber;}).join('; ')||'none yet')+'</p><h4>Investigating (research cards)</h4>'+C.researchCards(cur).map(function(r){return '<div class="card"><b>'+esc(r.avenue)+'</b> ['+esc(r.channel)+']<br>'+esc(r.does)+'<br><i>'+esc(r.precedent)+'</i><br>Law: <a href="'+esc(r.law.url)+'">'+esc(r.law.label)+'</a></div>';}).join('')+'</div>';}
 $('inform-send').onclick=function(){var msg=$('inform-input').value.trim();if(!msg)return;$('inform-input').value='';chatSay('You (update)',msg);ensureCase();var u=C.informUpdate(cur,msg);chatSay('Secretary Bot',u.text);if(user)localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));renderSecretary();};
 $('chat-send').onclick=function(){var msg=$('chat-input').value.trim();if(!msg)return;$('chat-input').value='';chatSay('You',msg);ensureCase();chatCase=cur;var r=C.botReply(msg,cur,user,pendingOffer);pendingOffer=!!r.offer;chatSay('Secretary Bot',r.text);if(r.build){renderSecretary();}if(r.consentGate){showTab('packet');}};
+
+/* ---- ELF Live Record ---- */
+var recorder=C.createRecorder({}),lastRecording=null,recTimer=null;
+function recWarning(){var w=C.consentWarning($('rec-state').value,{allConsented:$('rec-consent').checked,publicPlace:$('rec-public').checked});
+ $('rec-warning').textContent=w.message;return w;}
+function initRecord(){var sel=$('rec-state');
+ sel.innerHTML='<option value="">Select state…</option>'+C.US_STATES.map(function(s){return '<option'+(s==='NC'?' selected':'')+'>'+s+'</option>';}).join('');
+ $('rec-police-right').textContent=C.POLICE_RECORDING_RIGHT;
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ $('rec-speech-note').textContent=SR?'Speech-to-text is supported in this browser: tap 🎤 and narrate; transcript fills the box and ELF solves from it.':'Speech-to-text is not supported in this browser (honest label) — typed narration always works.';
+ sel.onchange=recWarning;$('rec-consent').onchange=recWarning;$('rec-public').onchange=recWarning;recWarning();}
+function solveNow(){ensureCase();var r=C.liveSolve($('rec-narration').value,cur);
+ $('rec-solve-out').innerHTML='<div class="card"><h3>🧝 ELF live solve</h3><p class="small">'+esc(r.disclaimer)+'</p>'
+ +'<h4>Say exactly</h4><ul>'+r.sayExactly.map(function(x){return '<li><b>“'+esc(x)+'”</b></li>';}).join('')+'</ul>'
+ +'<h4>What not to do</h4><ul>'+r.doNot.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
+ +'<h4>Rights</h4><ul>'+r.rights.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><p>'+esc(r.policeRecordingRight)+'</p>'
+ +'<h4>Statutes / avenues / hierarchy</h4><ul>'+r.avenues.map(function(a){return '<li>Wave '+a.wave+' · '+esc(a.name)+' ['+esc(a.route)+']</li>';}).join('')+'</ul>'
+ +'<ul>'+r.hierarchy.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
+ +(r.policeLaw.length?'<p><b>Police law:</b> '+esc(r.policeLaw.join('; '))+'</p>':'')
+ +'<h4>Preservation</h4><p>'+esc(r.preservation)+'</p><h4>Next filings</h4><ul>'+r.nextFilings.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+ return r;}
+function showRecording(meta){lastRecording=meta;
+ var url=URL.createObjectURL(meta.blob);var v=$('rec-preview');v.src=url;v.style.display='block';
+ var d=$('rec-download');d.href=url;d.download=meta.fileName;d.style.display='inline';d.textContent='⬇ Download '+meta.fileName;
+ $('rec-meta').textContent='Recorded '+meta.startedAt+' · '+meta.durationSec+'s · '+meta.size+' bytes · '+meta.mimeType+' · SHA-256 '+meta.sha256+' — download/export the file itself; browser storage keeps metadata only (blobs can exceed the ~5 MB localStorage limit).';
+ try{var all=JSON.parse(localStorage.getItem('elf-recordings-meta')||'[]');
+  all.push({fileName:meta.fileName,sha256:meta.sha256,startedAt:meta.startedAt,durationSec:meta.durationSec,size:meta.size});
+  localStorage.setItem('elf-recordings-meta',JSON.stringify(all));}catch(e){}
+ $('rec-status').textContent='⏹ Stopped. Auto-filing ready: file it as an exhibit (sign-in), then ELF offers the wave/packet update. Nothing was sent anywhere.';}
+function startRec(mode){var w=recWarning();
+ if(w.level==='stop'){alert(w.message);$('rec-status').textContent=w.message;return;}
+ recorder.start(mode).then(function(){
+  $('rec-status').textContent='🔴 Recording '+mode+' since '+recorder.startedAt.toLocaleTimeString()+' — narrate below, ELF solves live.';
+  if(recorder.stream&&mode==='video'){var v=$('rec-preview');v.srcObject=recorder.stream;v.muted=true;v.style.display='block';v.play&&v.play();}
+  solveNow();
+ }).catch(function(e){$('rec-status').textContent=e.message;});}
+$('rec-video').onclick=function(){startRec('video');};
+$('rec-audio').onclick=function(){startRec('audio');};
+$('rec-pause').onclick=function(){var st=recorder.state==='paused'?recorder.resume():recorder.pause();
+ $('rec-status').textContent='Recording state: '+st;};
+$('rec-stop').onclick=function(){recorder.stop().then(showRecording).catch(function(e){alert(e.message);});};
+$('rec-solve').onclick=solveNow;
+$('rec-narration').addEventListener('input',function(){if(recorder.state==='recording')solveNow();});
+$('rec-speech').onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Speech-to-text is not supported in this browser — typed narration always works.');return;}
+ var sr=new SR();sr.continuous=true;sr.interimResults=true;
+ sr.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;
+  $('rec-narration').value=t;solveNow();};
+ sr.onerror=function(e){$('rec-speech-note').textContent='Speech-to-text error ('+e.error+') — typed narration always works.';};
+ sr.start();$('rec-speech-note').textContent='🎤 Listening… narrate what is happening.';};
+$('rec-upload').onchange=function(ev){var f=ev.target.files[0];if(!f)return;
+ f.arrayBuffer().then(C.sha256Hex).then(function(h){
+  showRecording({mode:f.type.indexOf('audio')===0?'audio':'video',mimeType:f.type,size:f.size,fileName:f.name,
+   startedAt:new Date(f.lastModified||Date.now()).toISOString(),durationSec:0,sha256:h,blob:f});
+ }).catch(function(e){alert('Could not hash upload: '+e.message);});};
+$('rec-file').onclick=function(){if(!lastRecording){alert('Record or upload something first.');return;}
+ ensureCase();var r=C.fileRecording(cur,lastRecording,user,{jurisdiction:$('rec-state').value,
+  description:'ELF live '+lastRecording.mode+' recording'+($('rec-narration').value?' — narration: '+$('rec-narration').value.slice(0,200):'')});
+ if(!r.ok){alert(r.error);$('rec-file-out').textContent=r.error;return;}
+ localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));
+ $('rec-file-out').textContent=r.offer+' Timeline/exhibit list updated in My Case; packet exhibits updated.';
+ renderSecretary();};
+initRecord();
+
+/* ---- ELF Tools ---- */
+function out(id,text){$(id).textContent=text;}
+$('tool-safety').onclick=function(){var s=C.safetyPlan({trustedPerson:$('tool-trusted').value,safePlace:$('tool-safeplace').value});
+ out('tool-safety-out',s.emergency+'\nTrusted person: '+s.trustedPerson+'\nSafe place: '+s.safePlace+'\nGo bag: '+s.goBag+'\n'+s.note);};
+$('tool-vault').onclick=function(){ensureCase();C.vaultChain(C.orderExhibits(cur.evidence)).then(function(v){
+ out('tool-vault-out',v.chain.map(function(x,i){return (i+1)+'. '+x.type+' '+x.fileName+'\n   hash '+x.hash;}).join('\n')+'\nHEAD: '+v.head+'\n'+v.note);});};
+$('tool-witness').onclick=function(){out('tool-witness-out',C.witnessStatement({name:$('tool-wit-name').value,text:$('tool-wit-text').value,date:new Date().toISOString().slice(0,10)}));};
+$('tool-scan-btn').onclick=function(){var f=$('tool-scan').files[0]||{name:'(no file)',size:0,type:''};
+ var r=C.ocrIntake(f,$('tool-scan-text').value.trim());
+ if(f.name!=='(no file)'){ensureCase();cur.evidence.push({type:'document',date:new Date().toISOString().slice(0,10),description:'Scanned/uploaded document'+(r.text?': '+r.text.slice(0,200):''),fileName:f.name});}
+ out('tool-scan-out',JSON.stringify(r,null,2)+'\nFiled as document exhibit in My Case (file stays on your device).');};
+$('tool-email-btn').onclick=function(){var msgs=C.parseEmailThread($('tool-email').value);ensureCase();
+ msgs.forEach(function(m){cur.replies=cur.replies||[];cur.replies.push({date:m.date,from:m.from,text:m.subject+' — '+m.body.slice(0,300)});});
+ out('tool-email-out','Imported '+msgs.length+' messages into case replies/timeline:\n'+msgs.map(function(m){return '- '+m.date+' '+m.from+': '+m.subject;}).join('\n'));};
+$('tool-timeline').onclick=function(){ensureCase();
+ out('tool-timeline-out',C.timelineBuilder(C.parseTimeline(cur.intake).map(function(t){return{date:t.when,what:t.what};}))
+ .map(function(e){return e.order+'. '+e.when+' — '+e.what;}).join('\n'));};
+$('tool-damages').onclick=function(){var r=C.damagesCalculator([
+ {category:'property',amount:$('tool-dmg-property').value},{category:'medical',amount:$('tool-dmg-medical').value},
+ {category:'lost income',amount:$('tool-dmg-income').value},{category:'other',amount:$('tool-dmg-other').value}]);
+ out('tool-damages-out','Documented total (estimate): '+r.totalText+'\n'+JSON.stringify(r.byCategory,null,2)+'\n'+r.note);};
+$('tool-sol').onclick=function(){ensureCase();var r=C.limitationsTracker(cur.intake.eventDate||new Date().toISOString().slice(0,10));
+ out('tool-sol-out',r.rows.map(function(x){return x.label+': '+x.deadline+' ('+x.daysLeft+' days from today)';}).join('\n')+'\n'+r.warning);};
+$('tool-form').innerHTML=C.FORMS_LIBRARY.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+' — '+esc(f.use)+'</option>';}).join('');
+$('tool-form-btn').onclick=function(){ensureCase();$('tool-form-out').value=C.fillForm($('tool-form').value,
+ {name:cur.intake.name,email:cur.intake.email,to:$('tool-form-to').value,records:$('tool-form-detail').value,
+  event:cur.intake.eventDate+' '+cur.intake.eventPlace,body:cur.intake.vent});};
+$('tool-svc-btn').onclick=function(){out('tool-svc-out',JSON.stringify(C.serviceTracker(
+ [{party:$('tool-svc-party').value,status:$('tool-svc-status').value,date:new Date().toISOString().slice(0,10)}]),null,2));};
+$('tool-records').onclick=function(){ensureCase();
+ var entries=cur.ledger.filter(function(r){return /records|bodycam|foia/i.test(r.recipient);})
+ .map(function(r){return{agency:r.recipient,recordNumber:r.recordNumber,status:r.state,sentDate:r.date};});
+ out('tool-records-out',entries.length?JSON.stringify(C.recordsTracker(entries),null,2):'No records/FOIA filings in ledger yet — Wave 2 adds them; log each with its record number.');};
+$('tool-hearing').onclick=function(){ensureCase();out('tool-hearing-out',JSON.stringify(C.hearingPrep(cur),null,2));};
+$('tool-settle').onclick=function(){var s=C.settlementPath();out('tool-settle-out',s.steps.join('\n')+'\n'+s.note);};
+$('tool-handoff').onclick=function(){ensureCase();$('tool-handoff-out').value=C.attorneyHandoff(cur);};
+$('tool-legalaid').innerHTML=C.LEGAL_AID_DIRECTORY.map(function(x){
+ return '<li><a href="'+esc(x.url)+'">'+esc(x.name)+'</a> — '+esc(x.does)+'<br><span class="small">'+esc(x.url)+'</span></li>';}).join('');
+$('tool-ics').onclick=function(){ensureCase();var h=C.secretaryHome(cur);
+ var ics=C.generateICS(h.schedule.map(function(s){return{date:s.date,title:s.action};}));
+ download(cur.caseNumber+'-reminders.ics',ics,'text/calendar');
+ out('tool-ics-out','Downloaded '+h.schedule.length+' reminders as .ics — import into your phone calendar.');};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(){
+ $('tool-offline').textContent='Offline shell cached on this device.';}).catch(function(){
+ $('tool-offline').textContent='Offline cache unavailable in this browser (honest label).';});}
+else $('tool-offline').textContent='Service workers unsupported here — offline mode unavailable (honest label).';
+
 renderUser();updateCaseNo();renderEvidence();try{renderSecretary();}catch(e){}
 chatSay('ELF 🧝 Secretary Bot','Hi — I am ELF, the elf on your shoulder, and The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM, its AI and your running secretary bot, FULLY PROBONO — fully pro bono, free forever (pre-law organizing/advocacy; not a law firm, not lawyers; not legal advice or representation, no attorney-client relationship; you decide, sign, and are the filer of record). Vent to me in your own words. I organize, cross-reference state, federal, civil, criminal, and global/human-rights avenues, plan waves, and draft packets. Chat on top, package under it — I build only when you say yes. General use needs no sign-in; saving/sending your personal case file does, for legal purposes.');
 })();

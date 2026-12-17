@@ -3,7 +3,7 @@ PASS case number deterministic
 PASS timeline parsed (3)
 PASS allegation labeled
 PASS complaint points a-f style
-PASS cross-ref matches (16): preservation,internal-affairs,federal-criminal-cr,public-records,bodycam,state-criminal,magistrate,certification,fbi-tip,mayor-council,federal-civil-1983,community-review,state-civil,state-ag,aclu-legalaid,press
+PASS cross-ref matches (18): preservation,internal-affairs,federal-criminal-cr,public-records,bodycam,state-criminal,magistrate,certification,fbi-tip,mayor-council,federal-civil-1983,community-review,protective-orders,state-civil,state-ag,aclu-legalaid,immigration-referral,press
 PASS matches internal-affairs
 PASS matches federal-criminal-cr
 PASS matches bodycam
@@ -93,5 +93,28 @@ PASS disclaimer: not advice/representation, no attorney-client, licensed attorne
 PASS disclaimer in header/footer/attestation/accessible/README
 PASS (PRE-LAW) qualifier on every firm-name use in HTML
 PASS never claims licensed-attorney law firm
+PASS tab order mirrors journey, archive last
+PASS hierarchy explorer in Law tab, showcase in Archive
+PASS design spec in repo
+PASS offline service worker present
+PASS pathways cross-ref (13)
+PASS immigration referral boundary
+PASS consent: NC one-party, CA all-party stop
+PASS police recording right accurate
+PASS live solve exact words + do-not + preservation
+PASS damages calculator labeled estimate
+PASS limitations tracker verify warning
+PASS forms filler + library
+PASS witness/hearing/settlement/handoff
+PASS email import + ics + records/service trackers
+PASS safety/ocr/legal-aid honest labels
+PASS sha256 known vector
+PASS recorder recording state
+PASS recorder paused
+PASS recorder stopped + blob + hash
+PASS recorder denied -> honest fallback
+PASS file recording blocked unattested
+PASS file recording exhibit + hash + offer
+PASS evidence vault hash chain verifies
 
-95 passed, 0 failed
+118 passed, 0 failed

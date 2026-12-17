@@ -1,4 +1,4 @@
-const C=require('./secretary.js');let pass=0,fail=0;
+const C=require('./tools.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2026-01-10',eventPlace:'Example City (fictional)',vent:'On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor. unrelated hobby material here.',people:'Visitor; officer badge unknown',outcome:'review and record number',excluded:'unrelated hobby material'};
 // deterministic case number
@@ -118,4 +118,48 @@ ok('disclaimer: not advice/representation, no attorney-client, licensed attorney
 ok('disclaimer in header/footer/attestation/accessible/README',idx.split('no attorney-client relationship').length>=4&&acc.includes('no attorney-client relationship')&&rm.includes('no attorney-client relationship')&&idx.includes('I understand ELF'));
 ok('(PRE-LAW) qualifier on every firm-name use in HTML',!/(?<!\(PRE-LAW\) )EMPIRE LAW(?! \(PRE-LAW\))/.test(idx)&&!/(?<!\(PRE-LAW\) )EMPIRE LAW(?! \(PRE-LAW\))/.test(acc));
 ok('never claims licensed-attorney law firm',idx.includes('not a law firm of licensed attorneys')&&pkt.includes('no attorney-client relationship'));
-console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+
+// --- organization / showpiece / pathways ---
+const tabs=[...idx.matchAll(/data-tab="(\w+)"/g)].map(x=>x[1]);
+ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['record','chat','vent','case','xref','waves','packet','manager','tools','archive']));
+ok('hierarchy explorer in Law tab, showcase in Archive',idx.indexOf('Hierarchical Law')>idx.indexOf('id="tab-xref"')&&idx.indexOf('Hierarchical Law')<idx.indexOf('id="tab-waves"')&&idx.includes('Showpiece')&&idx.includes('Merged is not served'));
+ok('design spec in repo',fs.existsSync(__dirname+'/DESIGN-SPEC.md')&&fs.readFileSync(__dirname+'/DESIGN-SPEC.md','utf8').includes('Intended use'));
+ok('offline service worker present',fs.existsSync(__dirname+'/sw.js')&&idx.includes('Offline mode'));
+const pathIds=C.crossReference({vent:'protective order stalking, expunge old charge dismissed, landlord evict lease deposit, fired from job wages, snap benefits denied, immigration visa, debt collector scam credit report, custody child support, probate estate will',people:'',outcome:'',eventPlace:''}).map(x=>x.avenue.id);
+ok('pathways cross-ref ('+pathIds.length+')',C.PATHWAYS.every(id=>pathIds.includes(id)));
+ok('immigration referral boundary',C.AVENUES.find(a=>a.id==='immigration-referral').limits.includes('notario'));
+ok('consent: NC one-party, CA all-party stop',C.consentRule('NC').rule==='one-party'&&C.consentWarning('CA',{}).level==='stop'&&C.consentWarning('CA',{allConsented:true}).level==='caution'&&C.consentWarning('NC',{}).canRecordPrivate===true);
+ok('police recording right accurate',/First Amendment/.test(C.POLICE_RECORDING_RIGHT)&&/do not physically interfere/.test(C.POLICE_RECORDING_RIGHT));
+const solve=C.liveSolve('officer refused badge number, told me to leave my own house, visitor would not leave, bodycam video',c2);
+ok('live solve exact words + do-not + preservation',solve.sayExactly.some(s=>/badge number/.test(s))&&solve.sayExactly.some(s=>/co-owner\/resident/.test(s))&&solve.doNot.length>=3&&/preservation demand/.test(solve.preservation)&&solve.avenues.length>=3);
+ok('damages calculator labeled estimate',C.damagesCalculator([{category:'property',amount:100},{category:'medical',amount:50.5}]).total===150.5&&/ESTIMATE ONLY/.test(C.damagesCalculator([]).note));
+ok('limitations tracker verify warning',C.limitationsTracker('2026-01-10').rows[0].deadline==='2027-01-10'&&/Verify/.test(C.limitationsTracker('2026-01-10').warning));
+ok('forms filler + library',C.FORMS_LIBRARY.length>=6&&C.fillForm('records',{name:'J',records:'dispatch logs'}).includes('dispatch logs'));
+ok('witness/hearing/settlement/handoff',C.witnessStatement({name:'W',text:'saw it'}).includes('personal knowledge')&&C.hearingPrep(c2).questions.length>=4&&C.settlementPath().steps.length>=5&&C.attorneyHandoff(c2).includes('HANDOFF'));
+ok('email import + ics + records/service trackers',C.parseEmailThread('From: a@b\nDate: 2026-01-12\nSubject: Reply\nBody text').length===1&&C.generateICS([{date:'2026-02-01',title:'Viewing'}]).includes('BEGIN:VEVENT')&&C.recordsTracker([{agency:'X',sentDate:'2026-01-01',status:'sent'}],'2026-01-20')[0].next.includes('Follow up')&&C.serviceTracker([{party:'P',status:'served'}])[0].next.includes('proof of service'));
+ok('safety/ocr/legal-aid honest labels',/988/.test(C.safetyPlan({}).emergency)&&/Honest OCR limits/.test(C.ocrIntake({name:'a.png'},'').note)&&C.LEGAL_AID_DIRECTORY.length>=4);
+(async()=>{
+ ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+ // mocked MediaRecorder state machine
+ class FakeMR{constructor(stream,opts){this.mimeType=(opts&&opts.mimeType)||'video/webm';}
+  static isTypeSupported(m){return m==='video/webm'||m==='';}
+  start(){this.ondataavailable({data:new Blob(['hello '],{type:this.mimeType})});}
+  pause(){} resume(){}
+  stop(){this.ondataavailable({data:new Blob(['world'],{type:this.mimeType})});this.onstop();}}
+ const fakeStream={getTracks:()=>[ {stop(){}} ]};
+ const rec=C.createRecorder({getUserMedia:async()=>fakeStream,MediaRecorder:FakeMR});
+ await rec.start('video');ok('recorder recording state',rec.state==='recording');
+ rec.pause();ok('recorder paused',rec.state==='paused');rec.resume();
+ const meta=await rec.stop();
+ ok('recorder stopped + blob + hash',rec.state==='stopped'&&meta.size===11&&/^[0-9a-f]{64}$/.test(meta.sha256)&&meta.fileName.startsWith('elf-video-recording-'));
+ const denied=C.createRecorder({getUserMedia:async()=>{const e=new Error('no');e.name='NotAllowedError';throw e;},MediaRecorder:FakeMR});
+ let fell=false;try{await denied.start('audio');}catch(e){fell=denied.state==='fallback'&&/upload fallback/.test(e.message);}
+ ok('recorder denied -> honest fallback',fell);
+ const c5=C.newCase(intake,user);
+ ok('file recording blocked unattested',C.fileRecording(c5,meta,null,{jurisdiction:'NC'}).ok===false);
+ const filed=C.fileRecording(c5,meta,user,{jurisdiction:'NC'});
+ ok('file recording exhibit + hash + offer',filed.ok&&/^Exhibit /.test(filed.exhibit)&&c5.evidence[0].sha256===meta.sha256&&/packet update/.test(filed.offer));
+ const vault=await C.vaultChain(C.orderExhibits(c5.evidence));
+ ok('evidence vault hash chain verifies',vault.chain.length===1&&await C.verifyVault(vault,C.orderExhibits(c5.evidence)));
+ console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

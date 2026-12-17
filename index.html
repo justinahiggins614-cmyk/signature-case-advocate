@@ -18,16 +18,44 @@
 <p class="small">Passwordless by design: Continue with Google/provider is the Apex/Worker cloud path when deployed — labeled design, not established fact. No password is collected on this page, no keys are baked in, users never enter keys. Today your account is a local profile on this device + your exportable case file (plain-text + JSON, copyable).</p></div>
 </header>
 <nav class="tabs">
-<button class="tabbtn active" data-tab="chat">🤖 Secretary Bot</button>
+<button class="tabbtn active" data-tab="record">🔴 Live Record</button>
+<button class="tabbtn" data-tab="chat">🧝 ELF Bot</button>
 <button class="tabbtn" data-tab="vent">Vent / Intake</button>
 <button class="tabbtn" data-tab="case">My Case</button>
-<button class="tabbtn" data-tab="xref">Cross-Reference</button>
+<button class="tabbtn" data-tab="xref">Law &amp; Cross-Reference</button>
 <button class="tabbtn" data-tab="waves">Waves &amp; Contacts</button>
 <button class="tabbtn" data-tab="packet">Packet</button>
-<button class="tabbtn" data-tab="manager">Case Manager</button>
+<button class="tabbtn" data-tab="manager">Ledger &amp; Schedule</button>
+<button class="tabbtn" data-tab="tools">🧰 ELF Tools</button>
 <button class="tabbtn" data-tab="archive">Archive</button>
 </nav>
 <main>
+<section class="tab" id="tab-record"><h2>🔴 Live Record — ELF on your shoulder, solving while it records</h2>
+<p><b>Crisis first, one tap:</b> turn on video or audio and your phone records the event while ELF solves what is happening legally — rights, exact short wording to say, what not to do, preservation, next filings. General legal information / self-help organizing only: not legal advice or representation, no attorney-client relationship.</p>
+<label>Your state (recording-consent law) <select id="rec-state"></select></label>
+<label class="check"><input type="checkbox" id="rec-consent"> Everyone being recorded has consented (required for private conversations in all-party/two-party states)</label>
+<label class="check"><input type="checkbox" id="rec-public"> This is a public place / police performing duties in public (no reasonable expectation of privacy)</label>
+<p id="rec-warning" class="legal"></p>
+<p class="small" id="rec-police-right"></p>
+<button class="big" id="rec-video">🔴 Record video + audio</button>
+<button class="big" id="rec-audio">🎙️ Record audio only</button>
+<button id="rec-pause">Pause / Resume</button> <button id="rec-stop">⏹ Stop recording</button>
+<p id="rec-status" class="caseno">Not recording. General record + download is open to anyone; filing into your personal case needs sign-in + attestation.</p>
+<video id="rec-preview" controls playsinline style="width:100%;display:none"></video>
+<h3>Narrate / vent while recording — ELF solves live</h3>
+<p class="small" id="rec-speech-note"></p>
+<textarea id="rec-narration" rows="4" placeholder="Say/type what is happening: who, badge number, what they said, what you need. Messy is OK."></textarea>
+<button id="rec-speech">🎤 Speech-to-text narration</button> <button id="rec-solve">🧝 ELF solve now — exact words</button>
+<div id="rec-solve-out"></div>
+<h3>After stop: file it as evidence</h3>
+<p id="rec-meta" class="small">Timestamp, duration, size, and SHA-256 hash appear here. Download/export the recording file itself: browser storage keeps metadata only, because recording blobs can exceed the ~5 MB localStorage limit — keep the downloaded file with your case file.</p>
+<p><a id="rec-download" style="display:none">⬇ Download recording</a></p>
+<button id="rec-file">File recording as exhibit in my case (sign-in + attestation)</button>
+<p id="rec-file-out"></p>
+<h3>Fallback: upload a recording file</h3>
+<p class="small">If the browser blocks camera/mic (permission denied, unsupported), record with your phone camera app and upload here — ELF still timestamps, hashes (SHA-256), and files it as an exhibit.</p>
+<label>Recording file <input type="file" id="rec-upload" accept="video/*,audio/*"></label>
+</section>
 <section class="tab" id="tab-vent" style="display:none">
 <h2>Vent / Intake</h2><p>Tell it your way first. The system organizes after. <button id="example-btn">Load fictional example (labeled fictional)</button></p>
 <label>Your name <input id="f-name"></label>
@@ -41,7 +69,7 @@
 <label>Irrelevant material to exclude from every version <textarea id="f-excluded" rows="2" placeholder="Comma-separated topics/phrases to strip from packets"></textarea></label>
 <p id="caseno" class="caseno"></p>
 <h3>Evidence list (sign-in to save; file names only — evidence stays on your device)</h3>
-<label>Type <select id="ev-type"><option value="notice">Notice/warning (Exhibit first)</option><option value="conduct">Conduct complained of</option><option value="response">Response being challenged</option><option value="video">Video/bodycam</option><option value="photo">Photo/screenshot</option><option value="document">Document</option><option value="other">Other</option></select></label>
+<label>Type <select id="ev-type"><option value="notice">Notice/warning (Exhibit first)</option><option value="conduct">Conduct complained of</option><option value="response">Response being challenged</option><option value="video">Video/bodycam</option><option value="audio">Audio recording</option><option value="photo">Photo/screenshot</option><option value="document">Document</option><option value="other">Other</option></select></label>
 <label>Date <input id="ev-date" type="date"></label>
 <label>Description <input id="ev-desc" placeholder="What this proves / shows"></label>
 <label>File name only <input id="ev-file" placeholder="e.g. screenshot-1.png (stays on your device)"></label>
@@ -50,7 +78,26 @@
 <button class="big" id="organize-btn">Organize my case →</button>
 </section>
 <section class="tab" id="tab-case" style="display:none"><h2>My Case</h2><div id="case-out"></div></section>
-<section class="tab" id="tab-xref" style="display:none"><h2>Cross-Reference — every applicable avenue</h2><p>State &amp; federal, civil &amp; criminal, agency, oversight, records, and global/human-rights.</p><div id="xref-out"></div></section>
+<section class="tab" id="tab-xref" style="display:none"><h2>Law &amp; Cross-Reference — every applicable avenue</h2><p>State &amp; federal, civil &amp; criminal, agency, oversight, records, and global/human-rights, resolved by Hierarchical Law precedence.</p><div id="xref-out"></div><h3>Hierarchical Law — law in order, top-down</h3>
+<p>His design order, preserved. Honest note: U.S. civil courts recognize and enforce from the constitutional level down; Father's/biblical law and natural/human-rights law sit at the top of this hierarchy as its foundational/moral order, documented factually. Federal law applies nationwide (in NC, NY, everywhere); state law sits below federal and governs only in that state; county below state; city below county; agency policy lowest and yields to everything above.</p>
+<ol>
+<li><b>Father's law (God / biblical law)</b> — top; below it: natural/human-rights law</li>
+<li><b>Natural law / human-rights law</b> — above: Father's law; below: international law</li>
+<li><b>International law</b> (treaties, Geneva Conventions, customary) — above: natural/human-rights; below: constitutional</li>
+<li><b>Constitutional law</b> (U.S. Constitution, then state constitutions) — above: international; below: federal</li>
+<li><b>Federal law</b> (U.S. Code, CFR; UCMJ for service members) — nationwide; below: state</li>
+<li><b>State law</b> — that state only; below: county</li>
+<li><b>County law</b> — below: city</li>
+<li><b>City / municipal law</b> — below: policy</li>
+<li><b>Agency policy / rules</b> — lowest; yields to all above</li>
+</ol>
+<p><b>Faith-layer rule:</b> this system is not a faith debate. Facts, statutes, precedent, and channels lead. Father's law is the closing layer — like the closing nail in the coffin of the argument — deployed at the end only where it fits your circumstances (your faith expressed, moral/human-rights framing, a packet/letter closing) and strengthens the close. Optional and user-controlled: <label class="check" style="display:inline"><input type="checkbox" id="faith-toggle"> Include faith closing layer in my packet</label></p>
+<p>Cross-reference results resolve by this authority rank + jurisdiction scope, and bot answers show each avenue's place with what sits above and below it.</p>
+<h3>Military law branch (law only)</h3>
+<p>UCMJ, courts-martial, Geneva Conventions / law of armed conflict, veterans law, and National Guard status (Title 10 vs Title 32 vs state active duty). Law only — no tactics, nothing for defeating military or defense systems.</p>
+<h3>Statutes for cops — police law, first-class branch</h3>
+<p>The bot knows police law cold: powers/limits, use of force, arrest/search/seizure, trespass enforcement, badge ID, bodycam, records, internal affairs/discipline, certification, qualified immunity, 42 U.S.C. § 1983 / 18 U.S.C. § 242, failure-to-act, duty to assess, complaint rights, and review boards. Police-conduct fact patterns map to those avenues plus law-database pointers, with honest limits on both sides.</p>
+</section>
 <section class="tab" id="tab-waves" style="display:none"><h2>Waves &amp; Contacts</h2><div id="waves-out"></div></section>
 <section class="tab" id="tab-packet" style="display:none"><h2>Packet Generator</h2>
 <p>Same ordered packet, cover fitted per recipient. Copyable plain text, download .txt, print view. A plain-text copy always ships beside any PDF you make.</p>
@@ -72,8 +119,8 @@
 <p id="send-result"></p></div>
 <p class="small">Send paths today: mailto (your email app) + copy-paste into official forms/mail. Backend email sending needs the Apex/Worker cloud path (Singularity backend design, labeled design not established fact).</p>
 </section>
-<section class="tab" id="tab-manager" style="display:none"><h2>Case Manager</h2><div id="mgr-out"></div></section>
-<section class="tab" id="tab-chat"><h2>🧝 ELF, the elf on your shoulder — The Legal AIDS AI Secretary Bot, just talk to it</h2><p>🧝 ELF — the elf on your shoulder: EMPIRE LAW (PRE-LAW) FIRM initials, a small helper always with you, whispering guidance as your secretary bot. One small helper face; the specialist swarm works behind it.</p>
+<section class="tab" id="tab-manager" style="display:none"><h2>Ledger &amp; Schedule — Case Manager</h2><div id="mgr-out"></div></section>
+<section class="tab" id="tab-chat" style="display:none"><h2>🧝 ELF, the elf on your shoulder — The Legal AIDS AI Secretary Bot, just talk to it</h2><p>🧝 ELF — the elf on your shoulder: EMPIRE LAW (PRE-LAW) FIRM initials, a small helper always with you, whispering guidance as your secretary bot. One small helper face; the specialist swarm works behind it.</p>
 <p><b>Chat-first front door, like a bot.</b> Vent in natural language (typos understood), inform it as you get info — a reply, a record number, a refusal, new evidence, a date — and it files, tracks records, schedules, investigates, solves toward a solution path, and executes drafts behind the chat. It asks only gating questions. Sends/signatures only on your attested yes. Case file and dashboard live under the chat. The intake form is the structured view of what the bot collected.</p>
 <p>Conversational secretary model: chat on top, package offered under it, builds only when you say yes. Works now client-side over your case data + the cross-reference engine. Backend system: <a href="https://justinahiggins614-cmyk.github.io/technological-singularity/">Technological Singularity</a> — the Singularity/Signature Llama cloud path applies when the Apex backend is deployed (design, labeled honestly; no keys for you, ever).</p>
 <div id="chat-log"></div>
@@ -102,32 +149,71 @@
 <div id="swarm-panel"></div><div id="paperwork-queue"></div><div id="secretary-home"></div>
 <input id="chat-input" placeholder="Vent here, or ask: what avenues apply? draft my packet? send it?" style="width:78%"> <button id="chat-send">Send</button>
 </section>
-<section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2>
+<section class="tab" id="tab-tools" style="display:none"><h2>🧰 ELF Tools — every tool, organized by journey stage</h2>
+<p>Each tool works client-side on your case data, or is honestly labeled design. General legal information / self-help organizing only — not legal advice or representation.</p>
+<h3>1 · Safety first</h3><div class="card"><h4>Emergency contacts &amp; safety planning</h4>
+<label>Trusted person <input id="tool-trusted"></label><label>Safe place <input id="tool-safeplace"></label>
+<button id="tool-safety">Build safety plan</button><pre id="tool-safety-out"></pre></div>
+<h3>2 · Evidence</h3><div class="card"><h4>Evidence vault — SHA-256 hash chain</h4>
+<button id="tool-vault">Seal exhibit hash chain</button><pre id="tool-vault-out"></pre>
+<h4>Witness statement</h4><label>Witness name <input id="tool-wit-name"></label>
+<label>What they personally saw/heard <textarea id="tool-wit-text" rows="3"></textarea></label>
+<button id="tool-witness">Generate witness statement</button><pre id="tool-witness-out"></pre>
+<h4>Document scanner / OCR intake (upload + manual, honest OCR limits)</h4>
+<label>Scan/photo file <input type="file" id="tool-scan" accept="image/*,.pdf"></label>
+<label>Typed/pasted text from the document <textarea id="tool-scan-text" rows="3"></textarea></label>
+<button id="tool-scan-btn">Intake document</button><pre id="tool-scan-out"></pre>
+<h4>Email thread import (paste)</h4><textarea id="tool-email" rows="5" placeholder="Paste email thread with From:/Date:/Subject: lines"></textarea>
+<button id="tool-email-btn">Import thread to timeline</button><pre id="tool-email-out"></pre></div>
+<h3>3 · Organize</h3><div class="card"><h4>Timeline builder</h4>
+<button id="tool-timeline">Build sorted timeline from my case</button><pre id="tool-timeline-out"></pre></div>
+<h3>4 · Money &amp; deadlines</h3><div class="card"><h4>Damages / relief calculator (labeled estimate)</h4>
+<label>Property damage $ <input id="tool-dmg-property" type="number" min="0"></label>
+<label>Medical $ <input id="tool-dmg-medical" type="number" min="0"></label>
+<label>Lost income $ <input id="tool-dmg-income" type="number" min="0"></label>
+<label>Other documented $ <input id="tool-dmg-other" type="number" min="0"></label>
+<button id="tool-damages">Add up documented losses</button><pre id="tool-damages-out"></pre>
+<h4>Statute-of-limitations tracker (general info — verify warning)</h4>
+<button id="tool-sol">Show example deadline tracker from event date</button><pre id="tool-sol-out"></pre></div>
+<h3>5 · Forms &amp; service</h3><div class="card"><h4>Forms library + forms filler</h4>
+<label>Form <select id="tool-form"></select></label>
+<label>Recipient / agency <input id="tool-form-to"></label>
+<label>Records / event detail <input id="tool-form-detail"></label>
+<button id="tool-form-btn">Fill form from my case</button><textarea id="tool-form-out" rows="8" style="width:100%"></textarea>
+<h4>Service-of-process tracker</h4><label>Party to serve <input id="tool-svc-party"></label>
+<label>Status <select id="tool-svc-status"><option>pending</option><option>attempted</option><option>served</option></select></label>
+<button id="tool-svc-btn">Track service step</button><pre id="tool-svc-out"></pre>
+<h4>Public-records / FOIA tracker</h4><button id="tool-records">Track records requests from ledger</button><pre id="tool-records-out"></pre></div>
+<h3>6 · Hearing &amp; settlement</h3><div class="card"><h4>Hearing prep + questions</h4>
+<button id="tool-hearing">Build hearing prep</button><pre id="tool-hearing-out"></pre>
+<h4>Settlement / mediation path</h4><button id="tool-settle">Show settlement/mediation path</button><pre id="tool-settle-out"></pre></div>
+<h3>7 · Handoff &amp; help</h3><div class="card"><h4>Attorney referral handoff packet</h4>
+<button id="tool-handoff">Build handoff packet</button><textarea id="tool-handoff-out" rows="10" style="width:100%"></textarea>
+<h4>Legal-aid directory</h4><ul id="tool-legalaid"></ul>
+<p class="small"><b>Language / translation:</b> ELF works in plain English today; bring a trusted interpreter or ask the agency/court for language access (many must provide it) — never sign what you cannot read. Translation of ELF itself is design, labeled honestly, not yet built.</p>
+<p class="small"><b>Accessibility:</b> plain no-JS version at <a href="accessible.html">accessible.html</a>; large tap targets, 16px inputs, one column on phones.</p>
+<p class="small"><b>Offline mode:</b> a service worker caches the ELF app shell after first load so it opens without a connection; case data stays on your device. <span id="tool-offline"></span></p>
+<h4>Calendar / reminders (.ics export)</h4><button id="tool-ics">Download calendar reminders (.ics)</button><pre id="tool-ics-out"></pre></div>
+</section>
+<section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2><div class="card" id="showcase"><h3>⭐ Showpiece — ELF, flagship of the 'Merica-L network</h3>
+<p>ELF is the working front door to the whole network: its databases, generators, AIs, calculators, and hubs are ELF's working organs. Plain-text links (copyable):</p>
+<ul>
+<li>'Merica-L Internet / Databases hub — https://justinahiggins614-cmyk.github.io/jah-databases/</li>
+<li>'Merica-L Virtual Internet — https://justinahiggins614-cmyk.github.io/jah-databases/the-merica-l-virtual-internet</li>
+<li>Boundless Ecosystem OS — https://justinahiggins614-cmyk.github.io/jah-databases/the-merica-l-boundless-ecosystem-os</li>
+<li>Technological Singularity (backend system / AI organ) — https://justinahiggins614-cmyk.github.io/technological-singularity/</li>
+<li>Universal Calculator Directory — https://justinahiggins614-cmyk.github.io/jah-databases/db/calculators/universal-calculator-directory</li>
+<li>Signature Dictionary, JAH Wiki, AI Phone Book, master links — reached through the 'Merica-L hub above (one link for all websites, one for all databases).</li>
+<li>ELF law + case database sets (public + Signature, each with its own AI + boundless generator) — listed below in this Archive.</li>
+</ul>
+<p class="small"><b>Counts, honest states (last verified snapshot 2026-12-17):</b> merged/pushed manifest 86,888 databases / 90,799 repo websites — <b>not all live</b>; served GitHub Pages at last check 72,700 databases / 76,611 websites. Merged is not served; ELF states which is which and never dresses a pushed count up as live.</p></div>
+
 <p>Catalog/archive lives here, last, as always. Database sets (public + Signature editions) in the 'Merica-L Databases network. If a link does not open yet, that set is pushed and awaiting GitHub Pages deploy — stated honestly, not dressed up as live.</p>
 <ul id="archive-list"></ul>
 <script>
 (function(){var slugs=['signature-case-advocate','case-advocate-ai','complaint-evidence-organizer','legal-cross-reference-advocate','authority-organization-directory','complaint-wave-planner','evidence-packet-generator','case-manager-ledger'];
 var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-signature'].forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/">'+x+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/';ul.appendChild(li);});});})();
 </script>
-<h3>Hierarchical Law — law in order, top-down</h3>
-<p>His design order, preserved. Honest note: U.S. civil courts recognize and enforce from the constitutional level down; Father's/biblical law and natural/human-rights law sit at the top of this hierarchy as its foundational/moral order, documented factually. Federal law applies nationwide (in NC, NY, everywhere); state law sits below federal and governs only in that state; county below state; city below county; agency policy lowest and yields to everything above.</p>
-<ol>
-<li><b>Father's law (God / biblical law)</b> — top; below it: natural/human-rights law</li>
-<li><b>Natural law / human-rights law</b> — above: Father's law; below: international law</li>
-<li><b>International law</b> (treaties, Geneva Conventions, customary) — above: natural/human-rights; below: constitutional</li>
-<li><b>Constitutional law</b> (U.S. Constitution, then state constitutions) — above: international; below: federal</li>
-<li><b>Federal law</b> (U.S. Code, CFR; UCMJ for service members) — nationwide; below: state</li>
-<li><b>State law</b> — that state only; below: county</li>
-<li><b>County law</b> — below: city</li>
-<li><b>City / municipal law</b> — below: policy</li>
-<li><b>Agency policy / rules</b> — lowest; yields to all above</li>
-</ol>
-<p><b>Faith-layer rule:</b> this system is not a faith debate. Facts, statutes, precedent, and channels lead. Father's law is the closing layer — like the closing nail in the coffin of the argument — deployed at the end only where it fits your circumstances (your faith expressed, moral/human-rights framing, a packet/letter closing) and strengthens the close. Optional and user-controlled: <label class="check" style="display:inline"><input type="checkbox" id="faith-toggle"> Include faith closing layer in my packet</label></p>
-<p>Cross-reference results resolve by this authority rank + jurisdiction scope, and bot answers show each avenue's place with what sits above and below it.</p>
-<h3>Military law branch (law only)</h3>
-<p>UCMJ, courts-martial, Geneva Conventions / law of armed conflict, veterans law, and National Guard status (Title 10 vs Title 32 vs state active duty). Law only — no tactics, nothing for defeating military or defense systems.</p>
-<h3>Statutes for cops — police law, first-class branch</h3>
-<p>The bot knows police law cold: powers/limits, use of force, arrest/search/seizure, trespass enforcement, badge ID, bodycam, records, internal affairs/discipline, certification, qualified immunity, 42 U.S.C. § 1983 / 18 U.S.C. § 242, failure-to-act, duty to assess, complaint rights, and review boards. Police-conduct fact patterns map to those avenues plus law-database pointers, with honest limits on both sides.</p>
 <h3>Law databases — every level, USA + global, all of history</h3>
 <p>Cross-reference is fed by vast law databases: federal civil rights, U.S. Code/CFR, state criminal/civil, landlord-tenant, police accountability, public records, bodycam, court forms, international human rights, treaties, ordinances, per-state sets in queued waves — <b>and precedent/precedence databases</b> (binding vs persuasive, supremacy, stare decisis, overruled lineage, both-sides precedent). Historical spine: <b>biblical → ancient → Roman → medieval → colonial → founding → current</b>, across common-law, civil-law, religious, and customary tradition paths, with lineage into modern law. Every law incl. past/historical versions with effective dates, status, and lineage. <b>Phased harvest, honestly:</b> matrix mapped, Wave 1 built, further waves queued — never claimed complete. Always check the version in force at your event date.</p>
 <ul id="law-list"></ul>
@@ -146,5 +232,5 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 </p>
 <p class="small">EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO · The Legal AIDS AI · By Anonymous of Peace · Fully pro bono, free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
-<script src="app.js"></script><script src="secretary.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="ui.js"></script>
 </body></html>
