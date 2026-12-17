@@ -14,7 +14,7 @@ $('signin-btn').onclick=function(){var name=$('si-name').value.trim(),email=$('s
  user={name:name,email:email,attestation:{agreed:true,name:name,timestamp:new Date().toISOString(),statement:'I attest I am '+name+'; these are my facts and my evidence; I am the filer of record.'}};
  localStorage.setItem('sca-user',JSON.stringify(user));$('f-name').value=name;$('f-email').value=email;renderUser();alert('Signed in locally as '+name+'. Your case file is tied to this identity on this device. Cloud account sync is the Apex/Worker backend path when deployed (design, labeled honestly).');};
 $('google-btn').onclick=function(){alert('Passwordless sign-in design: "Continue with Google" (or another provider) is the cloud path when the Apex/Worker backend is deployed — no password, no keys for you to enter, ever. Until then, use the local profile sign-in above; it works now on this device.');};
-function showTab(id){document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===id);});document.querySelectorAll('.tab').forEach(function(t){t.style.display=t.id==='tab-'+id?'block':'none';});if(id==='case')renderCase();if(id==='xref')renderXref();if(id==='access')renderAccess();if(id==='waves'){renderWaves();renderContacts();}if(id==='packet')renderPacket();if(id==='manager'){renderManager();renderDaily();}if(id==='chat')renderSecretary();if(id==='record')recWarning();try{renderNextAction();}catch(e){}window.scrollTo(0,0);}
+function showTab(id){document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===id);});document.querySelectorAll('.tab').forEach(function(t){t.style.display=t.id==='tab-'+id?'block':'none';});if(id==='case')renderCase();if(id==='xref'){renderXref();renderViolations();}if(id==='access')renderAccess();if(id==='waves'){renderWaves();renderContacts();}if(id==='packet')renderPacket();if(id==='manager'){renderManager();renderDaily();}if(id==='chat')renderSecretary();if(id==='record')recWarning();try{renderNextAction();}catch(e){}window.scrollTo(0,0);}
 document.querySelectorAll('.tabbtn').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab);};});
 $('example-btn').onclick=function(){$('f-name').value='Jordan Example (fictional)';$('f-email').value='jordan@example.org';$('f-emailonly').checked=true;$('f-date').value='2026-01-10';$('f-place').value='Example City (fictional example)';$('f-vent').value='On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor.';$('f-people').value='Visitor (fictional); responding officer, badge unknown';$('f-outcome').value='Written review, preservation of bodycam footage, and a record number';$('f-excluded').value='unrelated hobby material';cur=null;updateCaseNo();};
 function updateCaseNo(){var i=intake();$('caseno').textContent=(i.name||i.vent)?('Your case number: '+C.caseNumber(i)+'  (deterministic — same intake, same number)'):'Fill in name + event to get your case number (JAH-CASE-YYYY-######).';}
@@ -231,6 +231,71 @@ $('daily-btn').onclick=renderDaily;
 $('daily-copy').onclick=function(){var d=renderDaily();navigator.clipboard&&navigator.clipboard.writeText(d.text);$('daily-out').textContent='Daily update copied — paste it anywhere.';};
 $('daily-ics').onclick=function(){var d=renderDaily();download(cur.caseNumber+'-daily-update.ics',d.ics,'text/calendar');$('daily-out').textContent='Downloaded .ics reminder for your daily window ('+d.window.label+').';};
 
-renderUser();updateCaseNo();try{renderNextAction();renderAccess();}catch(e){}renderEvidence();try{renderSecretary();}catch(e){}
+
+/* ---- Violations explorer + expert-lawyer-feel analysis ---- */
+function renderViolations(){ensureCase();
+ var rows=C.searchViolations($('viol-search').value.trim(),$('viol-type').value,$('viol-actor').value);
+ var mine={};C.matchViolations(cur).forEach(function(r){mine[r.violation.id]=r.matched;});
+ $('viol-out').innerHTML='<p><b>'+rows.length+' of '+C.VIOLATIONS.length+' violations</b> — criminal / civil / administrative / constitutional / human-rights. '+(Object.keys(mine).length?'Matched to your facts: '+esc(Object.keys(mine).length)+' (marked ★).':'Vent your facts and ELF marks matches ★.')+'</p>'
+ +rows.map(function(v){var pr=C.precedenceOf(v);
+  return '<div class="card"><h4>'+(mine[v.id]?'★ ':'')+esc(v.name)+'</h4>'
+  +'<p><span class="pill">'+esc(v.type)+'</span> <span class="pill">'+esc(v.actor)+'</span> <b>Precedence rank #'+v.rank+'</b> — '+esc(pr.place?pr.place.level:'')+'</p>'
+  +'<p>'+esc(v.law)+'</p>'
+  +'<button data-viol="'+esc(v.id)+'">Elements, evidence, course of action</button> '
+  +'<button data-plan="'+esc(v.id)+'">Generate case plan → waves + packet</button> '
+  +'<button data-expert="'+esc(v.id)+'">⚖️ Expert analysis</button></div>';}).join('');
+ document.querySelectorAll('[data-viol]').forEach(function(b){b.onclick=function(){renderViolationDetail(b.dataset.viol);};});
+ document.querySelectorAll('[data-plan]').forEach(function(b){b.onclick=function(){generatePlanUI(b.dataset.plan);};});
+ document.querySelectorAll('[data-expert]').forEach(function(b){b.onclick=function(){renderExpert(b.dataset.expert);};});}
+function renderViolationDetail(id){var v=C.violationById(id);if(!v)return;var pr=C.precedenceOf(v);
+ $('viol-detail').innerHTML='<div class="card"><h3>'+esc(v.name)+' — '+esc(v.type)+' / '+esc(v.actor)+'</h3>'
+ +'<p class="legal">'+esc(C.EXPERT_DISCLAIMER)+'</p>'
+ +'<p><b>Applicable law:</b> '+esc(v.law)+'</p><p><b>Precedence:</b> '+esc(pr.text)+'</p>'
+ +'<h4>Elements (checklist to prove)</h4><ol>'+v.elements.map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ol>'
+ +'<h4>Evidence that proves it</h4><ul>'+v.evidence.map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ul>'
+ +'<h4>Course of action</h4><ol>'+v.course.map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ol>'
+ +'<p><b>Forums:</b> '+esc(v.forums.join('; '))+'</p>'
+ +'<p><b>Precedent — helpful:</b> '+esc(v.precedentHelp)+'</p><p><b>Precedent — adverse:</b> '+esc(v.precedentHurt)+'</p>'
+ +'<p><b>History / lineage:</b> '+esc(v.history)+'</p>'
+ +'<p><b>Deadlines (verify):</b> '+esc(v.deadlines)+'</p><p><b>Remedies:</b> '+esc(v.remedies)+'</p>'
+ +'<p><b>Defenses / counter:</b> '+esc(v.defenses)+'</p><p><b>Burden:</b> '+esc(v.burden)+'</p>'
+ +'<p class="small">Database: <a href="'+esc(v.url)+'">'+esc(v.url)+'</a> (pushed-awaiting-Pages if not yet serving)</p>'
+ +'<button data-plan="'+esc(v.id)+'">Generate case plan → waves + packet</button> '
+ +'<button data-expert="'+esc(v.id)+'">⚖️ Expert analysis</button></div>';
+ document.querySelectorAll('#viol-detail [data-plan]').forEach(function(b){b.onclick=function(){generatePlanUI(b.dataset.plan);};});
+ document.querySelectorAll('#viol-detail [data-expert]').forEach(function(b){b.onclick=function(){renderExpert(b.dataset.expert);};});
+ $('viol-detail').scrollIntoView();}
+function generatePlanUI(id){ensureCase();var plan=C.casePlanFromViolation(cur,id);
+ if(!plan.ok){alert(plan.error);return;}
+ var applied=C.applyCasePlan(cur,plan);
+ if(user)localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));
+ $('viol-detail').innerHTML='<div class="card"><h3>✅ Case plan generated — '+esc(plan.violation.name)+'</h3>'
+ +'<p>'+esc(applied.text)+'</p><p>'+esc(plan.note)+'</p>'
+ +plan.waves.map(function(w){return '<h4>'+esc(w.title)+'</h4><ul>'+w.items.map(function(i){return '<li>'+esc(i.name)+' ['+esc(i.route)+'] — drafted</li>';}).join('')+'</ul>';}).join('')
+ +'<h4>Gating questions (answer before sending)</h4><ul>'+plan.gating.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul>'
+ +'<button id="plan-waves">Open Waves &amp; Contacts</button> <button id="plan-packet">Open Packet (addendum added)</button></div>';
+ $('plan-waves').onclick=function(){showTab('waves');};
+ $('plan-packet').onclick=function(){showTab('packet');};
+ try{renderNextAction();}catch(e){}
+ $('viol-detail').scrollIntoView();}
+function renderExpert(id){ensureCase();var a=C.expertAnalysis(cur,id||undefined);
+ $('expert-out').innerHTML='<div class="card"><h3>⚖️ Expert analysis'+(a.violation?' — '+esc(a.violation.name):'')+'</h3>'
+ +'<p class="legal">'+esc(a.disclaimer)+'</p>'
+ +(a.sections?a.sections.map(function(sec){return '<h4>'+esc(sec.h)+'</h4><p>'+esc(sec.lawyer)+'</p><p><i>'+esc(sec.plain)+'</i></p>';}).join(''):'<pre>'+esc(a.text)+'</pre>')
+ +'<button id="expert-copy">Copy expert analysis (plain text)</button></div>';
+ var b=$('expert-copy');if(b)b.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(a.text);alert('Expert analysis copied as plain text.');};
+ $('expert-out').scrollIntoView();return a;}
+['viol-search'].forEach(function(id){$(id).addEventListener('input',renderViolations);});
+$('viol-type').onchange=renderViolations;$('viol-actor').onchange=renderViolations;
+$('expert-btn').onclick=function(){renderExpert();};
+$('chat-expert-btn').onclick=function(){ensureCase();var a=C.expertAnalysis(cur);chatSay('ELF ⚖️ Expert analysis',a.text);};
+$('chat-viol-btn').onclick=function(){showTab('xref');renderViolations();};
+function renderHelpfulDatabases(){var el=$('helpful-db-out');if(!el)return;
+ var groups={};C.HELPFUL_DATABASES.forEach(function(d){(groups[d.group]=groups[d.group]||[]).push(d);});
+ el.innerHTML=Object.keys(groups).map(function(g){return '<h4>'+esc(g)+' databases</h4><ul>'+groups[g].map(function(d){
+  return '<li><a href="'+esc(d.url)+'">'+esc(d.label)+'</a><br><span class="small">'+esc(d.url)+' — '+esc(d.note)+'</span></li>';}).join('')+'</ul>';}).join('')
+ +'<div class="card"><h4>📞 AI Phone Book entry — The Legal AIDS AI</h4><p><b>'+esc(C.AI_PHONE_BOOK_ENTRY.name)+'</b> of '+esc(C.AI_PHONE_BOOK_ENTRY.firm)+' — '+esc(C.AI_PHONE_BOOK_ENTRY.probono)+' · '+esc(C.AI_PHONE_BOOK_ENTRY.elf)+'</p><p>'+esc(C.AI_PHONE_BOOK_ENTRY.role)+'</p><p class="small">Home: '+esc(C.AI_PHONE_BOOK_ENTRY.url)+'<br>AI Phone Book: '+esc(C.AI_PHONE_BOOK_ENTRY.phoneBook)+'<br>'+esc(C.AI_PHONE_BOOK_ENTRY.note)+'</p></div>';}
+
+renderUser();updateCaseNo();try{renderNextAction();renderAccess();renderViolations();renderHelpfulDatabases();}catch(e){}renderEvidence();try{renderSecretary();}catch(e){}
 chatSay('ELF 🧝 Secretary Bot','Hi — I am ELF, the elf on your shoulder, and The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM, its AI and your running secretary bot, FULLY PROBONO — fully pro bono, free forever (pre-law organizing/advocacy; not a law firm, not lawyers; not legal advice or representation, no attorney-client relationship; you decide, sign, and are the filer of record). Vent to me in your own words. I organize, cross-reference state, federal, civil, criminal, and global/human-rights avenues, plan waves, and draft packets. Chat on top, package under it — I build only when you say yes. General use needs no sign-in; saving/sending your personal case file does, for legal purposes.');
 })();

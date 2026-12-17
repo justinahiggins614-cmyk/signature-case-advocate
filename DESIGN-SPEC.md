@@ -184,3 +184,17 @@ Organized under the journey, Archive still LAST, THE JAH NETWORK bottom only:
   honesty pills, focus rings, reduced-motion respect, phone-first.
 - Tests: daily briefing generation, next-action reroute, access-map honesty
   labels, contact consent gate (plus witness/press approval, directory, bot).
+
+## Violations explorer + expert analysis (2026-12-17, Justin 16:27–16:28 EST)
+Law & Cross-Reference gains the Violations explorer (29 violations: criminal/civil/administrative/
+constitutional/human-rights; police/military/landlord/employer/consumer/private person/government
+agency/business), each with elements, evidence, course of action, forums, Hierarchical Law
+precedence rank, precedent both sides, history/lineage, deadlines, remedies, defenses, burden.
+Violation→case-plan generator feeds waves + packet addendum + ledger (drafted only).
+Expert-lawyer-feel analysis (bot + cross-reference): case law + precedence + history + each
+applicable law, super-smart lawyer talk/logic, plain-English translation under every section;
+structure Issue → Applicable law (hierarchy order) → Case law both sides → History → Elements vs
+facts → Burden/evidence strength → Defenses → Strategy → Plain-English bottom line; pre-law
+disclaimer prominent first. Archive links all helpful databases (violations categories incl.
+legal-violations, law, precedent, police, military, forms, legal aid, AI Phone Book with
+The Legal AIDS AI entry); pushed-awaiting-Pages honest note. Journey order + Archive last unchanged.

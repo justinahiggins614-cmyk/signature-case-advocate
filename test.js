@@ -1,4 +1,4 @@
-const C=require('./engine.js');let pass=0,fail=0;
+const C=require('./violations.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2026-01-10',eventPlace:'Example City (fictional)',vent:'On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor. unrelated hobby material here.',people:'Visitor; officer badge unknown',outcome:'review and record number',excluded:'unrelated hobby material'};
 // deterministic case number
@@ -175,6 +175,40 @@ ok('daily window default daytime + settable + invalid rejected',db.window.startH
 ok('daily delivery honest: in-site now, email backend design, ics',/client-side now/.test(db.delivery.inSite)&&/backend design/.test(db.delivery.emailNotification)&&db.ics.includes('BEGIN:VEVENT')&&/Apex-cloud backend design/.test(db.text));
 ok('bot daily/access/contact intents',/DAILY CASE UPDATE/.test(C.botReply('daily briefing please',c8,user,false).text)&&/Access map/.test(C.botReply('how does ecourts access work?',c8,user,false).text)&&/Contact engine/.test(C.botReply('who should I contact to get this rolling?',c8,user,false).text));
 ok('engine.js wired + offline shell',idx.includes('engine.js')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('engine.js'));
+
+// --- violations explorer + expert-lawyer-feel analysis (2026-12-17) ---
+ok('violations cover all types',C.VIOLATION_TYPES.every(t=>C.VIOLATIONS.some(v=>v.type===t))&&C.VIOLATIONS.length>=24);
+ok('violations cover police/military/landlord/employer/consumer',['police','military','landlord','employer','consumer'].every(a=>C.VIOLATIONS.some(v=>v.actor===a)));
+ok('every violation complete: elements/evidence/course/forums/rank/precedent both sides/history/deadlines/remedies/defenses/burden',
+ C.VIOLATIONS.every(v=>v.elements.length>=3&&v.evidence.length>=3&&v.course.length>=3&&v.forums.length>=2&&v.rank>=1&&v.rank<=9&&v.precedentHelp.length>40&&v.precedentHurt.length>40&&v.history.length>30&&v.deadlines.length>20&&v.remedies&&v.defenses&&v.burden&&v.url.includes('jah-databases')));
+ok('violations search + filters',C.searchViolations('bodycam').some(v=>v.id==='bodycam-withholding')&&C.searchViolations('','constitutional','police').length>=4&&C.searchViolations('','civil','landlord').length>=3&&C.searchViolations('zzzznope').length===0);
+const mv=C.matchViolations(c2);
+ok('violations matched to case facts ('+mv.length+')',mv.length>=4&&mv.some(r=>r.violation.id==='trespass-refusal')&&mv.some(r=>r.violation.id==='police-failure-to-act'));
+ok('precedence rank + above/below',C.precedenceOf(C.violationById('police-excessive-force')).rank===4&&/above:/.test(C.precedenceOf(C.violationById('police-excessive-force')).text)&&C.precedenceOf(C.violationById('human-rights-abuse')).rank===2);
+const c9=C.newCase(intake,user);
+const plan=C.casePlanFromViolation(c9,'trespass-refusal');
+ok('violation->case-plan generator: waves+packet addendum+gating',plan.ok&&plan.waves.length===3&&plan.waves[0].items.length>=1&&plan.packetAddendum.includes('VIOLATION CASE PLAN')&&plan.packetAddendum.includes('Elements to prove')&&plan.gating.length>=3);
+const applied=C.applyCasePlan(c9,plan);
+ok('case plan feeds ledger drafted-only + packet',applied.ok&&c9.ledger.length>=2&&c9.ledger.every(r=>r.state==='drafted')&&C.buildPacket(c9,'District Attorney').includes('VIOLATION CASE PLAN')&&c9.violationPlans.includes('trespass-refusal'));
+ok('case plan bad id rejected',C.casePlanFromViolation(c9,'nope').ok===false);
+const ea=C.expertAnalysis(c2);
+ok('expert analysis structure issue->law->case law->history->elements->defenses->strategy->plain',
+ ea.ok&&ea.sections.length===9&&/ISSUE/.test(ea.sections[0].h)&&/APPLICABLE LAW/.test(ea.sections[1].h)&&/CASE LAW/.test(ea.sections[2].h)&&/HISTORY/.test(ea.sections[3].h)&&/ELEMENTS/.test(ea.sections[4].h)&&/DEFENSES/.test(ea.sections[6].h)&&/STRATEGY/.test(ea.sections[7].h)&&/PLAIN-ENGLISH BOTTOM LINE/.test(ea.sections[8].h));
+ok('expert: lawyer talk + plain English under every section',ea.sections.every(x=>x.lawyer.length>60&&/plain/i.test(x.plain)));
+ok('expert: case law both sides + precedence + history in text',/both sides/i.test(ea.text)&&/Precedence rank/.test(ea.text)&&/History \/ lineage|HISTORY/.test(ea.text)&&/Graham|DeShaney|Castle Rock|precedent/i.test(ea.text));
+ok('expert disclaimer prominent + first',ea.text.startsWith('⚖️ PRE-LAW DISCLAIMER')&&/not a law firm of licensed attorneys/.test(ea.disclaimer)&&/no attorney-client relationship/.test(ea.disclaimer)&&/filer of record/.test(ea.disclaimer));
+ok('expert evidence strength labeled speculation',/SPECULATION ONLY/.test(ea.strength.note)&&/No outcome is guaranteed/.test(ea.strength.note));
+ok('expert specific violation + no-match honest',C.expertAnalysis(c2,'landlord-lockout').violation.id==='landlord-lockout'&&C.expertAnalysis(C.newCase({...intake,vent:''},user)).ok===false);
+ok('helpful databases linked: law/precedent/police/military/forms/legal-aid/phone book',
+ ['Law','Precedent','Police','Military','Forms','Legal aid','AIs','Violations'].every(g=>C.HELPFUL_DATABASES.some(d=>d.group===g))&&C.HELPFUL_DATABASES.every(d=>d.url.includes('jah-databases/databases/')&&/pushed-awaiting-Pages/i.test(d.note)));
+ok('violations category paths incl legal-violations',C.VIOLATION_CATEGORIES.some(x=>x.slug==='legal-violations')&&C.VIOLATION_CATEGORIES.length>=10);
+ok('AI Phone Book entry: The Legal AIDS AI among AIs we have',C.AI_PHONE_BOOK_ENTRY.name==='The Legal AIDS AI'&&C.AI_PHONE_BOOK_ENTRY.phoneBook.includes('ai-phone-book')&&C.AI_PHONE_BOOK_ENTRY.url.includes('signature-case-advocate'));
+ok('bot expert + violations intents',/EXPERT ANALYSIS/.test(C.botReply('expert analysis please, lawyer talk',c2,user,false).text)&&/Violations explorer/.test(C.botReply('show me violations',c2,user,false).text)&&/AI Phone Book/.test(C.botReply('list helpful databases',c2,user,false).text));
+ok('violations/expert/helpful static in HTML (curl visible), archive last kept',
+ idx.includes('Violations explorer')&&idx.includes('Expert-lawyer-feel analysis')&&idx.includes('plain-English translation under it')&&idx.includes('legal-violations')&&idx.includes('pushed-awaiting-Pages')&&idx.includes('AI Phone Book')&&idx.includes('violations.js')&&idx.indexOf('Violations explorer')<idx.indexOf('id="tab-access"')&&idx.indexOf('All helpful databases')>idx.indexOf('id="tab-archive"'));
+ok('accessible violations/expert section',acc.includes('Violations explorer')&&acc.includes('plain English'));
+ok('violations.js offline shell',fs.readFileSync(__dirname+'/sw.js','utf8').includes('violations.js'));
+
 (async()=>{
  ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
  // mocked MediaRecorder state machine

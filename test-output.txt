@@ -132,6 +132,28 @@ PASS daily window default daytime + settable + invalid rejected
 PASS daily delivery honest: in-site now, email backend design, ics
 PASS bot daily/access/contact intents
 PASS engine.js wired + offline shell
+PASS violations cover all types
+PASS violations cover police/military/landlord/employer/consumer
+PASS every violation complete: elements/evidence/course/forums/rank/precedent both sides/history/deadlines/remedies/defenses/burden
+PASS violations search + filters
+PASS violations matched to case facts (6)
+PASS precedence rank + above/below
+PASS violation->case-plan generator: waves+packet addendum+gating
+PASS case plan feeds ledger drafted-only + packet
+PASS case plan bad id rejected
+PASS expert analysis structure issue->law->case law->history->elements->defenses->strategy->plain
+PASS expert: lawyer talk + plain English under every section
+PASS expert: case law both sides + precedence + history in text
+PASS expert disclaimer prominent + first
+PASS expert evidence strength labeled speculation
+PASS expert specific violation + no-match honest
+PASS helpful databases linked: law/precedent/police/military/forms/legal-aid/phone book
+PASS violations category paths incl legal-violations
+PASS AI Phone Book entry: The Legal AIDS AI among AIs we have
+PASS bot expert + violations intents
+PASS violations/expert/helpful static in HTML (curl visible), archive last kept
+PASS accessible violations/expert section
+PASS violations.js offline shell
 PASS sha256 known vector
 PASS recorder recording state
 PASS recorder paused
@@ -141,4 +163,4 @@ PASS file recording blocked unattested
 PASS file recording exhibit + hash + offer
 PASS evidence vault hash chain verifies
 
-142 passed, 0 failed
+164 passed, 0 failed

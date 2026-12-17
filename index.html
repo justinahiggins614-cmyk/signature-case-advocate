@@ -81,7 +81,21 @@
 <button class="big" id="organize-btn">Organize my case →</button>
 </section>
 <section class="tab" id="tab-case" style="display:none"><h2>My Case</h2><div id="case-out"></div></section>
-<section class="tab" id="tab-xref" style="display:none"><h2>Law &amp; Cross-Reference — every applicable avenue</h2><p>State &amp; federal, civil &amp; criminal, agency, oversight, records, and global/human-rights, resolved by Hierarchical Law precedence.</p><div id="xref-out"></div><h3>Hierarchical Law — law in order, top-down</h3>
+<section class="tab" id="tab-xref" style="display:none"><h2>Law &amp; Cross-Reference — every applicable avenue</h2><p>State &amp; federal, civil &amp; criminal, agency, oversight, records, and global/human-rights, resolved by Hierarchical Law precedence.</p><div id="xref-out"></div>
+<h3>⚖️ Violations explorer — every violation, elements to course of action</h3>
+<p>Browse and search violations across <b>criminal, civil, administrative, constitutional, and human-rights</b> law, by actor — <b>police, military (law only), landlord, employer, consumer</b>, private person, government agency, business. Each violation shows its <b>elements, evidence that proves it, course of action, forums, precedence rank</b> (its place in Hierarchical Law, above/below), <b>precedent on both sides, history/lineage, deadlines, remedies, defenses, and burden of proof</b>. Pick one and tap <b>Generate case plan</b> — the plan feeds your Wave 1/2/3 queue, your packet, and your ledger (drafted only; nothing sends without your attested approval).</p>
+<p class="legal"><b>Pre-law disclaimer:</b> ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. General legal information and fully pro bono self-help organizing only; you decide, sign, and are the filer of record. Consult an attorney licensed in your state for advice on your specific situation. No guaranteed outcomes. Verify deadlines and the law in force at your event date.</p>
+<label>Search violations <input id="viol-search" placeholder="e.g. bodycam, landlord, wages, force, trespass"></label>
+<label>Type <select id="viol-type"><option value="">All types</option><option>criminal</option><option>civil</option><option>administrative</option><option>constitutional</option><option>human-rights</option></select></label>
+<label>Actor <select id="viol-actor"><option value="">All actors</option><option>police</option><option>military</option><option>landlord</option><option>employer</option><option>consumer</option><option>private person</option><option>government agency</option><option>business</option></select></label>
+<div id="viol-out"></div>
+<div id="viol-detail"></div>
+<p class="small">Violations databases (public + Signature editions, each with its own AI + boundless generator): legal-violations, criminal-violations, civil-violations, administrative-violations, constitutional-violations, human-rights-violations, police-violations, military-violations, landlord-tenant-violations, employer-violations, consumer-violations — category paths under https://justinahiggins614-cmyk.github.io/jah-databases/databases/ (e.g. https://justinahiggins614-cmyk.github.io/jah-databases/databases/legal-violations/ ). Honest note: a set that does not open yet is pushed and awaiting GitHub Pages deploy — stated honestly, never dressed up as live.</p>
+<h3>⚖️ Expert-lawyer-feel analysis — case law, precedence, history, each applicable law</h3>
+<p>The lawyer everyone wanted: super-smart lawyer talk and logic at senior-counsel depth — <b>Issue → Applicable law in hierarchy (precedence) order → Case law / precedent on both sides → History / lineage → Elements vs your facts → Burden &amp; evidence strength → Defenses / counterarguments → Strategy / course of action → Plain-English bottom line</b>. <b>Every section of lawyer talk carries a plain-English translation under it</b>, so you understand every line. Ask the ELF Bot for "expert analysis", or run it here on your matched violation. The pre-law disclaimer above stands, prominent, always: not a law firm, not legal advice, no attorney-client relationship, no guaranteed outcomes.</p>
+<button id="expert-btn" class="big">⚖️ Run expert analysis on my case</button>
+<div id="expert-out"></div>
+<h3>Hierarchical Law — law in order, top-down</h3>
 <p>His design order, preserved. Honest note: U.S. civil courts recognize and enforce from the constitutional level down; Father's/biblical law and natural/human-rights law sit at the top of this hierarchy as its foundational/moral order, documented factually. Federal law applies nationwide (in NC, NY, everywhere); state law sits below federal and governs only in that state; county below state; city below county; agency policy lowest and yields to everything above.</p>
 <ol>
 <li><b>Father's law (God / biblical law)</b> — top; below it: natural/human-rights law</li>
@@ -182,6 +196,7 @@
 </ol>
 <p>Ledger states are <b>real only: drafted → approved → sent → replied</b> (then closed). Sends happen <b>only on attested consent</b> to the exact recipient, subject, and body — <b>never fake sent</b>. Thirty minutes later: floods of paperwork, organized.</p></div>
 <p><b>ELF always knows what to do:</b> the next-best-action bar above the tabs and the secretary home below always show the one next step, with a fitted draft ready. An avenue closes → the next avenue is already queued with its draft; the solution path is never empty. Ask the bot for your <b>daily briefing</b>, the <b>access map</b>, or <b>who to contact</b> to get your case rolling.</p><div id="swarm-panel"></div><div id="paperwork-queue"></div><div id="secretary-home"></div>
+<p><button id="chat-expert-btn">⚖️ Expert analysis (lawyer talk + plain English)</button> <button id="chat-viol-btn">Browse violations</button></p>
 <input id="chat-input" placeholder="Vent here, or ask: what avenues apply? draft my packet? send it?" style="width:78%"> <button id="chat-send">Send</button>
 </section>
 <section class="tab" id="tab-tools" style="display:none"><h2>🧰 ELF Tools — every tool, organized by journey stage</h2>
@@ -253,6 +268,21 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 <p>Cross-reference is fed by vast law databases: federal civil rights, U.S. Code/CFR, state criminal/civil, landlord-tenant, police accountability, public records, bodycam, court forms, international human rights, treaties, ordinances, per-state sets in queued waves — <b>and precedent/precedence databases</b> (binding vs persuasive, supremacy, stare decisis, overruled lineage, both-sides precedent). Historical spine: <b>biblical → ancient → Roman → medieval → colonial → founding → current</b>, across common-law, civil-law, religious, and customary tradition paths, with lineage into modern law. Every law incl. past/historical versions with effective dates, status, and lineage. <b>Phased harvest, honestly:</b> matrix mapped, Wave 1 built, further waves queued — never claimed complete. Always check the version in force at your event date.</p>
 <ul id="law-list"></ul>
 <script>(function(){var cats=[['federal-civil-rights-law','Federal civil-rights law'],['usc-cfr-law','U.S. Code / CFR'],['state-criminal-law','State criminal law'],['state-civil-law','State civil law'],['landlord-tenant-law','Landlord-tenant law'],['police-accountability-law','Police accountability law'],['public-records-law','Public records law'],['bodycam-records-law','Body-camera law'],['court-forms-law','Court forms'],['international-human-rights-law','International human-rights law & treaties'],['local-ordinances-law','Local ordinances'],['precedent-law','Precedent / precedence'],['historical-law','Historical law (biblical → current)']];var ul=document.getElementById('law-list');cats.forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/">'+x[1]+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/ (category link; Wave 1 built / waves queued, pushed-awaiting-Pages if not yet serving)';ul.appendChild(li);});})();</script>
+
+<h3>All helpful databases — law, precedent, police, military, forms, legal aid, AIs</h3>
+<p>Every database ELF works from, plain-text copyable links. Honest note on every set: <b>pushed-awaiting-Pages if not yet serving</b> — stated honestly, never dressed up as live. Merged is not served.</p>
+<ul>
+<li><b>Violations:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/legal-violations/ · criminal-violations · civil-violations · administrative-violations · constitutional-violations · human-rights-violations · police-violations · military-violations · landlord-tenant-violations · employer-violations · consumer-violations (same /databases/ path)</li>
+<li><b>Law:</b> federal-civil-rights-law · usc-cfr-law · state-criminal-law · state-civil-law · landlord-tenant-law · international-human-rights-law · local-ordinances-law · historical-law (biblical → current)</li>
+<li><b>Precedent / precedence:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/precedent-law/ (binding vs persuasive, both sides, overruled lineage)</li>
+<li><b>Police:</b> police-accountability-law · bodycam-records-law · public-records-law</li>
+<li><b>Military (law only):</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/military-law/</li>
+<li><b>Forms &amp; packet:</b> court-forms-law · complaint-evidence-organizer · evidence-packet-generator</li>
+<li><b>Case system:</b> signature-case-advocate · case-advocate-ai · legal-cross-reference-advocate · authority-organization-directory · complaint-wave-planner · case-manager-ledger</li>
+<li><b>Legal aid:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/legal-aid-directory/</li>
+<li><b>AIs we have — AI Phone Book, incl. The Legal AIDS AI entry:</b> https://justinahiggins614-cmyk.github.io/jah-databases/databases/ai-phone-book/ — The Legal AIDS AI (ELF, EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO) is listed among the network AIs; its home is this site: https://justinahiggins614-cmyk.github.io/signature-case-advocate/</li>
+</ul>
+<div id="helpful-db-out"></div>
 <p>Accessible plain version (no JavaScript, no login): <a href="accessible.html">accessible.html</a></p>
 </section>
 </main>
@@ -267,5 +297,5 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 </p>
 <p class="small">EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO · The Legal AIDS AI · By Anonymous of Peace · Fully pro bono, free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="ui.js"></script>
 </body></html>
