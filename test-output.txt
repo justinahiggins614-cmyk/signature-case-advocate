@@ -1,0 +1,57 @@
+PASS case number format JAH-CASE-2026-174458
+PASS case number deterministic
+PASS timeline parsed (3)
+PASS allegation labeled
+PASS complaint points a-f style
+PASS cross-ref matches (16): preservation,internal-affairs,federal-criminal-cr,public-records,bodycam,state-criminal,magistrate,certification,fbi-tip,mayor-council,federal-civil-1983,community-review,state-civil,state-ag,aclu-legalaid,press
+PASS matches internal-affairs
+PASS matches federal-criminal-cr
+PASS matches bodycam
+PASS matches public-records
+PASS matches state-criminal
+PASS matches aclu-legalaid
+PASS wave1 has primary/preservation
+PASS wave2 nonempty
+PASS wave3 nonempty
+PASS gating questions collected
+PASS exhibits ordered notice>conduct>response
+PASS packet has exhibits
+PASS packet has preservation demand
+PASS packet excludes irrelevant material
+PASS packet fitted cover + email-only
+PASS packet honest framing
+PASS ledger drafted->approved
+PASS ledger approved->sent
+PASS ledger sent->replied
+PASS ledger replied->closed
+PASS ledger blocks drafted->sent skip
+PASS follow-up ladder 2 business days
+PASS forecast labeled speculation
+PASS general signed-out: vent
+PASS general signed-out: organize
+PASS general signed-out: crossref
+PASS general signed-out: waveplan
+PASS general signed-out: packet-draft
+PASS general signed-out: browse
+PASS general signed-out: chat
+PASS blocked signed-out: save
+PASS blocked signed-out: open
+PASS blocked signed-out: manage
+PASS blocked signed-out: evidence
+PASS blocked signed-out: ledger
+PASS blocked signed-out: send
+PASS blocked signed-out: sign
+PASS sign-in unlocks save/ledger/send
+PASS send blocked without attestation
+PASS send blocked signed-in but unattested
+PASS send blocked without per-send approval
+PASS approved send ok + mailto
+PASS consent log written w/ timestamp
+PASS audit trail written
+PASS export->import round-trip preserves case
+PASS plain-text case file has consent+audit+ledger
+PASS chat offers package, natural
+PASS chat builds only on yes
+PASS chat honest not-a-lawyer
+
+55 passed, 0 failed

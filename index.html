@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signature Case Advocate — Vent. Organize. Cross-Reference. File in Waves.</title>
+<meta name="description" content="Free case-advocate system by Anonymous of Peace: vent, organize evidence, cross-reference state/federal/civil/criminal/global avenues, plan waves, build packets, manage your case file. Not a lawyer.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>⚖️ Signature Case Advocate</h1>
+<p class="tag">Vent → Organize → Cross-Reference → Waves → Packet → Manage. One main working website, per-user case number, your case saved in your file.</p>
+<p class="legal"><b>Plain statement:</b> This is not a lawyer or law firm and gives no guaranteed outcomes. You are the filer of record; this system is an organizer/advocate tool. Legitimate channels only. Free forever. No login to start, no keys ever — you never enter a key. Works by Anonymous of Peace.</p>
+<div class="card" id="signinbox"><h3>Sign in — for legal purposes</h3>
+<p id="userbox"></p>
+<p><b>General mode (no sign-in):</b> vent, organize, cross-reference, wave plan, packet draft, browse databases/directory.<br>
+<b>Sign-in required:</b> save/open/manage your personal case file, evidence, ledger, signing, and anything filed/sent/signed in your name — tied to your attested identity, with a consent log and audit trail in your case file.</p>
+<label>Legal name <input id="si-name" autocomplete="name"></label>
+<label>Email <input id="si-email" type="email" autocomplete="email"></label>
+<label class="check"><input type="checkbox" id="si-attest"> I attest I am the person named above; these are my facts and my evidence; I am the filer of record.</label>
+<button id="signin-btn">Sign in (local profile, works now)</button>
+<button id="google-btn">Continue with Google (passwordless — cloud path)</button>
+<p class="small">Passwordless by design: Continue with Google/provider is the Apex/Worker cloud path when deployed — labeled design, not established fact. No password is collected on this page, no keys are baked in, users never enter keys. Today your account is a local profile on this device + your exportable case file (plain-text + JSON, copyable).</p></div>
+</header>
+<nav class="tabs">
+<button class="tabbtn active" data-tab="vent">Vent / Intake</button>
+<button class="tabbtn" data-tab="case">My Case</button>
+<button class="tabbtn" data-tab="xref">Cross-Reference</button>
+<button class="tabbtn" data-tab="waves">Waves &amp; Contacts</button>
+<button class="tabbtn" data-tab="packet">Packet</button>
+<button class="tabbtn" data-tab="manager">Case Manager</button>
+<button class="tabbtn" data-tab="chat">AI Chat</button>
+<button class="tabbtn" data-tab="archive">Archive</button>
+</nav>
+<main>
+<section class="tab" id="tab-vent">
+<h2>Vent / Intake</h2><p>Tell it your way first. The system organizes after. <button id="example-btn">Load fictional example (labeled fictional)</button></p>
+<label>Your name <input id="f-name"></label>
+<label>Contact email <input id="f-email" type="email"></label>
+<label class="check"><input type="checkbox" id="f-emailonly"> Email-only contact (never require my phone — if a form demands a phone, stop that form and use another route)</label>
+<label>Event date <input id="f-date" type="date"></label>
+<label>Event place <input id="f-place" placeholder="City, state, address/place"></label>
+<label>What happened — vent box <textarea id="f-vent" rows="8" placeholder="Everything, in your own words. Dates and times help the timeline."></textarea></label>
+<label>People involved <textarea id="f-people" rows="2" placeholder="Names, roles, badge numbers if known"></textarea></label>
+<label>What outcome do you want? <textarea id="f-outcome" rows="2"></textarea></label>
+<label>Irrelevant material to exclude from every version <textarea id="f-excluded" rows="2" placeholder="Comma-separated topics/phrases to strip from packets"></textarea></label>
+<p id="caseno" class="caseno"></p>
+<h3>Evidence list (sign-in to save; file names only — evidence stays on your device)</h3>
+<label>Type <select id="ev-type"><option value="notice">Notice/warning (Exhibit first)</option><option value="conduct">Conduct complained of</option><option value="response">Response being challenged</option><option value="video">Video/bodycam</option><option value="photo">Photo/screenshot</option><option value="document">Document</option><option value="other">Other</option></select></label>
+<label>Date <input id="ev-date" type="date"></label>
+<label>Description <input id="ev-desc" placeholder="What this proves / shows"></label>
+<label>File name only <input id="ev-file" placeholder="e.g. screenshot-1.png (stays on your device)"></label>
+<button id="ev-add">Add evidence item</button><ul id="ev-list"></ul>
+<p class="small">Privacy: evidence stays on your device unless you approve sending it. Nothing sends without your explicit approval of the exact recipient, subject, and body.</p>
+<button class="big" id="organize-btn">Organize my case →</button>
+</section>
+<section class="tab" id="tab-case" style="display:none"><h2>My Case</h2><div id="case-out"></div></section>
+<section class="tab" id="tab-xref" style="display:none"><h2>Cross-Reference — every applicable avenue</h2><p>State &amp; federal, civil &amp; criminal, agency, oversight, records, and global/human-rights.</p><div id="xref-out"></div></section>
+<section class="tab" id="tab-waves" style="display:none"><h2>Waves &amp; Contacts</h2><div id="waves-out"></div></section>
+<section class="tab" id="tab-packet" style="display:none"><h2>Packet Generator</h2>
+<p>Same ordered packet, cover fitted per recipient. Copyable plain text, download .txt, print view. A plain-text copy always ships beside any PDF you make.</p>
+<label>Recipient (fitted cover) <select id="pkt-recipient"></select></label>
+<textarea id="pkt-text" rows="24" style="width:100%"></textarea>
+<button id="pkt-copy">Copy packet</button> <button id="pkt-download">Download .txt</button> <button id="pkt-print">Print view</button>
+<h3>Signature (forms/petitions — stored only in your case file)</h3>
+<label>Typed legal name <input id="sig-name"></label><label>Date <input id="sig-date" type="date"></label>
+<label>Drawn/uploaded signature note or file name (optional, client-side only) <input id="sig-drawn"></label>
+<button id="sig-save">Save signature to case file (sign-in)</button>
+<h3>Send-gate — nothing sends without your approval</h3>
+<button id="send-prepare">Prepare exact send (recipient / subject / body)</button>
+<div id="send-gate" style="display:none">
+<label>Exact recipient (email or office) <input id="send-to"></label>
+<label>Exact subject <input id="send-subject"></label>
+<label>Exact body <textarea id="send-body" rows="12" style="width:100%"></textarea></label>
+<label class="check"><input type="checkbox" id="send-check"> I approve sending this exact recipient, subject, and body in my name, as filer of record. Optional permissions (e.g. media sharing) not stated here are NOT granted.</label>
+<button id="send-approve">Approve send + write consent/audit log</button>
+<p id="send-result"></p></div>
+<p class="small">Send paths today: mailto (your email app) + copy-paste into official forms/mail. Backend email sending needs the Apex/Worker cloud path (Singularity backend design, labeled design not established fact).</p>
+</section>
+<section class="tab" id="tab-manager" style="display:none"><h2>Case Manager</h2><div id="mgr-out"></div></section>
+<section class="tab" id="tab-chat" style="display:none"><h2>AI Chat — vent to organize</h2>
+<p>Conversational secretary model: chat on top, package offered under it, builds only when you say yes. Works now client-side over your case data + the cross-reference engine. Backend system: <a href="https://justinahiggins614-cmyk.github.io/technological-singularity/">Technological Singularity</a> — the Singularity/Signature Llama cloud path applies when the Apex backend is deployed (design, labeled honestly; no keys for you, ever).</p>
+<div id="chat-log"></div>
+<input id="chat-input" placeholder="Vent here, or ask: what avenues apply? draft my packet? send it?" style="width:78%"> <button id="chat-send">Send</button>
+</section>
+<section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2>
+<p>Catalog/archive lives here, last, as always. Database sets (public + Signature editions) in the 'Merica-L Databases network. If a link does not open yet, that set is pushed and awaiting GitHub Pages deploy — stated honestly, not dressed up as live.</p>
+<ul id="archive-list"></ul>
+<script>
+(function(){var slugs=['signature-case-advocate','case-advocate-ai','complaint-evidence-organizer','legal-cross-reference-advocate','authority-organization-directory','complaint-wave-planner','evidence-packet-generator','case-manager-ledger'];
+var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-signature'].forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/">'+x+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/';ul.appendChild(li);});});})();
+</script>
+<p>Accessible plain version (no JavaScript, no login): <a href="accessible.html">accessible.html</a></p>
+</section>
+</main>
+<noscript><p><b>No-JavaScript note:</b> the organizer needs JavaScript. Read the plain version: <a href="accessible.html">accessible.html</a> — what the system does, the avenues, the wave method, and how to build the packet by hand.</p></noscript>
+<footer>
+<h3>THE JAH NETWORK</h3>
+<p>
+<a href="https://justinahiggins614-cmyk.github.io/jah-databases/">'Merica-L Internet / Databases hub</a> ·
+<a href="https://justinahiggins614-cmyk.github.io/technological-singularity/">Technological Singularity (backend system)</a> ·
+<a href="accessible.html">Accessible plain version</a>
+</p>
+<p class="small">Signature Case Advocate · By Anonymous of Peace · Free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
+</footer>
+<script src="app.js"></script><script src="ui.js"></script>
+</body></html>
