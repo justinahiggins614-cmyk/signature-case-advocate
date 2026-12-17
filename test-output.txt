@@ -53,5 +53,20 @@ PASS plain-text case file has consent+audit+ledger
 PASS chat offers package, natural
 PASS chat builds only on yes
 PASS chat honest not-a-lawyer
+PASS inform-update files reply+record
+PASS avenue-closed reroute (never nothing)
+PASS reroute surfaces IA/cert/records path
+PASS inform files schedule+evidence
+PASS schedule has preservation window + follow-ups
+PASS secretary home data
+PASS research cards cite law DB + precedent
+PASS law pointer historical version note
+PASS bot vent (typos) -> organize + case number offer
+PASS bot builds on yes
+PASS bot status (typos) -> secretary summary
+PASS bot send-it blocked unattested
+PASS bot send-it -> consent gate
+PASS bot subject question structured + law pointer
+PASS bot inform-update (typo) files
 
-55 passed, 0 failed
+70 passed, 0 failed

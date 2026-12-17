@@ -18,17 +18,17 @@
 <p class="small">Passwordless by design: Continue with Google/provider is the Apex/Worker cloud path when deployed — labeled design, not established fact. No password is collected on this page, no keys are baked in, users never enter keys. Today your account is a local profile on this device + your exportable case file (plain-text + JSON, copyable).</p></div>
 </header>
 <nav class="tabs">
-<button class="tabbtn active" data-tab="vent">Vent / Intake</button>
+<button class="tabbtn active" data-tab="chat">🤖 Secretary Bot</button>
+<button class="tabbtn" data-tab="vent">Vent / Intake</button>
 <button class="tabbtn" data-tab="case">My Case</button>
 <button class="tabbtn" data-tab="xref">Cross-Reference</button>
 <button class="tabbtn" data-tab="waves">Waves &amp; Contacts</button>
 <button class="tabbtn" data-tab="packet">Packet</button>
 <button class="tabbtn" data-tab="manager">Case Manager</button>
-<button class="tabbtn" data-tab="chat">AI Chat</button>
 <button class="tabbtn" data-tab="archive">Archive</button>
 </nav>
 <main>
-<section class="tab" id="tab-vent">
+<section class="tab" id="tab-vent" style="display:none">
 <h2>Vent / Intake</h2><p>Tell it your way first. The system organizes after. <button id="example-btn">Load fictional example (labeled fictional)</button></p>
 <label>Your name <input id="f-name"></label>
 <label>Contact email <input id="f-email" type="email"></label>
@@ -73,9 +73,13 @@
 <p class="small">Send paths today: mailto (your email app) + copy-paste into official forms/mail. Backend email sending needs the Apex/Worker cloud path (Singularity backend design, labeled design not established fact).</p>
 </section>
 <section class="tab" id="tab-manager" style="display:none"><h2>Case Manager</h2><div id="mgr-out"></div></section>
-<section class="tab" id="tab-chat" style="display:none"><h2>AI Chat — vent to organize</h2>
+<section class="tab" id="tab-chat"><h2>🤖 Secretary Bot — just talk to it</h2>
+<p><b>Chat-first front door, like a bot.</b> Vent in natural language (typos understood), inform it as you get info — a reply, a record number, a refusal, new evidence, a date — and it files, tracks records, schedules, investigates, solves toward a solution path, and executes drafts behind the chat. It asks only gating questions. Sends/signatures only on your attested yes. Case file and dashboard live under the chat. The intake form is the structured view of what the bot collected.</p>
 <p>Conversational secretary model: chat on top, package offered under it, builds only when you say yes. Works now client-side over your case data + the cross-reference engine. Backend system: <a href="https://justinahiggins614-cmyk.github.io/technological-singularity/">Technological Singularity</a> — the Singularity/Signature Llama cloud path applies when the Apex backend is deployed (design, labeled honestly; no keys for you, ever).</p>
 <div id="chat-log"></div>
+<h3>Inform the secretary (any update, anytime)</h3>
+<input id="inform-input" placeholder="e.g. Reply landed, record number PRR-12345-2026 / federal review closed / viewing appointment 2026-02-01" style="width:78%"> <button id="inform-send">File update</button>
+<div id="secretary-home"></div>
 <input id="chat-input" placeholder="Vent here, or ask: what avenues apply? draft my packet? send it?" style="width:78%"> <button id="chat-send">Send</button>
 </section>
 <section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2>
@@ -85,6 +89,10 @@
 (function(){var slugs=['signature-case-advocate','case-advocate-ai','complaint-evidence-organizer','legal-cross-reference-advocate','authority-organization-directory','complaint-wave-planner','evidence-packet-generator','case-manager-ledger'];
 var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-signature'].forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/">'+x+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x+'/';ul.appendChild(li);});});})();
 </script>
+<h3>Law databases — every level, USA + global, all of history</h3>
+<p>Cross-reference is fed by vast law databases: federal civil rights, U.S. Code/CFR, state criminal/civil, landlord-tenant, police accountability, public records, bodycam, court forms, international human rights, treaties, ordinances, per-state sets in queued waves — <b>and precedent/precedence databases</b> (binding vs persuasive, supremacy, stare decisis, overruled lineage, both-sides precedent). Historical spine: <b>biblical → ancient → Roman → medieval → colonial → founding → current</b>, across common-law, civil-law, religious, and customary tradition paths, with lineage into modern law. Every law incl. past/historical versions with effective dates, status, and lineage. <b>Phased harvest, honestly:</b> matrix mapped, Wave 1 built, further waves queued — never claimed complete. Always check the version in force at your event date.</p>
+<ul id="law-list"></ul>
+<script>(function(){var cats=[['federal-civil-rights-law','Federal civil-rights law'],['usc-cfr-law','U.S. Code / CFR'],['state-criminal-law','State criminal law'],['state-civil-law','State civil law'],['landlord-tenant-law','Landlord-tenant law'],['police-accountability-law','Police accountability law'],['public-records-law','Public records law'],['bodycam-records-law','Body-camera law'],['court-forms-law','Court forms'],['international-human-rights-law','International human-rights law & treaties'],['local-ordinances-law','Local ordinances'],['precedent-law','Precedent / precedence'],['historical-law','Historical law (biblical → current)']];var ul=document.getElementById('law-list');cats.forEach(function(x){var li=document.createElement('li');li.innerHTML='<a href="https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/">'+x[1]+'</a> — https://justinahiggins614-cmyk.github.io/jah-databases/databases/'+x[0]+'/ (category link; Wave 1 built / waves queued, pushed-awaiting-Pages if not yet serving)';ul.appendChild(li);});})();</script>
 <p>Accessible plain version (no JavaScript, no login): <a href="accessible.html">accessible.html</a></p>
 </section>
 </main>
@@ -98,5 +106,5 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 </p>
 <p class="small">Signature Case Advocate · By Anonymous of Peace · Free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
-<script src="app.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="ui.js"></script>
 </body></html>

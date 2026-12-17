@@ -1,4 +1,4 @@
-const C=require('./app.js');let pass=0,fail=0;
+const C=require('./secretary.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2026-01-10',eventPlace:'Example City (fictional)',vent:'On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor. unrelated hobby material here.',people:'Visitor; officer badge unknown',outcome:'review and record number',excluded:'unrelated hobby material'};
 // deterministic case number
@@ -60,4 +60,30 @@ ok('plain-text case file has consent+audit+ledger',txt.includes('CONSENT LOG')&&
 let chat=C.chatReply('here is what happened',c,false);ok('chat offers package, natural',chat.offer===true&&chat.text.length>40);
 chat=C.chatReply('yes',c,true);ok('chat builds only on yes',chat.build===true);
 chat=C.chatReply('will i win? guarantee?',c,false);ok('chat honest not-a-lawyer',/not a lawyer/.test(chat.text));
+
+// --- Running secretary + bot ---
+const c2=C.newCase(intake,user);c2.ledger.push({recipient:'Agency Internal Affairs',state:'sent',date:'2026-01-12',recordNumber:'',notes:''});
+let u=C.informUpdate(c2,'Reply landed, record number PRR-12345-2026','2026-01-14T00:00:00Z');
+ok('inform-update files reply+record',c2.replies.length===1&&c2.ledger[0].recordNumber==='PRR-12345-2026'&&c2.ledger[0].state==='replied');
+u=C.informUpdate(c2,'Federal DOJ civil rights review closed, denied','2026-01-15T00:00:00Z');
+ok('avenue-closed reroute (never nothing)',c2.closedAvenues.includes('federal-criminal-cr')&&u.path.next.length>=1&&!/nothing can be done(?!.)/.test(u.path.message));
+ok('reroute surfaces IA/cert/records path',u.path.next.some(n=>['internal-affairs','certification','public-records','bodycam'].includes(n.id)));
+u=C.informUpdate(c2,'Viewing appointment 2026-02-01 for bodycam, new screenshot evidence','2026-01-16T00:00:00Z');
+ok('inform files schedule+evidence',c2.schedule.length>=1&&c2.evidence.length>=1);
+const sched=C.buildSchedule(c2,'2026-01-16T00:00:00Z');
+ok('schedule has preservation window + follow-ups',sched.some(x=>x.kind==='preservation-window')&&sched.length>=2);
+const home=C.secretaryHome(c2,'2026-01-16T00:00:00Z');
+ok('secretary home data',!!home.stands&&home.owedByUser.length>=1&&home.owedByAuthorities.length>=1&&!!home.nextScheduled&&home.path.next.length>=1);
+ok('research cards cite law DB + precedent',C.researchCards(c2).every(r=>r.law.url.includes('jah-databases')&&/binding vs persuasive/.test(r.precedent)));
+ok('law pointer historical version note',/version in force at your event date/.test(C.lawPointer('bodycam').note));
+// bot flows incl typos
+const c3=C.newCase({...intake,vent:''},user);
+let b=C.botReply('the offiser refuzed his badge and told me to leave my own house, bodcam video exists and my door was damaged by a visitor who would not leave',c3,user,false);
+ok('bot vent (typos) -> organize + case number offer',b.offer===true&&/^JAH-CASE-/.test(b.caseNumber));
+b=C.botReply('yes',c3,user,true);ok('bot builds on yes',b.build===true);
+b=C.botReply('wats nex? statis',c3,user,false);ok('bot status (typos) -> secretary summary',/stands/.test(b.text)&&!!b.home);
+b=C.botReply('send it',c3,null,false);ok('bot send-it blocked unattested',b.needsAttestation===true);
+b=C.botReply('send it',c3,user,false);ok('bot send-it -> consent gate',b.consentGate===true);
+b=C.botReply('what is bodycam disclosure?',c3,user,false);ok('bot subject question structured + law pointer',!!b.avenue&&b.text.includes('jah-databases')&&/precedent/i.test(b.text));
+b=C.botReply('reply recieved, record number 20260110-2102-00',c3,user,false);ok('bot inform-update (typo) files',!!b.update&&c3.replies.length>=1);
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
