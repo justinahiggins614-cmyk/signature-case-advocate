@@ -185,7 +185,7 @@ Organized under the journey, Archive still LAST, THE JAH NETWORK bottom only:
 - Tests: daily briefing generation, next-action reroute, access-map honesty
   labels, contact consent gate (plus witness/press approval, directory, bot).
 
-## Violations explorer + expert analysis (2026-12-17, Justin 16:27–16:28 EST)
+## Violations explorer + expert analysis (2026-12-17)
 Law & Cross-Reference gains the Violations explorer (29 violations: criminal/civil/administrative/
 constitutional/human-rights; police/military/landlord/employer/consumer/private person/government
 agency/business), each with elements, evidence, course of action, forums, Hierarchical Law
@@ -198,3 +198,25 @@ facts → Burden/evidence strength → Defenses → Strategy → Plain-English b
 disclaimer prominent first. Archive links all helpful databases (violations categories incl.
 legal-violations, law, precedent, police, military, forms, legal aid, AI Phone Book with
 The Legal AIDS AI entry); pushed-awaiting-Pages honest note. Journey order + Archive last unchanged.
+
+
+## Privacy isolation + legal identity (2026-12-17)
+- Signed-in legal identity: legal name, address, phone number, email.
+  Address/phone are the user's choice to provide, never required.
+  Email-only contact preference is honored: when chosen, the phone is
+  never used and never printed on a packet/contact block.
+- Namespaced storage per profile/session (`elf:v2:<scope>:…`): signed-in
+  profiles in local storage under their own profile scope; general mode
+  in session storage under its own session scope. Legacy un-namespaced
+  keys are migrated into the matching profile scope or removed.
+- Switch user / sign out / clear my space: clears form, chat log,
+  in-memory case, prepared contact, and recording state before the next
+  user/session; clear deletes only the current scope's keys.
+- Cross-user guards: case import and send approval are blocked when the
+  case scope does not match the signed-in profile. The bot and the
+  fictional example operate only on the current scope's case.
+- Public-content rule: the system is modeled on process only. No real
+  person's legal/case details — names, address, record numbers,
+  screenshots, party/officer details, case dates — appear in any public
+  site, database, or example. Examples are clearly fictional; state
+  examples (e.g. NC) are generic law only.

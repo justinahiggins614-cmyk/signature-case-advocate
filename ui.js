@@ -1,22 +1,68 @@
 (function(){
 'use strict';var C=window.CaseAdvocate;
 function $(id){return document.getElementById(id);}function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var user=null;try{user=JSON.parse(localStorage.getItem('sca-user')||'null');}catch(e){}
+/* Privacy isolation: signed-in profile space (local, namespaced) vs general
+   session space (session storage, namespaced). Nothing crosses users/sessions. */
+var sessionId=null;try{sessionId=sessionStorage.getItem('elf:v2:general-session-id');
+ if(!sessionId){sessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);sessionStorage.setItem('elf:v2:general-session-id',sessionId);}}catch(e){sessionId='s-ephemeral';}
+function migrateLegacy(){try{var legacy=null;try{legacy=JSON.parse(localStorage.getItem('sca-user')||'null');}catch(e){}
+ var keys=[];for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+ if(legacy&&legacy.email){var pid=C.profileIdFor(legacy),st=C.createIsolatedStore(localStorage,pid);
+  if(!st.get('profile'))st.set('profile',null,Object.assign(C.legalIdentity(legacy),{attestation:legacy.attestation}));
+  keys.forEach(function(k){if(k&&k.indexOf('sca-case-')===0){try{var c=JSON.parse(localStorage.getItem(k)||'null');
+   if(c&&c.owner&&c.owner.email===legacy.email){c.scopeId=pid;st.set('case',c.caseNumber,c);}}catch(e){}}});}
+ keys.forEach(function(k){if(k==='sca-user'||k==='elf-recordings-meta'||(k&&k.indexOf('sca-case-')===0))localStorage.removeItem(k);});
+ }catch(e){}}
+migrateLegacy();
+var user=null;try{var activeProfile=localStorage.getItem('elf:v2:active-profile');
+ if(activeProfile){var savedProfile=C.createIsolatedStore(localStorage,activeProfile).get('profile');
+  if(savedProfile&&savedProfile.email)user=Object.assign(C.legalIdentity(savedProfile),{attestation:savedProfile.attestation});}}catch(e){}
 var cur=null,pendingOffer=false,chatCase=null;
-function intake(){return{name:$('f-name').value.trim(),email:$('f-email').value.trim(),emailOnly:$('f-emailonly').checked,eventDate:$('f-date').value,eventPlace:$('f-place').value.trim(),vent:$('f-vent').value.trim(),people:$('f-people').value.trim(),outcome:$('f-outcome').value.trim(),excluded:$('f-excluded').value.trim()};}
-function ensureCase(){var i=intake();if(!cur||cur.caseNumber!==C.caseNumber(i)){var keep=cur;cur=C.newCase(i,user);if(keep&&keep.caseNumber===cur.caseNumber)cur=keep;else if(keep){cur.evidence=keep.evidence;cur.contextNote=keep.contextNote;cur.ledger=keep.ledger;cur.consentLog=keep.consentLog;cur.auditTrail=keep.auditTrail;cur.signature=keep.signature;cur.contacts=keep.contacts||[];cur.updates=keep.updates||[];cur.replies=keep.replies||[];cur.schedule=keep.schedule||[];cur.closedAvenues=keep.closedAvenues||[];cur.dailyWindow=keep.dailyWindow;}}cur.intake=i;if(user)cur.owner={name:user.name,email:user.email};return cur;}
+function scopeId(){return C.scopeIdFor(user,sessionId);}
+function store(){return C.createIsolatedStore(user?localStorage:sessionStorage,scopeId());}
+function saveCase(){if(cur){cur.scopeId=scopeId();try{store().set('case',cur.caseNumber,cur);}catch(e){}}}
+function resetWorkspace(){cur=null;pendingOffer=false;chatCase=null;preparedContact=null;lastRecording=null;
+ ['f-name','f-email','f-date','f-place','f-vent','f-people','f-outcome','f-excluded','chat-input','inform-input','rec-narration','send-to','send-subject','send-body'].forEach(function(id){var el=$(id);if(el)el.value='';});
+ var eo=$('f-emailonly');if(eo)eo.checked=true;
+ ['chat-log','case-out','xref-out','waves-out','mgr-out','secretary-home','swarm-panel','paperwork-queue','rec-solve-out','contact-prepare-out','viol-detail','expert-out'].forEach(function(id){var el=$(id);if(el)el.innerHTML='';});
+ var cn=$('caseno');if(cn)cn.textContent='';var ev=$('ev-list');if(ev)ev.innerHTML='';}
+function switchUser(){user=null;try{localStorage.removeItem('elf:v2:active-profile');}catch(e){}
+ resetWorkspace();renderUser();
+ chatSay('ELF Secretary Bot','Switched user. The previous space is closed and nothing from it is shown here. General mode is isolated to this session; sign in to open your own profile space.');}
+function clearMySpace(){try{store().clearScope();}catch(e){}
+ if(user){user=null;try{localStorage.removeItem('elf:v2:active-profile');}catch(e){}}
+ else{sessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  try{sessionStorage.setItem('elf:v2:general-session-id',sessionId);}catch(e){}}
+ resetWorkspace();renderUser();
+ chatSay('ELF Secretary Bot','Your space on this device was cleared. Nothing from it remains on screen or in this session/profile space.');}
+function intake(){return{name:$('f-name').value.trim(),email:$('f-email').value.trim(),emailOnly:$('f-emailonly').checked,eventDate:$('f-date').value,eventPlace:$('f-place').value.trim(),vent:$('f-vent').value.trim(),people:$('f-people').value.trim(),outcome:$('f-outcome').value.trim(),excluded:$('f-excluded').value.trim(),sessionId:sessionId};}
+function ensureCase(){var i=intake();if(cur&&cur.scopeId&&cur.scopeId!==scopeId())cur=null;if(!cur||cur.caseNumber!==C.caseNumber(i)){var keep=(cur&&cur.scopeId===scopeId())?cur:null;cur=C.newCase(i,user);if(keep&&keep.caseNumber===cur.caseNumber)cur=keep;else if(keep){cur.evidence=keep.evidence;cur.contextNote=keep.contextNote;cur.ledger=keep.ledger;cur.consentLog=keep.consentLog;cur.auditTrail=keep.auditTrail;cur.signature=keep.signature;cur.contacts=keep.contacts||[];cur.updates=keep.updates||[];cur.replies=keep.replies||[];cur.schedule=keep.schedule||[];cur.closedAvenues=keep.closedAvenues||[];cur.dailyWindow=keep.dailyWindow;}}cur.intake=i;cur.scopeId=scopeId();if(user)cur.owner=C.legalIdentity(user);return cur;}
 function gate(action){if(C.canDo(action,user))return true;alert('Sign-in required for legal purposes.\n\nGeneral use is open to anyone: vent, organize, cross-reference, wave plan, packet draft, browse.\n\nSaving/opening/managing your personal case file, evidence, ledger, signing, and sending require a signed-in attested identity — you are the filer of record. Use the Sign In box at the top.');showTab('vent');return false;}
-function renderUser(){$('userbox').innerHTML=user?('Signed in (local profile): <b>'+esc(user.name)+'</b> &lt;'+esc(user.email)+'&gt; — attested: '+(C.attested(user)?'yes':'no')+' <button id="signout">Sign out</button>'):'General mode — no sign-in. Vent, organize, cross-reference, plan waves, draft packets free. Sign in (for legal purposes) to save/manage/send your personal case file.';
- var b=$('signout');if(b)b.onclick=function(){user=null;localStorage.removeItem('sca-user');renderUser();};}
+function renderUser(){$('userbox').innerHTML=user?('Signed in (your isolated profile space): <b>'+esc(user.legalName||user.name)+'</b> &lt;'+esc(user.email)+'&gt; \u2014 contact: '+esc(user.contactPreference||'email-only')+' \u2014 attested: '+(C.attested(user)?'yes':'no')+' <button id="signout">Sign out</button> <button id="switch-user">Switch user</button> <button id="clear-space">Clear my space</button><br><span class="small">Your legal identity and case live only in your profile space on this device; address/phone are never shown here or shared with another user/session.</span>')
+ :'General mode \u2014 isolated session space, no sign-in. Vent, organize, cross-reference, plan waves, draft packets free. Nothing from another user or session is shown here. Sign in (for legal purposes) to save/manage/send your personal case file. <button id="switch-user">Switch user</button> <button id="clear-space">Clear my space</button>';
+ var b=$('signout');if(b)b.onclick=switchUser;
+ var sw=$('switch-user');if(sw)sw.onclick=switchUser;
+ var cl=$('clear-space');if(cl)cl.onclick=clearMySpace;}
 $('signin-btn').onclick=function(){var name=$('si-name').value.trim(),email=$('si-email').value.trim(),att=$('si-attest').checked;
- if(!name||!email){alert('Enter your legal name and email. No password is collected on this page.');return;}
+ if(!name||!email){alert('Enter your legal name and email. Address and phone are your choice to provide. No password is collected on this page.');return;}
  if(!att){alert('Attestation required for legal purposes: check the box attesting you are '+name+', these are your facts and evidence, and you are the filer of record.');return;}
- user={name:name,email:email,attestation:{agreed:true,name:name,timestamp:new Date().toISOString(),statement:'I attest I am '+name+'; these are my facts and my evidence; I am the filer of record.'}};
- localStorage.setItem('sca-user',JSON.stringify(user));$('f-name').value=name;$('f-email').value=email;renderUser();alert('Signed in locally as '+name+'. Your case file is tied to this identity on this device. Cloud account sync is the Apex/Worker backend path when deployed (design, labeled honestly).');};
+ resetWorkspace();
+ var identity=C.legalIdentity({legalName:name,email:email,address:$('si-address').value,phone:$('si-phone').value,contactPreference:$('si-contact-pref').value});
+ user=Object.assign(identity,{attestation:{agreed:true,name:name,timestamp:new Date().toISOString(),statement:'I attest I am '+name+'; these are my facts and my evidence; I am the filer of record.'}});
+ try{store().set('profile',null,user);localStorage.setItem('elf:v2:active-profile',scopeId());}catch(e){}
+ $('f-name').value=name;$('f-email').value=email;$('f-emailonly').checked=user.emailOnly;renderUser();
+ alert('Signed in locally as '+name+' in your isolated profile space. Contact preference: '+user.contactPreference+(user.emailOnly?' \u2014 your phone will not be used or printed on packets.':'.')+' Cloud account sync is the Apex/Worker backend path when deployed (design, labeled honestly).');};
 $('google-btn').onclick=function(){alert('Passwordless sign-in design: "Continue with Google" (or another provider) is the cloud path when the Apex/Worker backend is deployed — no password, no keys for you to enter, ever. Until then, use the local profile sign-in above; it works now on this device.');};
 function showTab(id){document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===id);});document.querySelectorAll('.tab').forEach(function(t){t.style.display=t.id==='tab-'+id?'block':'none';});if(id==='case')renderCase();if(id==='xref'){renderXref();renderViolations();}if(id==='access')renderAccess();if(id==='waves'){renderWaves();renderContacts();}if(id==='packet')renderPacket();if(id==='manager'){renderManager();renderDaily();}if(id==='chat')renderSecretary();if(id==='record')recWarning();try{renderNextAction();}catch(e){}window.scrollTo(0,0);}
 document.querySelectorAll('.tabbtn').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab);};});
-$('example-btn').onclick=function(){$('f-name').value='Jordan Example (fictional)';$('f-email').value='jordan@example.org';$('f-emailonly').checked=true;$('f-date').value='2026-01-10';$('f-place').value='Example City (fictional example)';$('f-vent').value='On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor.';$('f-people').value='Visitor (fictional); responding officer, badge unknown';$('f-outcome').value='Written review, preservation of bodycam footage, and a record number';$('f-excluded').value='unrelated hobby material';cur=null;updateCaseNo();};
+$('example-btn').onclick=function(){resetWorkspace();
+ $('f-name').value='Jordan Example (fictional)';$('f-email').value='jordan@example.org';$('f-emailonly').checked=true;
+ $('f-date').value='2025-03-03';$('f-place').value='Example City (fictional example)';
+ $('f-vent').value='On March 3, 2025 I was stopped while cycling in Example City. The officer searched my closed bag without my consent and took my notebook. The officer ignored my request for a receipt. A patrol-car camera was running and there is bodycam video. On March 10, 2025 the agency closed my written complaint without reviewing the video and gave me no record number. I think the reviewer maybe never watched it.';
+ $('f-people').value='Officer (fictional); complaint reviewer (fictional)';
+ $('f-outcome').value='Written review, preservation of video, and a record number';
+ $('f-excluded').value='unrelated hobby material';cur=null;updateCaseNo();
+ chatSay('ELF Secretary Bot','Loaded the clearly fictional example into this space only. It is invented to show the process; it is not any real person or case.');};
 function updateCaseNo(){var i=intake();$('caseno').textContent=(i.name||i.vent)?('Your case number: '+C.caseNumber(i)+'  (deterministic — same intake, same number)'):'Fill in name + event to get your case number (JAH-CASE-YYYY-######).';}
 ['f-name','f-email','f-date','f-place','f-vent'].forEach(function(id){$(id).addEventListener('input',updateCaseNo);});
 $('organize-btn').onclick=function(){ensureCase();showTab('case');};
@@ -33,10 +79,14 @@ function renderCase(){ensureCase();var c=cur,tl=C.parseTimeline(c.intake),fv=C.f
  +'<button id="case-save">Save case file (sign-in required)</button> <button id="case-export">Export case file (.txt + .json)</button> <label>Import <input type="file" id="case-import" accept=".json"></label> <button id="case-copy">Copy plain-text case file</button><pre id="case-text"></pre>';
  document.querySelectorAll('.comp').forEach(function(inp){inp.onchange=function(){cur.complaints[+inp.dataset.i].text=inp.value;};});
  $('ctx').onchange=function(){cur.contextNote=$('ctx').value;};
- $('case-save').onclick=function(){if(!gate('save'))return;ensureCase();localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));alert('Saved on this device under '+cur.caseNumber+', tied to '+user.name+'. Export a file copy to keep it anywhere.');};
+ $('case-save').onclick=function(){if(!gate('save'))return;ensureCase();saveCase();alert('Saved on this device under '+cur.caseNumber+', tied to '+user.name+'. Export a file copy to keep it anywhere.');};
  $('case-export').onclick=function(){if(!gate('export-personal'))return;ensureCase();download(cur.caseNumber+'.txt',C.caseFileText(cur),'text/plain');download(cur.caseNumber+'.json',C.exportCaseJSON(cur),'application/json');};
  $('case-copy').onclick=function(){ensureCase();$('case-text').textContent=C.caseFileText(cur);navigator.clipboard&&navigator.clipboard.writeText(C.caseFileText(cur));};
- $('case-import').onchange=function(ev){if(!gate('open'))return;var f=ev.target.files[0];if(!f)return;f.text().then(function(t){cur=C.importCaseJSON(t);fillIntake(cur.intake);renderCase();alert('Imported '+cur.caseNumber);});};
+ $('case-import').onchange=function(ev){if(!gate('open'))return;var f=ev.target.files[0];if(!f)return;f.text().then(function(t){
+  try{var imported=C.importCaseJSON(t,scopeId());
+   if(imported.owner&&imported.owner.email&&user&&imported.owner.email!==user.email)throw new Error('Blocked: this case file belongs to a different user profile. Switch user first \u2014 cases never cross between users.');
+   imported.scopeId=scopeId();cur=imported;fillIntake(cur.intake);renderCase();alert('Imported '+cur.caseNumber+' into your isolated profile space.');}
+  catch(e){alert(e.message);}});};
  renderEvidence();}
 function fillIntake(i){$('f-name').value=i.name||'';$('f-email').value=i.email||'';$('f-emailonly').checked=!!i.emailOnly;$('f-date').value=i.eventDate||'';$('f-place').value=i.eventPlace||'';$('f-vent').value=i.vent||'';$('f-people').value=i.people||'';$('f-outcome').value=i.outcome||'';$('f-excluded').value=i.excluded||'';updateCaseNo();}
 function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();}
@@ -59,7 +109,7 @@ $('send-prepare').onclick=function(){ensureCase();$('send-to').value=$('send-to'
 $('send-approve').onclick=function(){if(!gate('send'))return;ensureCase();
  var res=C.approveSend(cur,user,{recipient:$('send-to').value.trim(),subject:$('send-subject').value,body:$('send-body').value,approved:$('send-check').checked,route:'mailto/copy-paste'});
  if(!res.ok){alert(res.error);return;}
- localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));
+ saveCase();
  $('send-result').innerHTML='Consent + audit entries written to your case file at '+esc(res.timestamp)+'.<br><a href="'+esc(res.mailto)+'">Open in your email app (mailto)</a> — you press send there. Or copy-paste the exact text above into the official form/mail. Backend email sending is the Apex/Worker cloud path when deployed (Singularity backend design, not established fact); today the send is yours, approved by you, exact text shown.';
  var office=$('pkt-recipient').value;cur.ledger.push({recipient:(office&&office!=='Recipient office')?office:$('send-to').value.trim(),state:'approved',date:res.timestamp.slice(0,10),recordNumber:'',notes:'Approved exact text to '+$('send-to').value.trim()+'; mailto/copy-paste route'});try{renderSecretary();}catch(e){}};
 function renderManager(){ensureCase();var c=cur,m=C.crossReference(c.intake);
@@ -79,7 +129,7 @@ function renderSecretary(){ensureCase();
  $('swarm-panel').innerHTML='<div class="card"><h3>Specialist swarm — one secretary bot face</h3>'+C.swarmStatus(cur).map(function(a){return '<p><b>'+esc(a.specialist)+'</b> ['+esc(a.mode)+'] — '+esc(a.job)+'<br>Status: '+esc(a.status)+'</p>';}).join('')+'<p class="small">Deterministic = records/counts/dates. Probabilistic = odds/strategy, labeled speculation.</p></div>';
  var pq=C.paperworkQueue(cur);
  $('paperwork-queue').innerHTML='<div class="card"><h3>Paperwork queue — 30-minute paperwork flood, ledger filling</h3><p>'+esc(pq.note)+'</p><p><b>'+pq.counts.total+' filings queued</b> — drafted '+pq.counts.drafted+' · approved '+pq.counts.approved+' · sent '+pq.counts.sent+' · replied '+pq.counts.replied+' · closed '+pq.counts.closed+'</p>'+pq.queue.map(function(x){return '<p>Wave '+x.wave+' · <b>'+esc(x.recipient)+'</b> ['+esc(x.route)+'] — '+esc(x.state)+(x.recordNumber?' ['+esc(x.recordNumber)+']':'')+'<br><span class="small">'+esc(x.paper)+'</span></p>';}).join('')+'</div>';var h=C.secretaryHome(cur);var na=C.nextBestAction(cur);var db=C.dailyBriefing(cur);$('secretary-home').innerHTML='<div class="card nextcard"><h3>🧝 Next best action — ELF always knows what to do</h3><p><b>'+esc(na.action)+'</b></p><p class="small">Why: '+esc(na.why)+(na.alternatives&&na.alternatives.length?' · Also ready: '+esc(na.alternatives.join('; ')):'')+(na.draft?' · Fitted draft ready for your approval in Waves &amp; Contacts.':'')+'</p><h4>📅 Today\'s daily update ('+esc(db.date)+', window '+esc(db.window.label)+')</h4><pre>'+esc(db.text)+'</pre></div>'+'<div class="card"><h3>Secretary home — '+esc(h.caseNumber)+'</h3><p><b>Where it stands:</b> '+esc(h.stands)+'</p><p><b>Owed by you:</b> '+esc(h.owedByUser.join(' | ')||'nothing')+'</p><p><b>Owed by authorities:</b> '+esc(h.owedByAuthorities.join(' | '))+'</p><p><b>Next scheduled:</b> '+(h.nextScheduled?esc(h.nextScheduled.date+' — '+h.nextScheduled.action):'none yet')+'</p><p><b>Solution path:</b> '+esc(h.path.message)+' Open: '+esc(h.path.open.join(', '))+(h.path.closed.length?' · Closed: '+esc(h.path.closed.join(', ')):'')+'</p><p><b>Records:</b> '+esc(h.records.map(function(r){return r.recipient+' '+r.recordNumber;}).join('; ')||'none yet')+'</p><h4>Investigating (research cards)</h4>'+C.researchCards(cur).map(function(r){return '<div class="card"><b>'+esc(r.avenue)+'</b> ['+esc(r.channel)+']<br>'+esc(r.does)+'<br><i>'+esc(r.precedent)+'</i><br>Law: <a href="'+esc(r.law.url)+'">'+esc(r.law.label)+'</a></div>';}).join('')+'</div>';}
-$('inform-send').onclick=function(){var msg=$('inform-input').value.trim();if(!msg)return;$('inform-input').value='';chatSay('You (update)',msg);ensureCase();var u=C.informUpdate(cur,msg);chatSay('Secretary Bot',u.text);if(user)localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));renderSecretary();renderNextAction();};
+$('inform-send').onclick=function(){var msg=$('inform-input').value.trim();if(!msg)return;$('inform-input').value='';chatSay('You (update)',msg);ensureCase();var u=C.informUpdate(cur,msg);chatSay('Secretary Bot',u.text);saveCase();renderSecretary();renderNextAction();};
 $('chat-send').onclick=function(){var msg=$('chat-input').value.trim();if(!msg)return;$('chat-input').value='';chatSay('You',msg);ensureCase();chatCase=cur;var r=C.botReply(msg,cur,user,pendingOffer);pendingOffer=!!r.offer;chatSay('Secretary Bot',r.text);if(r.build){renderSecretary();}if(r.consentGate){showTab('packet');}};
 
 /* ---- ELF Live Record ---- */
@@ -106,9 +156,9 @@ function showRecording(meta){lastRecording=meta;
  var url=URL.createObjectURL(meta.blob);var v=$('rec-preview');v.src=url;v.style.display='block';
  var d=$('rec-download');d.href=url;d.download=meta.fileName;d.style.display='inline';d.textContent='⬇ Download '+meta.fileName;
  $('rec-meta').textContent='Recorded '+meta.startedAt+' · '+meta.durationSec+'s · '+meta.size+' bytes · '+meta.mimeType+' · SHA-256 '+meta.sha256+' — download/export the file itself; browser storage keeps metadata only (blobs can exceed the ~5 MB localStorage limit).';
- try{var all=JSON.parse(localStorage.getItem('elf-recordings-meta')||'[]');
+ try{var all=store().get('recordings')||[];
   all.push({fileName:meta.fileName,sha256:meta.sha256,startedAt:meta.startedAt,durationSec:meta.durationSec,size:meta.size});
-  localStorage.setItem('elf-recordings-meta',JSON.stringify(all));}catch(e){}
+  store().set('recordings',null,all);}catch(e){}
  $('rec-status').textContent='⏹ Stopped. Auto-filing ready: file it as an exhibit (sign-in), then ELF offers the wave/packet update. Nothing was sent anywhere.';}
 function startRec(mode){var w=recWarning();
  if(w.level==='stop'){alert(w.message);$('rec-status').textContent=w.message;return;}
@@ -140,7 +190,7 @@ $('rec-file').onclick=function(){if(!lastRecording){alert('Record or upload some
  ensureCase();var r=C.fileRecording(cur,lastRecording,user,{jurisdiction:$('rec-state').value,
   description:'ELF live '+lastRecording.mode+' recording'+($('rec-narration').value?' — narration: '+$('rec-narration').value.slice(0,200):'')});
  if(!r.ok){alert(r.error);$('rec-file-out').textContent=r.error;return;}
- localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));
+ saveCase();
  $('rec-file-out').textContent=r.offer+' Timeline/exhibit list updated in My Case; packet exhibits updated.';
  renderSecretary();};
 initRecord();
@@ -220,7 +270,7 @@ function prepareContactUI(id){ensureCase();var p=C.prepareContact(cur,id);
  $('cp-approve').onclick=function(){if(!gate('send'))return;ensureCase();
   var r=C.approveContactSend(cur,user,preparedContact,{recipient:$('cp-to').value.trim(),subject:$('cp-subject').value,body:$('cp-body').value,approved:$('cp-check').checked});
   if(!r.ok){alert(r.error);return;}
-  localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));
+  saveCase();
   $('cp-result').innerHTML='Consent + audit log written at '+esc(r.timestamp)+'; ledger updated (approved — never marked sent until you confirm). <a href="'+esc(r.mailto)+'">Open in your email app</a> or copy-paste into the official channel.';
   renderNextAction();};}
 function renderDaily(){ensureCase();var w=C.setDailyWindow(cur,Number($('daily-start').value),Number($('daily-end').value));
@@ -268,7 +318,7 @@ function renderViolationDetail(id){var v=C.violationById(id);if(!v)return;var pr
 function generatePlanUI(id){ensureCase();var plan=C.casePlanFromViolation(cur,id);
  if(!plan.ok){alert(plan.error);return;}
  var applied=C.applyCasePlan(cur,plan);
- if(user)localStorage.setItem('sca-case-'+cur.caseNumber,JSON.stringify(cur));
+ saveCase();
  $('viol-detail').innerHTML='<div class="card"><h3>✅ Case plan generated — '+esc(plan.violation.name)+'</h3>'
  +'<p>'+esc(applied.text)+'</p><p>'+esc(plan.note)+'</p>'
  +plan.waves.map(function(w){return '<h4>'+esc(w.title)+'</h4><ul>'+w.items.map(function(i){return '<li>'+esc(i.name)+' ['+esc(i.route)+'] — drafted</li>';}).join('')+'</ul>';}).join('')
@@ -296,6 +346,6 @@ function renderHelpfulDatabases(){var el=$('helpful-db-out');if(!el)return;
   return '<li><a href="'+esc(d.url)+'">'+esc(d.label)+'</a><br><span class="small">'+esc(d.url)+' — '+esc(d.note)+'</span></li>';}).join('')+'</ul>';}).join('')
  +'<div class="card"><h4>📞 AI Phone Book entry — The Legal AIDS AI</h4><p><b>'+esc(C.AI_PHONE_BOOK_ENTRY.name)+'</b> of '+esc(C.AI_PHONE_BOOK_ENTRY.firm)+' — '+esc(C.AI_PHONE_BOOK_ENTRY.probono)+' · '+esc(C.AI_PHONE_BOOK_ENTRY.elf)+'</p><p>'+esc(C.AI_PHONE_BOOK_ENTRY.role)+'</p><p class="small">Home: '+esc(C.AI_PHONE_BOOK_ENTRY.url)+'<br>AI Phone Book: '+esc(C.AI_PHONE_BOOK_ENTRY.phoneBook)+'<br>'+esc(C.AI_PHONE_BOOK_ENTRY.note)+'</p></div>';}
 
-renderUser();updateCaseNo();try{renderNextAction();renderAccess();renderViolations();renderHelpfulDatabases();}catch(e){}renderEvidence();try{renderSecretary();}catch(e){}
+renderUser();if(user){$('f-name').value=user.legalName||user.name||'';$('f-email').value=user.email||'';$('f-emailonly').checked=user.emailOnly!==false;}updateCaseNo();try{renderNextAction();renderAccess();renderViolations();renderHelpfulDatabases();}catch(e){}renderEvidence();try{renderSecretary();}catch(e){}
 chatSay('ELF 🧝 Secretary Bot','Hi — I am ELF, the elf on your shoulder, and The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM, its AI and your running secretary bot, FULLY PROBONO — fully pro bono, free forever (pre-law organizing/advocacy; not a law firm, not lawyers; not legal advice or representation, no attorney-client relationship; you decide, sign, and are the filer of record). Vent to me in your own words. I organize, cross-reference state, federal, civil, criminal, and global/human-rights avenues, plan waves, and draft packets. Chat on top, package under it — I build only when you say yes. General use needs no sign-in; saving/sending your personal case file does, for legal purposes.');
 })();

@@ -10,9 +10,13 @@
 <div class="card" id="signinbox"><h3>Sign in — for legal purposes</h3>
 <p id="userbox"></p>
 <p><b>General mode (no sign-in):</b> vent, organize, cross-reference, wave plan, packet draft, browse databases/directory.<br>
-<b>Sign-in required:</b> save/open/manage your personal case file, evidence, ledger, signing, and anything filed/sent/signed in your name — tied to your attested identity, with a consent log and audit trail in your case file.</p>
+<b>Sign-in required:</b> save/open/manage your personal case file, evidence, ledger, signing, and anything filed/sent/signed in your name — tied to your attested legal identity (legal name, address, phone, email; address/phone are your choice to provide), with a consent log and audit trail in your case file. Email-only contact preference is honored: your phone is never used or put on a packet when email-only is chosen.</p>
 <label>Legal name <input id="si-name" autocomplete="name"></label>
+<label>Address (your choice to provide — used only on filings you approve) <input id="si-address" autocomplete="street-address"></label>
+<label>Phone number (your choice to provide — never required, never used if you choose email-only) <input id="si-phone" type="tel" autocomplete="tel"></label>
 <label>Email <input id="si-email" type="email" autocomplete="email"></label>
+<label>Contact preference <select id="si-contact-pref"><option value="email-only" selected>Email-only — never contact me by phone</option><option value="phone-ok">Phone is OK too</option></select></label>
+<p class="small"><b>Privacy isolation, both modes:</b> signed-in legal identity (legal name, address, phone, email) is stored only in your own profile space on this device. General (no sign-in) use gets its own separate session space. Nothing from one user's vent, case, identity, or chat surfaces to another user or session. Use <b>Switch user</b> or <b>Clear my space</b> on a shared device — switching clears the screen, chat, and in-memory case before the next person starts.</p>
 <label class="check"><input type="checkbox" id="si-attest"> I attest I am the person named above; these are my facts and my evidence; I am the filer of record. I understand ELF — EMPIRE LAW (PRE-LAW) FIRM is (PRE-LAW): not a law firm of licensed attorneys, not legal advice or representation, and no attorney-client relationship is created; I decide and sign in my own behalf, and for advice on my specific situation I will consult an attorney licensed in my state.</label>
 <button id="signin-btn">Sign in (local profile, works now)</button>
 <button id="google-btn">Continue with Google (passwordless — cloud path)</button>

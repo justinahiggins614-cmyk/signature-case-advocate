@@ -101,7 +101,7 @@ function liveSolve(text,c){var vent=String(text||'')+' '+((c&&c.intake&&c.intake
  if(/search|entered|inside|house|home|car/i.test(vent))say.push('I do not consent to any search of my home, car, or belongings.');
  if(/detain|arrest|free to leave|stop/i.test(vent))say.push('Am I free to leave, or am I being detained?');
  if(/leave|not welcome|trespass|visitor|guest/i.test(vent))say.push('This person was told they are not welcome here. I am asking you to assess trespass after notice and document your decision.');
- if(/told me to leave|my own house|my own home/i.test(vent))say.push('I live here and I am a co-owner/resident. Please document why you are directing me to leave my own home, and your name and badge number.');
+ if(/told me to leave|my own house|my own home/i.test(vent))say.push('I live here and I am a lawful resident. Please document why you are directing me to leave my home, and state your name and badge number for the record.');
  if(/force|hit|weapon|hurt|injured/i.test(vent)){say.push('I need medical help. Please call an ambulance and preserve all body-camera video.');doNot.push('Do not refuse medical care to keep recording; hand the phone to someone safe if you can.');}
  say.push('Please preserve all body-camera, dash-camera, dispatch, and 911 recordings of this incident.');
  return{disclaimer:'General legal information and self-help organizing only — not legal advice or representation, no attorney-client relationship. For advice on your specific situation, consult an attorney licensed in your state.',

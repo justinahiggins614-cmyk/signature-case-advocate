@@ -43,7 +43,7 @@ function policeLaw(c){var hay=((c.intake.vent||'')+' '+(c.intake.people||'')).to
  return POLICE_LAW.filter(function(b){return b.keys.some(function(k){return hay.indexOf(k)>-1;});})
  .map(function(b){return{branch:b.id,name:b.name,avenues:b.avenues,law:lawPointer('internal-affairs'),precedent:precedentNote(b.id),
   limits:'Honest both sides: officers have lawful authority and discretion, and constitutional/policy limits; discretion and immunity defenses are real, and so are complaint, records, certification, and civil-rights avenues. Matters for the receiving office/court to evaluate, never proven here. Check law/precedent version in force at event date.'};});}
-/* Hierarchical Law — Justin's design order, preserved. Presented top-down; each item shows place + above/below.
+/* Hierarchical Law — the design order, preserved. Presented top-down; each item shows place + above/below.
    Honest note: civil courts recognize/enforce from constitutional level down in U.S. practice; Father's/biblical and natural/human-rights law sit at the top of this hierarchy as its moral/foundational order, documented factually. */
 var HIERARCHY=[
 {rank:1,level:"Father's law (God / biblical law)",scope:'universal — top of Hierarchical Law'},

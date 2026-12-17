@@ -4,7 +4,7 @@
    General legal information / self-help organizing only: not legal advice or representation,
    no attorney-client relationship, no guaranteed outcomes. You decide, you sign, you are the
    filer of record. For advice on your specific situation, consult an attorney licensed in your state.
-   Style rule (Justin, 2026-12-17): case law + precedence + history + each applicable law —
+   Style rule (2026-12-17): case law + precedence + history + each applicable law —
    super-smart lawyer talk and logic, the lawyer everyone wanted — ALWAYS with a plain-English
    translation under the lawyer talk so the user understands every line. */
 (function(global){

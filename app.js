@@ -33,6 +33,34 @@ var AVENUES=[
 {id:'family',name:'Family (custody, support, divorce — court/legal aid)',cat:'State civil',wave:2,route:'family court / legal aid / mediation',does:'Custody, visitation, child support, divorce pathways and forms.',applies:['custody','child support','divorce','visitation','family court','parenting'],needs:'Existing orders, children info, safety concerns, income docs.',limits:'Best-interest standards and forms vary; safety/protective issues first; legal aid review strongly advised.',required:['Existing orders','Safety check'],gating:['Any existing custody/support order?']},
 {id:'probate',name:'Probate / Estates (wills, administration, guardianship)',cat:'State civil',wave:3,route:'probate court / clerk / legal aid',does:'Estate administration, wills, guardianship/conservatorship pathways.',applies:['probate','estate','will','inherit','guardian','deceased','executor'],needs:'Death certificate, will if any, asset/heir list, deadlines.',limits:'ELF does not draft wills/trusts for others (licensed work in NC); court/clerk forms and licensed counsel for instruments.',required:['Death certificate','Will/assets'],gating:['Is there a will?']}
 ];
+
+/* Privacy isolation (both modes): signed-in legal identity lives only in that
+   profile's namespace; general mode lives only in that session's namespace.
+   No legal info, vent, or case from one user/session surfaces to another. */
+function profileIdFor(user){if(!user||!user.email)return null;var basis=String(user.email).trim().toLowerCase()+'|'+String(user.legalName||user.name||'').trim().toLowerCase();return 'p-'+cyrb53(basis,7).toString(16);}
+function scopeIdFor(user,sessionId){return user&&user.email?profileIdFor(user):('g-'+String(sessionId||'general-session').replace(/[^A-Za-z0-9_-]/g,''));}
+function namespaceKey(scopeId,kind,id){return 'elf:v2:'+scopeId+':'+kind+(id?':'+id:'');}
+function legalIdentity(input){input=input||{};var emailOnly=input.emailOnly!==false&&input.contactPreference!=='phone-ok';
+ return{legalName:String(input.legalName||input.name||'').trim(),name:String(input.legalName||input.name||'').trim(),
+ address:String(input.address||'').trim(),phone:String(input.phone||'').trim(),email:String(input.email||'').trim(),
+ contactPreference:emailOnly?'email-only':'phone-ok',emailOnly:emailOnly};}
+function contactBlock(identity,intake){var id=legalIdentity(identity||{});var email=id.email||(intake&&intake.email)||'[your email]';
+ var emailOnly=id.email? id.emailOnly : !!(intake&&intake.emailOnly);
+ var lines=['Contact: '+(emailOnly?'email only — '+email+' (email-only contact requested; do not contact by phone)':email+(id.phone?' · phone: '+id.phone:''))];
+ if(id.address)lines.push('Address (provided by filer for this filing): '+id.address);
+ return lines;}
+function createIsolatedStore(storage,scopeId){var prefix='elf:v2:'+scopeId+':';
+ function keys(){var out=[];for(var i=0;i<storage.length;i++){var k=storage.key(i);if(k&&k.indexOf(prefix)===0)out.push(k);}return out;}
+ return{scopeId:scopeId,prefix:prefix,
+  get:function(kind,id){var v=storage.getItem(namespaceKey(scopeId,kind,id));return v==null?null:JSON.parse(v);},
+  set:function(kind,id,value){storage.setItem(namespaceKey(scopeId,kind,id),JSON.stringify(value));},
+  remove:function(kind,id){storage.removeItem(namespaceKey(scopeId,kind,id));},
+  keys:keys,
+  list:function(kind){return keys().filter(function(k){return k.indexOf(prefix+kind+':')===0;}).map(function(k){return k.slice((prefix+kind+':').length);});},
+  clearScope:function(){keys().forEach(function(k){storage.removeItem(k);});}};}
+function caseBelongsToScope(c,scopeId){return !!(c&&c.scopeId&&scopeId&&c.scopeId===scopeId);}
+function assertNoCrossUser(c,user){if(c&&c.scopeId&&user&&user.email&&c.scopeId!==profileIdFor(user))return{ok:false,error:'Blocked: this case belongs to a different signed-in profile. Switch user or clear this space first — cases never cross between users.'};return{ok:true};}
+
 function sentences(text){return String(text||'').replace(/\s+/g,' ').match(/[^.!?\n]+[.!?]?/g)||[];}
 function parseTimeline(intake){
  var out=[];var re=/(\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*(?:19|20)\d\d)?|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/(?:19|20)\d\d\b|\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b)/gi;
@@ -70,7 +98,7 @@ function buildPacket(c,recipient){
  L.push('');L.push('COVER — fitted to: '+(recipient||'Recipient office'));
  L.push('Dear '+(recipient||'Sir or Madam')+':');
  L.push('I, '+(intake.name||'[your name]')+', submit this packet and ask your office to evaluate the matters below, tied to the evidence listed. I frame each offense/violation as a matter for your office to evaluate, not as already proven.');
- L.push('Contact: email only — '+(intake.email||'[your email]')+(intake.emailOnly?' (email-only contact requested; no phone)':''));
+ contactBlock(c.owner,intake).forEach(function(line){L.push(line);});
  L.push('Event: '+(intake.eventDate||'')+' '+(intake.eventPlace||''));
  L.push('Outcome I am asking for: '+(intake.outcome||'review and a written response'));
  L.push('');L.push('TIMELINE (in the order events happened)');
@@ -100,6 +128,7 @@ var PERSONAL_ACTIONS=['save','open','manage','evidence','ledger','send','sign','
 function canDo(action,user){if(GENERAL_ACTIONS.indexOf(action)>-1)return true;if(PERSONAL_ACTIONS.indexOf(action)>-1)return !!(user&&user.name&&user.email);return false;}
 function attested(user){return !!(user&&user.name&&user.email&&user.attestation&&user.attestation.agreed&&user.attestation.name===user.name);}
 function approveSend(c,user,send,nowISO){
+ var cross=assertNoCrossUser(c,user);if(!cross.ok)return cross;
  if(!attested(user))return{ok:false,error:'Send blocked: signed-in attested identity required for legal purposes. Sign in and attest you are the filer of record.'};
  if(!send||!send.recipient||!send.subject||!send.body)return{ok:false,error:'Send blocked: exact recipient, subject, and body must be shown and approved.'};
  if(!send.approved)return{ok:false,error:'Send blocked: explicit per-send approval required.'};
@@ -109,9 +138,9 @@ function approveSend(c,user,send,nowISO){
  c.auditTrail.push({timestamp:ts,action:'send-approved',to:send.recipient,route:send.route||'mailto/copy-paste',subject:send.subject,confirmation:send.confirmation||'',recordNumber:send.recordNumber||''});
  return{ok:true,timestamp:ts,mailto:'mailto:'+encodeURIComponent(send.recipient)+'?subject='+encodeURIComponent(send.subject)+'&body='+encodeURIComponent(send.body)};
 }
-function newCase(intake,user){return{caseNumber:caseNumber(intake),owner:user?{name:user.name,email:user.email}:null,intake:intake,evidence:[],complaints:complaintPoints(intake),contextNote:'',signature:{typedName:'',date:'',drawn:''},ledger:[],consentLog:[],auditTrail:[],replies:[],created:new Date().toISOString()};}
+function newCase(intake,user){var scope=scopeIdFor(user,intake&&intake.sessionId);return{caseNumber:caseNumber(intake),scopeId:scope,owner:user?legalIdentity(user):null,intake:intake,evidence:[],complaints:complaintPoints(intake),contextNote:'',signature:{typedName:'',date:'',drawn:''},ledger:[],consentLog:[],auditTrail:[],replies:[],created:new Date().toISOString()};}
 function exportCaseJSON(c){return JSON.stringify(c,null,2);}
-function importCaseJSON(text){var c=JSON.parse(text);if(!c||!c.caseNumber||!c.intake)throw new Error('Not a valid case file');c.evidence=c.evidence||[];c.ledger=c.ledger||[];c.consentLog=c.consentLog||[];c.auditTrail=c.auditTrail||[];return c;}
+function importCaseJSON(text,expectedScopeId){var c=JSON.parse(text);if(!c||!c.caseNumber||!c.intake)throw new Error('Not a valid case file');if(expectedScopeId&&c.scopeId&&c.scopeId!==expectedScopeId)throw new Error('Blocked: this case file belongs to a different user profile. Switch user first — cases never cross between users.');c.evidence=c.evidence||[];c.ledger=c.ledger||[];c.consentLog=c.consentLog||[];c.auditTrail=c.auditTrail||[];return c;}
 function caseFileText(c){
  var matches=crossReference(c.intake),waves=wavePlan(matches),L=[];
  L.push('CASE FILE — '+c.caseNumber);L.push('Owner / filer of record: '+((c.owner&&c.owner.name)||c.intake.name||'')+' <'+((c.owner&&c.owner.email)||c.intake.email||'')+'>');
@@ -137,7 +166,7 @@ function chatReply(msg,c,pendingOffer){
  if(c&&c.intake&&c.intake.vent){var matches=crossReference(c.intake);return{text:'I hear you. From what you vented, I can already see '+matches.length+' legitimate avenues that may apply — starting with '+(matches[0]?matches[0].avenue.name:'the primary complaint route')+'. I can organize this into a timeline, complaint points a–f, exhibits in order, a wave plan, and a packet. Shall I build that package for you?',offer:true};}
  return{text:'Tell me what happened, in your own words — vent first, we organize after. Dates, who was involved, and any video or messages help. When you are ready I will offer to build the package, and I only build when you say yes.'};
 }
-var Core={caseNumber:caseNumber,AVENUES:AVENUES,parseTimeline:parseTimeline,factsVsAllegations:factsVsAllegations,complaintPoints:complaintPoints,orderExhibits:orderExhibits,crossReference:crossReference,wavePlan:wavePlan,gatingQuestions:gatingQuestions,buildPacket:buildPacket,canTransition:canTransition,LEDGER_STATES:LEDGER_STATES,followUpLadder:followUpLadder,forecast:forecast,canDo:canDo,attested:attested,approveSend:approveSend,newCase:newCase,exportCaseJSON:exportCaseJSON,importCaseJSON:importCaseJSON,caseFileText:caseFileText,chatReply:chatReply,stripExcluded:stripExcluded};
+var Core={caseNumber:caseNumber,AVENUES:AVENUES,parseTimeline:parseTimeline,factsVsAllegations:factsVsAllegations,complaintPoints:complaintPoints,orderExhibits:orderExhibits,crossReference:crossReference,wavePlan:wavePlan,gatingQuestions:gatingQuestions,buildPacket:buildPacket,canTransition:canTransition,LEDGER_STATES:LEDGER_STATES,followUpLadder:followUpLadder,forecast:forecast,canDo:canDo,attested:attested,approveSend:approveSend,newCase:newCase,exportCaseJSON:exportCaseJSON,importCaseJSON:importCaseJSON,caseFileText:caseFileText,chatReply:chatReply,stripExcluded:stripExcluded,profileIdFor:profileIdFor,scopeIdFor:scopeIdFor,namespaceKey:namespaceKey,legalIdentity:legalIdentity,contactBlock:contactBlock,createIsolatedStore:createIsolatedStore,caseBelongsToScope:caseBelongsToScope,assertNoCrossUser:assertNoCrossUser};
 if(typeof module!=='undefined'&&module.exports)module.exports=Core;
 global.CaseAdvocate=Core;
 })(typeof window!=='undefined'?window:globalThis);

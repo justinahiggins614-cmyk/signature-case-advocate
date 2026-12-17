@@ -1,14 +1,13 @@
-PASS case number format JAH-CASE-2026-174458
+PASS case number format JAH-CASE-2025-984830
 PASS case number deterministic
 PASS timeline parsed (3)
 PASS allegation labeled
 PASS complaint points a-f style
-PASS cross-ref matches (18): preservation,internal-affairs,federal-criminal-cr,public-records,bodycam,state-criminal,magistrate,certification,fbi-tip,mayor-council,federal-civil-1983,community-review,protective-orders,state-civil,state-ag,aclu-legalaid,immigration-referral,press
+PASS cross-ref matches (14): preservation,bodycam,mayor-council,state-ag,community-review,federal-criminal-cr,public-records,federal-civil-1983,press,congressional,internal-affairs,fbi-tip,certification,aclu-legalaid
 PASS matches internal-affairs
 PASS matches federal-criminal-cr
 PASS matches bodycam
 PASS matches public-records
-PASS matches state-criminal
 PASS matches aclu-legalaid
 PASS wave1 has primary/preservation
 PASS wave2 nonempty
@@ -68,7 +67,7 @@ PASS bot send-it blocked unattested
 PASS bot send-it -> consent gate
 PASS bot subject question structured + law pointer
 PASS bot inform-update (typo) files
-PASS police-law branches mapped (7)
+PASS police-law branches mapped (6)
 PASS police-law honest both sides + avenues
 PASS hierarchy top is Father/biblical, order preserved
 PASS hierarchy place above/below (state)
@@ -136,7 +135,7 @@ PASS violations cover all types
 PASS violations cover police/military/landlord/employer/consumer
 PASS every violation complete: elements/evidence/course/forums/rank/precedent both sides/history/deadlines/remedies/defenses/burden
 PASS violations search + filters
-PASS violations matched to case facts (6)
+PASS violations matched to case facts (4)
 PASS precedence rank + above/below
 PASS violation->case-plan generator: waves+packet addendum+gating
 PASS case plan feeds ledger drafted-only + packet
@@ -154,6 +153,24 @@ PASS bot expert + violations intents
 PASS violations/expert/helpful static in HTML (curl visible), archive last kept
 PASS accessible violations/expert section
 PASS violations.js offline shell
+PASS legal identity fields + email-only honored in identity
+PASS address/phone optional (user choice)
+PASS profile scopes distinct + no email in scope/key
+PASS general session scopes distinct
+PASS namespaced store: A sees own case only
+PASS namespaced store: B cannot read A case/profile
+PASS namespaced store: general session cannot read profile case
+PASS clear my space deletes only own scope
+PASS case stamped with owner scope + legal identity
+PASS cross-user send blocked
+PASS cross-user import blocked
+PASS same-user import allowed
+PASS email-only packet: phone never printed, address only as filer-provided
+PASS phone-ok packet includes chosen phone, no other user info
+PASS general case has session scope + no owner identity
+PASS ui namespaced storage + switch/clear + no legacy unscoped case keys
+PASS sign-in form: legal name/address/phone/email + email-only preference
+PASS fictional example labeled + process-only in ui
 PASS sha256 known vector
 PASS recorder recording state
 PASS recorder paused
@@ -163,4 +180,4 @@ PASS file recording blocked unattested
 PASS file recording exhibit + hash + offer
 PASS evidence vault hash chain verifies
 
-164 passed, 0 failed
+181 passed, 0 failed

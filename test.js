@@ -1,9 +1,9 @@
 const C=require('./violations.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
-const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2026-01-10',eventPlace:'Example City (fictional)',vent:'On January 9, 2026 I gave written notice that the visitor was not welcome and would not leave. On January 10, 2026 at 8:30 pm the visitor returned, threatened me and damaged my door. I called 911. The officer refused to give a badge number and told me to leave my own house. There is bodycam video and camera footage. I think the officer maybe knew the visitor. unrelated hobby material here.',people:'Visitor; officer badge unknown',outcome:'review and record number',excluded:'unrelated hobby material'};
+const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2025-03-03',eventPlace:'Example City (fictional)',vent:'On March 3, 2025 I was stopped while cycling in Example City. The officer searched my closed bag without my consent and took my notebook. The officer ignored my request for a receipt. A patrol-car camera was running and there is bodycam video. On March 10, 2025 the agency closed my written complaint without reviewing the video and gave me no record number. I think the reviewer maybe never watched it. unrelated hobby material here.',people:'Officer (fictional); complaint reviewer (fictional)',outcome:'Written review, preservation of video, and a record number',excluded:'unrelated hobby material'};
 // deterministic case number
 const n1=C.caseNumber(intake),n2=C.caseNumber({...intake});
-ok('case number format '+n1,/^JAH-CASE-2026-\d{6}$/.test(n1));ok('case number deterministic',n1===n2);
+ok('case number format '+n1,/^JAH-CASE-2025-\d{6}$/.test(n1));ok('case number deterministic',n1===n2);
 // organize
 const tl=C.parseTimeline(intake);ok('timeline parsed ('+tl.length+')',tl.length>=3);
 const fv=C.factsVsAllegations(intake);ok('allegation labeled',fv.allegations.length>=1&&fv.facts.length>=3);
@@ -11,14 +11,14 @@ const pts=C.complaintPoints(intake);ok('complaint points a-f style',pts.length>=
 // cross-ref
 const m=C.crossReference(intake);const ids=m.map(x=>x.avenue.id);
 ok('cross-ref matches ('+m.length+'): '+ids.join(','),m.length>=8);
-['internal-affairs','federal-criminal-cr','bodycam','public-records','state-criminal','aclu-legalaid'].forEach(id=>ok('matches '+id,ids.includes(id)));
+['internal-affairs','federal-criminal-cr','bodycam','public-records','aclu-legalaid'].forEach(id=>ok('matches '+id,ids.includes(id)));
 // waves
 const w=C.wavePlan(m);ok('wave1 has primary/preservation',w[0].items.length>=1);ok('wave2 nonempty',w[1].items.length>=1);ok('wave3 nonempty',w[2].items.length>=1);
 ok('gating questions collected',C.gatingQuestions(m).length>=3);
 // exhibits + packet
 const user={name:intake.name,email:intake.email,attestation:{agreed:true,name:intake.name,timestamp:'2026-01-11T00:00:00Z',statement:'I attest I am '+intake.name+'; these are my facts and my evidence; I am the filer of record.'}};
 const c=C.newCase(intake,user);
-c.evidence=[{type:'response',date:'2026-01-10',description:'Officer response note',fileName:'resp.txt'},{type:'notice',date:'2026-01-09',description:'Written notice visitor not welcome',fileName:'notice.png'},{type:'conduct',date:'2026-01-10',description:'Door damage photo',fileName:'door.jpg'}];
+c.evidence=[{type:'response',date:'2025-03-10',description:'Agency closure letter (fictional)',fileName:'resp.txt'},{type:'notice',date:'2025-03-03',description:'Written complaint receipt (fictional)',fileName:'notice.png'},{type:'conduct',date:'2025-03-03',description:'Notebook inventory photo (fictional)',fileName:'inventory.jpg'}];
 c.contextNote='Context: full thread attached, nothing clipped.';
 const ex=C.orderExhibits(c.evidence);ok('exhibits ordered notice>conduct>response',ex[0].type==='notice'&&ex[1].type==='conduct'&&ex[2].type==='response');
 const pkt=C.buildPacket(c,'Agency Internal Affairs');
@@ -78,17 +78,17 @@ ok('research cards cite law DB + precedent',C.researchCards(c2).every(r=>r.law.u
 ok('law pointer historical version note',/version in force at your event date/.test(C.lawPointer('bodycam').note));
 // bot flows incl typos
 const c3=C.newCase({...intake,vent:''},user);
-let b=C.botReply('the offiser refuzed his badge and told me to leave my own house, bodcam video exists and my door was damaged by a visitor who would not leave',c3,user,false);
+let b=C.botReply('the offiser searched my bag without consent, bodcam video exists and my complait was closed without a reccord number',c3,user,false);
 ok('bot vent (typos) -> organize + case number offer',b.offer===true&&/^JAH-CASE-/.test(b.caseNumber));
 b=C.botReply('yes',c3,user,true);ok('bot builds on yes',b.build===true);
 b=C.botReply('wats nex? statis',c3,user,false);ok('bot status (typos) -> secretary summary',/stands/.test(b.text)&&!!b.home);
 b=C.botReply('send it',c3,null,false);ok('bot send-it blocked unattested',b.needsAttestation===true);
 b=C.botReply('send it',c3,user,false);ok('bot send-it -> consent gate',b.consentGate===true);
 b=C.botReply('what is bodycam disclosure?',c3,user,false);ok('bot subject question structured + law pointer',!!b.avenue&&b.text.includes('jah-databases')&&/precedent/i.test(b.text));
-b=C.botReply('reply recieved, record number 20260110-2102-00',c3,user,false);ok('bot inform-update (typo) files',!!b.update&&c3.replies.length>=1);
+b=C.botReply('reply recieved, record number ABC-123',c3,user,false);ok('bot inform-update (typo) files',!!b.update&&c3.replies.length>=1);
 
 const pl=C.policeLaw(c2);
-ok('police-law branches mapped ('+pl.length+')',pl.length>=5&&pl.some(x=>x.branch==='badge-id')&&pl.some(x=>x.branch==='trespass-enforcement')&&pl.some(x=>x.branch==='failure-to-act'));
+ok('police-law branches mapped ('+pl.length+')',pl.length>=5&&pl.some(x=>x.branch==='arrest-search-seizure')&&pl.some(x=>x.branch==='bodycam-duty')&&pl.some(x=>x.branch==='failure-to-act'));
 ok('police-law honest both sides + avenues',pl.every(x=>/both sides/.test(x.limits)&&x.avenues.length>=1));
 
 ok('hierarchy top is Father/biblical, order preserved',C.HIERARCHY[0].level.includes("Father")&&C.HIERARCHY[1].level.includes('Natural')&&C.HIERARCHY[8].level.includes('policy'));
@@ -130,8 +130,8 @@ ok('pathways cross-ref ('+pathIds.length+')',C.PATHWAYS.every(id=>pathIds.includ
 ok('immigration referral boundary',C.AVENUES.find(a=>a.id==='immigration-referral').limits.includes('notario'));
 ok('consent: NC one-party, CA all-party stop',C.consentRule('NC').rule==='one-party'&&C.consentWarning('CA',{}).level==='stop'&&C.consentWarning('CA',{allConsented:true}).level==='caution'&&C.consentWarning('NC',{}).canRecordPrivate===true);
 ok('police recording right accurate',/First Amendment/.test(C.POLICE_RECORDING_RIGHT)&&/do not physically interfere/.test(C.POLICE_RECORDING_RIGHT));
-const solve=C.liveSolve('officer refused badge number, told me to leave my own house, visitor would not leave, bodycam video',c2);
-ok('live solve exact words + do-not + preservation',solve.sayExactly.some(s=>/badge number/.test(s))&&solve.sayExactly.some(s=>/co-owner\/resident/.test(s))&&solve.doNot.length>=3&&/preservation demand/.test(solve.preservation)&&solve.avenues.length>=3);
+const solve=C.liveSolve('officer searched my bag without consent, bodycam video, no record number',c2);
+ok('live solve exact words + do-not + preservation',solve.sayExactly.some(s=>/do not consent to any search/.test(s))&&solve.sayExactly.some(s=>/preserve all body-camera/.test(s))&&solve.doNot.length>=3&&/preservation demand/.test(solve.preservation)&&solve.avenues.length>=3);
 ok('damages calculator labeled estimate',C.damagesCalculator([{category:'property',amount:100},{category:'medical',amount:50.5}]).total===150.5&&/ESTIMATE ONLY/.test(C.damagesCalculator([]).note));
 ok('limitations tracker verify warning',C.limitationsTracker('2026-01-10').rows[0].deadline==='2027-01-10'&&/Verify/.test(C.limitationsTracker('2026-01-10').warning));
 ok('forms filler + library',C.FORMS_LIBRARY.length>=6&&C.fillForm('records',{name:'J',records:'dispatch logs'}).includes('dispatch logs'));
@@ -162,7 +162,7 @@ ok('contact waves grouped 1/2/3',C.contactWaves(c6).length===3&&C.contactWaves(c
 const na1=C.nextBestAction(C.newCase(intake,user),'2026-01-12T12:00:00Z');
 ok('next-best-action always present + draft ready',!!na1.action&&!!na1.draft&&na1.draft.body.length>100);
 const c7=C.newCase(intake,user);c7.closedAvenues=['internal-affairs','preservation','protective-orders','state-criminal'];
-const na2=C.nextBestAction(c7,'2026-01-12T12:00:00Z');
+const na2=C.nextBestAction(c7,'2025-03-12T12:00:00Z');
 ok('next-action reroute: closed avenue -> next ready with draft',!!na2.action&&!c7.closedAvenues.includes(na2.avenueId)&&!!na2.draft&&/rerouted|open avenue/.test(na2.why));
 const u7=C.informUpdate(c7,'Internal affairs closed, denied','2026-01-13T12:00:00Z');
 ok('inform-update surfaces next best action',!!u7.nextAction&&/Next best action:/.test(u7.text));
@@ -183,13 +183,13 @@ ok('every violation complete: elements/evidence/course/forums/rank/precedent bot
  C.VIOLATIONS.every(v=>v.elements.length>=3&&v.evidence.length>=3&&v.course.length>=3&&v.forums.length>=2&&v.rank>=1&&v.rank<=9&&v.precedentHelp.length>40&&v.precedentHurt.length>40&&v.history.length>30&&v.deadlines.length>20&&v.remedies&&v.defenses&&v.burden&&v.url.includes('jah-databases')));
 ok('violations search + filters',C.searchViolations('bodycam').some(v=>v.id==='bodycam-withholding')&&C.searchViolations('','constitutional','police').length>=4&&C.searchViolations('','civil','landlord').length>=3&&C.searchViolations('zzzznope').length===0);
 const mv=C.matchViolations(c2);
-ok('violations matched to case facts ('+mv.length+')',mv.length>=4&&mv.some(r=>r.violation.id==='trespass-refusal')&&mv.some(r=>r.violation.id==='police-failure-to-act'));
+ok('violations matched to case facts ('+mv.length+')',mv.length>=4&&mv.some(r=>r.violation.id==='police-unlawful-search')&&mv.some(r=>r.violation.id==='police-failure-to-act'));
 ok('precedence rank + above/below',C.precedenceOf(C.violationById('police-excessive-force')).rank===4&&/above:/.test(C.precedenceOf(C.violationById('police-excessive-force')).text)&&C.precedenceOf(C.violationById('human-rights-abuse')).rank===2);
 const c9=C.newCase(intake,user);
-const plan=C.casePlanFromViolation(c9,'trespass-refusal');
+const plan=C.casePlanFromViolation(c9,'police-unlawful-search');
 ok('violation->case-plan generator: waves+packet addendum+gating',plan.ok&&plan.waves.length===3&&plan.waves[0].items.length>=1&&plan.packetAddendum.includes('VIOLATION CASE PLAN')&&plan.packetAddendum.includes('Elements to prove')&&plan.gating.length>=3);
 const applied=C.applyCasePlan(c9,plan);
-ok('case plan feeds ledger drafted-only + packet',applied.ok&&c9.ledger.length>=2&&c9.ledger.every(r=>r.state==='drafted')&&C.buildPacket(c9,'District Attorney').includes('VIOLATION CASE PLAN')&&c9.violationPlans.includes('trespass-refusal'));
+ok('case plan feeds ledger drafted-only + packet',applied.ok&&c9.ledger.length>=2&&c9.ledger.every(r=>r.state==='drafted')&&C.buildPacket(c9,'District Attorney').includes('VIOLATION CASE PLAN')&&c9.violationPlans.includes('police-unlawful-search'));
 ok('case plan bad id rejected',C.casePlanFromViolation(c9,'nope').ok===false);
 const ea=C.expertAnalysis(c2);
 ok('expert analysis structure issue->law->case law->history->elements->defenses->strategy->plain',
@@ -208,6 +208,50 @@ ok('violations/expert/helpful static in HTML (curl visible), archive last kept',
  idx.includes('Violations explorer')&&idx.includes('Expert-lawyer-feel analysis')&&idx.includes('plain-English translation under it')&&idx.includes('legal-violations')&&idx.includes('pushed-awaiting-Pages')&&idx.includes('AI Phone Book')&&idx.includes('violations.js')&&idx.indexOf('Violations explorer')<idx.indexOf('id="tab-access"')&&idx.indexOf('All helpful databases')>idx.indexOf('id="tab-archive"'));
 ok('accessible violations/expert section',acc.includes('Violations explorer')&&acc.includes('plain English'));
 ok('violations.js offline shell',fs.readFileSync(__dirname+'/sw.js','utf8').includes('violations.js'));
+
+
+// ---- Privacy isolation: legal identity, namespaces, cross-user guards ----
+function fakeStorage(){const m=new Map();return{get length(){return m.size;},key:i=>[...m.keys()][i]||null,
+ getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),_map:m};}
+const storageA=fakeStorage();
+const idA=C.legalIdentity({legalName:'Alex Example',address:'1 Example Way',phone:'555-0100',email:'alex@example.org',contactPreference:'email-only'});
+const idB=C.legalIdentity({legalName:'Blair Example',address:'2 Example Way',phone:'555-0200',email:'blair@example.org',contactPreference:'phone-ok'});
+ok('legal identity fields + email-only honored in identity',idA.legalName==='Alex Example'&&idA.address&&idA.phone&&idA.email&&idA.emailOnly===true&&idA.contactPreference==='email-only');
+ok('address/phone optional (user choice)',C.legalIdentity({legalName:'Casey Example',email:'casey@example.org'}).address===''&&C.legalIdentity({legalName:'Casey Example',email:'casey@example.org'}).phone==='');
+const scopeA=C.scopeIdFor(idA),scopeB=C.scopeIdFor(idB),scopeG1=C.scopeIdFor(null,'session-one'),scopeG2=C.scopeIdFor(null,'session-two');
+ok('profile scopes distinct + no email in scope/key',scopeA!==scopeB&&!scopeA.includes('alex')&&!C.namespaceKey(scopeA,'case','X').includes('@'));
+ok('general session scopes distinct',scopeG1!==scopeG2&&scopeG1.startsWith('g-'));
+const storeA=C.createIsolatedStore(storageA,scopeA),storeB=C.createIsolatedStore(storageA,scopeB),storeG=C.createIsolatedStore(storageA,scopeG1);
+storeA.set('profile',null,idA);storeA.set('case','CASE-A',{vent:'private vent A'});
+storeB.set('profile',null,idB);storeG.set('case','CASE-G',{vent:'general vent'});
+ok('namespaced store: A sees own case only',storeA.get('case','CASE-A').vent==='private vent A'&&storeA.get('case','CASE-G')===null&&storeA.list('case').join()!=='CASE-G');
+ok('namespaced store: B cannot read A case/profile',storeB.get('case','CASE-A')===null&&storeB.get('profile').email==='blair@example.org');
+ok('namespaced store: general session cannot read profile case',storeG.get('case','CASE-A')===null&&storeG.get('profile')===null);
+storeA.clearScope();
+ok('clear my space deletes only own scope',storeA.get('profile')===null&&storeA.get('case','CASE-A')===null&&storeB.get('profile').email==='blair@example.org'&&storeG.get('case','CASE-G').vent==='general vent');
+const userA={...idA,attestation:{agreed:true,name:idA.legalName,statement:'attest A'}};
+const userB={...idB,attestation:{agreed:true,name:idB.legalName,statement:'attest B'}};
+const caseA=C.newCase({...intake,name:idA.legalName,email:idA.email},userA);
+ok('case stamped with owner scope + legal identity',caseA.scopeId===scopeA&&caseA.owner.legalName==='Alex Example'&&C.caseBelongsToScope(caseA,scopeA)&&!C.caseBelongsToScope(caseA,scopeB));
+ok('cross-user send blocked',C.approveSend(caseA,userB,{recipient:'x@example.org',subject:'s',body:'b',approved:true}).ok===false);
+let importBlocked=false;try{C.importCaseJSON(C.exportCaseJSON(caseA),scopeB);}catch(e){importBlocked=/different user/.test(e.message);}
+ok('cross-user import blocked',importBlocked);
+ok('same-user import allowed',C.importCaseJSON(C.exportCaseJSON(caseA),scopeA).caseNumber===caseA.caseNumber);
+const pktA=C.buildPacket(caseA,'Agency Internal Affairs');
+ok('email-only packet: phone never printed, address only as filer-provided',!pktA.includes('555-0100')&&pktA.includes('email only')&&pktA.includes('do not contact by phone'));
+const caseB=C.newCase({...intake,name:idB.legalName,email:idB.email},userB);
+const pktB=C.buildPacket(caseB,'Agency Internal Affairs');
+ok('phone-ok packet includes chosen phone, no other user info',pktB.includes('555-0200')&&!pktB.includes('alex@example.org')&&!pktB.includes('555-0100'));
+const generalCase=C.newCase({...intake,sessionId:'session-one'},null);
+ok('general case has session scope + no owner identity',generalCase.scopeId===scopeG1&&generalCase.owner===null);
+// UI isolation wiring present in shipped files
+const uiSrc=fs.readFileSync(__dirname+'/ui.js','utf8'),idxSrc=fs.readFileSync(__dirname+'/index.html','utf8');
+ok('ui namespaced storage + switch/clear + no legacy unscoped case keys',
+ uiSrc.includes('createIsolatedStore')&&uiSrc.includes('switchUser')&&uiSrc.includes('clearMySpace')&&
+ uiSrc.includes('sessionStorage')&&!uiSrc.includes("localStorage.setItem('sca-case-'")&&!uiSrc.includes("localStorage.setItem('sca-user'"));
+ok('sign-in form: legal name/address/phone/email + email-only preference',
+ ['si-name','si-address','si-phone','si-email','si-contact-pref'].every(id=>idxSrc.includes('id="'+id+'"'))&&idxSrc.includes('Email-only'));
+ok('fictional example labeled + process-only in ui',uiSrc.includes('Jordan Example (fictional)')&&uiSrc.includes('clearly fictional example')&&uiSrc.includes('not any real person or case'));
 
 (async()=>{
  ok('sha256 known vector',(await C.sha256Hex('abc'))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
