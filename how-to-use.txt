@@ -258,3 +258,18 @@ Submission receipts/official reference/follow-up/escalation. Multiple incidents,
 Research source quality + broken-link health. Accessibility contrast/focus/captions-transcripts. Trust disclosures + correction process (wrong info marked UNVERIFIED, rechecked).
 Version/changelog/feature-status/feedback on system page #master10. Acceptance 22 honest states + automated E2E journey (fictional sample).
 Queued honest: LLM/cloud auth/encryption/sync backend design, NC attorney review, phone device test.
+
+ORIGINALS REGISTER — SAVED, TIMESTAMPED, TITLED, DESCRIBED
+Every original file — recorded, uploaded, video/image/audio, scanned
+document, vault file, manual evidence item, and ELF document — is saved
+with: a title (your title if you give one, kept forever; otherwise an
+auto exhibit title), your description in your words (never overwritten)
+plus ELF's own description, and timestamps with sources: created, event
+date/time, added to ELF, device file last-modified, recording start/stop,
+and stored-in-vault time. A file date is device metadata, not proof of
+when the event happened; an unknown original add-time is labeled
+backfilled, never faked. Original filename and original bytes are
+preserved unchanged; edits/copies are separate. Manifest, case-file
+export, packet exhibit register, and backup package all carry title,
+descriptions, timestamps, SHA-256, exhibit label, owner scope, and case
+reference (ELF internal only). Existing files are backfilled the same way.

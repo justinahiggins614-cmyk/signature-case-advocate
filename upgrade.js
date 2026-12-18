@@ -196,8 +196,8 @@ function vaultPut(c,file,meta){ensureUpgrade(c);meta=meta||{};
  var key=c.internalId+':'+uuid();
  return vaultDB().then(function(db){return new Promise(function(res,rej){
   var tx=db.transaction('originals','readwrite');
-  tx.objectStore('originals').put({key:key,caseInternalId:c.internalId,fileName:file.name||meta.fileName||'evidence',
-   type:file.type||meta.type||'',size:file.size||0,storedAt:new Date().toISOString(),blob:file});
+  tx.objectStore('originals').put(Object.assign({},meta,{key:key,caseInternalId:c.internalId,caseId:c.caseId||c.internalId,caseNumber:c.caseNumber||meta.caseNumber||'',fileName:file.name||meta.fileName||'evidence',originalFileName:meta.originalFileName||file.name||meta.fileName||'evidence',title:meta.title||meta.fileName||file.name||'Evidence original',userTitle:meta.userTitle||'',userDescription:meta.userDescription||'',elfDescription:meta.elfDescription||'',description:meta.description||'',timestamps:meta.timestamps||{},exhibitLabel:meta.exhibitLabel||'',ownerScope:meta.ownerScope||c.scopeId||'',owner:meta.owner||{},sha256:meta.sha256||'',
+   type:file.type||meta.type||'',size:file.size||0,storedAt:meta.storedAt||new Date().toISOString(),blob:file}));
   tx.oncomplete=function(){res({ok:true,vaultKey:key,storedOriginal:true,
    note:'Original preserved in on-device evidence vault (IndexedDB), separate from any edited/compressed copy. Export for backup.'});};
   tx.onerror=function(){rej(tx.error);};});});}
@@ -207,7 +207,7 @@ function vaultGet(key){return vaultDB().then(function(db){return new Promise(fun
 function vaultList(c){ensureUpgrade(c);return vaultDB().then(function(db){return new Promise(function(res,rej){
  var out=[],rq=db.transaction('originals').objectStore('originals').openCursor();
  rq.onsuccess=function(){var cur=rq.result;if(!cur)return res(out);
-  if(cur.value.caseInternalId===c.internalId)out.push({key:cur.value.key,fileName:cur.value.fileName,size:cur.value.size,storedAt:cur.value.storedAt});
+  if(cur.value.caseInternalId===c.internalId){var v=Object.assign({},cur.value);delete v.blob;out.push(v);}
   cur.continue();};rq.onerror=function(){rej(rq.error);};});});}
 function verifyManifest(manifest,hashes){hashes=hashes||{};
  var bad=(manifest.items||[]).filter(function(it){return it.sha256&&hashes[it.exhibit]&&hashes[it.exhibit]!==it.sha256;});

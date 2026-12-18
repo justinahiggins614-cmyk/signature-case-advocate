@@ -63,6 +63,8 @@
 <button id="rec-speech">🎤 Speech-to-text narration</button> <button id="rec-solve">🧝 ELF solve now — exact words</button>
 <div id="rec-solve-out"></div>
 <h3>After stop: file it as evidence</h3>
+<label>Your title for this recording (optional — ELF auto-titles the exhibit if blank) <input id="rec-title" style="width:100%" placeholder="e.g. Officer at front door, badge refused"></label>
+<label>Your description <input id="rec-desc" style="width:100%" placeholder="What it shows/proves, who, when, where — your words"></label>
 <p id="rec-meta" class="small">Timestamp, duration, size, and SHA-256 hash appear here. Download/export the recording file itself: browser storage keeps metadata only, because recording blobs can exceed the ~5 MB localStorage limit — keep the downloaded file with your case file.</p>
 <p><a id="rec-download" style="display:none">⬇ Download recording</a></p>
 <button id="rec-file">File recording as exhibit in my case (sign-in + attestation)</button>
@@ -86,6 +88,7 @@
 <h3>Evidence list (sign-in to save; file names only — evidence stays on your device)</h3>
 <label>Type <select id="ev-type"><option value="notice">Notice/warning (Exhibit first)</option><option value="conduct">Conduct complained of</option><option value="response">Response being challenged</option><option value="video">Video/bodycam</option><option value="audio">Audio recording</option><option value="photo">Photo/screenshot</option><option value="document">Document</option><option value="other">Other</option></select></label>
 <label>Date <input id="ev-date" type="date"></label>
+<label>Your title <input id="ev-title" placeholder="e.g. Written notice screenshot (optional — auto-titled if blank)"></label>
 <label>Description <input id="ev-desc" placeholder="What this proves / shows"></label>
 <label>File name only <input id="ev-file" placeholder="e.g. screenshot-1.png (stays on your device)"></label>
 <button id="ev-add">Add evidence item</button><ul id="ev-list"></ul>
@@ -260,11 +263,13 @@
 <section class="tab" id="tab-dashboard" style="display:none"><h2>📋 Case Dashboard — whole picture, violations file, readiness</h2>
 <p>ELF works like an attorney building the file — <b>attorney-like analysis, not a licensed attorney, no representation</b> — first the whole picture, then the obvious and applicable questions. Every violation that may fit is listed in a <b>violations file per case</b>, sorted state / civil / criminal / federal / human / country / county / city / policy, for the <b>address/location where the event happened</b>, researched from primary sources for that jurisdiction. Your JAH-CASE number is an <b>ELF internal reference only — not an official court, police, or agency number</b>. Drafted never means sent; nothing is marked filed/received without proof you enter.</p>
 <p><button class="big" id="dash-refresh">↻ Refresh dashboard</button> <button id="dash-viol-copy">📋 Copy violations file (plain text)</button> <button id="dash-ready-copy">📋 Copy readiness report</button></p>
+<label>Your title for vault original (optional) <input id="vault-title" style="width:100%"></label>
+<label>Your description <input id="vault-desc" style="width:100%" placeholder="What it shows/proves — your words"></label>
 <label>Store original evidence file in vault (IndexedDB, this device) <input type="file" id="vault-file"></label>
-<p class="small" id="vault-out">Evidence vault: originals preserved on this device separate from copies, with SHA-256 manifest. Export for backup — clearing browser data can erase local storage. Cloud accounts/encryption/sync are backend design, not live.</p>
+<p class="small" id="vault-out">Evidence vault: every original saved timestamped and titled with descriptions (your title/description + ELF description; auto exhibit title if you leave title blank), preserved unchanged on this device separate from copies, with SHA-256 manifest. Export for backup — clearing browser data can erase local storage. Cloud accounts/encryption/sync are backend design, not live.</p>
 <div class="card" id="media"><h3>🎬 Media evidence — video / image / audio + analysis</h3>
 <p class="small">Every file gets <b>your description</b> (your words, never overwritten) + <b>ELF description/analysis</b>, stored per user/case isolated, shown in the evidence register and case export. Originals preserved in vault with SHA-256; duplicate hashes flagged, never deleted; corrupt/unsupported files preserved and labeled. Transcript/caption yours or browser speech recognition; image OCR where browser supports it; video frame/thumbnail captured. Client analysis now — Apex cloud multimodal is design, not live, never faked.</p>
-<label>Your description <textarea id="sys-media-desc" rows="2" style="width:100%"></textarea></label>
+<label>Your title for these files (optional — ELF auto-titles each exhibit if blank) <input id="sys-media-title" style="width:100%"></label><label>Your description <textarea id="sys-media-desc" rows="2" style="width:100%"></textarea></label>
 <label>Transcript / caption <textarea id="sys-media-transcript" rows="2" style="width:100%"></textarea></label>
 <p><button type="button" id="sys-media-speech">🎙 Dictate transcript (browser speech recognition)</button></p>
 <label>Add video / image / audio files <input type="file" id="sys-media-file" accept="video/*,image/*,audio/*" multiple></label>
@@ -356,5 +361,5 @@ PRIVACY
 <pre id="contact-out" style="white-space:pre-wrap"></pre>
 <script>document.getElementById('contact-go').onclick=function(){var q=document.getElementById('contact-q').value||'general';var r=window.CaseAdvocate.searchContacts(q,{});var m=r.matrix;document.getElementById('contact-out').textContent='Subject cell: '+r.subject+'\nMatrix: '+m.subjects+' subjects, '+m.totalCellsEnumerated.toLocaleString()+' cells enumerated ('+m.tiers.map(function(t){return t.tier+': '+t.cells.toLocaleString();}).join(' · ')+'). Verified entries: '+m.verifiedEntries+'; generic-route UNVERIFIED: '+m.genericRouteEntries+'.\n\n'+r.channels.map(function(x){return '- '+x.name+' ['+x.kind+' · '+x.level+'] via '+x.method+(x.officialSite?' · '+x.officialSite:'')+' · needs: '+x.requiredFields+' · '+x.verification;}).join('\n')+'\n\n'+m.rule;};</script>
 </section>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="master10.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="master10.js"></script><script src="originals.js"></script><script src="ui.js"></script>
 </body></html>

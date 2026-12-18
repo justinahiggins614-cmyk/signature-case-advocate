@@ -293,5 +293,17 @@ PASS secure deletion correct keys isolation
 PASS acceptance22 + e2e
 PASS master10 wired + auto-vault
 PASS no hardcoded QC passes
+PASS originals backfill exhibit order + titles
+PASS originals timestamps with sources
+PASS originals user+ELF descriptions preserved
+PASS media user title + file-modified timestamp
+PASS media filed titled exhibit owner/case
+PASS manifest title/desc/timestamps/hash/exhibit/owner/case
+PASS manifest sorted items match own metadata
+PASS document original titled/timestamped/described
+PASS backup originals carry register metadata
+PASS export/import originals register preserved
+PASS packet exhibit register titled
+PASS originals wired title inputs + sw + guide
 
-295 passed, 0 failed
+307 passed, 0 failed

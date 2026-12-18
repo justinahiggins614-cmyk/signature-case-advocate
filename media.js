@@ -197,7 +197,7 @@ function intakeFile(c,file,opts){
    ownerScope:c?(c.scopeId||c.internalId||''):''}));
   var finish=function(){var out=addMediaToCase(c,rec);out.ocrNote=ocr.note||'';return out;};
   if(c&&C.vaultPut&&!opts.skipVault)
-   return C.vaultPut(c,file,{fileName:file.name,type:file.type}).then(function(v){
+   return C.vaultPut(c,file,Object.assign({},rec,{fileName:file.name,type:file.type})).then(function(v){
     rec.storedOriginal=true;rec.vaultKey=v.vaultKey;rec.elfDescription=elfDescribe(rec);return finish();})
    .catch(function(e){rec.vaultNote='Vault store failed: '+e.message+' — keep the original file safe and export.';return finish();});
   return finish();});}
@@ -229,7 +229,7 @@ function wireMedia(prefix,hook){
    cap.textContent=f.name+' · '+kind+' · '+fmtSize(f.size);
    preview.appendChild(el);preview.appendChild(cap);});}
   var c=hook.getCase();
-  var opts={userDescription:($('media-desc')||{}).value||'',
+  var opts={userTitle:($('media-title')||{}).value||'',userDescription:($('media-desc')||{}).value||'',
    transcript:($('media-transcript')||{}).value||'',
    transcriptSource:(($('media-transcript')||{}).value)?'user-provided':''};
   if(analysis)analysis.textContent='ELF is filing '+files.length+' file(s): probing, hashing, preserving originals in vault, analyzing…';
