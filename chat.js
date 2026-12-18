@@ -102,6 +102,7 @@ function classify(msg){
  if(/\b(send it|send the|file it|email them|sign it)\b/.test(m))return 'send';
  if(/\b(save my case|save this|sign in)\b/.test(m))return 'save';
  if(/\b(where.*report|how.*report|file it|report it|who.*contact|where.*send|wave going|make.*wave|bigger wave)\b/.test(m))return 'report';
+ if(/\b(simulation|simulated case|copy.?paste answer|check.*simulation)\b/.test(m))return 'simulations';
  if(/\b(research|reserch|search online|search databases|look up|find online|online for data)\b/.test(m))return 'research';
  if(/\b(violations file|every violation|what violations)\b/.test(m))return 'violations';
  if(/\b(whole picture|questions for me|what do you need)\b/.test(m))return 'picture';
@@ -169,6 +170,8 @@ function handle(msg){
    if(kind==='violations')say('⚖️ ELF violations file',C.violationsFileText(cur));
    else say('🧝 ELF','Questions, in order:\n'+pic.questions.map(function(q,i){return (i+1)+'. '+q.question;}).join('\n'));
    taps([{label:'Open Case Dashboard',go:function(){location.href='system.html#dashboard';}},{label:'Keep venting',go:function(){$('chat-input').focus();}}]);return;}
+ if(kind==='simulations'){var sc=C.simulationCheck(cur,user,msg);say('🎭 ELF simulation check',sc.text);
+   taps([{label:'Build my package',go:packageCard},{label:'Archive — simulation databases',go:function(){location.href='system.html#archive';}},{label:'Keep venting facts',go:function(){$('chat-input').focus();}}]);return;}
  if(kind==='research'){
    say('🧝 ELF','On it. Searching ELF, the live network index, and building primary-source routes — answer first, sources with it, UNVERIFIED labeled honestly.');
    var done=function(ans){say('🔎 ELF research',ans.text);pendingOffer=true;
@@ -230,6 +233,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   else if(k==='memory'){say('You','What do you remember?');handle('what do you remember');}
   else if(k==='tracks'){say('You','Show separated tracks');handle('separated tracks');}
   else if(k==='presses'){say('You','Hit The Presses');handle('hit the presses');}
+  else if(k==='simulations'){say('You','Simulation check — copy-paste answers');handle('simulation check');}
   else if(k==='functions'){say('You','All functions — no walls');handle('all functions no walls');}
   else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
   else{mode=k;

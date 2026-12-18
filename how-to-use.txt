@@ -331,3 +331,5 @@ Swarm: specialists structured, disagreement flagged, human approval before exter
 Manual/FAQ/glossary in system. Pro bono free forever, no selling case data.
 Maturity 0-10 honest per level; accounts/cloud/email-provider/LLM queued design, not live.
 System: https://justinahiggins614-cmyk.github.io/signature-case-advocate/system.html#levels
+
+167 ELF sets: simulation cases added 2026-12-17 — 20 sets/40 databases/960 fictional records package-only awaiting merge. Tap Simulation check in chat: ELF checks your real case against fictional simulations across crimes, police and law; applicable parts copy-paste fully formed with YOUR facts replacing every [BRACKET]. Fictional facts are never your facts. Archive: https://justinahiggins614-cmyk.github.io/signature-case-advocate/system.html#archive
