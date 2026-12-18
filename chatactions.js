@@ -264,6 +264,7 @@ function doFromChat(c,msg,user){
  if(/public post|post.*forum|town hall|post.*public/.test(m)){var perm2=/media permission yes|public permission yes/.test(m)?raw:null;return C.hitPressesPublicPost(c,user,{mediaPermission:perm2,redaction:{hideAddress:true}});}
  if(/approve presses|approve press/.test(m))return C.approvePresses(c,user,{approved:true});
  if(/hit the presses|press wave|go public|media permission/.test(m)){var perm=/media permission yes/.test(m)?raw:(c.pendingPress?c.pendingPress.mediaPermission:null);return C.hitThePresses(c,user,{mediaPermission:perm});}
+ if(/complaint routes|complaint email|email.*complaint|where.*email|escalation ladder|follow-up timing/.test(m))return out('routes',C.complaintRoutePlan(c,user,raw).text);
  if(/where.*report|how.*report|who.*contact|wave going|report plan/.test(m))
   return out('report',C.reportPlanText(c,user),{draft:(C.reportPlan(c,user)||{}).draft||null});
  if(/research|reserch|search|look up/.test(m))

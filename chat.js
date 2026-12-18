@@ -233,6 +233,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   else if(k==='memory'){say('You','What do you remember?');handle('what do you remember');}
   else if(k==='tracks'){say('You','Show separated tracks');handle('separated tracks');}
   else if(k==='presses'){say('You','Hit The Presses');handle('hit the presses');}
+  else if(k==='routes'){say('You','Complaint routes — email/form/mail by location');handle('complaint routes');}
   else if(k==='simulations'){say('You','Simulation check — copy-paste answers');handle('simulation check');}
   else if(k==='functions'){say('You','All functions — no walls');handle('all functions no walls');}
   else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
