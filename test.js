@@ -379,5 +379,19 @@ ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes yo
  ok('queued NC 84-2.2 honest',C.QUEUED_HONEST.join(' ').includes('84-2.2'));
  const sys3=fs.readFileSync(__dirname+'/system.html','utf8'),guide=fs.readFileSync(__dirname+'/how-to-use.txt','utf8');
  ok('v2 panel+guide+sw wired',sys3.includes('id="v2spec"')&&sys3.includes('v2spec.js')&&guide.includes('ELF V2')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('v2spec.js'));
+
+ require('./contacts.js');
+ const mx=C.contactMatrix();
+ ok('contact matrix subjects x locations',mx.subjects===20&&mx.totalCellsEnumerated>400000&&mx.tiers.some(x=>/county/.test(x.tier))&&mx.tiers.some(x=>/city/.test(x.tier)));
+ ok('matrix verified + unverified honest',mx.verifiedEntries>=20&&mx.genericRouteEntries>=5&&/never invents/.test(mx.rule));
+ ok('every subject has a cell',C.CONTACT_SUBJECTS.every(x=>C.contactCell(x[0],{country:'United States'}).channels.length>=1));
+ ok('cell kinds distinguished',C.contactCell('police-conduct',{country:'United States'}).byKind.length===6);
+ ok('search contacts subject detect',C.searchContacts('landlord eviction rent',{}).subject==='housing'&&C.searchContacts('consumer fraud scam',{}).channels.length>=2);
+ ok('no invented local contacts',C.GLOBAL_CONTACTS.filter(x=>/your county|your city/.test(x.county+x.city)).every(x=>!x.officialSite&&x.verification==='UNVERIFIED'));
+ const rp=C.reportPlan(cv,null);
+ ok('say-it file-it plan steps+gate+odds',rp.steps.length===8&&/attestation/.test(rp.gate)&&/speculation/.test(rp.odds)&&rp.draft&&rp.waves.length===3);
+ ok('report plan text exact draft',C.reportPlanText(cv,null).includes('EXACT DRAFT SHOWN FOR YOUR YES')&&C.reportPlanText(cv,null).includes('wave going'));
+ const sys4=fs.readFileSync(__dirname+'/system.html','utf8'),chat4=fs.readFileSync(__dirname+'/chat.js','utf8'),idx4=fs.readFileSync(__dirname+'/index.html','utf8');
+ ok('contacts wired chat+system+guide+sw',idx4.includes('data-chip="report"')&&idx4.includes('contacts.js')&&sys4.includes('id="contacts"')&&sys4.includes('contacts.js')&&chat4.includes("kind==='report'")&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('GLOBAL MATRIX')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('contacts.js'));
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

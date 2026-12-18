@@ -251,5 +251,14 @@ PASS acceptance 1-20 honest
 PASS case file v2 sections
 PASS queued NC 84-2.2 honest
 PASS v2 panel+guide+sw wired
+PASS contact matrix subjects x locations
+PASS matrix verified + unverified honest
+PASS every subject has a cell
+PASS cell kinds distinguished
+PASS search contacts subject detect
+PASS no invented local contacts
+PASS say-it file-it plan steps+gate+odds
+PASS report plan text exact draft
+PASS contacts wired chat+system+guide+sw
 
-253 passed, 0 failed
+262 passed, 0 failed

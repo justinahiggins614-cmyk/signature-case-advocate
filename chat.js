@@ -97,6 +97,7 @@ function classify(msg){
  if(/^(hi|hey|hello|yo)\b/.test(m)&&msg.length<40)return 'greet';
  if(/\b(send it|send the|file it|email them|sign it)\b/.test(m))return 'send';
  if(/\b(save my case|save this|sign in)\b/.test(m))return 'save';
+ if(/\b(where.*report|how.*report|file it|report it|who.*contact|where.*send|wave going|make.*wave|bigger wave)\b/.test(m))return 'report';
  if(/\b(violations file|every violation|what violations)\b/.test(m))return 'violations';
  if(/\b(whole picture|questions for me|what do you need)\b/.test(m))return 'picture';
  if(/\b(ecosystem|generator|library|libraries|database|caseload|every tool|all tools|abilities)\b/.test(m))return 'ecosystem';
@@ -115,6 +116,12 @@ function handle(msg){
    if(!C.attested(user)){signInPrompt(kind==='send'?'sending in your name':'saving your personal case file');return;}
    say('🧝 ELF','You are signed in and attested. I prepared it in the full system where you approve the exact recipient, subject, and body — that approval is logged, and nothing sends before your yes.');
    taps([{label:'Open packet & consent gate',go:function(){location.href='system.html#packet';}}]);return;}
+ if(kind==='report'){var rp=C.reportPlan(cur,user);
+   say('🧝 ELF','Say it and I work it like this: you talk, I organize, I find how to report for this subject at your location, I show you the exact draft and recipient, and I file only on your attested yes. Then I report exactly what was sent and surface every reply and record number.');
+   say('📬 ELF report plan',C.reportPlanText(cur,user));
+   taps([{label:'Yes — show me the exact send gate',go:function(){if(!C.attested(user)){signInPrompt('filing/sending in your name');}else location.href='system.html#packet';}},
+         {label:'Wave going — bigger',go:function(){say('You','Wave going');handle('wave going');}},
+         {label:'Keep venting first',go:function(){$('chat-input').focus();}}]);return;}
  if(kind==='violations'||kind==='picture'){var pic=C.wholePicture(cur);
    say('🧝 ELF',pic.summary+'\n\nJurisdiction: '+pic.jurisdiction.label+'. '+pic.jurisdiction.note);
    if(kind==='violations')say('⚖️ ELF violations file',C.violationsFileText(cur));
@@ -165,6 +172,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   if(k==='next'){say('You',"What's next?");handle("what's next");}
   else if(k==='ecosystem'){say('You','Show me the ecosystem — every tool');handle('ecosystem every tool');}
   else if(k==='daily'){say('You','Daily update');handle('daily briefing');}
+  else if(k==='report'){say('You','Say it — file it. Where do I report this?');handle('where do i report this');}
   else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
   else{mode=k;
    say('🧝 ELF',{rant:'Go. Rant it all — who, what, when, where. Angry is fine, typos are fine. I organize behind the chat and keep your words with context.',
