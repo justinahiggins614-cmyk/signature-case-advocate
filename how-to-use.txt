@@ -364,3 +364,10 @@ CHAT COMMANDS: layers, plan, progress, wave status, hold, resume, next wave. Cha
 FULL EVIDENCE RULE: always send full evidence as per open information where user allowed. If a claim is based on events, include event evidence itself (texts/screenshots/timeline/witness list/originals) in packet, subject to user approval/redaction/privacy gates. Never attach private evidence user did not allow. Say "full evidence packet" in chat.
 
 EASE + NEW IDEAS: today · ideas · checklist · stuck · calm words · simplify [paste] · read reply [paste]. Big text + read-aloud buttons by chat box. Draft autosaves on device. Nothing sends without exact approval.
+
+
+BOARD + EXPORT
+Commands: board | replies | deadlines | evidence score | export packet | attorney packet | pointers | offline
+Export packet gives plain txt plus print-to-PDF html, same packet. Attorney packet is prep for counsel screening, not sent, not representation.
+Reply tracking, deadline clocks, evidence completeness, channel status board all client-side. Verified pointers labeled; UNVERIFIED local offices confirm officially.
+Offline: shell cached elf-v25. Queued honest: cloud auth/sync/encryption, backend email, cloud LLM, verified harvest, attorney review.

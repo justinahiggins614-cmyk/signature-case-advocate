@@ -18,7 +18,7 @@
 <p class="small" id="master10-help"><b>New here?</b> Record, vent, or start a case — talk plain. <a href="system.html#master10">Guided start, sample case, help, acceptance 22</a> · Simple mode: just chat. Advanced: full system page. Autosave on this device; undo in system; nothing sends without your yes.</p>
 <div id="chat-log" aria-live="polite"></div>
 <div id="chat-package"></div>
-<div class="chips" id="chat-chips">
+<div class="chips" id="chat-chips" role="group" aria-label="ELF one-tap actions">
 <button type="button" data-chip="rant">😤 Rant — this happened</button>
 <button type="button" data-chip="caselaw">⚖️ Ask case law</button>
 <button type="button" data-chip="evidence">📎 Add evidence</button>
@@ -35,6 +35,8 @@
 <button type="button" data-chip="memory">🧠 What do you remember?</button>
 <button type="button" data-chip="today">📅 Today — plain</button>
 <button type="button" data-chip="ideas">💡 New ideas</button>
+<button type="button" data-chip="board">📋 Board — channels/replies/clocks</button>
+<button type="button" data-chip="exportpacket">📦 Export packet</button>
 <button type="button" data-chip="layers">🧅 Layers — progress + plan</button>
 <button type="button" data-chip="tracks">🛤️ Separated tracks</button>
 <button type="button" data-chip="presses">📰 Hit The Presses</button>
@@ -63,7 +65,7 @@
 <pre id="media-analysis" aria-live="polite">No media filed yet this session. Analysis appears here: what ELF can say, signals, contradictions, questions, timeline/violations/whole-picture links.</pre></div>
 <form id="chat-form">
 <label class="sr" for="chat-input">Talk to ELF</label>
-<textarea id="chat-input" rows="2" placeholder="Talk like you talk to a person. Typos fine. Angry fine. Messy fine."></textarea>
+<textarea id="chat-input" aria-label="Talk to ELF" autocomplete="off" rows="2" placeholder="Talk like you talk to a person. Typos fine. Angry fine. Messy fine."></textarea>
 <button id="chat-send" type="submit">Send</button>
 </form>
 <p class="small" id="chat-progress">Continue where you left off: just keep talking — ELF autosaves on this device and tracks the whole picture. Emergency? Safety first: call 911 if anyone is in immediate danger.</p>
@@ -79,5 +81,5 @@
 <p class="small">SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED · "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF) · RECORD EVENT OR VENT, IT DOES PAPER WORK · FULLY PRO BONO · ELF, the elf on your shoulder · By Anonymous of Peace · Free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
 <noscript><p><b>No-JavaScript note:</b> the chat needs JavaScript. Read the plain version: <a href="accessible.html">accessible.html</a>, or open the <a href="system.html">full ELF system</a>.</p></noscript>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="master10.js"></script><script src="originals.js"></script><script src="tracks.js"></script><script src="layers.js"></script><script src="ease.js"></script><script src="press.js"></script><script src="chatactions.js"></script><script src="levels18.js"></script><script src="simulations.js"></script><script src="routes.js"></script><script src="chat.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="master10.js"></script><script src="originals.js"></script><script src="tracks.js"></script><script src="layers.js"></script><script src="ease.js"></script><script src="board.js"></script><script src="press.js"></script><script src="chatactions.js"></script><script src="levels18.js"></script><script src="simulations.js"></script><script src="routes.js"></script><script src="chat.js"></script>
 <p class="small"><a href="system.html#levels">ELF Levels 18-33: memory, investigation, calendar, referral, emergency, files, swarm, manual, maturity</a> · <button type="button" id="safe-exit">Safe exit (hide screen)</button></p><footer class="small">ELF (PRE-LAW) · free forever · filer of record · Levels 18-33 build 2026-12-17</footer><script>document.getElementById("safe-exit").onclick=function(){if(window.CaseAdvocate&&CaseAdvocate.safeExit)CaseAdvocate.safeExit(document);};</script></body></html>
