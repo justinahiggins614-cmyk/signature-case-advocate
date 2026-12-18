@@ -16,10 +16,12 @@ function complaintRoutePlan(c,user,msg){
  'Receipts: save exactly what was sent; official number recorded verbatim when it comes; internal JAH-CASE is never official; drafted is never filed.\n'+
  'Follow-up: receipt request at send, polite follow-up 7 days, 14 days, escalation 30 days — sooner if recordings/evidence retention clock runs. Legal deadlines only from official source.\n'+
  'Phone-demanding form: stop, reroute email/mail/in-person, never invent a phone. Exact draft and recipient shown first; send only on your attested yes; logged; never fake-sent.\n'+
+ 'Decision sequencing (12 sets): situation decision trees, next action, wave timing, door-closed reroutes, risk triage, reply/silence rules, settle/drop/escalate, press-or-not, attorney-or-self. ELF knows what to do in any situation.\n'+
  'That-night toolkit (20 sets, generalized any state/country/event): live words, recording consent, badge/name ask, trespass notice proof, evidence preservation, bodycam/records retention clocks, IA/oversight/CRC/mayor/council/DA/AG/federal sequencing, renter/guest, safety, medical ask, witnesses, screenshots with context, certified mail, e-filing, press/political separate, follow-up/replies, deadlines.\n'+
  'Next: tell ELF the event address/city/state and subject, or say "show exact draft" and I prepare it for your yes.';
  return {text:text,sets:ROUTE_SETS.slice()};
 }
+C.DECISION_SETS=["situation-decision-trees", "next-action-by-situation", "wave-sequencing-timing", "door-closed-reroute-map", "risk-triage-urgency", "reply-silence-decision-rules", "evidence-gap-decisions", "settle-drop-escalate-decisions", "press-or-not-decisions", "attorney-or-self-decisions", "jurisdiction-track-decisions", "whole-case-command-sequencing"];
 C.NIGHT_SETS=["live-encounter-words-scripts", "badge-name-identification-ask", "trespass-notice-proof", "owner-occupant-guest-rights", "screenshot-context-exhibits", "agency-reply-handling", "medical-assessment-encounter-ask", "deescalation-safety-at-home", "witness-canvass-statements", "retention-clocks-records-video", "chain-of-command-meeting-prep", "records-request-tracking-appeals", "civilian-review-board-appeals", "prosecutor-referral-packets", "state-standards-certification-routes", "tenant-danger-notice-process", "dispatch-911-cad-records", "officer-interview-garrity-explainer", "oversight-notice-mayor-council-crc", "federal-state-intake-sequencing"];
 C.ROUTE_SETS=ROUTE_SETS;C.complaintRoutePlan=complaintRoutePlan;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
