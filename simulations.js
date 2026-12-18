@@ -8,7 +8,7 @@ var C=global.CaseAdvocate=global.CaseAdvocate||{};
 function s(x){return String(x==null?'':x);}
 var SIMS=[
 ['simulation-police-complaint-cases','Police complaint','police officer badge complaint internal affairs trespass force bodycam refused'],
-['simulation-crime-victim-cases','Crime victim','victim crime stolen assault robbed compensation restitution advocate'],
+['simulation-crime-victim-cases','Crime victim','victim crime stolen stole theft underwear clothing laundry petty assault robbed compensation restitution advocate'],
 ['simulation-domestic-violence-cases','Domestic violence','domestic violence partner abuse protective order restraining safety'],
 ['simulation-eviction-housing-cases','Eviction / housing','eviction landlord tenant rent lockout housing lease room renter'],
 ['simulation-criminal-defense-cases','Criminal defense','arrested charged court plea sentencing appeal warrant jail bond'],
@@ -23,7 +23,7 @@ var SIMS=[
 ['simulation-probation-parole-cases','Probation / parole / jail','probation parole prison jail grievance inmate'],
 ['simulation-juvenile-school-cases','Juvenile / school','juvenile school student discipline suspension child court'],
 ['simulation-elder-disability-cases','Elder / disability','elder senior disability benefits accommodation guardian'],
-['simulation-property-contract-cases','Property / contract','property boundary contract small claims neighbor title'],
+['simulation-property-contract-cases','Property / contract','property boundary contract small claims neighbor title theft stolen underwear roommate'],
 ['simulation-press-public-cases','Press / public','press news public post town hall forum media'],
 ['simulation-government-benefits-cases','Government / benefits','benefits tax permit government office agency denial'],
 ['simulation-global-human-rights-cases','Global human rights','human rights international country treaty global']
@@ -66,6 +66,10 @@ function simulationCheck(c,user,query){
   lines.push(a.text);
   if(a.remaining.length)lines.push('Still to fill with your verified facts: '+a.remaining.join(' '));
   lines.push('Database: https://justinahiggins614-cmyk.github.io/jah-databases/db/'+m.sim.slug+'/ (package-only awaiting merge/Pages until serving — stated honestly)');
+  lines.push('Both sides, guilty or not: court/agency decides — ELF never declares guilt. Elements: act, intent, ownership/permission, identity, value, jurisdiction. Defenses/alternatives: mistake, permission, shared access, misidentification, no intent, moved not taken. Example pattern: someone stole my underwear — petty theft still turns on ownership, intent, identity and value, same as bigger theft; laundry/roommate/shared-home variants checked.');
+  lines.push('Precedence pattern from real caseloads, generalized: past similar cases turn on proof, not item size. ELF retrieves actual precedent from primary sources for your jurisdiction, binding vs persuasive, UNVERIFIED until checked — no invented citations.');
+  lines.push('How to move forward: preserve evidence/timeline, owner/value/witnesses, written ask for return or correction, report via legitimate channel for that place, records/preservation, Wave 1 direct, Wave 2 oversight, Wave 3 escalation/appeal, exact documents shown before sending, deadlines from official source, press separate on consent.');
+  lines.push('Or not: no case yet, wait, drop, settle/mediate, accept return/apology, or do nothing — honest odds labeled speculation. Weak identity proof, shared access, permission, or tiny value can make filing weak; ELF says so plainly.');
   lines.push(a.rule);});
  lines.push('','Next: answer the questions, or say build the package and ELF drafts from your facts only. Nothing sends without your yes on the exact draft and recipient.');
  return{text:lines.join('\n'),matches:matches};}
