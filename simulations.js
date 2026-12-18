@@ -55,7 +55,7 @@ function simulationCheck(c,user,query){
  var text=s(query)+' '+s(c&&c.intake&&c.intake.vent)+' '+s(c&&c.subject);
  var matches=matchSimulations(text);
  var lines=['🎭 Simulation check — fictional cases, checked against your real case.',
-  'ELF keeps 30 simulation/law-identification sets (60 databases, 1,440 fictional records) across crimes, police, and every reason people deal with law. If a simulation fits, applicable parts copy-paste fully formed — with YOUR facts replacing every [BRACKET]. Fictional facts are never copied as your facts.'];
+  'ELF keeps 31 simulation/law sets (62 databases, 1,488 records) across crimes, police, and every reason people deal with law. If a simulation fits, applicable parts copy-paste fully formed — with YOUR facts replacing every [BRACKET]. Fictional facts are never copied as your facts.'];
  if(!matches.length){lines.push('No simulation matched those exact words yet — not a dead end. Tell me who did what, where, and when, and I check again. Browse all: system.html#archive');}
  matches.slice(0,3).forEach(function(m,i){
   var a=adaptSimulation(m.sim,c,user);
