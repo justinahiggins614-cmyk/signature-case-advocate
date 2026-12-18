@@ -79,7 +79,7 @@ PASS faith closing toggle off overrides
 PASS swarm 7 specialists w/ status
 PASS paperwork queue real states from ledger (replied, not fake)
 PASS paperwork queue fresh: all drafted, never fake sent
-PASS brand exact: EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI
+PASS brand exact: SUFFOLK/Jesus inspired + LEGAL AIDS EMPIRE (PRE) LAW + press record slogan
 PASS swarm names exact seven
 PASS swarm deterministic vs probabilistic labeled
 PASS paperwork steps vent-event-evidence-waves 30min
@@ -90,7 +90,7 @@ PASS packet branded pre-law, honest
 PASS ELF elf-on-shoulder branding
 PASS disclaimer: not advice/representation, no attorney-client, licensed attorney
 PASS disclaimer in header/footer/attestation/accessible/README
-PASS (PRE-LAW) qualifier on every firm-name use in HTML
+PASS (PRE) LAW qualifier on every firm-name use in HTML
 PASS never claims licensed-attorney law firm
 PASS tab order mirrors journey, archive last
 PASS hierarchy explorer in Law tab, showcase in Archive
@@ -171,6 +171,23 @@ PASS general case has session scope + no owner identity
 PASS ui namespaced storage + switch/clear + no legacy unscoped case keys
 PASS sign-in form: legal name/address/phone/email + email-only preference
 PASS fictional example labeled + process-only in ui
+PASS how-to-use guide tab + front card + txt + accessible
+PASS how-to-use guide steps 1-14 + jump + copy
+PASS main page is just chat: greeting/input/record/system link
+PASS new branding prominent main+system+accessible+guide+chat greeting
+PASS main-page chat explained: rant/caselaw/evidence/update/package/one-tap/record/sign-in-only
+PASS main page minimal chrome, no tabs/tools dump
+PASS second page system as-is: tabs/archive/guide/signin
+PASS chat persona manner: tracks/answers/moves ball, honest limits, never nothing
+PASS chat classifies rant/caselaw/evidence/update/next/daily
+PASS chat sign-in prompt only legal/save/send
+PASS chat package under chat + one-tap decisions
+PASS chat honest backend design, no fake live brain
+PASS accessible/howto describe chat main + system second
+PASS sw shell includes system+chat
+PASS universal ecosystem in chat: abilities/data/generators/tools/libraries/caseload
+PASS ecosystem honest labels + chip
+PASS ecosystem whatever pushes case forward
 PASS sha256 known vector
 PASS recorder recording state
 PASS recorder paused
@@ -179,5 +196,34 @@ PASS recorder denied -> honest fallback
 PASS file recording blocked unattested
 PASS file recording exhibit + hash + offer
 PASS evidence vault hash chain verifies
+PASS uuid internal id
+PASS case number internal-only note
+PASS whole picture score+questions
+PASS jurisdiction from event place
+PASS jurisdiction research primary sources
+PASS violations file grouped every level
+PASS violations file text sorted+disclaimer
+PASS stress 100k narrative
+PASS submission states never skip
+PASS submission proof required
+PASS submission advances with proof
+PASS document versioning never overwrites
+PASS document QC gate
+PASS document standard internal
+PASS evidence auditor duplicates
+PASS evidence manifest
+PASS manifest verify mismatch
+PASS dashboard honest
+PASS readiness not certification
+PASS master timeline
+PASS agency directory kinds
+PASS specialists incl auditor/qc/accessibility
+PASS crisis first
+PASS plain english terms
+PASS queued honest cloud/attorney
+PASS sw elf-cache-only boundary
+PASS dashboard tab before archive
+PASS chat violations+picture chips
+PASS case file carries violations+readiness
 
-181 passed, 0 failed
+227 passed, 0 failed

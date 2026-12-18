@@ -1,4 +1,4 @@
-const C=require('./violations.js');let pass=0,fail=0;
+const C=require('./upgrade.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2025-03-03',eventPlace:'Example City (fictional)',vent:'On March 3, 2025 I was stopped while cycling in Example City. The officer searched my closed bag without my consent and took my notebook. The officer ignored my request for a receipt. A patrol-car camera was running and there is bodycam video. On March 10, 2025 the agency closed my written complaint without reviewing the video and gave me no record number. I think the reviewer maybe never watched it. unrelated hobby material here.',people:'Officer (fictional); complaint reviewer (fictional)',outcome:'Written review, preservation of video, and a record number',excluded:'unrelated hobby material'};
 // deterministic case number
@@ -121,7 +121,7 @@ ok('never claims licensed-attorney law firm',idx.includes('not a law firm of lic
 
 // --- organization / showpiece / pathways ---
 const tabs=[...idx.matchAll(/data-tab="(\w+)"/g)].map(x=>x[1]);
-ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['howto','record','chat','vent','case','xref','access','waves','packet','manager','tools','archive']));
+ok('tab order mirrors journey, archive last',JSON.stringify(tabs)===JSON.stringify(['howto','record','chat','vent','case','xref','access','waves','packet','manager','tools','dashboard','archive']));
 ok('hierarchy explorer in Law tab, showcase in Archive',idx.indexOf('Hierarchical Law',idx.indexOf('id="tab-xref"'))>idx.indexOf('id="tab-xref"')&&idx.indexOf('Hierarchical Law',idx.indexOf('id="tab-xref"'))<idx.indexOf('id="tab-waves"')&&idx.includes('Showpiece')&&idx.includes('Merged is not served'));
 ok('design spec in repo',fs.existsSync(__dirname+'/DESIGN-SPEC.md')&&fs.readFileSync(__dirname+'/DESIGN-SPEC.md','utf8').includes('Intended use'));
 ok('offline service worker present',fs.existsSync(__dirname+'/sw.js')&&idx.includes('Offline mode'));
@@ -297,5 +297,44 @@ ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes yo
  ok('file recording exhibit + hash + offer',filed.ok&&/^Exhibit /.test(filed.exhibit)&&c5.evidence[0].sha256===meta.sha256&&/packet update/.test(filed.offer));
  const vault=await C.vaultChain(C.orderExhibits(c5.evidence));
  ok('evidence vault hash chain verifies',vault.chain.length===1&&await C.verifyVault(vault,C.orderExhibits(c5.evidence)));
+
+ // --- V2 upgrades: whole picture, jurisdiction violations file, vault, QC ---
+ const cu=C.newCase({...intake,eventPlace:'Example City, NC 27000',vent:intake.vent+' Officer refused badge and searched without consent. Court date deadline.'},user);
+ ok('uuid internal id',/^[0-9a-f-]{36}$/.test(cu.internalId)&&cu.internalId!==C.newCase(intake,user).internalId);
+ ok('case number internal-only note',/internal reference only/.test(cu.caseNumberNote));
+ const pic=C.wholePicture(cu);ok('whole picture score+questions',pic.score>=75&&pic.questions.length>=3&&/attorney-like/.test(pic.summary));
+ const jur=C.jurisdictionOf(cu);ok('jurisdiction from event place',jur.state==='North Carolina'&&jur.zip==='27000');
+ ok('jurisdiction research primary sources',C.jurisdictionResearch(cu).sources.length>=6);
+ const vf=C.violationsFile(cu);ok('violations file grouped every level',C.VIOLATION_LEVELS.every(l=>Array.isArray(vf.groups[l]))&&vf.total>=3);
+ ok('violations file text sorted+disclaimer',C.violationsFileText(cu).includes('STATE CRIMINAL')&&C.violationsFileText(cu).includes('not a licensed attorney'));
+ const big=C.newCase({...intake,vent:'x '.repeat(50000)},user);ok('stress 100k narrative',C.wholePicture(big).score>=0);
+ ok('submission states never skip',!C.canSubmissionTransition('draft-created','agency-acknowledged')&&C.canSubmissionTransition('draft-created','user-reviewed'));
+ cu.submissions.push({id:'s1',recipient:'Example IA',state:'user-approved',history:[]});
+ ok('submission proof required',C.advanceSubmission(cu,'s1','submitted-by-user','').ok===false);
+ ok('submission advances with proof',C.advanceSubmission(cu,'s1','submitted-by-user','Sent by filer, copy kept').ok===true);
+ const d1=C.addDocumentVersion(cu,{title:'Complaint',recipient:'Example IA',body:C.buildPacket(cu,'Example IA')});
+ const d2=C.addDocumentVersion(cu,{title:'Complaint',recipient:'Example IA',body:d1.body+' Revised.'});
+ ok('document versioning never overwrites',d1.version===1&&d2.version===2&&cu.documents.length===2);
+ ok('document QC gate',C.documentQC(cu,d2).total===10&&/Document QC/.test(C.documentQC(cu,d2).text));
+ ok('document standard internal',C.documentStandard(cu,d2).includes('not yet submitted'));
+ cu.evidence.push({type:'video',date:'2025-03-03',description:'fictional video',fileName:'v.mp4',sha256:'a'.repeat(64),size:10,storedOriginal:true,vaultKey:'k1'});
+ cu.evidence.push({type:'video',date:'2025-03-03',description:'duplicate',fileName:'v2.mp4',sha256:'a'.repeat(64)});
+ ok('evidence auditor duplicates',C.evidenceAudit(cu).issues.some(x=>/Duplicate/.test(x)));
+ const man=C.evidenceManifest(cu);ok('evidence manifest',man.items.length>=2&&/second copy/.test(man.backupReminder));
+ ok('manifest verify mismatch',C.verifyManifest(man,{'Exhibit A':'b'.repeat(64)}).ok===false);
+ ok('dashboard honest',/never invents progress/.test(C.dashboard(cu).honest)&&C.dashboard(cu).nextAction.action.length>5);
+ ok('readiness not certification',/not a legal certification/.test(C.readinessReport(cu).text));
+ ok('master timeline',C.masterTimeline(cu).length>=3);
+ ok('agency directory kinds',C.AGENCY_DIRECTORY.some(a=>a.kind==='prosecutes')&&C.AGENCY_DIRECTORY.some(a=>a.kind==='adjudicates'));
+ ok('specialists incl auditor/qc/accessibility',C.SPECIALISTS.length===10);
+ ok('crisis first',C.crisisCheck('he has a weapon and I am bleeding').danger===true);
+ ok('plain english terms',/jurisdiction \(which place/.test(C.plainEnglish('jurisdiction')));
+ ok('queued honest cloud/attorney',C.QUEUED_HONEST.join(' ').includes('not live'));
+ const sw=fs.readFileSync(__dirname+'/sw.js','utf8');
+ ok('sw elf-cache-only boundary',sw.includes("indexOf('elf-')===0")&&sw.includes('upgrade.js'));
+ const sys2=fs.readFileSync(__dirname+'/system.html','utf8'),chat2=fs.readFileSync(__dirname+'/index.html','utf8');
+ ok('dashboard tab before archive',sys2.indexOf('tab-dashboard')<sys2.indexOf('tab-archive')&&sys2.includes('upgrade.js'));
+ ok('chat violations+picture chips',chat2.includes('Violations file')&&chat2.includes('Whole picture'));
+ ok('case file carries violations+readiness',C.caseFileText(cu).includes('VIOLATIONS FILE')&&C.caseFileText(cu).includes('Case Readiness Report'));
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

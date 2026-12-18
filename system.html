@@ -39,6 +39,7 @@
 <button class="tabbtn" data-tab="packet">Packet</button>
 <button class="tabbtn" data-tab="manager">Ledger &amp; Schedule</button>
 <button class="tabbtn" data-tab="tools">🧰 ELF Tools</button>
+<button class="tabbtn" data-tab="dashboard">📋 Case Dashboard</button>
 <button class="tabbtn" data-tab="archive">Archive</button>
 </nav>
 <div class="card" id="next-action-bar"><b>🧝 ELF next best action — always knows what to do:</b> <span id="next-action-text">Vent what happened and ELF organizes your case, avenues, and waves. The solution path is never empty.</span></div>
@@ -256,6 +257,12 @@
 <p class="small"><b>Offline mode:</b> a service worker caches the ELF app shell after first load so it opens without a connection; case data stays on your device. <span id="tool-offline"></span></p>
 <h4>Calendar / reminders (.ics export)</h4><button id="tool-ics">Download calendar reminders (.ics)</button><pre id="tool-ics-out"></pre></div>
 </section>
+<section class="tab" id="tab-dashboard" style="display:none"><h2>📋 Case Dashboard — whole picture, violations file, readiness</h2>
+<p>ELF works like an attorney building the file — <b>attorney-like analysis, not a licensed attorney, no representation</b> — first the whole picture, then the obvious and applicable questions. Every violation that may fit is listed in a <b>violations file per case</b>, sorted state / civil / criminal / federal / human / country / county / city / policy, for the <b>address/location where the event happened</b>, researched from primary sources for that jurisdiction. Your JAH-CASE number is an <b>ELF internal reference only — not an official court, police, or agency number</b>. Drafted never means sent; nothing is marked filed/received without proof you enter.</p>
+<p><button class="big" id="dash-refresh">↻ Refresh dashboard</button> <button id="dash-viol-copy">📋 Copy violations file (plain text)</button> <button id="dash-ready-copy">📋 Copy readiness report</button></p>
+<label>Store original evidence file in vault (IndexedDB, this device) <input type="file" id="vault-file"></label>
+<p class="small" id="vault-out">Evidence vault: originals preserved on this device separate from copies, with SHA-256 manifest. Export for backup — clearing browser data can erase local storage. Cloud accounts/encryption/sync are backend design, not live.</p>
+<div id="dash-out"></div></section>
 <section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2><div class="card" id="showcase"><h3>⭐ Showpiece — ELF, flagship of the 'Merica-L network</h3>
 <p>ELF is the working front door to the whole network: its databases, generators, AIs, calculators, and hubs are ELF's working organs. Plain-text links (copyable):</p>
 <ul>
@@ -308,5 +315,5 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 </p>
 <p class="small">EMPIRE (PRE) LAW FIRM — FULLY PRO BONO · The Legal AIDS AI · By Anonymous of Peace · Fully pro bono, free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="ui.js"></script>
 </body></html>

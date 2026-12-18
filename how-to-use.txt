@@ -182,3 +182,8 @@ IF YOU GET STUCK
   licensed in your state. ELF gets you organized and ready.
 
 Works by Anonymous of Peace. Free forever.
+
+STEP 15 — WHOLE PICTURE, QUESTIONS, VIOLATIONS FILE, DASHBOARD (V2)
+ELF works like an attorney building the file (attorney-like analysis, not a licensed attorney, no representation): first the whole picture — what, when, where, who, evidence, harm, prior steps, deadlines/safety — then the obvious and applicable questions. Every violation that may fit is listed in a violations file per case, sorted Father/biblical closing layer, human, international/country, constitutional, federal criminal, federal civil, state criminal, state civil, state administrative/certification, county, city, agency policy — for the address/location where the event happened, researched from primary sources for that jurisdiction. Give city/state (address only if you choose). Nothing is proven or filed by listing it.
+Case Dashboard tab: picture %, next action, evidence auditor, violations file, readiness report (ELF quality report, not a legal certification), master timeline, agency directory (investigates vs prosecutes vs adjudicates vs legal aid), specialist swarm. JAH-CASE is ELF internal only, not official. Submission states move one real step at a time with proof; downloading never means filed/received.
+Evidence vault: store original files (IndexedDB on this device), SHA-256 manifest, verify, export full case + originals for backup. Clearing browser data can erase local storage. Cloud accounts, encryption at rest, cloud sync, and attorney template review are queued backend/design, not live — never faked.

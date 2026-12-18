@@ -97,6 +97,8 @@ function classify(msg){
  if(/^(hi|hey|hello|yo)\b/.test(m)&&msg.length<40)return 'greet';
  if(/\b(send it|send the|file it|email them|sign it)\b/.test(m))return 'send';
  if(/\b(save my case|save this|sign in)\b/.test(m))return 'save';
+ if(/\b(violations file|every violation|what violations)\b/.test(m))return 'violations';
+ if(/\b(whole picture|questions for me|what do you need)\b/.test(m))return 'picture';
  if(/\b(ecosystem|generator|library|libraries|database|caseload|every tool|all tools|abilities)\b/.test(m))return 'ecosystem';
  if(/\b(daily|briefing|update me)\b/.test(m))return 'daily';
  if(/\b(what'?s next|what next|where.*stand|status)\b/.test(m))return 'next';
@@ -113,6 +115,11 @@ function handle(msg){
    if(!C.attested(user)){signInPrompt(kind==='send'?'sending in your name':'saving your personal case file');return;}
    say('🧝 ELF','You are signed in and attested. I prepared it in the full system where you approve the exact recipient, subject, and body — that approval is logged, and nothing sends before your yes.');
    taps([{label:'Open packet & consent gate',go:function(){location.href='system.html#packet';}}]);return;}
+ if(kind==='violations'||kind==='picture'){var pic=C.wholePicture(cur);
+   say('🧝 ELF',pic.summary+'\n\nJurisdiction: '+pic.jurisdiction.label+'. '+pic.jurisdiction.note);
+   if(kind==='violations')say('⚖️ ELF violations file',C.violationsFileText(cur));
+   else say('🧝 ELF','Questions, in order:\n'+pic.questions.map(function(q,i){return (i+1)+'. '+q.question;}).join('\n'));
+   taps([{label:'Open Case Dashboard',go:function(){location.href='system.html#dashboard';}},{label:'Keep venting',go:function(){$('chat-input').focus();}}]);return;}
  if(kind==='ecosystem'){say('🧝 ELF',ecosystemAnswer(msg));
    taps([{label:'Open full ELF system',go:function(){location.href='system.html';}},
          {label:'Archive — databases & generators',go:function(){location.href='system.html#archive';}},
@@ -158,11 +165,12 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   if(k==='next'){say('You',"What's next?");handle("what's next");}
   else if(k==='ecosystem'){say('You','Show me the ecosystem — every tool');handle('ecosystem every tool');}
   else if(k==='daily'){say('You','Daily update');handle('daily briefing');}
+  else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
   else{mode=k;
    say('🧝 ELF',{rant:'Go. Rant it all — who, what, when, where. Angry is fine, typos are fine. I organize behind the chat and keep your words with context.',
     caselaw:'Ask me. A statute, a precedent, "can they do that?" — I answer lawyer-logic with plain English under it, both sides, honest limits.',
     evidence:'Tell me what you have — screenshot, video, photo, document, witness. What it shows and when. It stays on your device unless you approve sending it.',
-    update:'Inform me: a reply landed, a record number, a refusal, a date set. I file it, update the ledger, and re-plan the next step.'}[k]);
+    violations:'Building your violations file — every level, your event jurisdiction.',picture:'Checking the whole picture and my questions.',update:'Inform me: a reply landed, a record number, a refusal, a date set. I file it, update the ledger, and re-plan the next step.'}[k]);
    $('chat-input').focus();}};});
 
 if(user)$('chat-state').textContent='Signed in as '+(user.legalName||user.name)+' — your isolated profile space. Contact preference honored: '+(user.contactPreference||'email-only')+'.';
