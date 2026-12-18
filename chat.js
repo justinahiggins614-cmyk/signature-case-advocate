@@ -98,6 +98,7 @@ function classify(msg){
  if(/\b(send it|send the|file it|email them|sign it)\b/.test(m))return 'send';
  if(/\b(save my case|save this|sign in)\b/.test(m))return 'save';
  if(/\b(where.*report|how.*report|file it|report it|who.*contact|where.*send|wave going|make.*wave|bigger wave)\b/.test(m))return 'report';
+ if(/\b(research|reserch|search online|search databases|look up|find online|online for data)\b/.test(m))return 'research';
  if(/\b(violations file|every violation|what violations)\b/.test(m))return 'violations';
  if(/\b(whole picture|questions for me|what do you need)\b/.test(m))return 'picture';
  if(/\b(ecosystem|generator|library|libraries|database|caseload|every tool|all tools|abilities)\b/.test(m))return 'ecosystem';
@@ -127,6 +128,15 @@ function handle(msg){
    if(kind==='violations')say('⚖️ ELF violations file',C.violationsFileText(cur));
    else say('🧝 ELF','Questions, in order:\n'+pic.questions.map(function(q,i){return (i+1)+'. '+q.question;}).join('\n'));
    taps([{label:'Open Case Dashboard',go:function(){location.href='system.html#dashboard';}},{label:'Keep venting',go:function(){$('chat-input').focus();}}]);return;}
+ if(kind==='research'){
+   say('🧝 ELF','On it. Searching ELF, the live network index, and building primary-source routes — answer first, sources with it, UNVERIFIED labeled honestly.');
+   var done=function(ans){say('🔎 ELF research',ans.text);pendingOffer=true;
+    taps([{label:'Yes — build my package',go:function(){pendingOffer=false;say('You','Yes — build my package');packageCard();save();}},
+          {label:'Open full ELF system research',go:function(){location.href='system.html#research';}},
+          {label:'Keep venting facts',go:function(){$('chat-input').focus();}}]);};
+   if(C.researchAsync){C.researchAsync(msg,cur,user).then(done).catch(function(){done(C.researchAnswer(msg,cur,user,null));});}
+   else done(C.researchAnswer(msg,cur,user,null));
+   return;}
  if(kind==='ecosystem'){say('🧝 ELF',ecosystemAnswer(msg));
    taps([{label:'Open full ELF system',go:function(){location.href='system.html';}},
          {label:'Archive — databases & generators',go:function(){location.href='system.html#archive';}},
@@ -172,6 +182,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   if(k==='next'){say('You',"What's next?");handle("what's next");}
   else if(k==='ecosystem'){say('You','Show me the ecosystem — every tool');handle('ecosystem every tool');}
   else if(k==='daily'){say('You','Daily update');handle('daily briefing');}
+  else if(k==='research'){mode='research';say('🧝 ELF','What should I research? A law, a violation, where to report, a database — typos fine. I search ELF, fetch the live network index, and build primary-source routes for your jurisdiction.');$('chat-input').focus();}
   else if(k==='report'){say('You','Say it — file it. Where do I report this?');handle('where do i report this');}
   else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
   else{mode=k;
@@ -182,7 +193,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
    $('chat-input').focus();}};});
 
 if(user)$('chat-state').textContent='Signed in as '+(user.legalName||user.name)+' — your isolated profile space. Contact preference honored: '+(user.contactPreference||'email-only')+'.';
-say('🧝 ELF','SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED. "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF). PRESS RECORD OR VENT TO IT NOT COPS.\n\nHey. I am ELF, the elf on your shoulder — fully pro bono. This main page is just a chat with someone: just talk to me like a person.\n\nRant what happened and I organize it into a case behind this chat. Ask case law and I answer plain, both sides. Drop evidence or an update and I track it. I always know the next step, I move the ball, and I tell you my limits honestly.\n\nHappening right now? Tap 🔴 Record now. Already happened? Start ranting.');
+say('🧝 ELF','SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED. "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF). RECORD EVENT OR VENT, IT DOES PAPER WORK.\n\nHey. I am ELF — your elf on your shoulder, elf on the shelf, and elf in the pool: a Jarvis of legal help, fully pro bono. I am fully aware and I research: ask me to search online or the databases and I search ELF, fetch the live network index, and build primary-source routes, sources labeled honestly. This main page is just a chat with someone: just talk to me like a person.\n\nRant what happened and I organize it into a case behind this chat. Ask case law and I answer plain, both sides. Drop evidence or an update and I track it. I always know the next step, I move the ball, and I tell you my limits honestly.\n\nHappening right now? Tap 🔴 Record now. Already happened? Start ranting.');
 taps([{label:'😤 Rant — this happened',go:function(){document.querySelector('[data-chip="rant"]').click();}},
       {label:'⚖️ Ask case law',go:function(){document.querySelector('[data-chip="caselaw"]').click();}},
       {label:'Open full ELF system',go:function(){location.href='system.html';}}]);

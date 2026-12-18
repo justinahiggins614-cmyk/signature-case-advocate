@@ -260,5 +260,16 @@ PASS no invented local contacts
 PASS say-it file-it plan steps+gate+odds
 PASS report plan text exact draft
 PASS contacts wired chat+system+guide+sw
+PASS slogan + jarvis identity
+PASS typos understood
+PASS fully aware context
+PASS search local violations/contacts/databases
+PASS online primary routes unverified
+PASS fetch network search executed
+PASS serving check honest 404
+PASS research answer first legal honest
+PASS research wired chat+system+accessible+guide+sw
+PASS slogan everywhere
+PASS no stale databases path
 
-262 passed, 0 failed
+273 passed, 0 failed

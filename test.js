@@ -104,7 +104,7 @@ ok('faith closing toggle off overrides',C.faithClosing(C.newCase({...intake,vent
 const sw=C.swarmStatus(c2);ok('swarm 7 specialists w/ status',sw.length===7&&sw.every(a=>a.status&&a.mode));
 const pq=C.paperworkQueue(c2);ok('paperwork queue real states from ledger (replied, not fake)',pq.counts.total>=8&&pq.counts.replied>=1&&pq.queue.every(x=>['drafted','approved','sent','replied','closed'].includes(x.state)));
 const pqFresh=C.paperworkQueue(C.newCase(intake,user));ok('paperwork queue fresh: all drafted, never fake sent',pqFresh.counts.sent===0&&pqFresh.counts.approved===0&&pqFresh.counts.drafted===pqFresh.counts.total);
-ok('brand exact: SUFFOLK/Jesus inspired + LEGAL AIDS EMPIRE (PRE) LAW + press record slogan',C.BRAND.name==='The Legal AIDS AI'&&C.BRAND.firm==='EMPIRE (PRE) LAW FIRM'&&C.BRAND.probono==='FULLY PRO BONO'&&C.BRAND.header==='"LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)'&&C.BRAND.inspired==='SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED'&&C.BRAND.slogan==='PRESS RECORD OR VENT TO IT NOT COPS'&&/not a law firm/.test(C.BRAND.plain)&&/no one here is your lawyer/.test(C.BRAND.plain)&&/filer of record/.test(C.BRAND.plain)&&/no guaranteed outcomes/i.test(C.BRAND.plain));
+ok('brand exact: SUFFOLK/Jesus inspired + LEGAL AIDS EMPIRE (PRE) LAW + press record slogan',C.BRAND.name==='The Legal AIDS AI'&&C.BRAND.firm==='EMPIRE (PRE) LAW FIRM'&&C.BRAND.probono==='FULLY PRO BONO'&&C.BRAND.header==='"LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)'&&C.BRAND.inspired==='SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED'&&C.BRAND.slogan==='RECORD EVENT OR VENT, IT DOES PAPER WORK'&&/not a law firm/.test(C.BRAND.plain)&&/no one here is your lawyer/.test(C.BRAND.plain)&&/filer of record/.test(C.BRAND.plain)&&/no guaranteed outcomes/i.test(C.BRAND.plain));
 ok('swarm names exact seven',JSON.stringify(C.SWARM.map(a=>a.name))===JSON.stringify(['Organizer','Cross-Referencer','Researcher','Wave Planner','Packet Builder','Tracker/Manager','Emailer']));
 ok('swarm deterministic vs probabilistic labeled',C.SWARM.every(a=>/deterministic/.test(a.mode))&&C.SWARM.some(a=>/probabilistic/.test(a.mode)));
 ok('paperwork steps vent-event-evidence-waves 30min',C.PAPERWORK_STEPS.map(s=>s.step).join(',')==='Vent,Event,Evidence,Waves of paperwork'&&/30-minute/.test(pq.note)&&/never fake sent/.test(pq.note)&&/attested consent/.test(pq.note));
@@ -200,9 +200,9 @@ ok('expert disclaimer prominent + first',ea.text.startsWith('⚖️ PRE-LAW DISC
 ok('expert evidence strength labeled speculation',/SPECULATION ONLY/.test(ea.strength.note)&&/No outcome is guaranteed/.test(ea.strength.note));
 ok('expert specific violation + no-match honest',C.expertAnalysis(c2,'landlord-lockout').violation.id==='landlord-lockout'&&C.expertAnalysis(C.newCase({...intake,vent:''},user)).ok===false);
 ok('helpful databases linked: law/precedent/police/military/forms/legal-aid/phone book',
- ['Law','Precedent','Police','Military','Forms','Legal aid','AIs','Violations'].every(g=>C.HELPFUL_DATABASES.some(d=>d.group===g))&&C.HELPFUL_DATABASES.every(d=>d.url.includes('jah-databases/databases/')&&/pushed-awaiting-Pages/i.test(d.note)));
+ ['Law','Precedent','Police','Military','Forms','Legal aid','AIs','Violations'].every(g=>C.HELPFUL_DATABASES.some(d=>d.group===g))&&C.HELPFUL_DATABASES.every(d=>d.url.includes('jah-databases/db/')&&/pushed-awaiting-Pages/i.test(d.note)));
 ok('violations category paths incl legal-violations',C.VIOLATION_CATEGORIES.some(x=>x.slug==='legal-violations')&&C.VIOLATION_CATEGORIES.length>=10);
-ok('AI Phone Book entry: The Legal AIDS AI among AIs we have',C.AI_PHONE_BOOK_ENTRY.name==='The Legal AIDS AI'&&C.AI_PHONE_BOOK_ENTRY.phoneBook.includes('ai-phone-book')&&C.AI_PHONE_BOOK_ENTRY.url.includes('signature-case-advocate'));
+ok('AI Phone Book entry: The Legal AIDS AI among AIs we have',C.AI_PHONE_BOOK_ENTRY.name==='The Legal AIDS AI'&&C.AI_PHONE_BOOK_ENTRY.phoneBook.includes('db/ai-models')&&C.AI_PHONE_BOOK_ENTRY.url.includes('signature-case-advocate'));
 ok('bot expert + violations intents',/EXPERT ANALYSIS/.test(C.botReply('expert analysis please, lawyer talk',c2,user,false).text)&&/Violations explorer/.test(C.botReply('show me violations',c2,user,false).text)&&/AI Phone Book/.test(C.botReply('list helpful databases',c2,user,false).text));
 ok('violations/expert/helpful static in HTML (curl visible), archive last kept',
  idx.includes('Violations explorer')&&idx.includes('Expert-lawyer-feel analysis')&&idx.includes('plain-English translation under it')&&idx.includes('legal-violations')&&idx.includes('pushed-awaiting-Pages')&&idx.includes('AI Phone Book')&&idx.includes('violations.js')&&idx.indexOf('Violations explorer')<idx.indexOf('id="tab-access"')&&idx.indexOf('All helpful databases')>idx.indexOf('id="tab-archive"'));
@@ -258,7 +258,7 @@ ok('how-to-use guide steps 1-14 + jump + copy',Array.from({length:14},(_,i)=>i+1
 
 // ---- Chat-first main page + full system second page ----
 ok('main page is just chat: greeting/input/record/system link',chatIdx.includes('id="chat-log"')&&chatIdx.includes('id="chat-input"')&&chatIdx.includes('Record now')&&chatIdx.includes('Open full ELF system')&&chatIdx.includes('system.html')&&!chatIdx.includes('data-tab='));
-ok('new branding prominent main+system+accessible+guide+chat greeting',[chatIdx,idx,acc,rm,fs.readFileSync(__dirname+'/how-to-use.txt','utf8'),chatSrc].every(t=>t.includes('SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED')&&t.includes('PRESS RECORD OR VENT TO IT NOT COPS'))&&[chatIdx,idx,acc].every(t=>t.includes('"LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)')));
+ok('new branding prominent main+system+accessible+guide+chat greeting',[chatIdx,idx,acc,rm,fs.readFileSync(__dirname+'/how-to-use.txt','utf8'),chatSrc].every(t=>t.includes('SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED')&&t.includes('RECORD EVENT OR VENT, IT DOES PAPER WORK'))&&[chatIdx,idx,acc].every(t=>t.includes('"LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)')));
 ok('main-page chat explained: rant/caselaw/evidence/update/package/one-tap/record/sign-in-only',[chatIdx,acc,fs.readFileSync(__dirname+'/how-to-use.txt','utf8')].every(t=>/just a chat with someone/.test(t)&&t.includes('package under the conversation')&&t.includes('one-tap decisions')&&/Sign-in only when saving, signing, or sending/.test(t)));
 ok('main page minimal chrome, no tabs/tools dump',!chatIdx.includes('tab-archive')&&!chatIdx.includes('Violations explorer')&&chatIdx.length<9000);
 ok('second page system as-is: tabs/archive/guide/signin',idx.includes('data-tab="archive"')&&idx.includes('id="howto-front"')&&idx.includes('id="signinbox"')&&idx.includes('Back to ELF chat'));
@@ -393,5 +393,25 @@ ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes yo
  ok('report plan text exact draft',C.reportPlanText(cv,null).includes('EXACT DRAFT SHOWN FOR YOUR YES')&&C.reportPlanText(cv,null).includes('wave going'));
  const sys4=fs.readFileSync(__dirname+'/system.html','utf8'),chat4=fs.readFileSync(__dirname+'/chat.js','utf8'),idx4=fs.readFileSync(__dirname+'/index.html','utf8');
  ok('contacts wired chat+system+guide+sw',idx4.includes('data-chip="report"')&&idx4.includes('contacts.js')&&sys4.includes('id="contacts"')&&sys4.includes('contacts.js')&&chat4.includes("kind==='report'")&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('GLOBAL MATRIX')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('contacts.js'));
+ require('./research.js');
+ ok('slogan + jarvis identity',C.SLOGAN==='RECORD EVENT OR VENT, IT DOES PAPER WORK'&&/elf on the shelf/.test(C.ELF_IDENTITY)&&/elf in the pool/.test(C.ELF_IDENTITY)&&/Jarvis of legal help/.test(C.ELF_IDENTITY));
+ ok('typos understood',C.normalizeTypos('reserch databeas statues')==='research databases statutes');
+ const aw=C.awareness(cv,null);
+ ok('fully aware context',/Jarvis/.test(aw.persona)&&aw.caseNumber===cv.caseNumber&&aw.worksNow.length>=3&&aw.designNotLive.join(' ').includes('Apex'));
+ const loc=C.searchLocal('police bodycam records violations',cv);
+ ok('search local violations/contacts/databases',loc.length>=3&&loc.some(r=>r.kind==='Violation')&&loc.some(r=>/Database|report/.test(r.kind)));
+ const routes=C.onlineRoutes('bodycam disclosure law',cv);
+ ok('online primary routes unverified',routes.routes.length>=8&&routes.routes.some(r=>/courtlistener/.test(r.url))&&/UNVERIFIED/.test(routes.rule));
+ const mockFetch=function(url){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve({total:76611,generated:'2026-12-14',sites:[['Legal Violations Database','db/legal-violations/','dbpage'],['Cookbook','db/cookbook/','dbpage']]});}});};
+ const net=await C.fetchNetworkSearch('legal violations',mockFetch);
+ ok('fetch network search executed',net.ok&&net.results.length===1&&/db\/legal-violations/.test(net.results[0].url));
+ const serv=await C.checkServing('https://example.invalid/x',function(){return Promise.resolve({ok:false,status:404});});
+ ok('serving check honest 404',/not serving yet/.test(serv.state));
+ const ra=C.researchAnswer('reserch police bodycam law',cv,null,net);
+ ok('research answer first legal honest',/Plain answer first/.test(ra.text)&&/Hierarchical Law/.test(ra.text)&&/not a licensed attorney/.test(ra.text)&&/UNVERIFIED/.test(ra.text)&&/Advocacy vs forecast/.test(ra.text)&&ra.offer===true);
+ const idx5=fs.readFileSync(__dirname+'/index.html','utf8'),sys5=fs.readFileSync(__dirname+'/system.html','utf8'),acc5=fs.readFileSync(__dirname+'/accessible.html','utf8'),guide5=fs.readFileSync(__dirname+'/how-to-use.txt','utf8'),chat5=fs.readFileSync(__dirname+'/chat.js','utf8');
+ ok('research wired chat+system+accessible+guide+sw',idx5.includes('data-chip="research"')&&idx5.includes('research.js')&&sys5.includes('id="research"')&&sys5.includes('research.js')&&acc5.includes('ELF research')&&guide5.includes('FULLY AWARE RESEARCH')&&chat5.includes("kind==='research'")&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('research.js'));
+ ok('slogan everywhere', [idx5,sys5,acc5,guide5,chat5].every(x=>x.includes('RECORD EVENT OR VENT, IT DOES PAPER WORK'))&&[idx5,acc5,guide5].every(x=>/Jarvis of legal help/.test(x)));
+ ok('no stale databases path',[idx5,sys5,acc5].every(x=>!x.includes('jah-databases/databases/')));
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

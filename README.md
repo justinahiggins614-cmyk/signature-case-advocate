@@ -1,6 +1,6 @@
 # SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED
 # "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)
-# PRESS RECORD OR VENT TO IT NOT COPS
+# RECORD EVENT OR VENT, IT DOES PAPER WORK
 
 FULLY PRO BONO. Main page is just a chat with ELF (rant / ask case law / add evidence / update; ELF organizes behind the chat, package under the conversation, one-tap decisions, record button, sign-in only saving/signing/sending). Second page system.html is the full ELF system. Guide: how-to-use.txt.
 
