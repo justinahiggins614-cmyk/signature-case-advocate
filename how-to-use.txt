@@ -376,3 +376,5 @@ VIRTUAL CASE FILE
 Tap Virtual case file or type: case file | case file demo | export case file [images|video|audio-documents|user-testimony|other-testimony|rundown|avenues] | recall video | send case file
 ELF case number atop (internal, not official). Cop-report order images, video, audio/documents, your testimony, other testimony, event rundown, avenues. 3D folder expands by tab; reduced-motion/plain text fallback. Export whole/parts txt + print-to-PDF. Send approval-gated, nothing auto-sends.
 AI gives virtual case file inline in chat: open card, review tabs, approve whole/parts for export; approval is not sending.
+
+Copilot commands: benchmark · next best · draft check [text] · parse reply [text] · research plan [question] · media check · context · recover. Never auto-sends.
