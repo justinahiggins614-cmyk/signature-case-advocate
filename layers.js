@@ -43,7 +43,7 @@ function applicableLayers(c,msg){ensure(c);var t=(s(msg)+' '+s(c.intake.vent)+' 
   if(l.id==='federal-criminal')return hit(/federal|fbi|doj|civil rights|officer|police|badge|constitutional/);
   if(l.id==='federal-civil')return hit(/1983|constitutional|civil rights|federal court|sue/);
   if(l.id==='agency-complaints')return hit(/officer|police|agency|complaint|badge|misconduct|internal affairs|review/);
-  if(l.id==='complaints-of-complaints')return hit(/review|closed|denied|ignored|incomplete|reply|geohagan|supervisor|appeal/)||c.replies.length>0;
+  if(l.id==='complaints-of-complaints')return hit(/review|closed|denied|ignored|incomplete|reply|supervisor|appeal/)||c.replies.length>0;
   if(l.id==='records-video')return hit(/video|bodycam|record|911|cad|footage|viewing|copy/);
   if(l.id==='oversight-politicians')return hit(/mayor|council|senator|representative|politician|oversight|constituent|committee/);
   if(l.id==='press-public')return hit(/press|news|reporter|public|media/);

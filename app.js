@@ -70,8 +70,9 @@ function parseTimeline(intake){
 }
 function factsVsAllegations(intake){var facts=[],alleg=[];sentences(intake.vent).forEach(function(s){s=s.trim();if(!s)return;if(/\b(maybe|possibly|probably|i think|i believe|allegedly|seems|might have|must have)\b/i.test(s))alleg.push(s);else facts.push(s);});return{facts:facts,allegations:alleg};}
 function complaintPoints(intake){
- var key=/(refused|told|threat|damage|broke|would not|ignored|badge|leave|entered|searched|hit|locked|confined|harass|discriminat|force|arrest)/i;
- var pts=sentences(intake.vent).map(function(s){return s.trim();}).filter(function(s){return key.test(s);});
+ var key=/(refused|declined|told|threat|damage|broke|would not|nothing could|no power|ignored|badge|leave|entered|searched|hit|locked|confined|harass|discriminat|force|arrest|allowed over|panic|academy|not welcome|blocks|throws|blood|review|no viewing|no findings)/i;
+ var clauses=[];sentences(intake.vent).forEach(function(s){String(s).split(/;\s*|,\s+(?=(?:officers?|told|declined|refused|said|disclosed|failed|ignored|supervisor|review|witnesses|she said|he )\b)/i).forEach(function(x){clauses.push(x.trim());});});
+ var pts=clauses.filter(function(s){return s&&key.test(s);});
  if(!pts.length)pts=sentences(intake.vent).map(function(s){return s.trim();}).filter(Boolean).slice(0,6);
  return pts.slice(0,6).map(function(p,i){return{label:String.fromCharCode(97+i),text:p};});
 }
