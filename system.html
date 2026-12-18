@@ -304,6 +304,16 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 <p>Accessible plain version (no JavaScript, no login): <a href="accessible.html">accessible.html</a></p>
 </section>
 </main>
+<section id="v2spec" aria-label="ELF V2 case record"><h2>ELF V2 — one case, one reliable record</h2>
+<p>One case, one reliable record, one traceable workflow, and no false claims about what has been submitted or verified. People/organizations registry with contact history; fact/allegation/disputed/inference/question/legal-conclusion classification preserved in documents; sources registry (primary, effective/last-verified, binding/persuasive, current/amended/repealed/overruled/pending/UNVERIFIED/OUTDATED); jurisdiction engine (country/state/county/city/federal district/court); agency directory full fields; 14-document library with template id/version/jurisdiction/review status/required fields and preview; QC statuses INCOMPLETE / DRAFT / CHECKING / NEEDS USER CLARIFICATION / NEEDS LEGAL REVIEW / READY FOR USER REVIEW / USER APPROVED / SIGNED BY USER / SUBMITTED BY USER / RECEIPT CONFIRMED / AGENCY ACKNOWLEDGED / CLOSED; submission lifecycle with proof; deadlines with source/verification/timezone/holiday warning and calendar export; audit history; backup/restore/export/delete; privacy disclosure (what is local, server, shared, retained); accessibility text size, keyboard, screen-reader labels; specialist structured output (result/source/confidence/missing/warnings/next); readiness NOT READY / INCOMPLETE / READY FOR USER REVIEW / READY FOR ATTORNEY REVIEW / USER APPROVED FOR SUBMISSION — never ready to win.</p>
+<p><label>Text size <input type="range" min="14" max="26" value="17" aria-label="Adjust text size" oninput="CaseAdvocate.setTextSize(this.value,window.localStorage)"></label></p>
+<pre id="v2-acceptance" aria-label="Acceptance checklist">Acceptance checklist loads with the system script; plain version in the guide.</pre>
+<script>document.addEventListener('DOMContentLoaded',function(){try{document.getElementById('v2-acceptance').textContent=CaseAdvocate.acceptanceText({intake:{}})+'
+
+PRIVACY
+'+Object.keys(CaseAdvocate.PRIVACY_DISCLOSURE).map(function(k){return k+': '+CaseAdvocate.PRIVACY_DISCLOSURE[k];}).join('
+');}catch(e){}});</script>
+</section>
 <noscript><p><b>No-JavaScript note:</b> the organizer needs JavaScript. Read the plain version: <a href="accessible.html">accessible.html</a> — what the system does, the avenues, the wave method, and how to build the packet by hand.</p></noscript>
 <footer>
 <p class="small"><b>Disclaimer:</b> ELF — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI provides general legal information and fully pro bono self-help organizing/advocacy assistance only — it helps you organize your own facts, evidence, and paperwork. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes.</p>
@@ -315,5 +325,5 @@ var ul=document.getElementById('archive-list');slugs.forEach(function(s){[s,s+'-
 </p>
 <p class="small">EMPIRE (PRE) LAW FIRM — FULLY PRO BONO · The Legal AIDS AI · By Anonymous of Peace · Fully pro bono, free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="ui.js"></script>
 </body></html>

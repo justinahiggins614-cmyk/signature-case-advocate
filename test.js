@@ -1,4 +1,4 @@
-const C=require('./upgrade.js');let pass=0,fail=0;
+const C=require('./v2spec.js');let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const intake={name:'Jordan Example (fictional)',email:'jordan@example.org',emailOnly:true,eventDate:'2025-03-03',eventPlace:'Example City (fictional)',vent:'On March 3, 2025 I was stopped while cycling in Example City. The officer searched my closed bag without my consent and took my notebook. The officer ignored my request for a receipt. A patrol-car camera was running and there is bodycam video. On March 10, 2025 the agency closed my written complaint without reviewing the video and gave me no record number. I think the reviewer maybe never watched it. unrelated hobby material here.',people:'Officer (fictional); complaint reviewer (fictional)',outcome:'Written review, preservation of video, and a record number',excluded:'unrelated hobby material'};
 // deterministic case number
@@ -336,5 +336,48 @@ ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes yo
  ok('dashboard tab before archive',sys2.indexOf('tab-dashboard')<sys2.indexOf('tab-archive')&&sys2.includes('upgrade.js'));
  ok('chat violations+picture chips',chat2.includes('Violations file')&&chat2.includes('Whole picture'));
  ok('case file carries violations+readiness',C.caseFileText(cu).includes('VIOLATIONS FILE')&&C.caseFileText(cu).includes('Case Readiness Report'));
+
+ // --- V2 spec completion ---
+ const cv=C.newCase({...intake,eventAddress:'1 Example St, Example City, NC 28202',county:'Example'},user);
+ ok('v2 data model arrays+ids',C.CASE_ARRAYS.every(k=>Array.isArray(cv[k]))&&!!cv.caseId&&cv.displayReference===cv.caseNumber&&!!cv.createdAt);
+ const per=C.addPerson(cv,{name:'Witness Example (fictional)',role:'witness',notes:'saw stop'});
+ const org=C.addOrganization(cv,{name:'Example Agency (fictional)',kind:'agency'});
+ ok('people/org registry stable ids',!!per.id&&!!org.id&&per.createdAt&&org.updatedAt);
+ ok('contact history logged',C.logContact(cv,org.id,{method:'email',subject:'Complaint',summary:'sent by filer'}).ok&&cv.communications.length===1&&org.contactHistory.length===1);
+ const cl=C.classifyNarrative(cv);
+ ok('classification 8 kinds',C.CLASSIFICATIONS.length===8&&cl['user-reported-fact'].length>=1&&cl['allegation'].length>=1&&cl['witness-statement'].length>=1);
+ const src=C.addSource(cv,{citation:'Example Statute §1',officialUrl:'https://example.gov/statute',primary:true,bindingOrPersuasive:'binding',status:'current',effectiveDate:'2020-01-01',lastVerified:'2026-12-17'});
+ const src2=C.addSource(cv,{citation:'Unverified Blog Claim'});
+ ok('sources registry + unverified',src.status==='current'&&src2.status==='UNVERIFIED'&&C.sourceWarnings(cv).some(x=>/UNVERIFIED/.test(x)));
+ ok('source statuses exact',JSON.stringify(C.SOURCE_STATUSES)===JSON.stringify(['current','amended','repealed','overruled','pending','UNVERIFIED','OUTDATED']));
+ const je=C.jurisdictionEngine(cv);
+ ok('jurisdiction engine fields',je.state==='North Carolina'&&je.county==='Example'&&!!je.federalDistrict&&je.country==='United States');
+ ok('agency full fields',C.AGENCY_FULL.length>=8&&C.AGENCY_FULL.every(a=>a.officialName&&a.lastVerified&&a.appealProcess&&a.remedyLimit));
+ ok('14 document library',C.DOC_LIBRARY.length===14&&C.DOC_LIBRARY.every(d=>d.templateId&&d.version&&d.reviewStatus&&d.requiredFields.length));
+ const built=C.buildDocument(cv,'ELF-DOC-formal-agency-complaint',{recipient:'Example IA',subject:'Review',facts:'facts',requestedAction:'Written review'});
+ ok('document preview classification preserved',built.preview.includes('FACT / ALLEGATION CLASSIFICATION')&&built.preview.includes('not yet submitted')&&built.missingFields.length===0);
+ const incomplete=C.buildDocument(cv,'ELF-DOC-public-records-request',{});
+ ok('document incomplete missing fields',incomplete.doc.qcStatus==='INCOMPLETE'&&incomplete.missingFields.length>=3);
+ ok('qc statuses exact',C.QC_STATUSES.length===12&&C.QC_STATUSES.includes('NEEDS LEGAL REVIEW')&&C.QC_STATUSES.includes('AGENCY ACKNOWLEDGED'));
+ ok('qc gate status',!!C.qcGate(cv,built.doc).status&&/Never claim submission/.test(C.qcGate(cv,built.doc).text));
+ const sub=C.newSubmission(cv,{recipient:'Example IA',documentId:built.doc.id,documentVersion:built.doc.version});
+ ok('submission lifecycle fields',!!sub.id&&sub.caseId===cv.caseId&&sub.state==='draft-created'&&Array.isArray(sub.followUpHistory));
+ const dl=C.addDeadline(cv,{title:'Follow up',due:'2026-02-01T09:00:00',source:'Agency letter (fictional)',verified:true});
+ ok('deadline source/tz/holiday+ics',dl.timezone==='America/New_York'&&/holidays/.test(dl.holidayWarning)&&C.deadlineICS(cv).includes('BEGIN:VCALENDAR'));
+ ok('audit history',cv.auditEvents.length>=5&&cv.auditEvents.every(e=>e.id&&e.at));
+ const bk=C.backupCase(cv);const restored=C.restoreCase(bk.json);
+ ok('backup/restore round-trip',restored.caseNumber===cv.caseNumber&&!!restored.backupMetadata.lastRestoreAt);
+ ok('delete needs confirmation',C.deleteCase(cv,null,false).ok===false&&C.deleteCase(cv,null,true).ok===true);
+ ok('privacy disclosure local/server/shared/retained',/on this device/.test(C.PRIVACY_DISCLOSURE.local)&&/No ELF cloud/.test(C.PRIVACY_DISCLOSURE.server)&&!!C.PRIVACY_DISCLOSURE.shared&&!!C.PRIVACY_DISCLOSURE.retained);
+ ok('accessibility text size clamp',C.setTextSize(99,null).px===26&&!!C.ACCESSIBILITY.screenReader);
+ const spec=C.specialistRun(cv,'Evidence Auditor');
+ ok('specialist structured output',!!spec.result&&!!spec.source&&!!spec.confidence&&Array.isArray(spec.missing)&&Array.isArray(spec.warnings)&&!!spec.nextAction);
+ ok('readiness statuses exact',JSON.stringify(C.READINESS_STATUSES)===JSON.stringify(['NOT READY','INCOMPLETE','READY FOR USER REVIEW','READY FOR ATTORNEY REVIEW','USER APPROVED FOR SUBMISSION'])&&/Never READY TO WIN/.test(C.readinessV2(cv).never));
+ const acc=C.acceptanceChecklist(cv);
+ ok('acceptance 1-20 honest',acc.length===20&&acc.some(a=>/needs test|not built/.test(a.state))&&/phone/.test(C.acceptanceText(cv)));
+ ok('case file v2 sections',C.caseFileText(cv).includes('ACCEPTANCE CHECKLIST')&&C.caseFileText(cv).includes('AUDIT HISTORY')&&C.caseFileText(cv).includes('PRIVACY'));
+ ok('queued NC 84-2.2 honest',C.QUEUED_HONEST.join(' ').includes('84-2.2'));
+ const sys3=fs.readFileSync(__dirname+'/system.html','utf8'),guide=fs.readFileSync(__dirname+'/how-to-use.txt','utf8');
+ ok('v2 panel+guide+sw wired',sys3.includes('id="v2spec"')&&sys3.includes('v2spec.js')&&guide.includes('ELF V2')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('v2spec.js'));
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

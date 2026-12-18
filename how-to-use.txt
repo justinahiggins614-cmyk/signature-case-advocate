@@ -187,3 +187,25 @@ STEP 15 — WHOLE PICTURE, QUESTIONS, VIOLATIONS FILE, DASHBOARD (V2)
 ELF works like an attorney building the file (attorney-like analysis, not a licensed attorney, no representation): first the whole picture — what, when, where, who, evidence, harm, prior steps, deadlines/safety — then the obvious and applicable questions. Every violation that may fit is listed in a violations file per case, sorted Father/biblical closing layer, human, international/country, constitutional, federal criminal, federal civil, state criminal, state civil, state administrative/certification, county, city, agency policy — for the address/location where the event happened, researched from primary sources for that jurisdiction. Give city/state (address only if you choose). Nothing is proven or filed by listing it.
 Case Dashboard tab: picture %, next action, evidence auditor, violations file, readiness report (ELF quality report, not a legal certification), master timeline, agency directory (investigates vs prosecutes vs adjudicates vs legal aid), specialist swarm. JAH-CASE is ELF internal only, not official. Submission states move one real step at a time with proof; downloading never means filed/received.
 Evidence vault: store original files (IndexedDB on this device), SHA-256 manifest, verify, export full case + originals for backup. Clearing browser data can erase local storage. Cloud accounts, encryption at rest, cloud sync, and attorney template review are queued backend/design, not live — never faked.
+
+ELF V2 — ONE CASE, ONE RELIABLE RECORD
+People/organizations + contact history. Facts, documented facts, witness
+statements, allegations, disputed facts, inferences, questions, and legal
+conclusions needing review stay labeled in every document.
+Sources registry: primary sources, effective/last-verified dates, binding vs
+persuasive, current/amended/repealed/overruled/pending/UNVERIFIED/OUTDATED.
+Jurisdiction: country/state/county/city/federal district/court from where the
+event happened. Agency directory full fields. 14-document library with
+template id/version/jurisdiction/review status/required fields + preview.
+QC: INCOMPLETE, DRAFT, CHECKING, NEEDS USER CLARIFICATION, NEEDS LEGAL REVIEW,
+READY FOR USER REVIEW, USER APPROVED, SIGNED BY USER, SUBMITTED BY USER,
+RECEIPT CONFIRMED, AGENCY ACKNOWLEDGED, CLOSED.
+Deadlines show source/verification/timezone, holiday warning, calendar export.
+Audit history, backup/restore/export/delete, privacy disclosure (local /
+server / shared / retained), text-size/keyboard/screen-reader accessibility,
+specialist output result/source/confidence/missing/warnings/next.
+Readiness: NOT READY, INCOMPLETE, READY FOR USER REVIEW, READY FOR ATTORNEY
+REVIEW, USER APPROVED FOR SUBMISSION. Never ready to win.
+Acceptance 1-20 honest states are on the system page V2 section and in every
+exported case file. Queued honest: cloud auth/encryption/sync, NC 84-2.2
+attorney template review/registration, phone camera/mic/render test.

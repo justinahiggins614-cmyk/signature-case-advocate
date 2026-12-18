@@ -225,5 +225,31 @@ PASS sw elf-cache-only boundary
 PASS dashboard tab before archive
 PASS chat violations+picture chips
 PASS case file carries violations+readiness
+PASS v2 data model arrays+ids
+PASS people/org registry stable ids
+PASS contact history logged
+PASS classification 8 kinds
+PASS sources registry + unverified
+PASS source statuses exact
+PASS jurisdiction engine fields
+PASS agency full fields
+PASS 14 document library
+PASS document preview classification preserved
+PASS document incomplete missing fields
+PASS qc statuses exact
+PASS qc gate status
+PASS submission lifecycle fields
+PASS deadline source/tz/holiday+ics
+PASS audit history
+PASS backup/restore round-trip
+PASS delete needs confirmation
+PASS privacy disclosure local/server/shared/retained
+PASS accessibility text size clamp
+PASS specialist structured output
+PASS readiness statuses exact
+PASS acceptance 1-20 honest
+PASS case file v2 sections
+PASS queued NC 84-2.2 honest
+PASS v2 panel+guide+sw wired
 
-227 passed, 0 failed
+253 passed, 0 failed
