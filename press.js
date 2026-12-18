@@ -62,3 +62,50 @@ function approvePresses(c,user,approval){approval=approval||{};c=c||{};
 C.pressRoutes=pressRoutes;C.pressPacket=pressPacket;C.hitThePresses=hitThePresses;C.approvePresses=approvePresses;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);
+/* Public posting extension appended: legitimate forums/town halls/public
+   comment, exact approved packet only, rules/no spam/no deception,
+   bot post only where allowed/API/user account, else prepared post+route,
+   logged, redaction options. */
+(function(global){'use strict';var C=global.CaseAdvocate;
+var FORUMS=[
+ ['Town hall / council public comment','town','official public-comment route'],
+ ['County commission public comment','county','official public-comment route'],
+ ['State agency public comment portal','state','official comment portal'],
+ ['Federal public comment (regulations)','federal','official comment portal'],
+ ['School board public comment','town','official public-comment route'],
+ ['Community forum (rules allow case posts)','town','forum post where rules allow'],
+ ['Neighborhood / civic association','town','association route where allowed'],
+ ['Public social post (user account)','country','user account post'],
+ ['Bot post via allowed API','country','API only where site rules allow bots'],
+ ['Prepared post + route (no bot allowed)','town','copy/paste by user']
+];
+function publicPostRoutes(c){var place=(c&&c.intake&&c.intake.eventPlace)||'your town/state/country';
+ return FORUMS.map(function(r,i){return{id:'forum-'+(i+1),name:r[0]+' — '+place,level:r[1],route:r[2],
+  verification:'UNVERIFIED — check official route and site rules before posting; no spam, no deception, no fake accounts.',
+  state:'draft-created — not posted'};});}
+function redactPacket(text,opts){opts=opts||{};var t=String(text||'');
+ if(opts.hideName)t=t.replace(/From: .*/,'From: (name withheld by user choice)');
+ if(opts.hideContact)t=t.replace(/contact: [^\n]*/,'contact: (withheld — reply via ELF packet route)');
+ if(opts.hideAddress)t=t.replace(/\b\d{3,6}\s+[A-Z][A-Za-z ]+(St|Street|Ln|Lane|Rd|Road|Ave|Avenue|Dr|Drive)\b/g,'(address redacted)');
+ return t;}
+function hitPressesPublicPost(c,user,opts){opts=opts||{};c=c||{};
+ var routes=publicPostRoutes(c);var pkt=C.pressPacket(c,user);pkt.body=redactPacket(pkt.body,opts.redaction);
+ if(!opts.mediaPermission)return{ok:false,kind:'public-post-gate',routes:routes,packet:pkt,
+  text:'📰 Public posting gate: explicit media/public permission + redaction choices first. Nothing posted.\nOptions: hide name, hide contact, hide address. Legitimate forums/town halls/public comment only, site rules respected, no spam/deception.\nRoutes:\n'+routes.map(function(r){return'- '+r.name+' via '+r.route;}).join('\n')+'\n\nExact public packet draft:\n'+pkt.body};
+ c.pendingPublicPost={routes:routes,packet:pkt,mediaPermission:String(opts.mediaPermission),redaction:opts.redaction||{},preparedAt:new Date().toISOString(),state:'draft-created — not posted'};
+ return{ok:true,kind:'public-post-draft',routes:routes,packet:pkt,
+  text:'📰 Exact public packet + routes shown. Nothing posted yet.\n'+routes.map(function(r){return'- '+r.name+' via '+r.route+' · '+r.verification;}).join('\n')+'\n\n'+pkt.body+'\n\nSign in + attest, say "approve public post" only if exact. Bot posts only where allowed/API/your account; otherwise prepared post + route for you. Logged each, never fake-posted.'};}
+function approvePublicPost(c,user,approval){approval=approval||{};c=c||{};c.ledger=c.ledger||[];c.submissions=c.submissions||[];c.auditEvents=c.auditEvents||[];
+ if(!c.pendingPublicPost)return{ok:false,text:'No public packet pending — Hit The Presses public post first.'};
+ if(!(C.attested&&C.attested(user)))return{ok:false,needsAttestation:true,text:'Sign-in attestation needed. Nothing posted.'};
+ if(!approval.approved)return{ok:false,needsApproval:true,text:'Say "approve public post" on exact packet. Nothing posted before yes.'};
+ var ts=new Date().toISOString();
+ c.pendingPublicPost.routes.forEach(function(r){r.state='approved — not posted yet';
+  c.ledger.push({recipient:r.name,state:'approved',date:ts.slice(0,10),recordNumber:'',notes:'Public post approved exact packet; route '+r.route+'; bot only where allowed/API/user account else user posts; confirm each, never fake-posted.'});});
+ c.auditEvents.push({timestamp:ts,action:'public-post-approved',routes:c.pendingPublicPost.routes.length});
+ c.pendingPublicPost.state='approved — not posted yet';
+ return{ok:true,kind:'public-post-approved',routes:c.pendingPublicPost.routes,
+  text:'Approved and logged '+ts+' — '+c.pendingPublicPost.routes.length+' public routes, NOT posted yet. Post each by its legitimate route (allowed bot/API/your account, or copy prepared post). Tell ELF per forum "posted to X" + link/confirmation; logged real state each.'};}
+C.publicPostRoutes=publicPostRoutes;C.redactPacket=redactPacket;C.hitPressesPublicPost=hitPressesPublicPost;C.approvePublicPost=approvePublicPost;
+if(typeof module!=='undefined'&&module.exports)module.exports=C;
+})(typeof window!=='undefined'?window:globalThis);

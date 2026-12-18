@@ -299,7 +299,7 @@ chat. Memory is your case file on this device today; cloud sync is
 backend design, labeled, not live.
 
 ELF DATABASES AND GENERATORS ARCHIVE
-105 complete sets connected in Archive (last tab) and research search: 61 ELF/Hierarchical Law sets + 6 global contact sets merged/pushed awaiting Pages (manifest 87,022); 26 needed sets + 6 case-process matrix sets built package-only awaiting merge. Every set public + Signature, website, AI, generator, files. Every event/subject x every jurisdiction/level has a cell; verified or UNVERIFIED/queued harvest, never invented. Archive: https://justinahiggins614-cmyk.github.io/signature-case-advocate/system.html#archive
+107 complete sets connected in Archive (last tab) and research search: 61 ELF/Hierarchical Law sets + 6 global contact sets merged/pushed awaiting Pages (manifest 87,022); 26 needed sets + 6 case-process matrix sets built package-only awaiting merge. Every set public + Signature, website, AI, generator, files. Every event/subject x every jurisdiction/level has a cell; verified or UNVERIFIED/queued harvest, never invented. Archive: https://justinahiggins614-cmyk.github.io/signature-case-advocate/system.html#archive
 
 Political contacts + political laws sets connected in Archive/research: political-contacts-elected-officials, constituent-casework-oversight, political-laws-elections-office, constitutional-political-rights (each + Signature). Package-only awaiting merge.
 
@@ -310,3 +310,7 @@ Hit The Presses button in chat/system: consent/media permission gate, exact pack
 Separated tracks: press apart from court/reprimand/punishment, civil apart from criminal, state apart from federal, plus discipline, local, records, oversight, legal-aid, human-rights. ELF routes each ask correctly even if user never names track.
 
 After filing/waves ELF asks one-tap: You want to hit the presses? Yes opens consent-gated press track; No means no press contact. Press track separate always.
+
+Government offices sets: government-offices-contacts-global, government-departments-by-level (+ Signature), every level/country/state/county/city/town, verified/UNVERIFIED. Package-only awaiting merge.
+
+Hit The Presses public posting: post case publicly on legitimate forums/town halls/public comment only with exact approved packet, rules/no spam/no deception, bot only where allowed/API/user account else prepared post+route, logged, redaction options hide name/contact/address.

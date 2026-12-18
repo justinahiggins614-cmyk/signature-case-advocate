@@ -260,6 +260,8 @@ function doFromChat(c,msg,user){
  if(/safety plan|am i safe/.test(m)){var sp=C.safetyPlan({});
   return out('tool',sp.emergency+'\nGo bag: '+sp.goBag+'\n'+sp.note);}
  if(/separated tracks|which track|press.*court|civil.*criminal|state.*federal/.test(m))return out('tracks',C.tracksText(c,raw));
+ if(/approve public post/.test(m))return C.approvePublicPost(c,user,{approved:true});
+ if(/public post|post.*forum|town hall|post.*public/.test(m)){var perm2=/media permission yes|public permission yes/.test(m)?raw:null;return C.hitPressesPublicPost(c,user,{mediaPermission:perm2,redaction:{hideAddress:true}});}
  if(/approve presses|approve press/.test(m))return C.approvePresses(c,user,{approved:true});
  if(/hit the presses|press wave|go public|media permission/.test(m)){var perm=/media permission yes/.test(m)?raw:(c.pendingPress?c.pendingPress.mediaPermission:null);return C.hitThePresses(c,user,{mediaPermission:perm});}
  if(/where.*report|how.*report|who.*contact|wave going|report plan/.test(m))
