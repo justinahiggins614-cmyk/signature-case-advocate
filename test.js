@@ -260,7 +260,7 @@ ok('how-to-use guide steps 1-14 + jump + copy',Array.from({length:14},(_,i)=>i+1
 ok('main page is just chat: greeting/input/record/system link',chatIdx.includes('id="chat-log"')&&chatIdx.includes('id="chat-input"')&&chatIdx.includes('Record now')&&chatIdx.includes('Open full ELF system')&&chatIdx.includes('system.html')&&!chatIdx.includes('data-tab='));
 ok('new branding prominent main+system+accessible+guide+chat greeting',[chatIdx,idx,acc,rm,fs.readFileSync(__dirname+'/how-to-use.txt','utf8'),chatSrc].every(t=>t.includes('SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED')&&t.includes('RECORD EVENT OR VENT, IT DOES PAPER WORK'))&&[chatIdx,idx,acc].every(t=>t.includes('"LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)')));
 ok('main-page chat explained: rant/caselaw/evidence/update/package/one-tap/record/sign-in-only',[chatIdx,acc,fs.readFileSync(__dirname+'/how-to-use.txt','utf8')].every(t=>/just a chat with someone/.test(t)&&t.includes('package under the conversation')&&t.includes('one-tap decisions')&&/Sign-in only when saving, signing, or sending/.test(t)));
-ok('main page minimal chrome, no tabs/tools dump',!chatIdx.includes('tab-archive')&&!chatIdx.includes('Violations explorer')&&chatIdx.length<9000);
+ok('main page minimal chrome, no tabs/tools dump',!chatIdx.includes('tab-archive')&&!chatIdx.includes('Violations explorer')&&chatIdx.length<12500);
 ok('second page system as-is: tabs/archive/guide/signin',idx.includes('data-tab="archive"')&&idx.includes('id="howto-front"')&&idx.includes('id="signinbox"')&&idx.includes('Back to ELF chat'));
 ok('chat persona manner: tracks/answers/moves ball, honest limits, never nothing',chatSrc.includes('move the ball')&&chatSrc.includes('honestly')&&chatSrc.includes('Nothing can be done')&&chatSrc.includes('context')&&chatSrc.includes('email-only'));
 ok('chat classifies rant/caselaw/evidence/update/next/daily',["'rant'","'caselaw'","'evidence'","'update'","'next'","'daily'"].every(k=>chatSrc.includes(k)));
@@ -479,5 +479,24 @@ ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes yo
  ok('packet exhibit register titled',C.buildPacket(oc,'Example IA').includes('EXHIBIT ORIGINALS REGISTER')&&C.buildPacket(oc,'Example IA').includes('Officer at door'));
  const idxO=fs.readFileSync(__dirname+'/index.html','utf8'),sysO=fs.readFileSync(__dirname+'/system.html','utf8'),uiO=fs.readFileSync(__dirname+'/ui.js','utf8');
  ok('originals wired title inputs + sw + guide',idxO.includes('id="media-title"')&&idxO.includes('originals.js')&&sysO.includes('id="sys-media-title"')&&sysO.includes('id="ev-title"')&&sysO.includes('id="rec-title"')&&sysO.includes('id="vault-title"')&&uiO.includes('normalizeOriginal')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('originals.js')&&guide6.includes('ORIGINALS REGISTER'));
+
+ require('./chatactions.js');
+ const ac=C.newCase(intake,user);ac.scopeId='user-a';
+ ac.evidence.push({type:'video',fileName:'door.mp4',description:'badge refused',sha256:'d'.repeat(64),storedOriginal:true});
+ ok('chat update title/describe original',C.chatAction(ac,'title Exhibit A Officer at door',user).text.includes('Officer at door')&&C.chatAction(ac,'describe Exhibit A: He refused his badge',user).text.includes('description saved')&&ac.evidence[0].userDescription.includes('refused'));
+ ok('chat update deadline/task/note/preference',C.chatAction(ac,'deadline Records reply 2026-02-01',user).text.includes('deadline set')&&C.chatAction(ac,'task Call clerk',user).text.includes('task added')&&C.chatAction(ac,'remember officer wears blue',user).text.includes('remembered')&&C.chatAction(ac,'email only',user).text.includes('email-only'));
+ ok('chat memory recall originals/facts',C.chatAction(ac,'what do you remember',user).text.includes('Officer at door')&&C.recallMemory(ac,'badge').hits.length>=1&&C.chatMemory(ac,user).originals[0].timestamps.addedAt);
+ ok('chat do document/package/export',C.chatAction(ac,'make a records request',user).kind==='document'&&C.chatAction(ac,'build my package',user).buildPackage===true&&C.chatAction(ac,'export my case',user).download.text.includes('ORIGINALS REGISTER'));
+ ok('chat no walls functions + route around',C.chatAction(ac,'all functions',user).text.includes('NO WALLS')&&/Stop that form/.test(C.routeAround('portal demands phone'))&&/upload|media panel/.test(C.routeAround('camera permission denied')));
+ ac.scopeId=C.profileIdFor(user);const sd=C.chatAction(ac,'send it',user);
+ ok('chat send exact draft gate',sd.kind==='send-draft'&&sd.draft.recipient&&sd.draft.body&&/nothing sent yet/.test(sd.text));
+ const sa=C.chatAction(ac,'approve send',user);
+ ok('chat approve send logged not fake-sent',sa.ok&&sa.mailto.startsWith('mailto:')&&ac.ledger.some(r=>r.state==='approved')&&/NOT marked it sent/.test(sa.text));
+ const sc=C.chatAction(ac,'I sent it record number ABC-12345',user);
+ ok('chat confirm sent record number real state',sc.recordNumber==='ABC-12345'&&ac.ledger.some(r=>r.recordNumber==='ABC-12345'&&r.state==='replied'));
+ const noauth=C.chatAction(ac,'send it',null);
+ ok('chat send needs attestation in chat',noauth.needsAttestation===true&&C.approveSendFromChat(ac,null,{approved:true}).needsAttestation===true);
+ const idxA=fs.readFileSync(__dirname+'/index.html','utf8'),chatA=fs.readFileSync(__dirname+'/chat.js','utf8');
+ ok('chat actions wired signin/chips/sw/guide',idxA.includes('id="chat-signin"')&&idxA.includes('data-chip="actions"')&&idxA.includes('data-chip="memory"')&&idxA.includes('chatactions.js')&&chatA.includes('chatAction')&&chatA.includes('Approve send')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('chatactions.js')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('NO WALLS'));
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

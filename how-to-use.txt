@@ -273,3 +273,27 @@ preserved unchanged; edits/copies are separate. Manifest, case-file
 export, packet exhibit register, and backup package all carry title,
 descriptions, timestamps, SHA-256, exhibit label, owner scope, and case
 reference (ELF internal only). Existing files are backfilled the same way.
+
+MAIN CHAT — UPDATE / DO / SEND ANYTHING, NO WALLS, MEMORY
+The main ELF chat can update, do, and send anything: update case, files,
+titles/descriptions, timeline, violations, deadlines, tasks, notes,
+people, contacts, and preferences by talking ("remember ...", "title
+Exhibit A ...", "describe Exhibit A: ...", "deadline ... 2026-02-01",
+"email only"). Do tasks in chat: research, generate documents/packages,
+violations file, originals register/manifest, backup/export, daily
+briefing, hearing prep, handoff, safety plan. Send/file through
+legitimate channels from chat: say "send it", ELF shows the exact
+draft and recipient in chat, you sign in + attest right in chat if
+needed, approve the exact draft, then send by your email app, official
+form paste, or mail — backend email is design, never fake-sent. Tell
+ELF "I sent it" plus any record number and it logs the real state.
+No walls: every system function is reachable from the main chat (say
+"all functions"); where a backend/phone/portal wall exists, ELF routes
+around it in chat — upload instead of record, email/mail instead of a
+phone-demanding form, export instead of cloud. Never nothing-can-be-done.
+Memory: ELF remembers per user/case — originals titles/descriptions/
+timestamps, facts, timeline, violations, contacts, submissions,
+preferences — recalls it in chat ("what do you remember", "remember
+..."), updates on every inform, isolated per user, export/delete in
+chat. Memory is your case file on this device today; cloud sync is
+backend design, labeled, not live.

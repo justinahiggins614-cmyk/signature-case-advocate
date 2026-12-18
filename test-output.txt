@@ -305,5 +305,15 @@ PASS backup originals carry register metadata
 PASS export/import originals register preserved
 PASS packet exhibit register titled
 PASS originals wired title inputs + sw + guide
+PASS chat update title/describe original
+PASS chat update deadline/task/note/preference
+PASS chat memory recall originals/facts
+PASS chat do document/package/export
+PASS chat no walls functions + route around
+PASS chat send exact draft gate
+PASS chat approve send logged not fake-sent
+PASS chat confirm sent record number real state
+PASS chat send needs attestation in chat
+PASS chat actions wired signin/chips/sw/guide
 
-307 passed, 0 failed
+317 passed, 0 failed

@@ -21,8 +21,12 @@ function store(){return C.createIsolatedStore(user?localStorage:sessionStorage,s
 
 var cur=null,pendingOffer=false,mode=null;
 function ensureCase(){
- if(!cur){cur=C.newCase({name:user?(user.legalName||user.name||''):'',email:user?user.email:'',emailOnly:user?user.emailOnly:true,eventDate:'',eventPlace:'',vent:'',people:'',outcome:'',excluded:'',sessionId:sessionId},user);
-  cur.scopeId=scopeId();}
+ if(!cur){
+  try{var ids=store().list('case');
+   if(ids.length){var saved=store().get('case',ids[ids.length-1]);
+    if(saved&&saved.caseNumber&&saved.intake)cur=saved;}}catch(e){}
+  if(!cur){cur=C.newCase({name:user?(user.legalName||user.name||''):'',email:user?user.email:'',emailOnly:user?user.emailOnly:true,eventDate:'',eventPlace:'',vent:'',people:'',outcome:'',excluded:'',sessionId:sessionId},user);}
+  cur.scopeId=scopeId();if(C.backfillOriginals)C.backfillOriginals(cur);}
  return cur;}
 function save(){if(cur){cur.scopeId=scopeId();try{store().set('case',cur.caseNumber,cur);}catch(e){}}}
 function say(who,text,cls){var d=document.createElement('div');d.className='chatmsg '+(cls||'');
@@ -50,7 +54,7 @@ function packageCard(){
 
 function signInPrompt(why){
  say('🧝 ELF','That step is legal, so it needs sign-in: '+why+'. General chatting, organizing, and case law stay open with no sign-in. Sign-in is attestation — these are your facts, your evidence, you are the filer of record — and your contact preference is honored, email-only included. I will never invent a phone number for you; if a form demands one you will not give, we stop that form and use another legitimate route.');
- taps([{label:'Sign in in the full ELF system',go:function(){location.href='system.html';}},
+ taps([{label:'Sign in right here in chat',go:function(){var d=$('chat-signin');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'});}}},
        {label:'Keep chatting general for now',go:function(){say('🧝 ELF','Done. We keep organizing here. Nothing sends, nothing signs, until you say so.');}}]);}
 
 
@@ -109,18 +113,51 @@ function classify(msg){
  if((/\?/.test(msg)||/\b(what|how|can|does|is it|case law|precedent|statute|law)\b/.test(m))&&msg.length<220)return 'caselaw';
  return 'rant';}
 
+function downloadText(d){if(!d)return;var a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([d.text],{type:'text/plain'}));a.download=d.name;a.click();}
+function renderAction(r){
+ say('🧝 ELF',r.text);
+ if(r.download||r.download2||r.buildPackage||r.draft||r.mailto||r.needsDeleteConfirm||r.needsAttestation){
+  var el=$('chat-package');var html='<div class="card nextcard"><h3>⚡ Done in chat — '+(r.kind||'action')+'</h3>';
+  if(r.draft)html+='<p><b>Exact draft (not sent):</b></p><label>To <input id="ca-to" style="width:100%" value="'+esc(r.draft.recipient)+'"></label>'
+   +'<label>Subject <input id="ca-subject" style="width:100%" value="'+esc(r.draft.subject)+'"></label>'
+   +'<label>Body <textarea id="ca-body" rows="12" style="width:100%">'+esc(r.draft.body)+'</textarea></label>';
+  if(r.mailto)html+='<p><a class="chatbtn" href="'+esc(r.mailto)+'">Open in your email app — you press send</a></p>'
+   +'<p class="small">Or copy the exact text into the official form, or mail it. Then tell ELF "I sent it" + any record number.</p>';
+  html+='</div>';el.innerHTML=html;el.scrollIntoView({block:'end',behavior:'smooth'});}
+ var opts=[];
+ if(r.draft&&r.kind==='send-draft')opts.push({label:'✅ Approve send — exact draft above',go:function(){
+   var a=C.approveSendFromChat(ensureCase(),user,{approved:true,
+    recipient:($('ca-to')||{}).value,subject:($('ca-subject')||{}).value,body:($('ca-body')||{}).value});
+   save();renderAction(a);}});
+ if(r.download)opts.push({label:'⬇ Download '+r.download.name,go:function(){downloadText(r.download);}});
+ if(r.download2)opts.push({label:'⬇ Download '+r.download2.name,go:function(){downloadText(r.download2);}});
+ if(r.buildPackage)opts.push({label:'📦 See my package',go:packageCard});
+ if(r.needsAttestation)opts.push({label:'Sign in right here in chat',go:function(){var d=$('chat-signin');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'});}}});
+ if(r.needsDeleteConfirm)opts.push({label:'🗑 Delete my space on this device',go:function(){
+   var c=ensureCase();
+   var finish=function(){try{store().clearScope();}catch(e){}
+    if(user){try{localStorage.removeItem('elf:v2:active-profile');}catch(e){}user=null;}
+    cur=null;ensureCase();save();
+    say('🧝 ELF','Deleted. Your space on this device is cleared and a fresh isolated space is open. Exported/sent copies cannot be recalled. No dead end — rant, ask, or record whenever ready.');};
+   if(C.secureDeleteCase)C.secureDeleteCase(c,{local:localStorage,session:sessionStorage},true).then(finish).catch(finish);
+   else finish();}});
+ opts.push({label:'Keep talking',go:function(){$('chat-input').focus();}});
+ taps(opts);}
 function handle(msg){
  ensureCase();
+ if(C.chatAction&&!/^(hi|hey|hello|yo)\b/i.test(msg)){
+  var act=null;try{act=C.chatAction(cur,msg,user);}catch(e){act=null;}
+  if(act){save();renderAction(act);return;}}
  var kind=classify(msg);
  if(kind==='greet'){say('🧝 ELF','Hey. I am right here on your shoulder. Rant what happened, ask me case law, drop evidence, or tell me an update — I will track it, answer plain, and move the ball. Happening right now? Tap Record now up top and I solve live while it records.');return;}
  if(kind==='send'||kind==='save'){
    if(!C.attested(user)){signInPrompt(kind==='send'?'sending in your name':'saving your personal case file');return;}
-   say('🧝 ELF','You are signed in and attested. I prepared it in the full system where you approve the exact recipient, subject, and body — that approval is logged, and nothing sends before your yes.');
-   taps([{label:'Open packet & consent gate',go:function(){location.href='system.html#packet';}}]);return;}
+   var sd=C.prepareSendFromChat(cur,msg,user);save();renderAction(sd);return;}
  if(kind==='report'){var rp=C.reportPlan(cur,user);
    say('🧝 ELF','Say it and I work it like this: you talk, I organize, I find how to report for this subject at your location, I show you the exact draft and recipient, and I file only on your attested yes. Then I report exactly what was sent and surface every reply and record number.');
    say('📬 ELF report plan',C.reportPlanText(cur,user));
-   taps([{label:'Yes — show me the exact send gate',go:function(){if(!C.attested(user)){signInPrompt('filing/sending in your name');}else location.href='system.html#packet';}},
+   taps([{label:'Yes — show me the exact draft in chat',go:function(){var sd2=C.prepareSendFromChat(cur,'send it',user);save();renderAction(sd2);}},
          {label:'Wave going — bigger',go:function(){say('You','Wave going');handle('wave going');}},
          {label:'Keep venting first',go:function(){$('chat-input').focus();}}]);return;}
  if(kind==='violations'||kind==='picture'){var pic=C.wholePicture(cur);
@@ -185,6 +222,9 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   else if(k==='research'){mode='research';say('🧝 ELF','What should I research? A law, a violation, where to report, a database — typos fine. I search ELF, fetch the live network index, and build primary-source routes for your jurisdiction.');$('chat-input').focus();}
   else if(k==='media'){say('🧝 ELF','Add video, image, or audio below — one or many. Write your description in your words, add a transcript if you have one, then pick the files. I preview them, preserve originals in your vault with fingerprints, and analyze honestly: metadata, your words, transcript/OCR where your browser supports it. I never fake seeing or hearing.');document.getElementById('media-panel').scrollIntoView({block:'start',behavior:'smooth'});}
   else if(k==='report'){say('You','Say it — file it. Where do I report this?');handle('where do i report this');}
+  else if(k==='actions'){say('You','Update / do / send anything');handle('all functions');}
+  else if(k==='memory'){say('You','What do you remember?');handle('what do you remember');}
+  else if(k==='functions'){say('You','All functions — no walls');handle('all functions no walls');}
   else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
   else{mode=k;
    say('🧝 ELF',{rant:'Go. Rant it all — who, what, when, where. Angry is fine, typos are fine. I organize behind the chat and keep your words with context.',
@@ -194,10 +234,23 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
    $('chat-input').focus();}};});
 
 if(user)$('chat-state').textContent='Signed in as '+(user.legalName||user.name)+' — your isolated profile space. Contact preference honored: '+(user.contactPreference||'email-only')+'.';
-say('🧝 ELF','SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED. "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF). RECORD EVENT OR VENT, IT DOES PAPER WORK.\n\nHey. I am ELF — your elf on your shoulder, elf on the shelf, and elf in the pool: a Jarvis of legal help, fully pro bono. I am fully aware and I research: ask me to search online or the databases and I search ELF, fetch the live network index, and build primary-source routes, sources labeled honestly. This main page is just a chat with someone: just talk to me like a person.\n\nRant what happened and I organize it into a case behind this chat. Ask case law and I answer plain, both sides. Drop evidence or an update and I track it. I always know the next step, I move the ball, and I tell you my limits honestly.\n\nHappening right now? Tap 🔴 Record now. Already happened? Start ranting.');
+say('🧝 ELF','SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED. "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF). RECORD EVENT OR VENT, IT DOES PAPER WORK.\n\nHey. I am ELF — your elf on your shoulder, elf on the shelf, and elf in the pool: a Jarvis of legal help, fully pro bono. I am fully aware and I research: ask me to search online or the databases and I search ELF, fetch the live network index, and build primary-source routes, sources labeled honestly. This main page is just a chat with someone: just talk to me like a person.\n\nRant what happened and I organize it into a case behind this chat. I can update, do, and send anything from here — no walls, every function reachable in chat, honest route around any backend/phone wall, and I remember your case per user (originals, facts, timeline, violations, contacts, submissions, preferences). Ask case law and I answer plain, both sides. Drop evidence or an update and I track it. I always know the next step, I move the ball, and I tell you my limits honestly.\n\nHappening right now? Tap 🔴 Record now. Already happened? Start ranting.');
 taps([{label:'😤 Rant — this happened',go:function(){document.querySelector('[data-chip="rant"]').click();}},
       {label:'⚖️ Ask case law',go:function(){document.querySelector('[data-chip="caselaw"]').click();}},
       {label:'Open full ELF system',go:function(){location.href='system.html';}}]);
+(function(){var b=$('ci-btn');if(!b)return;b.onclick=function(){
+ var name=$('ci-name').value.trim(),email=$('ci-email').value.trim();
+ if(!name||!email){$('ci-out').textContent='Legal name + email needed. Address/phone your choice; no password ever.';return;}
+ if(!$('ci-attest').checked){$('ci-out').textContent='Attestation box needed for legal steps: your facts, your evidence, you are filer of record.';return;}
+ var identity=C.legalIdentity({legalName:name,email:email,address:$('ci-address').value,phone:$('ci-phone').value,contactPreference:$('ci-pref').value});
+ user=Object.assign(identity,{attestation:{agreed:true,name:name,timestamp:new Date().toISOString(),statement:'I attest I am '+name+'; these are my facts and my evidence; I am the filer of record.'}});
+ try{store().set('profile',null,user);localStorage.setItem('elf:v2:active-profile',scopeId());}catch(e){}
+ var c=ensureCase();c.scopeId=scopeId();c.owner=C.legalIdentity(user);
+ c.intake.name=c.intake.name||name;c.intake.email=c.intake.email||email;c.intake.emailOnly=user.emailOnly;
+ c.preferences=c.preferences||{};c.preferences.emailOnly=user.emailOnly;c.preferences.contactPreference=user.contactPreference;
+ save();$('chat-state').textContent='Signed in as '+name+' — isolated profile space, memory on this device. Contact: '+user.contactPreference+'.';
+ $('ci-out').textContent='Signed in + attested in chat. Now say "send it" and I show the exact draft for your yes — nothing sends before it.';
+ say('🧝 ELF','Signed in right here, '+name+'. Memory is yours, isolated, on this device. Update, do, or send anything from this chat — say "send it" for the exact draft gate.');};})();
 if(C.wireMedia)C.wireMedia('',{getCase:ensureCase,save:save,say:say,after:packageCard});
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');}catch(e){}
 })();

@@ -31,7 +31,20 @@
 <button type="button" data-chip="research">🔎 Research online + databases</button>
 <button type="button" data-chip="media">🎬 Add video / image / audio</button>
 <button type="button" data-chip="report">📬 Say it — file it / where to report</button>
+<button type="button" data-chip="actions">⚡ Update / do / send anything</button>
+<button type="button" data-chip="memory">🧠 What do you remember?</button>
+<button type="button" data-chip="functions">🚪 All functions — no walls</button>
 </div>
+<details class="card" id="chat-signin"><summary>Sign in here in chat (only for legal steps: save, sign, send) — passwordless attestation, email-only honored</summary>
+<p class="small">No password, no keys, ever. Legal name + email required; address/phone your choice. Attest these are your facts/evidence and you are filer of record. Your space stays isolated per user; memory is your case file on this device (cloud sync is backend design, not live).</p>
+<label>Legal name <input id="ci-name" style="width:100%"></label>
+<label>Email <input id="ci-email" type="email" style="width:100%"></label>
+<label>Address (your choice) <input id="ci-address" style="width:100%"></label>
+<label>Phone (your choice — never required) <input id="ci-phone" style="width:100%"></label>
+<label>Contact preference <select id="ci-pref"><option value="email-only">Email only</option><option value="phone-ok">Phone OK</option></select></label>
+<label class="check"><input type="checkbox" id="ci-attest"> I attest I am the person named, these are my facts and evidence, and I am the filer of record.</label>
+<button type="button" id="ci-btn">Sign in + attest in chat</button>
+<p class="small" id="ci-out"></p></details>
 <div class="card" id="media-panel"><h3>🎬 Add video, image, or audio — ELF analyzes it like Muse would, honestly</h3>
 <p class="small">Pick one or many files. Preview/play right here. Every original is saved timestamped and titled with descriptions — your title/description kept, ELF description added, auto exhibit title if you leave title blank — and preserved unchanged in your on-device evidence vault with SHA-256 fingerprint and exhibit label. <b>Your description</b> stays in your words; ELF adds its own description and analysis. Files are stored per user/case, isolated — general mode stays in this session, signed-in space is yours alone. Client analysis now: metadata, your words, transcript/caption, browser speech recognition and OCR where supported, frame/thumbnail capture. Cloud multimodal vision/hearing is Apex design, not live — ELF never fakes seeing or hearing.</p>
 <label>Your title for these files (optional — ELF auto-titles each exhibit if blank) <input id="media-title" style="width:100%" placeholder="e.g. Officer refused badge at front door"></label>
@@ -59,5 +72,5 @@
 <p class="small">SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED · "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF) · RECORD EVENT OR VENT, IT DOES PAPER WORK · FULLY PRO BONO · ELF, the elf on your shoulder · By Anonymous of Peace · Free forever · Not a lawyer, no guaranteed outcomes, legitimate channels only · Your evidence stays on your device unless you approve sending it.</p>
 </footer>
 <noscript><p><b>No-JavaScript note:</b> the chat needs JavaScript. Read the plain version: <a href="accessible.html">accessible.html</a>, or open the <a href="system.html">full ELF system</a>.</p></noscript>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="master10.js"></script><script src="originals.js"></script><script src="chat.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="master10.js"></script><script src="originals.js"></script><script src="chatactions.js"></script><script src="chat.js"></script>
 </body></html>
