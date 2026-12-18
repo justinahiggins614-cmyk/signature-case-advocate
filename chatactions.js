@@ -210,6 +210,7 @@ function docTemplateFor(msg){
 function doFromChat(c,msg,user){
  ensure(c);var raw=s(msg),m=raw.toLowerCase();
  function out(kind,text,extra){return Object.assign({ok:true,kind:kind,text:text},extra||{});}
+ if(C.layerCommand){var lc=C.layerCommand(c,raw);if(lc)return out(lc.kind,lc.text);}
  if(/all functions|every function|no walls|what can you do|help$|^help\b/.test(m))
   return out('functions',chatFunctionsText());
  if(/what do you remember|your memory|memory$/.test(m))
@@ -358,8 +359,7 @@ function chatAction(c,msg,user,opts){
  if(isUpdateCommand(raw))return updateFromChat(c,raw,user);
  var did=doFromChat(c,raw,user);
  if(did)return did;
- if(/reply|record number|closed|denied|refused|appointment|hearing|viewing|new evidence|screenshot/.test(m)&&raw.length<400)
-  return updateFromChat(c,raw,user);
+ if(/reply|record number|closed|denied|refused|appointment|hearing|viewing|new evidence|screenshot/.test(m)&&raw.length<400){var up=updateFromChat(c,raw,user);if(C.compoundUpdate&&/reply|closed|denied|new evidence/.test(m)){var comp=C.compoundUpdate(c,raw);up.text+='\n'+comp.text;}return up;}
  return null; /* rant/caselaw/greet stay with the conversational bot */}
 
 C.chatMemory=chatMemory;C.memoryText=memoryText;C.recallMemory=recall;

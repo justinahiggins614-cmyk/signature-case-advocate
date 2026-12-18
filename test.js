@@ -538,5 +538,23 @@ ok('178 ELF sets crime-law archive research',(()=>{const sys=fs.readFileSync(__d
  ok('complaint routes wired archive/research/guide/chip',(()=>{const sys=fs.readFileSync(__dirname+'/system.html','utf8'),res=fs.readFileSync(__dirname+'/research.js','utf8'),idx=fs.readFileSync(__dirname+'/index.html','utf8');return sys.includes('complaint-email-routes-by-location')&&sys.includes('234 ELF sets')&&res.includes('complaint-route-harvest-queue-signature')&&idx.includes('routes.js')&&idx.includes('data-chip="routes"')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('234 ELF sets')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('routes.js');})());
  ok('that-night toolkit 20 sets generalized',C.NIGHT_SETS.length===20&&/That-night toolkit/.test(C.complaintRoutePlan({},null,'').text)&&fs.readFileSync(__dirname+'/system.html','utf8').includes('live-encounter-words-scripts')&&fs.readFileSync(__dirname+'/research.js','utf8').includes('federal-state-intake-sequencing-signature'));
  ok('decision sequencing 12 sets',C.DECISION_SETS.length===12&&/Decision sequencing/.test(C.complaintRoutePlan({},null,'').text)&&fs.readFileSync(__dirname+'/system.html','utf8').includes('situation-decision-trees'));
+
+ require('./layers.js');
+ ok('layers 12 organized order',C.LAYERS.length===12&&C.LAYERS[1].id==='criminal-state'&&C.LAYERS[6].id==='complaints-of-complaints'&&C.LAYERS[10].id==='press-public'&&C.LAYERS.every(l=>l.purpose&&l.when&&l.inputs&&l.packet&&l.stop&&l.charity&&l.projection&&l.compound));
+ const layC={caseNumber:'JAH-CASE-2026-000001',intake:{vent:'officer badge bodycam complaint review press mayor damage',eventDate:'2026-01-01',people:'Witness A'},evidence:[{title:'Text thread screenshot',type:'photo',fileName:'texts.png',description:'event texts',sha256:'e'.repeat(64)},{title:'Private note',private:true,fileName:'private.txt'}],ledger:[{recipient:'IA',state:'sent',layer:'agency-complaints'}],updates:[],replies:[],witnesses:[{name:'Witness A',role:'tenant'}],timeline:[{date:'2026-01-01',text:'Event happened'}]};
+ const lp=C.progressPlan(layC,'layers');
+ ok('layers progress plan gates flood charitable projection',/PROGRESS \+ PLAN/.test(lp.text)&&/FLOOD GUARD/.test(lp.text)&&/Charitable route/.test(lp.text)&&/Projection/.test(lp.text)&&/One-tap decision/.test(lp.text)&&lp.counts.sent>=1);
+ ok('layers chat commands',C.layerCommand(layC,'layers').text.includes('Criminal')&&C.layerCommand(layC,'plan').kind==='layers'&&C.layerCommand(layC,'progress').kind==='layers'&&C.layerCommand(layC,'wave status').text.includes('WAVE STATUS'));
+ ok('layers hold blocks next wave',C.layerCommand(layC,'hold').text.includes('HOLD ON')&&layC.waveHold===true&&C.nextWave(layC).ok===false&&C.floodGuard(layC).canSend===false);
+ ok('layers resume + next wave no auto-send',C.layerCommand(layC,'resume').text.includes('HOLD OFF')&&C.nextWave(layC).text.includes('Nothing auto-sends'));
+ const comp=C.compoundUpdate(layC,'Reply closed without reviewing video');
+ ok('layers compound reply auto-draft only',comp.ok&&comp.autoSend===false&&comp.draft&&comp.draft.state==='draft'&&layC.layerState['complaints-of-complaints'].gate==='draft');
+ const epNo=C.evidencePacket(layC,{});
+ ok('full evidence withheld without allowance',epNo.allowed===false&&epNo.items.length===0&&/Never attach private evidence/.test(epNo.text));
+ const epYes=C.evidencePacket(layC,{allowed:true});
+ ok('full evidence allowed includes event evidence itself not private',epYes.items.length===1&&epYes.text.includes('Text thread screenshot')&&epYes.text.includes('Witness A')&&epYes.text.includes('Event happened')&&!epYes.text.includes('private.txt')&&/FULL EVIDENCE RULE/.test(epYes.text));
+ ok('full evidence chat command gate',C.layerCommand(layC,'full evidence packet').text.includes('attach nothing')&&C.layerCommand(layC,'full evidence packet allowed').text.includes('Text thread'));
+ ok('layers wired pages/sw/guide/accessible',(()=>{const idx=fs.readFileSync(__dirname+'/index.html','utf8'),sys=fs.readFileSync(__dirname+'/system.html','utf8'),acc=fs.readFileSync(__dirname+'/accessible.html','utf8'),guide=fs.readFileSync(__dirname+'/how-to-use.txt','utf8');return idx.includes('layers.js')&&idx.includes('data-chip="layers"')&&sys.includes('id="layers"')&&sys.includes('layers.js')&&acc.includes('Organized Layers')&&guide.includes('ORGANIZED LAYERS')&&guide.includes('FULL EVIDENCE RULE')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('layers.js');})());
+
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

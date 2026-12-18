@@ -341,3 +341,24 @@ ELF Law Library complete set connected Archive/research/chat, package-only await
 234 ELF sets: that-night toolkit generalized added 2026-12-17 — 20 sets/40 databases/960 records package-only: live words, badge/name ask, trespass notice proof, owner-occupant guest rights, screenshot context, agency replies, medical ask, safety, witnesses, retention clocks, chain-of-command prep, records appeals, review board, prosecutor packets, state standards, tenant danger notice, 911/CAD, Garrity, oversight notice, federal/state sequencing. Any state, modern country or event; process only.
 
 234 ELF sets: decision/next-action/wave-sequencing added 2026-12-17 — 12 sets/24 databases/576 records package-only, so ELF knows what to do in any situation.
+
+ORGANIZED LAYERS — CONTROLLED WAVES, CHATS PROGRESS AND PLAN
+ELF organizes every case in layers, in order, skipping only layers that do not apply:
+1 Safety / Notes / Evidence
+2 Criminal — state/local
+3 Civil — state
+4 Federal — criminal / civil rights
+5 Federal — civil / constitutional
+6 Agency complaints
+7 Complaints of complaints / review of review
+8 Records / video / disclosure
+9 Oversight / politicians / constituent
+10 Legal aid / charitable help (free, pro bono, victim help)
+11 Press / public (exact packet + media permission only)
+12 Appeal / compound next wave
+Each layer shows purpose, applicable when, inputs, packet, wave gate (draft, approved, sent, replied, closed, or hold), stop rule, flood guard, charitable route, projection (likely reply/clock/next door), and compounding.
+FLOOD GUARD: hold switch stops all sends. Max 5 sends per wave. Exact recipient/subject/body approval every send. No repeat to same office without new evidence, a reply, or a passed clock. Drafted is never sent. Complaint-of-complaint auto-drafts only, never auto-sends. Too much paper hurts credibility; controlled waves win. Waiting for replies is a real step.
+COMPOUNDING: each reply or new evidence updates all layers. Next wave is smaller and sharper, new-evidence only.
+CHAT COMMANDS: layers, plan, progress, wave status, hold, resume, next wave. Chat answers with organized progress + plan and one-tap next decision.
+
+FULL EVIDENCE RULE: always send full evidence as per open information where user allowed. If a claim is based on events, include event evidence itself (texts/screenshots/timeline/witness list/originals) in packet, subject to user approval/redaction/privacy gates. Never attach private evidence user did not allow. Say "full evidence packet" in chat.
