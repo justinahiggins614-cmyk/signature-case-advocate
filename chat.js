@@ -131,6 +131,12 @@ function renderAction(r){
    +'<p class="small">Or copy the exact text into the official form, or mail it. Then tell ELF "I sent it" + any record number.</p>';
   html+='</div>';el.innerHTML=html;el.scrollIntoView({block:'end',behavior:'smooth'});}
  var opts=[];
+ if(r.kind==='casefile'||r.kind==='casefile-demo'){
+  opts.push({label:'🗂️ Open virtual case file',go:function(){var el=$('casefile-panel');if(el)el.scrollIntoView({block:'start'});}});
+  ['images','video','user-testimony','other-testimony','rundown','avenues'].forEach(function(part){
+   opts.push({label:'✅ Approve part: '+part,go:function(){var src=r.demo?C.demoCaseFile():ensureCase();var ex=C.exportCaseFile(src,part);say('🧝 ELF','Approved part for export only — nothing sent. Exact part:\n'+ex.text);downloadText({name:ex.txtName,text:ex.text});}});});
+  opts.push({label:'✅ Approve whole file export',go:function(){var src=r.demo?C.demoCaseFile():ensureCase();var ex=C.exportCaseFile(src);say('🧝 ELF','Approved whole export only — nothing sent.');downloadText({name:ex.txtName,text:ex.text});}});
+ }
  if(r.draft&&r.kind==='send-draft')opts.push({label:'✅ Approve send — exact draft above',go:function(){
    var a=C.approveSendFromChat(ensureCase(),user,{approved:true,
     recipient:($('ca-to')||{}).value,subject:($('ca-subject')||{}).value,body:($('ca-body')||{}).value});
