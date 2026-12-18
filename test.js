@@ -504,5 +504,24 @@ ok('separated tracks route',(()=>{const r=C.classifyTracks({intake:{vent:'office
 ok('ask presses after filing',(()=>{const fs2=require('fs');const ch=fs2.readFileSync(__dirname+'/chat.js','utf8');return ch.includes('You want to hit the presses?')&&ch.includes('Yes — hit the presses')&&ch.includes('No — no press')&&ch.includes("r.kind==='send-approved'");})());
 ok('public post gate+redact',(()=>{const cc={intake:{name:'Jordan Example (fictional)',email:'jordan@example.org',eventPlace:'Example Town',vent:'Fictional.',outcome:'Review'},evidence:[],ledger:[],submissions:[],auditEvents:[]};const g=C.hitPressesPublicPost(cc,null,{});const d=C.hitPressesPublicPost(cc,null,{mediaPermission:'yes public',redaction:{hideName:true,hideContact:true}});const uu={name:'Jordan Example (fictional)',email:'jordan@example.org',attestation:{agreed:true,name:'Jordan Example (fictional)'}};const ap=C.approvePublicPost(cc,uu,{approved:true});return !g.ok&&d.ok&&d.packet.body.includes('name withheld')&&ap.ok&&cc.ledger.length===d.routes.length;})());
 ok('147 ELF sets crime-law archive research',(()=>{const sys=fs.readFileSync(__dirname+'/system.html','utf8');const res=fs.readFileSync(__dirname+'/research.js','utf8');return sys.includes('crime-victim-rights-compensation')&&sys.includes('147 ELF sets')&&res.includes('jail-prison-rights-grievances-signature')&&res.includes('immigration-removal-asylum')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('147 ELF sets');})());
+
+ require('./levels18.js');
+ const lc={intake:{name:'Sample (fictional)',eventDate:'2026-01-01',eventPlace:'Sample Town',vent:'Fictional.'},evidence:[{title:'Photo',type:'photo',storedOriginal:true}],people:[{name:'Witness A'}],deadlines:[{title:'Records reply',date:'2020-01-01',source:'agency letter'}],documents:[]};
+ ok('levels frustration never consent',C.isConsent('I am furious, send everything now damn it')===false&&C.isConsent('yes send it')===true);
+ const turn=C.addConversationTurn(lc,'user','new subject: another incident?');
+ ok('levels conversation subject+search',turn.subjectChange&&C.searchConversation(lc,'incident').hits.length===1&&C.conversationSummary(lc).turns===1);
+ const cf=C.correctFact(lc,'eventPlace','Other Town','user');
+ ok('levels correction preserves previous',cf.record.previous==='Sample Town'&&lc.intake.eventPlace==='Other Town'&&lc.factVersions.length===1);
+ const ex=C.addExtraction(lc,{sourceFile:'doc.png',extractedText:'badge 123'});
+ ok('levels extraction correction interpretation',C.correctExtraction(lc,ex.id,'extractedText','badge 124').ok&&ex.interpretation&&!ex.forensic&&ex.corrections.length===1);
+ ok('levels graph+investigation+hypothesis',C.relationshipGraph(lc).nodes.length>=2&&C.investigationPlan(lc).checklist.length>=1&&C.addHypothesis(lc,'maybe pattern').confirmed===false);
+ ok('levels calendar overdue+change log',C.calendarPlan(lc).overdue.length===1&&C.changeDeadline(lc,'Records reply','2030-01-01','user','extension').ok&&lc.deadlineLog.length===1);
+ ok('levels referral+intake consent gate',C.referralDirectory(lc,{freeOnly:true}).rows.every(r=>r.free)&&!C.attorneyIntakePackage(lc,{}).ok&&C.attorneyIntakePackage(lc,{consent:true}).ok);
+ ok('levels emergency safe exit',/911/.test(C.emergencyPlan().text)&&/988/.test(C.emergencyPlan().text)&&C.safeExit(null).ok);
+ ok('levels correspondence duplicate prevention',C.addCorrespondence(lc,{recipient:'IA',subject:'Complaint',body:'hello'}).ok&&C.addCorrespondence(lc,{recipient:'IA',subject:'Complaint',body:'hello'}).duplicate===true);
+ ok('levels file library+zip real',C.fileLibrary(lc,{query:'photo'}).files.length===1&&(()=>{const z=C.makeZip([{name:'a.txt',text:'hello'}]);return z.bytes[0]===0x50&&z.bytes[1]===0x4b&&z.size>50;})());
+ ok('levels admin no private+swarm disagreement',/no private/.test(C.adminHealth(lc).text)&&C.swarmRun(lc,'review').run.results.length===10&&lc.swarmHistory.length===1);
+ ok('levels education/sustainability/api/maturity',/civil/.test(C.educationText())&&/free forever/.test(C.SUSTAINABILITY)&&/INTERNAL API/.test(C.API_DOCS)&&C.MATURITY.length===16&&/22 Accounts/.test(C.metricsText()));
+ ok('levels wired pages/sw/guide/favicon',(()=>{const idx=fs.readFileSync(__dirname+'/index.html','utf8'),sys=fs.readFileSync(__dirname+'/system.html','utf8');return idx.includes('levels18.js')&&idx.includes('favicon.svg')&&idx.includes('safe-exit')&&sys.includes('id="levels"')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('levels18.js')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('LEVELS 18-33')&&fs.existsSync(__dirname+'/manifest.webmanifest');})());
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

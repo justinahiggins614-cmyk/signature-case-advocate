@@ -316,3 +316,18 @@ Government offices sets: government-offices-contacts-global, government-departme
 Hit The Presses public posting: post case publicly on legitimate forums/town halls/public comment only with exact approved packet, rules/no spam/no deception, bot only where allowed/API/user account else prepared post+route, logged, redaction options hide name/contact/address.
 
 147 ELF sets: crime-and-law user needs added 2026-12-17 — 40 sets/80 databases package-only awaiting merge (victim rights, police stops/search/arrest/complaints, defense, probation/parole, jail/prison, juvenile, traffic/DUI, civil rights, eviction, custody/divorce, wage, debt/bankruptcy, immigration, disability, health, education, tax, property, contracts, injury, insurance, mental health, protest, privacy, business). Archive: https://justinahiggins614-cmyk.github.io/signature-case-advocate/system.html#archive
+
+
+LEVELS 18-33
+ELF remembers the conversation per case; corrections keep previous versions; frustration is never consent to submit.
+Multimodal extraction can be corrected; interpretation is labeled, never forensic proof.
+Investigation: relationship graph, gaps, questions, checklist; hypotheses are not facts.
+Calendar: overdue flagged, deadline source shown, changes logged who/why.
+Attorney/legal-aid referral doors labeled free/paid and verified/UNVERIFIED; intake package only with your consent.
+Emergency: US 911 immediate danger, 988 crisis. Safe exit hides screen. ELF never auto-contacts anyone.
+Correspondence threads prevent duplicates; sent is not delivered, delivered is not acknowledged.
+File library search/filter, ZIP/print/JSON/backup exports. Admin health shows no private cases.
+Swarm: specialists structured, disagreement flagged, human approval before external sends.
+Manual/FAQ/glossary in system. Pro bono free forever, no selling case data.
+Maturity 0-10 honest per level; accounts/cloud/email-provider/LLM queued design, not live.
+System: https://justinahiggins614-cmyk.github.io/signature-case-advocate/system.html#levels
