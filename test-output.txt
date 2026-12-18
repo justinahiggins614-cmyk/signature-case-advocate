@@ -271,5 +271,12 @@ PASS research answer first legal honest
 PASS research wired chat+system+accessible+guide+sw
 PASS slogan everywhere
 PASS no stale databases path
+PASS media kinds
+PASS media record user+elf descriptions
+PASS media analysis signals+contradiction+honest
+PASS duplicate flagged kept + corrupt labeled
+PASS intake multiple files
+PASS media register + export descriptions
+PASS media wired chat+system+accessible+guide+sw
 
-273 passed, 0 failed
+280 passed, 0 failed

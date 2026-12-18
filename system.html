@@ -262,6 +262,13 @@
 <p><button class="big" id="dash-refresh">↻ Refresh dashboard</button> <button id="dash-viol-copy">📋 Copy violations file (plain text)</button> <button id="dash-ready-copy">📋 Copy readiness report</button></p>
 <label>Store original evidence file in vault (IndexedDB, this device) <input type="file" id="vault-file"></label>
 <p class="small" id="vault-out">Evidence vault: originals preserved on this device separate from copies, with SHA-256 manifest. Export for backup — clearing browser data can erase local storage. Cloud accounts/encryption/sync are backend design, not live.</p>
+<div class="card" id="media"><h3>🎬 Media evidence — video / image / audio + analysis</h3>
+<p class="small">Every file gets <b>your description</b> (your words, never overwritten) + <b>ELF description/analysis</b>, stored per user/case isolated, shown in the evidence register and case export. Originals preserved in vault with SHA-256; duplicate hashes flagged, never deleted; corrupt/unsupported files preserved and labeled. Transcript/caption yours or browser speech recognition; image OCR where browser supports it; video frame/thumbnail captured. Client analysis now — Apex cloud multimodal is design, not live, never faked.</p>
+<label>Your description <textarea id="sys-media-desc" rows="2" style="width:100%"></textarea></label>
+<label>Transcript / caption <textarea id="sys-media-transcript" rows="2" style="width:100%"></textarea></label>
+<p><button type="button" id="sys-media-speech">🎙 Dictate transcript (browser speech recognition)</button></p>
+<label>Add video / image / audio files <input type="file" id="sys-media-file" accept="video/*,image/*,audio/*" multiple></label>
+<div id="sys-media-preview"></div><pre id="sys-media-analysis">No media filed yet. Analysis appears here.</pre></div>
 <div id="dash-out"></div></section>
 <section class="tab" id="tab-archive" style="display:none"><h2>Archive — database sets &amp; catalog</h2><div class="card" id="showcase"><h3>⭐ Showpiece — ELF, flagship of the 'Merica-L network</h3>
 <p>ELF is the working front door to the whole network: its databases, generators, AIs, calculators, and hubs are ELF's working organs. Plain-text links (copyable):</p>
@@ -341,5 +348,5 @@ PRIVACY
 <pre id="contact-out" style="white-space:pre-wrap"></pre>
 <script>document.getElementById('contact-go').onclick=function(){var q=document.getElementById('contact-q').value||'general';var r=window.CaseAdvocate.searchContacts(q,{});var m=r.matrix;document.getElementById('contact-out').textContent='Subject cell: '+r.subject+'\nMatrix: '+m.subjects+' subjects, '+m.totalCellsEnumerated.toLocaleString()+' cells enumerated ('+m.tiers.map(function(t){return t.tier+': '+t.cells.toLocaleString();}).join(' · ')+'). Verified entries: '+m.verifiedEntries+'; generic-route UNVERIFIED: '+m.genericRouteEntries+'.\n\n'+r.channels.map(function(x){return '- '+x.name+' ['+x.kind+' · '+x.level+'] via '+x.method+(x.officialSite?' · '+x.officialSite:'')+' · needs: '+x.requiredFields+' · '+x.verification;}).join('\n')+'\n\n'+m.rule;};</script>
 </section>
-<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="ui.js"></script>
+<script src="app.js"></script><script src="secretary.js"></script><script src="recorder.js"></script><script src="tools.js"></script><script src="engine.js"></script><script src="violations.js"></script><script src="upgrade.js"></script><script src="v2spec.js"></script><script src="contacts.js"></script><script src="research.js"></script><script src="media.js"></script><script src="ui.js"></script>
 </body></html>

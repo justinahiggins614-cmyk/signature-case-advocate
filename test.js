@@ -413,5 +413,22 @@ ok('ecosystem whatever pushes case forward',chatSrc.includes('whatever pushes yo
  ok('research wired chat+system+accessible+guide+sw',idx5.includes('data-chip="research"')&&idx5.includes('research.js')&&sys5.includes('id="research"')&&sys5.includes('research.js')&&acc5.includes('ELF research')&&guide5.includes('FULLY AWARE RESEARCH')&&chat5.includes("kind==='research'")&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('research.js'));
  ok('slogan everywhere', [idx5,sys5,acc5,guide5,chat5].every(x=>x.includes('RECORD EVENT OR VENT, IT DOES PAPER WORK'))&&[idx5,acc5,guide5].every(x=>/Jarvis of legal help/.test(x)));
  ok('no stale databases path',[idx5,sys5,acc5].every(x=>!x.includes('jah-databases/databases/')));
+
+ require('./media.js');
+ ok('media kinds',C.mediaKind({name:'a.mp4',type:''})==='video'&&C.mediaKind({name:'b.jpg',type:'image/jpeg'})==='image'&&C.mediaKind({name:'c.m4a',type:''})==='audio'&&C.MEDIA_ACCEPT.includes('video/*'));
+ const mc=C.newCase({name:'',email:'',eventDate:'2026-01-02',eventPlace:'Example City, NC',vent:'officer refused badge number and told me leave house',people:'',outcome:''},null);
+ const mr=C.mediaRecord({name:'clip.mp4',type:'video/mp4',size:2048,lastModified:Date.parse('2026-01-03T00:00:00Z')},{durationSec:65,width:1280,height:720,thumbnail:'data:image/jpeg;base64,x'},{userDescription:'Officer refused badge, told me leave my house',transcript:'nothing we can do',sha256:'abc123',storedOriginal:true,ownerScope:'user-a'});
+ ok('media record user+elf descriptions',mr.userDescription.includes('refused badge')&&mr.elfDescription.startsWith('ELF:')&&mr.durationText==='1m 05s'&&mr.dateSource.includes('device'));
+ const ma=C.analyzeMedia(mr,mc);
+ ok('media analysis signals+contradiction+honest',ma.signals.length>=2&&ma.contradictions.some(x=>/differs from event date/.test(x))&&/never fakes seeing/.test(ma.text)&&/Whole picture/.test(ma.text));
+ const add1=C.addMediaToCase(mc,mr);
+ const mr2=C.mediaRecord({name:'copy.mp4',type:'video/mp4',size:2048},{corrupt:true,corruptNote:'decode failed'},{sha256:'abc123'});
+ const add2=C.addMediaToCase(mc,mr2);
+ ok('duplicate flagged kept + corrupt labeled',add1.ok&&add2.duplicate&&mc.evidence.length===2&&/could not decode/.test(mr2.analysis.text));
+ const mintake=await C.intakeFiles(mc,[{name:'photo.png',type:'image/png',size:10},{name:'voice.mp3',type:'audio/mpeg',size:10}],{userDescription:'my words here',skipVault:true});
+ ok('intake multiple files',mintake.length===2&&mintake.every(r=>r.ok)&&mc.evidence.length===4);
+ ok('media register + export descriptions',C.mediaRegisterText(mc).includes('Your description: Officer refused')&&C.caseFileText(mc).includes('MEDIA EXHIBITS'));
+ const idx6=fs.readFileSync(__dirname+'/index.html','utf8'),sys6=fs.readFileSync(__dirname+'/system.html','utf8'),acc6=fs.readFileSync(__dirname+'/accessible.html','utf8'),guide6=fs.readFileSync(__dirname+'/how-to-use.txt','utf8'),chat6=fs.readFileSync(__dirname+'/chat.js','utf8');
+ ok('media wired chat+system+accessible+guide+sw',idx6.includes('data-chip="media"')&&idx6.includes('id="media-file"')&&idx6.includes('media.js')&&sys6.includes('id="sys-media-file"')&&sys6.includes('media.js')&&acc6.includes('Add video, image, audio')&&guide6.includes('MEDIA EXHIBITS')&&chat6.includes("k==='media'")&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('media.js'));
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

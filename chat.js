@@ -183,6 +183,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   else if(k==='ecosystem'){say('You','Show me the ecosystem — every tool');handle('ecosystem every tool');}
   else if(k==='daily'){say('You','Daily update');handle('daily briefing');}
   else if(k==='research'){mode='research';say('🧝 ELF','What should I research? A law, a violation, where to report, a database — typos fine. I search ELF, fetch the live network index, and build primary-source routes for your jurisdiction.');$('chat-input').focus();}
+  else if(k==='media'){say('🧝 ELF','Add video, image, or audio below — one or many. Write your description in your words, add a transcript if you have one, then pick the files. I preview them, preserve originals in your vault with fingerprints, and analyze honestly: metadata, your words, transcript/OCR where your browser supports it. I never fake seeing or hearing.');document.getElementById('media-panel').scrollIntoView({block:'start',behavior:'smooth'});}
   else if(k==='report'){say('You','Say it — file it. Where do I report this?');handle('where do i report this');}
   else if(k==='violations'||k==='picture'){say('You',k==='violations'?'Show my violations file':'Whole picture + questions');handle(k==='violations'?'violations file':'whole picture');}
   else{mode=k;
@@ -197,5 +198,6 @@ say('🧝 ELF','SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED. "LEGAL AIDS" - EMPIRE (
 taps([{label:'😤 Rant — this happened',go:function(){document.querySelector('[data-chip="rant"]').click();}},
       {label:'⚖️ Ask case law',go:function(){document.querySelector('[data-chip="caselaw"]').click();}},
       {label:'Open full ELF system',go:function(){location.href='system.html';}}]);
+if(C.wireMedia)C.wireMedia('',{getCase:ensureCase,save:save,say:say,after:packageCard});
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');}catch(e){}
 })();

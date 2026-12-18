@@ -244,3 +244,7 @@ Network search: https://justinahiggins614-cmyk.github.io/jah-databases/api/v1/se
 Hub: https://justinahiggins614-cmyk.github.io/jah-databases/
 AI Phone Book: https://justinahiggins614-cmyk.github.io/jah-databases/db/ai-models/
 Research section: system.html#research
+
+ADD VIDEO / IMAGE / AUDIO + ANALYSIS (MEDIA EXHIBITS)
+Main chat chip "Add video / image / audio" or system Dashboard media section: pick one or many files, preview/play, write YOUR description in your words (kept exactly, never overwritten), add transcript/caption or dictate with browser speech recognition where supported. ELF preserves originals in your on-device vault (IndexedDB) with SHA-256 fingerprint and exhibit label, captures thumbnail/video frame, reads image text by OCR where your browser supports it, and writes its own ELF description + analysis: what it can say from metadata + your words + transcript/OCR, signals, contradictions, questions, timeline/violations/whole-picture links. Duplicate hashes flagged, never deleted. Corrupt/unsupported files preserved and labeled. Files stored per user/case isolated, shown in evidence register and case export. Honest limit: client analysis now; Apex cloud multimodal vision/hearing is design, not live — ELF never fakes seeing or hearing. A hash proves contents unchanged since hashing, not who made it or when the event happened.
+Media: index.html (chat panel) · system.html#dashboard
