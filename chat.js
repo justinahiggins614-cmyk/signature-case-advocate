@@ -115,6 +115,9 @@ function classify(msg){
 
 function downloadText(d){if(!d)return;var a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([d.text],{type:'text/plain'}));a.download=d.name;a.click();}
+function askPresses(){say('🧝 ELF','Filing/wave step is handled on its own track. Separate track, separate decision: You want to hit the presses? Press is not court, reprimand, or punishment — it is public attention only, consent-gated.');
+  taps([{label:'📰 Yes — hit the presses',go:function(){say('You','Yes — hit the presses');handle('hit the presses');}},
+        {label:'No — no press',go:function(){say('You','No — no press');say('🧝 ELF','Got it. No press contact, ever, unless you change your mind. Your filing, court, discipline, civil, criminal, state and federal tracks keep moving separately.');}}]);}
 function renderAction(r){
  say('🧝 ELF',r.text);
  if(r.download||r.download2||r.buildPackage||r.draft||r.mailto||r.needsDeleteConfirm||r.needsAttestation){
@@ -142,6 +145,7 @@ function renderAction(r){
     say('🧝 ELF','Deleted. Your space on this device is cleared and a fresh isolated space is open. Exported/sent copies cannot be recalled. No dead end — rant, ask, or record whenever ready.');};
    if(C.secureDeleteCase)C.secureDeleteCase(c,{local:localStorage,session:sessionStorage},true).then(finish).catch(finish);
    else finish();}});
+ if(r.kind==='send-approved'||r.kind==='sent-confirmed'){opts.push({label:'📰 You want to hit the presses?',go:askPresses});}
  opts.push({label:'Keep talking',go:function(){$('chat-input').focus();}});
  taps(opts);}
 function handle(msg){
@@ -159,7 +163,7 @@ function handle(msg){
    say('📬 ELF report plan',C.reportPlanText(cur,user));
    taps([{label:'Yes — show me the exact draft in chat',go:function(){var sd2=C.prepareSendFromChat(cur,'send it',user);save();renderAction(sd2);}},
          {label:'Wave going — bigger',go:function(){say('You','Wave going');handle('wave going');}},
-         {label:'Keep venting first',go:function(){$('chat-input').focus();}}]);return;}
+         {label:'Keep venting first',go:function(){$('chat-input').focus();}},{label:'📰 You want to hit the presses?',go:askPresses}]);return;}
  if(kind==='violations'||kind==='picture'){var pic=C.wholePicture(cur);
    say('🧝 ELF',pic.summary+'\n\nJurisdiction: '+pic.jurisdiction.label+'. '+pic.jurisdiction.note);
    if(kind==='violations')say('⚖️ ELF violations file',C.violationsFileText(cur));

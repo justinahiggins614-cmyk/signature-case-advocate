@@ -308,3 +308,5 @@ Go-public press sets: go-public-news-press-global, press-consent-media-permissio
 Hit The Presses button in chat/system: consent/media permission gate, exact packet + every applicable press route global to town public+private shown, send only on attested yes, logged each, mailto/form/copy, never fake-sent.
 
 Separated tracks: press apart from court/reprimand/punishment, civil apart from criminal, state apart from federal, plus discipline, local, records, oversight, legal-aid, human-rights. ELF routes each ask correctly even if user never names track.
+
+After filing/waves ELF asks one-tap: You want to hit the presses? Yes opens consent-gated press track; No means no press contact. Press track separate always.
