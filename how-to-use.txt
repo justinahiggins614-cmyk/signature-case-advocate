@@ -304,3 +304,5 @@ ELF DATABASES AND GENERATORS ARCHIVE
 Political contacts + political laws sets connected in Archive/research: political-contacts-elected-officials, constituent-casework-oversight, political-laws-elections-office, constitutional-political-rights (each + Signature). Package-only awaiting merge.
 
 Go-public press sets: go-public-news-press-global, press-consent-media-permission (+ Signature). Consent/media permission gate, no permission no press contact. Package-only awaiting merge.
+
+Hit The Presses button in chat/system: consent/media permission gate, exact packet + every applicable press route global to town public+private shown, send only on attested yes, logged each, mailto/form/copy, never fake-sent.

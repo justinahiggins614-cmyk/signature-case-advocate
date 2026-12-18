@@ -6,7 +6,7 @@
    cloud sync is backend design, labeled. (PRE-LAW) filer of record. */
 (function(global){
 'use strict';
-var C=(typeof module!=='undefined'&&module.exports)?(require('./contacts.js'),require('./research.js'),require('./media.js'),require('./originals.js')):global.CaseAdvocate;
+var C=(typeof module!=='undefined'&&module.exports)?(require('./contacts.js'),require('./research.js'),require('./media.js'),require('./originals.js'),require('./press.js')):global.CaseAdvocate;
 function s(x){return String(x==null?'':x).trim();}
 function now(){return new Date().toISOString();}
 function ensure(c){c=c||{};c.intake=c.intake||{};c.evidence=c.evidence||[];c.documents=c.documents||[];
@@ -259,6 +259,8 @@ function doFromChat(c,msg,user){
   {download:{name:(c.caseNumber||'elf')+'-handoff.txt',text:C.attorneyHandoff(c)}});
  if(/safety plan|am i safe/.test(m)){var sp=C.safetyPlan({});
   return out('tool',sp.emergency+'\nGo bag: '+sp.goBag+'\n'+sp.note);}
+ if(/approve presses|approve press/.test(m))return C.approvePresses(c,user,{approved:true});
+ if(/hit the presses|press wave|go public|media permission/.test(m)){var perm=/media permission yes/.test(m)?raw:(c.pendingPress?c.pendingPress.mediaPermission:null);return C.hitThePresses(c,user,{mediaPermission:perm});}
  if(/where.*report|how.*report|who.*contact|wave going|report plan/.test(m))
   return out('report',C.reportPlanText(c,user),{draft:(C.reportPlan(c,user)||{}).draft||null});
  if(/research|reserch|search|look up/.test(m))
