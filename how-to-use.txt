@@ -362,3 +362,5 @@ COMPOUNDING: each reply or new evidence updates all layers. Next wave is smaller
 CHAT COMMANDS: layers, plan, progress, wave status, hold, resume, next wave. Chat answers with organized progress + plan and one-tap next decision.
 
 FULL EVIDENCE RULE: always send full evidence as per open information where user allowed. If a claim is based on events, include event evidence itself (texts/screenshots/timeline/witness list/originals) in packet, subject to user approval/redaction/privacy gates. Never attach private evidence user did not allow. Say "full evidence packet" in chat.
+
+EASE + NEW IDEAS: today · ideas · checklist · stuck · calm words · simplify [paste] · read reply [paste]. Big text + read-aloud buttons by chat box. Draft autosaves on device. Nothing sends without exact approval.

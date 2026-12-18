@@ -556,5 +556,12 @@ ok('178 ELF sets crime-law archive research',(()=>{const sys=fs.readFileSync(__d
  ok('full evidence chat command gate',C.layerCommand(layC,'full evidence packet').text.includes('attach nothing')&&C.layerCommand(layC,'full evidence packet allowed').text.includes('Text thread'));
  ok('layers wired pages/sw/guide/accessible',(()=>{const idx=fs.readFileSync(__dirname+'/index.html','utf8'),sys=fs.readFileSync(__dirname+'/system.html','utf8'),acc=fs.readFileSync(__dirname+'/accessible.html','utf8'),guide=fs.readFileSync(__dirname+'/how-to-use.txt','utf8');return idx.includes('layers.js')&&idx.includes('data-chip="layers"')&&sys.includes('id="layers"')&&sys.includes('layers.js')&&acc.includes('Organized Layers')&&guide.includes('ORGANIZED LAYERS')&&guide.includes('FULL EVIDENCE RULE')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('layers.js');})());
 
+
+require('./ease.js');
+ok('ease ideas generated',C.newIdeas({intake:{vent:'officer badge rent trespass press'}}).ideas.length>=10);
+ok('ease today checklist clocks',(()=>{const c={intake:{vent:'x'},evidence:[{sha256:'a'}],ledger:[{state:'sent',recordNumber:'ABC-123'}],replies:[],deadlines:[{title:'follow',due:'2026-01-09'}],waveHold:true};return /TODAY/.test(C.todayCard(c,'2026-01-02').text)&&/7 days left/.test(C.todayCard(c,'2026-01-02').text)&&C.missingChecklist(c).score>=4;})());
+ok('ease commands plain reply calm',C.easeCommand({},'ideas').kind==='ease-ideas'&&C.easeCommand({},'today').text.includes('One tap')&&C.parseReply('closed record number ABC-123 on 2026-01-09').recordNumber==='ABC-123'&&C.simplifyPlain('not sustained disposition').text.includes('not proved')&&C.calmWords().text.includes('badge'));
+ok('ease wired chips sw guide',(()=>{const idx=fs.readFileSync(__dirname+'/index.html','utf8');return idx.includes('ease.js')&&idx.includes('data-chip="today"')&&idx.includes('data-chip="ideas"')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('ease.js')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('EASE + NEW IDEAS');})());
+
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

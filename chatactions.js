@@ -353,6 +353,7 @@ function isSendCommand(msg){
 /* ---------- One entry: update / do / send / memory / no-wall fallback ---------- */
 function chatAction(c,msg,user,opts){
  ensure(c);opts=opts||{};var raw=s(msg),m=raw.toLowerCase();
+ if(C.easeCommand){var ez=C.easeCommand(c,raw);if(ez)return ez;}
  if(/\bi sent it\b|\bsent it\b/.test(m))return confirmSentFromChat(c,raw);
  if(/\bapprove send\b/.test(m))return approveSendFromChat(c,user,{approved:true});
  if(isSendCommand(raw))return prepareSendFromChat(c,raw,user);
