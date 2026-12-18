@@ -166,7 +166,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
    $('chat-input').focus();}};});
 
 if(user)$('chat-state').textContent='Signed in as '+(user.legalName||user.name)+' — your isolated profile space. Contact preference honored: '+(user.contactPreference||'email-only')+'.';
-say('🧝 ELF','Hey. I am ELF, the elf on your shoulder — EMPIRE LAW (PRE-LAW) FIRM, fully pro bono. Just talk to me like a person.\n\nRant what happened and I organize it into a case behind this chat. Ask case law and I answer plain, both sides. Drop evidence or an update and I track it. I always know the next step, I move the ball, and I tell you my limits honestly.\n\nHappening right now? Tap 🔴 Record now. Already happened? Start ranting.');
+say('🧝 ELF','SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED. "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF). PRESS RECORD OR VENT TO IT NOT COPS.\n\nHey. I am ELF, the elf on your shoulder — fully pro bono. This main page is just a chat with someone: just talk to me like a person.\n\nRant what happened and I organize it into a case behind this chat. Ask case law and I answer plain, both sides. Drop evidence or an update and I track it. I always know the next step, I move the ball, and I tell you my limits honestly.\n\nHappening right now? Tap 🔴 Record now. Already happened? Start ranting.');
 taps([{label:'😤 Rant — this happened',go:function(){document.querySelector('[data-chip="rant"]').click();}},
       {label:'⚖️ Ask case law',go:function(){document.querySelector('[data-chip="caselaw"]').click();}},
       {label:'Open full ELF system',go:function(){location.href='system.html';}}]);

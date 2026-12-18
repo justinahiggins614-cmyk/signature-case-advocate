@@ -1,4 +1,4 @@
-/* ELF Tools — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. General legal information /
+/* ELF Tools — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO. General legal information /
    self-help organizing only: not legal advice or representation, no attorney-client relationship. */
 (function(global){
 'use strict';var C=(typeof module!=='undefined'&&module.exports)?require('./recorder.js'):global.CaseAdvocate;
@@ -36,7 +36,7 @@ var FORMS_LIBRARY=[
 {id:'witness',name:'Witness statement',use:'Signed personal-knowledge statement'},
 {id:'records-appeal',name:'Records denial appeal / follow-up',use:'After a denial or no response'},
 {id:'handoff',name:'Attorney / legal-aid handoff packet',use:'One-file summary for a licensed attorney'}];
-function fillForm(id,fields){fields=fields||{};var head='ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO (pre-law organizing; not legal advice; filer of record: '+(fields.name||'[your name]')+')\n';
+function fillForm(id,fields){fields=fields||{};var head='ELF — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO (pre-law organizing; not legal advice; filer of record: '+(fields.name||'[your name]')+')\n';
  if(id==='preservation')return head+'PRESERVATION DEMAND\nTo: '+(fields.to||'[records custodian]')+'\nEvent: '+(fields.event||'')+'\nPlease preserve all bodycam/dashcam/CCTV video and audio, dispatch/911 audio and logs, reports, and communications for this event, and confirm preservation and any record number in writing by email to '+(fields.email||'[email]')+'.';
  if(id==='records')return head+'PUBLIC RECORDS REQUEST\nTo: '+(fields.to||'[agency records]')+'\nI request: '+(fields.records||'[describe records specifically]')+'\nDate range: '+(fields.range||'')+'\nPlease confirm receipt, request/record number, any fee estimate before charging, and expected timeline. Email-only contact: '+(fields.email||'[email]')+'.';
  if(id==='records-appeal')return head+'RECORDS FOLLOW-UP / APPEAL\nTo: '+(fields.to||'[agency]')+'\nRecord/request number: '+(fields.recordNumber||'')+'\nI follow up on / appeal the denial or non-response to my request for '+(fields.records||'[records]')+'. Please state the specific exemption relied on and release all reasonably segregable portions.';
@@ -82,7 +82,7 @@ function parseEmailThread(text){var lines=String(text||'').split(/\n/),msgs=[],c
  if(cur)msgs.push(cur);
  return msgs.map(function(x){return{from:x.from,date:x.date,subject:x.subject,body:x.body.join('\n').trim().slice(0,2000)};});}
 function generateICS(events){function dt(d){return String(d).replace(/[-:]/g,'').replace(/\..*$/,'').replace(/Z?$/,'Z');}
- var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ELF EMPIRE LAW (PRE-LAW) FIRM//EN'];
+ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ELF EMPIRE (PRE) LAW FIRM//EN'];
  (events||[]).forEach(function(e,i){L.push('BEGIN:VEVENT','UID:elf-'+i+'-'+dt(e.date)+'@elf.local',
   'DTSTAMP:'+dt(new Date().toISOString()),'DTSTART:'+dt(e.date.length===10?e.date+'T09:00:00Z':e.date),
   'SUMMARY:'+String(e.title||e.action||'ELF reminder').replace(/\n/g,' '),'END:VEVENT');});

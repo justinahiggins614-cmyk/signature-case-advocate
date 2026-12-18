@@ -1,12 +1,16 @@
-# EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI
+# SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED
+# "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF)
+# PRESS RECORD OR VENT TO IT NOT COPS
+
+FULLY PRO BONO. Main page is just a chat with ELF (rant / ask case law / add evidence / update; ELF organizes behind the chat, package under the conversation, one-tap decisions, record button, sign-in only saving/signing/sending). Second page system.html is the full ELF system. Guide: how-to-use.txt.
 
 The Legal AIDS AI is its AI. Fully pro bono, free forever.
 
-🧝 ELF — the elf on your shoulder: EMPIRE LAW (PRE-LAW) FIRM initials, a small helper always with you, whispering guidance as your secretary bot.
+🧝 ELF — the elf on your shoulder: EMPIRE (PRE) LAW FIRM initials, a small helper always with you, whispering guidance as your secretary bot.
 
-**Plain statement / disclaimer:** ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI provides general legal information and fully pro bono self-help organizing/advocacy assistance only — it helps you organize your own facts, evidence, and paperwork. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes.
+**Plain statement / disclaimer:** ELF — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI provides general legal information and fully pro bono self-help organizing/advocacy assistance only — it helps you organize your own facts, evidence, and paperwork. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes.
 
-A police officer and God inspired deterministic/probabilistic even swarm boundless ecosystem Singularity AI secretary and case creator and researcher and manager and emailer. EMPIRE LAW (PRE-LAW) FIRM is not a law firm, not lawyers — pre-law organizing/advocacy, user filer of record. Specialist swarm: Organizer, Cross-Referencer, Researcher, Wave Planner, Packet Builder, Tracker/Manager, Emailer.
+Suffolk w/ CLT. P.D. and Jesus inspired deterministic/probabilistic even swarm boundless ecosystem Singularity AI secretary and case creator and researcher and manager and emailer. EMPIRE (PRE) LAW FIRM is not a law firm, not lawyers — pre-law organizing/advocacy, user filer of record. Specialist swarm: Organizer, Cross-Referencer, Researcher, Wave Planner, Packet Builder, Tracker/Manager, Emailer.
 
 By Anonymous of Peace. Free forever. Not a lawyer/law firm; no guaranteed outcomes; user is filer of record; legitimate channels only.
 

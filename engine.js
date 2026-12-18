@@ -1,5 +1,5 @@
 /* ELF Access / Contact / Next-Action / Daily-Briefing engine —
-   EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI. By Anonymous of Peace.
+   EMPIRE (PRE) LAW FIRM — FULLY PRO BONO; The Legal AIDS AI. By Anonymous of Peace.
    Free forever, no keys. General legal information / self-help organizing only:
    not legal advice or representation, no attorney-client relationship.
    Honesty rule: ELF never claims access it does not have. Every system is labeled
@@ -73,7 +73,7 @@ function fittedCover(c,contact){var i=c.intake||{};
  'Dear '+contact.name+':',
  'I am the filer of record in my own behalf. '+(contact.does||''),
  'What I am asking your office to do is stated in the packet below, framed as matters for your office to evaluate, not as already proven. Please confirm receipt, your record/complaint number, the reviewing office, and your timeline'+(i.emailOnly?', by email':'' )+'.',
- 'Prepared with The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO (pre-law organizing/advocacy; not a law firm, not lawyers; not legal advice or representation, no attorney-client relationship). I decide, sign, and file in my own behalf.'].join('\n');}
+ 'Prepared with The Legal AIDS AI of EMPIRE (PRE) LAW FIRM — FULLY PRO BONO (pre-law organizing/advocacy; not a law firm, not lawyers; not legal advice or representation, no attorney-client relationship). I decide, sign, and file in my own behalf.'].join('\n');}
 function prepareContact(c,contactId){ensureContacts(c);
  var contact=contactDirectory(c).filter(function(x){return x.id===contactId||x.avenueId===contactId||x.name===contactId;})[0];
  if(!contact)return{ok:false,error:'Contact not found in directory: '+contactId};
@@ -141,7 +141,7 @@ function dailyBriefing(c,nowISO,opts){ensureContacts(c);opts=opts||{};
  var home=C.secretaryHome(c,nowISO),next=nextBestAction(c,nowISO);
  var win=c.dailyWindow||DEFAULT_DAILY_WINDOW;
  var lines=['DAILY CASE UPDATE — '+(c.caseNumber||'')+' — '+today,
-  'EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI (ELF). General legal information / self-help organizing only — not legal advice or representation, no attorney-client relationship. No guaranteed outcomes.',
+  'EMPIRE (PRE) LAW FIRM — FULLY PRO BONO; The Legal AIDS AI (ELF). General legal information / self-help organizing only — not legal advice or representation, no attorney-client relationship. No guaranteed outcomes.',
   '','WHERE IT STANDS: '+home.stands,
   '','WHAT CHANGED (since '+since.slice(0,10)+'): '+(changed.length?changed.map(function(u){return '- '+String(u.timestamp).slice(0,10)+' '+u.text;}).join('\n'):'- Nothing new logged. Inform ELF of any reply, record number, refusal, evidence, or date and it files it.'),
   '','REPLIES: '+(replies.length?replies.map(function(r){return '- '+r.date+' '+(r.from||'')+': '+r.text;}).join('\n'):'- No new replies logged.'),

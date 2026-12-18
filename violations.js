@@ -1,5 +1,5 @@
 /* ELF Violations Explorer + Expert-Lawyer-Feel Analysis —
-   EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI (ELF). By Anonymous of Peace.
+   EMPIRE (PRE) LAW FIRM — FULLY PRO BONO; The Legal AIDS AI (ELF). By Anonymous of Peace.
    Free forever, no keys, no personal details baked in.
    General legal information / self-help organizing only: not legal advice or representation,
    no attorney-client relationship, no guaranteed outcomes. You decide, you sign, you are the
@@ -10,7 +10,7 @@
 (function(global){
 'use strict';var C=(typeof module!=='undefined'&&module.exports)?require('./engine.js'):global.CaseAdvocate;
 var DB='https://justinahiggins614-cmyk.github.io/jah-databases/databases/';
-var DISCLAIMER='⚖️ PRE-LAW DISCLAIMER — READ FIRST: ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI gives general legal information and fully pro bono self-help organizing/advocacy help only. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes. Deadlines and elements below are general information — verify the law in force in your state at your event date.';
+var DISCLAIMER='⚖️ PRE-LAW DISCLAIMER — READ FIRST: ELF — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO. (PRE-LAW) means pre-law, not a law firm of licensed attorneys: no one here is your lawyer, and this is not legal advice or representation and creates no attorney-client relationship. The Legal AIDS AI gives general legal information and fully pro bono self-help organizing/advocacy help only. You decide, you sign, and you are the filer of record in your own behalf. For advice about your specific situation, consult an attorney licensed in your state. No guaranteed outcomes. Deadlines and elements below are general information — verify the law in force in your state at your event date.';
 var TYPES=['criminal','civil','administrative','constitutional','human-rights'];
 var ACTORS=['police','military','landlord','employer','consumer','private person','government agency','business'];
 /* Each violation: elements / evidence / course of action / forums / precedence rank (Hierarchical
@@ -479,7 +479,7 @@ var HELPFUL_DATABASES=[
  {group:'AIs',slug:'ai-phone-book',label:'AI Phone Book — every AI in the network, incl. The Legal AIDS AI entry'}
 ].map(function(d){d.url=DB+d.slug+'/';d.note='Pushed-awaiting-Pages if not yet serving — stated honestly, never dressed up as live.';return d;});
 /* The Legal AIDS AI, added to the AIs we have (AI Phone Book entry, mirrored here). */
-var AI_PHONE_BOOK_ENTRY={name:'The Legal AIDS AI',firm:'EMPIRE LAW (PRE-LAW) FIRM',probono:'FULLY PROBONO',
+var AI_PHONE_BOOK_ENTRY={name:'The Legal AIDS AI',firm:'EMPIRE (PRE) LAW FIRM',probono:'FULLY PRO BONO',
  elf:'ELF — the elf on your shoulder',role:'Secretary bot + specialist swarm (Organizer, Cross-Referencer, Researcher, Wave Planner, Packet Builder, Tracker/Manager, Emailer): violations explorer, expert-lawyer-feel analysis, waves, packets, ledger.',
  url:'https://justinahiggins614-cmyk.github.io/signature-case-advocate/',
  phoneBook:DB+'ai-phone-book/',

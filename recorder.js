@@ -1,4 +1,4 @@
-/* ELF Live Recording — The Legal AIDS AI of EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO.
+/* ELF Live Recording — The Legal AIDS AI of EMPIRE (PRE) LAW FIRM — FULLY PRO BONO.
    General legal information / self-help organizing only: not legal advice or representation,
    no attorney-client relationship. Never record where the law forbids it. */
 (function(global){

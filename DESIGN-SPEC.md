@@ -1,6 +1,6 @@
-# DESIGN SPEC — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI (ELF)
+# DESIGN SPEC — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO; The Legal AIDS AI (ELF)
 
-ELF = EMPIRE LAW (PRE-LAW) FIRM initials — the elf on your shoulder, a small helper
+ELF = EMPIRE (PRE) LAW FIRM initials — the elf on your shoulder, a small helper
 always with you, whispering guidance. The Legal AIDS AI is its AI: a police officer
 and God inspired deterministic/probabilistic even swarm boundless ecosystem
 Singularity AI secretary and case creator and researcher and manager and emailer.
@@ -8,7 +8,7 @@ By Anonymous of Peace. Fully pro bono, free forever. No keys, ever.
 
 ## Plain (PRE-LAW) wording — no state lawyer license needed for this work
 
-ELF — EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO. (PRE-LAW) means pre-law, not a
+ELF — EMPIRE (PRE) LAW FIRM — FULLY PRO BONO. (PRE-LAW) means pre-law, not a
 law firm of licensed attorneys: no one here is your lawyer, and this is not legal
 advice or representation and creates no attorney-client relationship. The Legal
 AIDS AI provides general legal information and fully pro bono self-help
@@ -103,7 +103,7 @@ and live status from the user's own case counts.
 
 ## Final organization map (site mirrors the journey)
 
-- Header: EMPIRE LAW (PRE-LAW) FIRM — FULLY PROBONO; The Legal AIDS AI; ELF
+- Header: EMPIRE (PRE) LAW FIRM — FULLY PRO BONO; The Legal AIDS AI; ELF
   elf-on-shoulder line; descriptor; plain (PRE-LAW) disclaimer; sign-in box
   (general vs sign-in-required, attestation incl. disclaimer).
 - Tabs, in journey order, Archive LAST:
