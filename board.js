@@ -90,7 +90,7 @@ var QUEUED=[{name:'Cloud accounts/auth/MFA',state:'queued honest — interface: 
  {name:'Cloud LLM/multimodal brain (Apex design)',state:'queued honest — interface: chat routes to backend when deployed; today client-side + labeled'},
  {name:'Verified law/contact harvest',state:'queued honest — pointers labeled verified/UNVERIFIED, never invented'},
  {name:'Attorney review / NC registration review',state:'queued honest — attorney packet prep ready for counsel screening'}];
-function offlineQueued(){return{queued:QUEUED,text:'OFFLINE + QUEUED HONEST\nOffline: ELF shell cached by service worker (elf-v25); chat/board/export work on device; online-only routes labeled.\n'+QUEUED.map(function(q){return '- '+q.name+': '+q.state;}).join('\n')};}
+function offlineQueued(){return{queued:QUEUED,text:'OFFLINE + QUEUED HONEST\nOffline: ELF shell cached by service worker (elf-v26); chat/board/export work on device; online-only routes labeled.\n'+QUEUED.map(function(q){return '- '+q.name+': '+q.state;}).join('\n')};}
 
 function boardCommand(c,raw){ensure(c);var m=s(raw).toLowerCase().trim();
  if(/^(board|status board|channel board|channels)$/.test(m))return{ok:true,kind:'board',text:channelBoard(c).text+'\n\n'+replyTracking(c).text};

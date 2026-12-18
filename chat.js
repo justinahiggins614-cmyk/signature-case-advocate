@@ -121,6 +121,7 @@ function askPresses(){say('🧝 ELF','Filing/wave step is handled on its own tra
         {label:'No — no press',go:function(){say('You','No — no press');say('🧝 ELF','Got it. No press contact, ever, unless you change your mind. Your filing, court, discipline, civil, criminal, state and federal tracks keep moving separately.');}}]);}
 function renderAction(r){
  say('🧝 ELF',r.text);
+ if((r.kind==='casefile'||r.kind==='casefile-demo')&&C.renderCaseFile){var demo=r.demo?C.demoCaseFile():ensureCase();C.renderCaseFile($('casefile-panel'),demo);}
  if(r.download||r.download2||r.buildPackage||r.draft||r.mailto||r.needsDeleteConfirm||r.needsAttestation){
   var el=$('chat-package');var html='<div class="card nextcard"><h3>⚡ Done in chat — '+(r.kind||'action')+'</h3>';
   if(r.draft)html+='<p><b>Exact draft (not sent):</b></p><label>To <input id="ca-to" style="width:100%" value="'+esc(r.draft.recipient)+'"></label>'
@@ -233,6 +234,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   else if(k==='memory'){say('You','What do you remember?');handle('what do you remember');}
   else if(k==='today'){say('You','Today — plain');handle('today');}
   else if(k==='ideas'){say('You','New ideas');handle('ideas');}
+  else if(k==='casefile'){say('You','Open virtual case file');handle('case file');}
   else if(k==='board'){say('You','Board');handle('board');}
   else if(k==='exportpacket'){say('You','Export packet');handle('export packet');}
   else if(k==='layers'){say('You','Layers — progress + plan');handle('layers');}

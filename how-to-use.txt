@@ -371,3 +371,7 @@ Commands: board | replies | deadlines | evidence score | export packet | attorne
 Export packet gives plain txt plus print-to-PDF html, same packet. Attorney packet is prep for counsel screening, not sent, not representation.
 Reply tracking, deadline clocks, evidence completeness, channel status board all client-side. Verified pointers labeled; UNVERIFIED local offices confirm officially.
 Offline: shell cached elf-v25. Queued honest: cloud auth/sync/encryption, backend email, cloud LLM, verified harvest, attorney review.
+
+VIRTUAL CASE FILE
+Tap Virtual case file or type: case file | case file demo | export case file [images|video|audio-documents|user-testimony|other-testimony|rundown|avenues] | recall video | send case file
+ELF case number atop (internal, not official). Cop-report order images, video, audio/documents, your testimony, other testimony, event rundown, avenues. 3D folder expands by tab; reduced-motion/plain text fallback. Export whole/parts txt + print-to-PDF. Send approval-gated, nothing auto-sends.
