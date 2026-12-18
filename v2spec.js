@@ -176,7 +176,7 @@ function qcGate(c,doc){ensureV2(c);doc=doc||c.documents[c.documents.length-1];
  var checks=qc.checks.concat([
   {name:'fact/allegation classification preserved',ok:body.indexOf('FACT / ALLEGATION CLASSIFICATION')>-1,note:'Sections labeled, allegation never fact.'},
   {name:'sources verified or UNVERIFIED-labeled',ok:/UNVERIFIED|last verified/i.test(body),note:'Primary source + dates, or honest UNVERIFIED.'},
-  {name:'no invented quotations',ok:true,note:'Quotes come from your record; context over clipping.'},
+  {name:'no invented quotations',ok:!!doc.quotesVerified||!/"[^"]{8,}"/.test(body),note:'Quotes UNVERIFIED until checked word-for-word; context over clipping.'},
   {name:'version recorded',ok:!!doc.version,note:'Approved/submitted versions never overwritten.'}]);
  var passed=checks.filter(function(x){return x.ok;}).length;
  var status=(doc.missingFields&&doc.missingFields.length)?'INCOMPLETE'
@@ -230,8 +230,8 @@ function restoreCase(json,expectedScopeId){var c=C.importCaseJSON(json,expectedS
  c.backupMetadata.lastRestoreAt=now();audit(c,'case-restored','Restored from user backup file.');return c;}
 function deleteCase(c,storage,confirmed){ensureV2(c);
  if(!confirmed)return{ok:false,error:'Confirmation required: deleting a case is destructive. Export a backup first.'};
- try{if(storage){storage.removeItem('elf:case:'+c.caseNumber);}}catch(e){}
- return{ok:true,note:'Case removed from this device storage. Evidence originals in the vault and any exported files you hold must be deleted separately — ELF cannot recall copies you sent.'};}
+ try{if(storage){var ks=[];for(var i=0;i<storage.length;i++)ks.push(storage.key(i));ks.forEach(function(k){if(k&&(k.indexOf(c.caseNumber)>-1||(c.scopeId&&k.indexOf(c.scopeId)>-1)))storage.removeItem(k);});}}catch(e){}
+ return{ok:true,note:'Case removed from this storage (correct keys). Use secureDeleteCase for local+session+vault. Exported/sent copies cannot be recalled.'};}
 
 /* --- Accessibility --- */
 var ACCESSIBILITY={textSize:'Adjustable text size control on system page (stored on device).',

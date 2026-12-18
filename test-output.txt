@@ -278,5 +278,20 @@ PASS duplicate flagged kept + corrupt labeled
 PASS intake multiple files
 PASS media register + export descriptions
 PASS media wired chat+system+accessible+guide+sw
+PASS master10 onboarding/sample/help
+PASS undo
+PASS incidents related notes tasks search
+PASS real QC no hardcoded pass
+PASS legal elements authority
+PASS agency verification honest
+PASS receipt+followup
+PASS source quality + broken link
+PASS broken link flagged
+PASS backup package originals + restore
+PASS verify stored original hash
+PASS secure deletion correct keys isolation
+PASS acceptance22 + e2e
+PASS master10 wired + auto-vault
+PASS no hardcoded QC passes
 
-280 passed, 0 failed
+295 passed, 0 failed

@@ -77,3 +77,8 @@ pre{border-radius:14px}
 #chat-input{flex:1;resize:vertical;min-height:56px}
 #chat-send{min-height:56px;padding:0 22px}
 .sr{position:absolute;left:-9999px}
+
+/* master10 accessibility */
+:focus-visible{outline:3px solid #b58900;outline-offset:2px}
+button,a,input,textarea,select{min-height:44px}
+@media (prefers-contrast:more){body{color:#000;background:#fff}button{border:2px solid #000}}

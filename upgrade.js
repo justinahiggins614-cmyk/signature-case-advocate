@@ -153,7 +153,7 @@ function documentQC(c,doc){ensureUpgrade(c);doc=doc||c.documents[c.documents.len
   ['dates consistent',!!i.eventDate,'Main event date is set and matches the account.'],
   ['names/titles present',!!s(i.people).trim(),'People/roles named, or honestly marked unknown.'],
   ['allegations vs facts separated',/alleg|matter for .* to evaluate|not as already proven/i.test(body),'Offenses framed for evaluation, not proven.'],
-  ['quotations exact / context kept',!i.excluded||body.indexOf('CONTEXT')>-1||true,'Quotes exact; context note over clipping.'],
+  ['quotations exact / context kept',!i.excluded||body.indexOf('CONTEXT')>-1,'Quotes exact; context note over clipping. UNVERIFIED until source-checked.'],
   ['attachments/exhibits listed',c.evidence.length>0||/no exhibits/i.test(body),'Exhibit register matches attachments.'],
   ['citations verified or labeled',/verify/i.test(body)||/§|U\.S\.C|Amendment/.test(body),'Citations current or labeled verify-from-primary-source.'],
   ['recipient handles this',!!s(doc.recipient).trim(),'Recipient actually handles this complaint type (see agency directory).'],

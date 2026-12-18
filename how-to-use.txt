@@ -248,3 +248,13 @@ Research section: system.html#research
 ADD VIDEO / IMAGE / AUDIO + ANALYSIS (MEDIA EXHIBITS)
 Main chat chip "Add video / image / audio" or system Dashboard media section: pick one or many files, preview/play, write YOUR description in your words (kept exactly, never overwritten), add transcript/caption or dictate with browser speech recognition where supported. ELF preserves originals in your on-device vault (IndexedDB) with SHA-256 fingerprint and exhibit label, captures thumbnail/video frame, reads image text by OCR where your browser supports it, and writes its own ELF description + analysis: what it can say from metadata + your words + transcript/OCR, signals, contradictions, questions, timeline/violations/whole-picture links. Duplicate hashes flagged, never deleted. Corrupt/unsupported files preserved and labeled. Files stored per user/case isolated, shown in evidence register and case export. Honest limit: client analysis now; Apex cloud multimodal vision/hearing is design, not live — ELF never fakes seeing or hearing. A hash proves contents unchanged since hashing, not who made it or when the event happened.
 Media: index.html (chat panel) · system.html#dashboard
+
+ELF 10/10 (2026-12-17)
+Record, vent, or start a case. Onboarding, simple/advanced, help, sample fictional case, undo, autosave/progress.
+Recording auto-saves original to evidence vault; hash verify from stored file; backup package with originals + restore; secure deletion local+session+vault.
+Real document QC: transparent score, no hardcoded passes, citations/quotes UNVERIFIED until primary-source checked.
+Legal elements: support/missing/defenses, report vs prosecute authority. Agency verification workflow + why recipient.
+Submission receipts/official reference/follow-up/escalation. Multiple incidents, related cases, search/filters, notes/tasks/archive/integrity.
+Research source quality + broken-link health. Accessibility contrast/focus/captions-transcripts. Trust disclosures + correction process (wrong info marked UNVERIFIED, rechecked).
+Version/changelog/feature-status/feedback on system page #master10. Acceptance 22 honest states + automated E2E journey (fictional sample).
+Queued honest: LLM/cloud auth/encryption/sync backend design, NC attorney review, phone device test.

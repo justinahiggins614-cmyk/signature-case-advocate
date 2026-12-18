@@ -159,7 +159,13 @@ function solveNow(){ensureCase();var r=C.liveSolve($('rec-narration').value,cur)
 function showRecording(meta){lastRecording=meta;
  var url=URL.createObjectURL(meta.blob);var v=$('rec-preview');v.src=url;v.style.display='block';
  var d=$('rec-download');d.href=url;d.download=meta.fileName;d.style.display='inline';d.textContent='⬇ Download '+meta.fileName;
- $('rec-meta').textContent='Recorded '+meta.startedAt+' · '+meta.durationSec+'s · '+meta.size+' bytes · '+meta.mimeType+' · SHA-256 '+meta.sha256+' — download/export the file itself; browser storage keeps metadata only (blobs can exceed the ~5 MB localStorage limit).';
+ $('rec-meta').textContent='Recorded '+meta.startedAt+' · '+meta.durationSec+'s · '+meta.size+' bytes · '+meta.mimeType+' · SHA-256 '+meta.sha256+' — auto-saving original to evidence vault (IndexedDB)…';
+ ensureCase();var _file=meta.blob;try{_file=new File([meta.blob],meta.fileName,{type:meta.mimeType});}catch(e){}
+ if(C.vaultPut&&meta.blob){C.vaultPut(cur,_file,{fileName:meta.fileName,type:meta.mimeType}).then(function(v){
+  cur.evidence.push({type:meta.mimeType.indexOf('video')===0?'video':'audio',fileName:meta.fileName,description:'Live recording '+meta.startedAt,sha256:meta.sha256,size:meta.size,storedOriginal:true,vaultKey:v.vaultKey,date:meta.startedAt});
+  $('rec-meta').textContent+=' Original preserved in vault, exhibit filed. Hash proves contents unchanged since hashing, not authorship/authenticity. Export backup package for a second copy.';
+  $('rec-status').textContent='⏹ Stopped and auto-filed in evidence vault. Nothing was sent anywhere.';
+ }).catch(function(e){$('rec-meta').textContent+=' Vault save failed: '+e.message+' — download the original now and keep it with your case file.';});}
  try{var all=store().get('recordings')||[];
   all.push({fileName:meta.fileName,sha256:meta.sha256,startedAt:meta.startedAt,durationSec:meta.durationSec,size:meta.size});
   store().set('recordings',null,all);}catch(e){}
