@@ -220,6 +220,44 @@ function resolveUncertain(st,raw,mode){
     return spotIssues(norm(e.text)).found.some(function(i){return i.id===id;});});});
  if(!st.uncertainIssues.length)delete st.uncertainIssues;
  return settle.length;}
+
+/* Off-record integrity: "off the record / do not file this / just
+   between us" is the user's consent boundary, not a fact. Sealed
+   words go in their own ledger on this device only — never into
+   facts, issues, money, slots, said-history, timeline, options,
+   summary, packet, or any draft, and never echoed back unasked.
+   On-record sentences in the same message still file normally.
+   Only the user's explicit word moves sealed words on record
+   ("put that on record"), shows them ("show off-record"), or
+   deletes them ("forget the off-record items"). */
+var OFF_CUE_RE=/\b(off the record|(?:do not|don't|never) file (?:this|that|it)|(?:do not|don't|never) (?:put|write) (?:this|that|it) (?:in|into|on) (?:the |my |your )?(?:file|record|notes?|packet)|(?:do not|don't) write (?:this|that|it) down|just between us|keep (?:this|that|it) between us|not for the (?:file|record|packet)|(?:do not|don't) record (?:this|that|it))\b/i;
+function offRecordSplit(raw){
+ var pieces=String(raw||'').split(/(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean);
+ var on=[],sealed=[],sealing=false,found=false;
+ pieces.forEach(function(pc,i){
+  var m=pc.match(OFF_CUE_RE);
+  if(!m){(sealing?sealed:on).push(pc);return;}
+  found=true;
+  var before=pc.slice(0,m.index).replace(/[\s,;:—-]+$/,'')
+   .replace(/\b(this|that|it) is$/i,'').trim();
+  var after=pc.slice(m.index+m[0].length).replace(/^[\s,;:—-]+/,'')
+   .replace(/^(but|and)\s+/i,'').trim();
+  var cue2;while((cue2=after.match(OFF_CUE_RE))&&cue2.index===0)
+   after=after.slice(cue2[0].length).replace(/^[\s,;:—-]+/,'').trim();
+  if(after&&after.split(/\s+/).length>=3){
+   if(before&&before.split(/\s+/).length>=3)(sealing?sealed:on).push(before);
+   sealed.push(after);sealing=true;}
+  else if(before&&before.split(/\s+/).length>=3){sealed.push(before);sealing=true;}
+  else if(i===pieces.length-1&&on.length){sealed=sealed.concat(on);on=[];sealing=true;}
+  else sealing=true;});
+ if(!found||!sealed.length)return null;
+ return{on:on.join(' '),sealed:sealed.join(' ')};}
+function offRecordReport(st){
+ var led=st.offRecord||[];
+ if(!led.length)return 'No off-record items are sealed in this file.';
+ return 'Off-record ledger — sealed by your word, on this device only, NOT in your facts, timeline, options, summary, packet, or any draft:\n'
+  +led.map(function(e){return '• \"'+String(e.text).slice(0,220)+'\"';}).join('\n')
+  +'\nSay \"put that on record\" to file it into your case, or \"forget the off-record items\" to delete it. Nothing sealed ever sends.';}
 function cleanupSource(st){
  if(!(st.reports||[]).length){
   if(st.facts&&st.facts.what===REPORT_PLACEHOLDER)delete st.facts.what;
@@ -350,6 +388,7 @@ function honestLedger(st){
   +(reps.length?'; '+reps.length+' repl'+(reps.length>1?'ies':'y')+' tracked ('+reps.map(function(r){return r.record||'no number given';}).join(', ')+')':'; no reply tracked yet')
   +((st.deadlines||[]).length?'; deadline recorded: '+st.deadlines.join(' | '):'; no deadline recorded')
   +(openUncertain(st).length?'; '+openUncertain(st).length+' uncertain item(s) on file, not confirmed — never sent as settled fact':'')
+  +((st.offRecord||[]).length?'; '+(st.offRecord||[]).length+' off-record item(s) sealed by your word — not in any packet':'')
   +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
   +'• Actually given so far: '+(given.length?given.join(', '):'nothing concrete yet — no record number, findings, or date in hand')+'.\n'
   +'• Still owed / has NOT happened: '+owed.join('; ')+'.\n'
@@ -724,7 +763,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -734,7 +773,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -743,7 +782,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -755,6 +794,7 @@ function deleteFromState(st,target){
  var ledgerPhrase=(words.join(' ')==='second hand report'||words.join(' ')==='second hand reports');
  if(ledgerPhrase&&!slot){words=['reports'];}
  if(['uncertain items','uncertainty ledger','uncertain item','uncertain facts'].indexOf(words.join(' '))>-1&&!slot)words=['uncertain'];
+ if(['off record','off record items','off record item','off items','off item','off'].indexOf(words.join(' '))>-1&&!slot)words=['offrecord'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -805,7 +845,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -836,7 +876,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -967,7 +1007,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -978,7 +1018,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1143,6 +1183,67 @@ function respond(input,state){
    +' across '+res.places.join(', ')+'. I am not echoing the deleted words back, I did not keep the deletion request itself, and any draft built from it is invalidated so it cannot be sent by mistake.'
    +'\nHonest limits: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate stores this command does not erase — delete those in the vault, or clear the whole space for a full device wipe.'
    +'\nNext: '+nextStep(st),false,{noSaid:true,scrub:res.scrub});}
+ /* off-record control — before incident/correction/intake/cloud:
+    sealed words never file, never spot issues, never enter the
+    said-history; only the user's explicit word shows, files, or
+    deletes them. The request itself is not kept either. */
+ if(raw.length<120&&/^(show|list|read)( me)?( the)? off[- ]record( items?| ledger)?[?.!]?$/.test(t))
+  return done(offRecordReport(st),false,{noSaid:true});
+ if(raw.length<120&&/^(put|move|file) (that|it|them|the off[- ]record( items?| part)?) on (the )?record[?.!]?$/.test(t)){
+  var sealedLed=st.offRecord||[];
+  if(!sealedLed.length)return done('Nothing is sealed off-record in this file, so there is nothing to put on record. Tell me the facts in your words and I file them.',false,{noSaid:true});
+  var onText=sealedLed.map(function(e){return e.text;}).join(' ');
+  st.offRecord=[];
+  captureSlots(norm(onText),onText,st,'');slotsFrom(norm(onText),st,onText);
+  spotIssues(norm(onText)).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+  var onMoney=moneyItems(onText);
+  if(onMoney.length){st.money=st.money||[];st.money.push({text:onText.slice(0,200),items:onMoney});}
+  if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=onText;
+  else if(st.facts.what.indexOf(onText)<0)st.facts.what=st.facts.what+' '+onText;
+  st.firsthand=true;
+  if(st.draftExact)delete st.draftExact;
+  var missOn=missing(st);st.lastQ=missOn.length?missOn[0].k:'';
+  return done('On record now, by your word — the sealed part is filed into your case ('+sealedLed.length+' item(s)) and can appear in a packet you approve. Any earlier draft is invalidated so you review fresh wording.\n'+(missOn.length?missOn[0].q:'Next: '+nextStep(st)),true,{noSaid:true});}
+ var offSplit=(!/\?/.test(raw)&&raw.length<900)?offRecordSplit(raw):null;
+ if(offSplit){
+  st.offRecord=st.offRecord||[];
+  var addedOff=0;
+  if(!st.offRecord.some(function(e){return norm(e.text)===norm(offSplit.sealed);})){
+   st.offRecord.push({text:offSplit.sealed.slice(0,400)});addedOff++;}
+  var onPart=offSplit.on,onT=norm(onPart),onIssues=onPart?spotIssues(onT).found:[];
+  var incNote='',incOn=onPart?parseIncident(onT,onPart,st):null;
+  if(incOn&&incOn.kind==='new'&&incOn.rest.length>=10){
+   /* "Separate incident: X. Off the record, Y." — split AND seal:
+      X opens its own incident file, Y never enters either packet */
+   if(st.facts.what||(st.incidents||[]).length){
+    var archOff=archiveIncident(st);
+    var newOffN=Math.max(incidentN(st),
+     (st.incidents||[]).reduce(function(a,x){return Math.max(a,x.n);},0))+1;
+    freshIncident(st,newOffN);
+    incNote='\nSeparate incident '+newOffN+' started for the on-record part — incident '
+     +(archOff?archOff.n:newOffN-1)+' archived whole, never merged.';}
+   fileIncidentRest(st,incOn.rest);
+   onPart='';onT='';onIssues=[];}
+  if(onPart){
+   captureSlots(onT,onPart,st,'');slotsFrom(onT,st,onPart);
+   onIssues.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var onPartMoney=moneyItems(onPart);
+   if(onPartMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===onT;}))
+     st.money.push({text:onPart.slice(0,200),items:onPartMoney});}
+   if(onPart.length>=25||onIssues.length){
+    if(!st.facts.what||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=onPart;
+    else if(st.facts.what.indexOf(onPart)<0)st.facts.what=st.facts.what+' '+onPart;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missOff=missing(st);st.lastQ=missOff.length?missOff[0].k:'';
+  return done('Sealed off-record by your word'+(addedOff?'':' (already sealed, not counted twice)')
+   +' — I am not echoing it back, and it is NOT in your facts, spotted issues, money, timeline, options, summary, packet, or any draft. It stays in a sealed ledger on this device only, and it never sends.'
+   +incNote   +(onPart?'\nThe on-record part is filed normally as your account: \"'+onPart.slice(0,180)+'\"':'')
+   +'\nSay \"show off-record\" to see it, \"put that on record\" to file it into your case, or \"forget the off-record items\" to delete it.'
+   +(st.facts.what?'\n'+(missOff.length?missOff[0].q:'Next: '+nextStep(st))
+     :'\nWhen you are ready, tell me the on-record part in your words and I build from that only.'),
+   false,{noSaid:true,offRecord:true});}
  /* second-incident separation — before correction/conflict/intake,
     so a separate event never merges into the first packet, never
     fake-fills its slots, and is asked its own missing pieces */
@@ -1171,7 +1272,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1652,7 +1753,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

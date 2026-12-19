@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v22-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v23-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v22-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v23-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -1012,5 +1012,35 @@ ok('brain certainty integrity: hedged clauses never filed as settled fact',(()=>
   &&!/boss fired/.test(inc.out[4])&&/UNCERTAIN/.test(inc.out[6])
   &&chat.includes('leave it uncertain')&&app.includes('leave it uncertain')
   &&guide.includes('Uncertain facts stay uncertain');})());
+ok('brain off-record integrity: sealed words never filed, packet-safe',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const pure=run(['Off the record, do not file this: my neighbor stole my bike Monday and it cost $200 to replace','status','show me the timeline','what are my options','show off-record','put that on record','status']);
+ const mixed=run(['Officer refused his badge number Tuesday at my house, Ana heard it, I have texts, I want written findings. Off the record, my neighbor stole my bike Monday.','packet','send it','forget the off-record items','show off-record']);
+ const suffix=run(['My boss withheld my paycheck Friday. Off the record.','status']);
+ const inc=run(['Neighbor stole my bike Monday at my house, Ana saw it, I have video, I want him charged','Separate incident: boss fired me Friday. Off the record, he also kept my tools.','show incidents','switch to incident 1','status','merge incidents','show off-record']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Sealed off-record by your word/.test(pure.out[0])&&!/stole my bike/.test(pure.out[0])
+  &&!/stole my bike/.test(pure.out[1])&&/No timeline yet/.test(pure.out[2])
+  &&/will not forecast an empty file/.test(pure.out[3])
+  &&/Off-record ledger/.test(pure.out[4])&&/stole my bike/.test(pure.out[4])
+  &&/On record now, by your word/.test(pure.out[5])&&/stole my bike/.test(pure.out[6])
+  &&pure.st.issues.includes('theft')&&(pure.st.offRecord||[]).length===0
+  &&!/stole my bike/.test(JSON.stringify(pure.st.said))
+  &&/on-record part is filed normally/.test(mixed.out[0])&&!/stole my bike/.test(mixed.out[0])
+  &&/PACKET BUILT/.test(mixed.out[1])&&/refused his badge/.test(mixed.out[1])
+  &&!/stole my bike/.test(mixed.out[1])&&!/off-record/i.test(mixed.out[1])
+  &&/Ready for your exact approval/.test(mixed.out[2])
+  &&mixed.st.issues.includes('police-conduct')&&!mixed.st.issues.includes('theft')
+  &&/Deleted from this chat file/.test(mixed.out[3])&&/No off-record items/.test(mixed.out[4])
+  &&!/stole my bike/.test(JSON.stringify(mixed.st))
+  &&/Sealed off-record/.test(suffix.out[0])&&!suffix.st.facts.what
+  &&suffix.st.issues.length===0&&!/withheld my paycheck/.test(suffix.out[1])
+  &&/Separate incident 2 started/.test(inc.out[1])&&!/kept my tools/.test(inc.out[4])
+  &&/stole my bike/.test(inc.out[4])&&/kept my tools/.test(inc.out[6])
+  &&chat.includes('off the record|do not file')&&app.includes('off the record|do not file')
+  &&guide.includes('Off-record stays sealed');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
