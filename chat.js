@@ -167,6 +167,8 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(t)&&msg.length<80
   ||/\b(are my originals safe|where are my originals|originals (safe|inventory|ledger|status)|is my evidence (safe|backed up|preserved)|do you have my originals)\b/.test(t)&&msg.length<80
   ||/\b(original (video|texts?|screenshots?|photos?|recording|lease|document|file) is|only sent (them )?(a )?copy|backed up the|gave (them|him|her) the original|deleted the (texts?|video|screenshots?|photos?|messages?)|only have a (copy|screenshot))\b/.test(t)
+  ||/\b(how much (do i claim|total|altogether)|damages total|money (total|ledger)|total (damages|claim|owed)|what do i claim)\b/.test(t)&&msg.length<90
+  ||(/\$\s?\d|\b\d[\d,]* dollars\b/.test(t)&&/\b(cost|paid|spent|repair|bill|damage|owes?|owed|withheld|deposit|refund|repaid|estimate|quoted|lost wages|medical|claim)\b/.test(t)&&msg.length<260)
   ||(/^(deadline|due)\s+(is|on|:|in|within)\b/.test(t)||/\b(when|what|how many)[^.]{0,30}\bdeadline\b/.test(t)||/\bhow many days (left|until|do i have)\b/.test(t))&&msg.length<90
   ||/\b(did not|didn't|does not|never|nobody|no one|was not|wasn't)\b[^.]{0,30}\b(hit|beat|punched|kicked|attacked|hurt|injured|grabbed|stole|stolen|broke|damaged|threatened|refused|entered|came back|searched)\b/.test(t)
   ||(brainState&&brainState.lastQ)
@@ -199,6 +201,8 @@ function handle(msg){
    ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|\bcorrection\b|\bscratch that\b/.test(low0)
    ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(low0)
    ||/\b(are my originals safe|where are my originals|originals (safe|inventory|ledger|status)|is my evidence (safe|backed up|preserved)|do you have my originals|original (video|texts?|screenshots?|photos?|recording|lease|document|file) is|only sent (them )?(a )?copy|backed up the|gave (them|him|her) the original|deleted the (texts?|video|screenshots?|photos?|messages?)|only have a (copy|screenshot))\b/.test(low0)
+   ||/\b(how much (do i claim|total|altogether)|damages total|money (total|ledger)|total (damages|claim|owed)|what do i claim)\b/.test(low0)&&msg.length<90
+   ||(/\$\s?\d|\b\d[\d,]* dollars\b/.test(low0)&&/\b(cost|paid|spent|repair|bill|damage|owes?|owed|withheld|deposit|refund|repaid|estimate|quoted|lost wages|medical|claim)\b/.test(low0)&&msg.length<260)
    ||(/^(deadline|due)\s+(is|on|:|in|within)\b/.test(low0)||/\b(when|what|how many)[^.]{0,30}\bdeadline\b/.test(low0)||/\bhow many days (left|until|do i have)\b/.test(low0))&&msg.length<90
    ||(brainState&&brainState.lastQ)
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));

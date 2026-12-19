@@ -342,6 +342,78 @@ function originalsAdvice(statuses){
  if(statuses.indexOf('backed-up')>-1)out.push('Backup filed on your report. Keep the original unedited too — edits go on copies, always.');
  if(statuses.indexOf('vault-reported')>-1)out.push('Vault/hash filed on your report — the hash proves unchanged since hashing, not authorship or event time.');
  return out.join('\n');}
+/* Damages / money ledger: a dollar figure in a vent is a claim item,
+   not a witness answer and not decoration. ELF files each amount by
+   kind — paid out of pocket, owed to the user, estimate (not spent),
+   repaid, or money the USER owes (never counted as their claim) —
+   and tallies only what was actually stated. A range, a per-month
+   figure with no month count, and a negated amount ("did not cost
+   $400") are never summed as exact money; the same report told twice
+   is not double-counted; a bare price with no loss cue ("rent is
+   $900 a month") is not filed as damages at all. */
+var MONEY_CUE=/\b(cost|costs|paid|pay|spent|repair|repairs|bill|bills|damage|damages|owes?|owed|withheld|withhold|deposit|refund|repaid|reimburse|estimate|estimated|quoted|quote|lost wages|medical|claim|charge[ds]?|fee|fees|deducted|kept my|took \$|stole \$)\b/;
+function moneyKind(clause,sentence){
+ var c=clause;
+ if(/\b(repaid|paid me back|refunded me|gave (it|the money) back)\b/.test(c))return 'repaid';
+ if(/\b(i|we) owe\b/.test(c))return 'user-owes';
+ if(/\b(estimate|estimated|quoted|quote|will cost|would cost|to fix (it|the))\b/.test(c))return 'estimate';
+ if(/\b(owes? me|owed to me|withheld|withhold|kept my|deposit|refund|lost wages|unpaid)\b/.test(c))return 'owed';
+ if(/\b(cost|costs|paid|spent|repair|bill|medical|charge[ds]?|fee|deducted)\b/.test(c))return 'paid';
+ if(c!==sentence)return moneyKind(sentence,sentence);
+ return '';}
+function moneyItems(raw){
+ var s=String(raw||''),t=norm(s),items=[];
+ if(!MONEY_CUE.test(t))return items;
+ var clauses=t.split(/[,;]|\band\b|\bbut\b/);
+ /* ranges first: "$400-$500 to fix" is an estimate range, never two
+    exact amounts */
+ var rangeRe=/\$\s?([\d,]+(?:\.\d{1,2})?)\s*(?:-|–|to)\s*\$?\s?([\d,]+(?:\.\d{1,2})?)/g,m;
+ var consumed=[];
+ while((m=rangeRe.exec(t))!==null){
+  var lo=parseFloat(m[1].replace(/,/g,'')),hi=parseFloat(m[2].replace(/,/g,''));
+  if(lo>0&&hi>lo){items.push({kind:'range',lo:lo,hi:hi,label:s.slice(0,160)});
+   consumed.push([m.index,m.index+m[0].length]);}}
+ var amtRe=/\$\s?([\d,]+(?:\.\d{1,2})?)|\b([\d,]+(?:\.\d{1,2})?)\s+dollars\b/g;
+ while((m=amtRe.exec(t))!==null){
+  if(consumed.some(function(r){return m.index>=r[0]&&m.index<r[1];}))continue;
+  var amt=parseFloat((m[1]||m[2]).replace(/,/g,''));
+  if(!(amt>0))continue;
+  var clause=clauses.filter(function(c){return c.indexOf(m[0].trim())>-1;})[0]||t;
+  var before=clause.slice(0,clause.indexOf(m[0].trim()));
+  if(/\b(didn't|did not|doesn't|does not|don't|do not|never|not|no)\b[^.]{0,25}$/.test(before.trim()+' ')
+   &&!/\bnot only\b/.test(before))continue;
+  var kind=moneyKind(clause,t);
+  if(!kind)continue;
+  var item={kind:kind,amount:amt,label:s.slice(0,160)};
+  var months=t.match(/\bfor\s+(\d{1,2})\s+months?\b/);
+  if(/\b(a month|per month|monthly|\/month)\b/.test(clause)){
+   if(months){item.amount=amt*(+months[1]);item.note=fmtMoney(amt)+' x '+months[1]+' months';}
+   else{item.kind='recurring';item.note='per month — month count not stated, not summed as a lump';}}
+  if(amt>=1000000)item.note=(item.note?item.note+'; ':'')+'very large figure — check for an extra zero';
+  items.push(item);}
+ return items;}
+function fmtMoney(n){
+ var neg=n<0;n=Math.abs(Math.round(n*100)/100);
+ var parts=n.toFixed(2).split('.');
+ parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ return (neg?'-$':'$')+parts.join('.');}
+var MONEY_LABEL={paid:'paid out of pocket',owed:'owed to you',estimate:'estimate — not spent yet',repaid:'repaid to you','user-owes':'money YOU owe — never counted as your claim',range:'estimate range — not an exact amount',recurring:'recurring — not summed without a month count'};
+function moneyReport(st){
+ var led=st.money||[];
+ if(!led.length)return 'No money figure is filed yet, and I will not invent a claim amount. Tell me each figure as it stands — "door repair cost $400", "he owes me the $300 deposit", "estimate is $600" — and I tally paid, owed, and estimates separately, receipts being the proof that carries each one.';
+ var sum=function(k){return led.reduce(function(a,e){return a+e.items.reduce(function(b,i){return b+(i.kind===k?i.amount:0);},0);},0);};
+ var paid=sum('paid'),owed=sum('owed'),est=sum('estimate'),repaid=sum('repaid'),userOwes=sum('user-owes');
+ var lines=['Money ledger — only figures you stated, by kind:'];
+ led.forEach(function(e){e.items.forEach(function(i){
+  lines.push('• '+(i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))
+   +' ['+MONEY_LABEL[i.kind]+']'+(i.note?' ('+i.note+')':'')+' — "'+e.text+'"');});});
+ lines.push('• Paid out of pocket: '+fmtMoney(paid)+'. Owed to you: '+fmtMoney(owed)
+  +'. Documented subtotal (paid + owed): '+fmtMoney(paid+owed)+'.');
+ if(est)lines.push('• Estimates (not spent, kept out of the subtotal): '+fmtMoney(est)+'.');
+ if(repaid)lines.push('• Repaid to you: '+fmtMoney(repaid)+' — net documented after repayment: '+fmtMoney(paid+owed-repaid)+'.');
+ if(userOwes)lines.push('• Money you owe others: '+fmtMoney(userOwes)+' — tracked separately, never added to your claim.');
+ lines.push('Arithmetic only, from your words: a court or agency decides what is recoverable, and receipts, estimates, and the lease/deposit record are the proof for each line. Nothing here is sent without your exact approval.');
+ return lines.join('\n');}
 /* Deadline day-math: a filed deadline gets a plain calendar count,
    never a guessed clock. Only a full date (month, day, year) or an
    explicit "in/within N days" is counted; no year = no count and no
@@ -467,6 +539,25 @@ function respond(input,state){
   if(!st.facts.evidence)st.facts.evidence=raw;
   return done('Filed in the originals ledger ['+origSt.map(function(x){return ORIG_LABEL[x]||x;}).join('; ')+']: "'+raw+'" — preservation status, not an event fact, and not proof the vault holds it.\n'
    +originalsAdvice(origSt)+'\nNext: '+nextStep(st),true);}
+ if(/\b(how much (do i claim|is (the |my )?(total|claim|damages)|total|altogether)|damages total|money (total|ledger)|total (damages|claim|owed)|what do i claim)\b/.test(t)&&raw.length<90){
+  return done(moneyReport(st),false);}
+ var moneyFound=(!/\?/.test(raw)&&raw.length<260)?moneyItems(raw):[];
+ if(moneyFound.length){
+  st.money=st.money||[];
+  if(st.money.some(function(e){return norm(e.text)===t;}))
+   return done('Already tracked — that exact money report is in the ledger once, not counted twice.\n'+moneyReport(st),true);
+  st.money.push({text:raw.slice(0,200),items:moneyFound});
+  /* a money report can also carry the event itself — file those
+     pieces too, but the dollar figure never fake-fills the slot
+     ELF last asked about */
+  var spotM=spotIssues(t);
+  spotM.found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+  captureSlots(t,raw,st,'');
+  slotsFrom(t,st,raw);
+  if(!st.facts.what&&raw.length>=25)st.facts.what=raw;
+  return done('Filed in the money ledger: '+moneyFound.map(function(i){
+    return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' ['+MONEY_LABEL[i.kind]+']';}).join('; ')
+   +'.\n'+moneyReport(st)+'\nNext: '+nextStep(st),true);}
  /* secretary intents — tracked, answered, ball moved; these never
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
@@ -613,11 +704,12 @@ function summary(st){
  +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+st.deadlines.join(' | ').slice(0,200):'')
  +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+st.userSent.join(' | ').slice(0,240):'')
  +((st.originals&&st.originals.length)?'\n• Originals ledger: '+st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ').slice(0,240):'')
+ +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
