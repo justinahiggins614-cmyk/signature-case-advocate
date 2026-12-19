@@ -384,3 +384,4 @@ Type: email everything / approve email <address> / daily briefing email / form b
 
 ELF BRAIN + CLOUD UPGRADE
 ELF talks like a person, not auto-response: greeting, topic, vent, one fitting question at a time, issue spotting, summary. Local brain runs offline on your phone. Type "backend" for cloud status. Deploy backend/worker.js on Cloudflare (key as encrypted secret), then "connect backend https://YOUR-WORKER" for a real cloud model with full context. Offline fallback is labeled. Nothing auto-sends either way.
+URGENT/CONTROL WORDS IN CHAT: happening right now (outside door / trying handle / weapon) = safety first, 911, do not confront, then "safe now" starts filing. "Do not send / hold on all" = HOLD until you say resume. "Correction..." = corrected version controls, earlier wording superseded, never sent as fact.

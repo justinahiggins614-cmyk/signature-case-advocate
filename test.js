@@ -597,6 +597,22 @@ ok('brain honest identity + wired app/main/sw',(()=>{const B=require('./app/brai
   &&!app.includes('Tracked. Note')&&fs.readFileSync(__dirname+'/app/sw.js','utf8').includes('brain.js')
   &&fs.readFileSync(__dirname+'/index.html','utf8').includes('app/brain.js')
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('brainTalk');})());
+ok('brain danger hold correction intents wired',(()=>{const B=require('./app/brain.js');let st=B.newState();
+ const danger=B.respond('he is outside my door right now yelling and trying the handle',st);st=danger.state;
+ const safe=B.respond('safe now',st);st=safe.state;
+ const hold=B.respond('do not send anything, put a hold on all of it, i need to think',st);st=hold.state;
+ const heldSummary=B.summary(st);
+ const resume=B.respond('resume',st);st=resume.state;
+ const vent=B.respond('my landlord locked me out on monday night at my house',st);st=vent.state;
+ const corr=B.respond('actually correction it was tuesday not monday, and it was my roommate not my landlord',st);st=corr.state;
+ const chat=fs.readFileSync(__dirname+'/chat.js','utf8');
+ const appsw=fs.readFileSync(__dirname+'/app/sw.js','utf8');
+ return /Safety first/.test(danger.text)&&/911/.test(danger.text)&&!/When did that happen/.test(danger.text)
+  &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
+  &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
+  &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v7-network-first')
+  &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
  const st=CL.status();const bad=CL.connect('not a url');const good=CL.connect('https://elf.example.workers.dev','tok');
@@ -611,6 +627,6 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v6-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v7-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

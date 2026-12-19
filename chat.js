@@ -160,6 +160,8 @@ var brainState=null;try{brainState=JSON.parse(sessionStorage.getItem('elf:brain'
 function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  var t=msg.toLowerCase().trim();
  var small=/^(hi|hey|hello|yo|thanks|thank you|bye|goodbye|how are you|who are you|what can you do)\b/.test(t)
+  ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(t)
+  ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|^\s*resume\b|\bcorrection\b|\bscratch that\b/.test(t)
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
   ||(msg.length<25&&!/\b(officer|police|trespass|badge|evidence|packet|plan|layers|hold|send|file|report|record)\b/.test(t));
  if(!small)return null;
@@ -177,7 +179,9 @@ function handle(msg){
   if(low0==='cloud off'){say('🧝 ELF',ELF_CLOUD.setEnabled(false).text);return;}
   if(low0==='cloud on'){say('🧝 ELF',ELF_CLOUD.setEnabled(true).text);return;}
   var cc=ELF_CLOUD.cfg();
-  var isCmd=/^(layers|plan|packet|hold|resume|send|file|record|case file|board|email|export|benchmark|next best|gap agenda|scene|exhibits|memory|storage|online |search databases|patch memory)/.test(low0);
+  var isCmd=/^(layers|plan|packet|hold|resume|send|file|record|case file|board|email|export|benchmark|next best|gap agenda|scene|exhibits|memory|storage|online |search databases|patch memory)/.test(low0)
+   ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(low0)
+   ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|\bcorrection\b|\bscratch that\b/.test(low0);
   if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
    var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}
    ELF_CLOUD.chat(msg,ctx,cloudHist).then(function(r){

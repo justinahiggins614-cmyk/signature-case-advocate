@@ -91,6 +91,24 @@ function respond(input,state){
  function done(text,caseNote){st.said.push(raw.slice(0,300));if(st.said.length>30)st.said.shift();
   return{text:text,state:st,caseNote:!!caseNote};}
  if(!raw)return done('I am here. Say it however it comes out.');
+ /* urgent / control intents first — safety and the user's stop word
+    outrank intake questions, knowledge answers, and any cloud wait */
+ if(!/\b(last|yesterday|earlier today|was outside|were outside)\b/.test(t)
+  &&/\b((outside (my|the) door|yelling|trying|following me|threatening me|he'?s here|she'?s here|they'?re here)[^.]{0,40}right now|right now[^.]{0,40}(outside|door|yelling|trying|here|following|threaten)|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|i'?m bleeding|can'?t breathe|not safe (right )?now)\b/.test(t)){
+  st.danger=true;st.facts.safety=raw;
+  return done('Safety first — paperwork waits. If anyone is in immediate danger, call 911 now (US; local emergency number elsewhere). Do not open the door and do not go out to confront them. Get behind a locked door or to a safe public place, keep this phone with you, and record only if it is safe to do so.\nI filed exactly what you said with the time in your words. When you are safe, tell me "safe now" and I start the complaint side immediately — who, exact words, witnesses, preservation. Are you somewhere safe right now?',true);}
+ if(/\bsafe now\b/.test(t)&&st.danger){st.danger=false;
+  return done('Good — stay safe first. Now, while it is fresh: who was it, what exact words or acts, and who heard or saw it? I file each piece as you say it, and nothing sends without your exact approval.',true);}
+ if(/\b(do not|don'?t|never) send( anything| it)?\b|\b(put a |place a )?hold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b/.test(t)){
+  st.hold=true;
+  return done('HOLD on. Nothing sends — not now, not later — until you say "resume", and even then only an exact draft you approve. I keep organizing and tracking replies behind the chat. Take the time you need; tell me what you are weighing when ready.',true);}
+ if(/^\s*resume\b/.test(t)&&st.hold){st.hold=false;
+  return done('Hold lifted by your word. Still nothing sends without your exact approval of recipient, subject, and body. What is the next piece?',true);}
+ if(/\b(correction|actually,? (it|that|he|she|they)|scratch that|i meant|not .{1,30},? (it was|he was|she was|they were))\b/.test(t)&&st.facts.what){
+  st.corrections=st.corrections||[];st.corrections.push(raw);
+  st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
+  if(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday)\b/.test(t))st.facts.when=raw;
+  return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact. Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
  /* answering my last question */
  var wasQ=st.lastQ;st.lastQ='';
  if(wasQ&&raw.length>1&&!/^(hi|hey|hello)\b/.test(t)){
@@ -165,6 +183,8 @@ function summary(st){
  var f=st.facts,iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
  return 'Here is the picture so far:\n• What: '+(f.what||'—').slice(0,300)+'\n• When: '+(f.when||'—').slice(0,120)+'\n• Where: '+(f.where||'—').slice(0,120)+'\n• Who/witnesses: '+(f.witnesses||f.who||'—').slice(0,160)+'\n• Evidence: '+(f.evidence||'—').slice(0,160)+'\n• Outcome wanted: '+(f.outcome||'—').slice(0,160)
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
+ +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
+ +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
 var api={respond:respond,newState:newState,summary:summary,ISSUES:ISSUES,norm:norm};
