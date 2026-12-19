@@ -99,9 +99,20 @@ function nextStep(st){
  return 'Picture complete. Next: verify the contact on the official source (UNVERIFIED until checked)'+(iss.length?' for '+iss[0].avenue:'')+', then approve the exact recipient, subject, and body. Say "packet" and I build it.';
 }
 function recordNumber(raw){
- var m=raw.match(/\b(?:record|case|ia|prr|incident)[ -]?(?:number|no\.?|#)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9-]{2,})/i)
-   ||raw.match(/\b([A-Z]{2,}-\d[\w-]*)\b/);
- return m?m[1]:'';
+ var s=String(raw||'');
+ /* "no record number given" must never lock in the word "given" as a
+    record number — a negated mention is an owed item, not a number.
+    The digit/caps + stopword checks below enforce that without
+    rejecting a real number that follows a "no findings" clause. */
+ var m=s.match(/\b(?:record|case|ia|prr|incident)[ -]?(?:number|no\.?|#)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9-]{2,})/i)
+   ||s.match(/\b([A-Z]{2,}-\d[\w-]*)\b/);
+ if(!m)return '';
+ var v=m[1];
+ /* A real record number carries a digit, or is an all-caps code.
+    A lowercase prose word after "record number" is not a number. */
+ if(!/\d/.test(v)&&!/^[A-Z][A-Z0-9-]{2,}$/.test(v))return '';
+ if(/^(given|provided|assigned|yet|none|unknown|pending|received|issued)$/i.test(v))return '';
+ return v;
 }
 /* Reply accountability: a reply is checked against the asks, item by
    item. Paperwork is not an outcome — what the reply actually gave is
@@ -121,7 +132,8 @@ function replyGaps(raw){
   var neg=new RegExp('(no|not|never|without|refused|declined)[^.]{0,30}('+a.re.source+')','i').test(t)
    ||/without (reviewing|determining)|no (findings|date|number|investigator)/i.test(t)&&a.k!=='record number';
   if(a.re.test(t)&&!neg)given.push(a.k);else owed.push(a.need);});
- if(recordNumber(t)&&given.indexOf('record number')<0)given.unshift('record number');
+ if(recordNumber(t)){if(given.indexOf('record number')<0)given.unshift('record number');
+  owed=owed.filter(function(x){return x!=='a record/case number';});}
  return{given:given,owed:owed};}
 function honestLedger(st){
  var reps=st.replies||[],given=[],owed=[];
@@ -193,6 +205,10 @@ function respond(input,state){
    &&(st.facts.what||recordNumber(raw)||raw.length<120)){
   st.replies=st.replies||[];
   var rec=recordNumber(raw);
+  /* Same reply reported twice is one reply — never double-count it in
+     the ledger. A different reply under the same number still files. */
+  var dupe=st.replies.some(function(r){return norm(r.text)===t;});
+  if(dupe)return done('Already tracked — that exact reply'+(rec?' ('+rec+')':'')+' is already in the ledger, so I did not count it twice. The count stays honest: '+st.replies.length+' repl'+(st.replies.length>1?'ies':'y')+' tracked.\nNext: '+nextStep(st),true);
   st.replies.push({text:raw.slice(0,300),record:rec});
   var note='Tracked as a reply/update — filed separately, your event facts stay clean.';
   if(rec)note+=' Record number locked in: '+rec+'.';

@@ -657,5 +657,18 @@ ok('brain reply accountability + honest nothing-happened ledger',(()=>{const B=r
   &&/given: record number/.test(rep)&&/Still owed: written findings/.test(rep)
   &&/1 reply tracked \(ABC-123\)/.test(after)&&/Actually given so far: record number/.test(after)
   &&!/so you did nothing/.test(st.facts.what)&&full.owed.length===0&&full.given.length===7;})());
+ok('brain reply integrity: no fake record number, no double count',(()=>{const B=require('./app/brain.js');let st=B.newState();
+ const say=m=>{const r=B.respond(m,st);st=r.state;return r.text;};
+ say('officers refused badge number after guest kept coming back not welcome');
+ say('last night');say('at my house');say('neighbors heard it');say('texts and screenshots');say('I want written findings');
+ const none=say('they replied today, no record number given, no findings');
+ const real=say('they replied, record number ABC-123');
+ const dupe=say('they replied, record number ABC-123');
+ const ledger=say('so nothing happened?');
+ return B.recordNumber('no record number given')===''&&B.recordNumber('record number pending')===''
+  &&B.recordNumber('no findings, record number ABC-123')==='ABC-123'
+  &&!/locked in: given/.test(none)&&/given: nothing concrete/.test(none)&&/Still owed: a record\/case number/.test(none)
+  &&/Record number locked in: ABC-123/.test(real)&&/Already tracked/.test(dupe)&&st.replies.length===2
+  &&/2 replies tracked \(no number given, ABC-123\)/.test(ledger);})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
