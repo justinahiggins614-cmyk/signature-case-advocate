@@ -380,3 +380,7 @@ Copilot commands: benchmark · next best · draft check [text] · parse reply [t
 
 EMAIL EVERYTHING
 Type: email everything / approve email <address> / daily briefing email / form blocks / reply draft <reply> / gap agenda. Exact packet shown, approve tap, mailto or .eml handoff, never fake-sent, hold + duplicate + flood guards.
+
+
+ELF BRAIN + CLOUD UPGRADE
+ELF talks like a person, not auto-response: greeting, topic, vent, one fitting question at a time, issue spotting, summary. Local brain runs offline on your phone. Type "backend" for cloud status. Deploy backend/worker.js on Cloudflare (key as encrypted secret), then "connect backend https://YOUR-WORKER" for a real cloud model with full context. Offline fallback is labeled. Nothing auto-sends either way.

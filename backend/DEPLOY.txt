@@ -1,0 +1,29 @@
+ELF CLOUD BRAIN — UPGRADE ALL THE WAY
+=====================================
+Static GitHub Pages cannot hold a cloud LLM or a secret key. That is the
+only wall. This backend removes it.
+
+WHAT YOU GET WHEN CONNECTED
+- Real cloud model talking like a person, full conversation + case context
+- Same ELF rules: unbiased, evidence first, 12 layers, exact approval
+  every send, nothing auto-sent, verifier checks every reply
+- Offline / backend down: local brain takes over and labels itself
+
+DEPLOY (owner, passwordless sign-in on your phone)
+1. Sign in to Cloudflare with Google (passwordless). Workers Paid is the
+   $5/month plan already on the credit-card list; free tier also runs this.
+2. Create a Worker, paste backend/worker.js, deploy.
+3. Settings > Variables and Secrets, add encrypted secrets:
+   LLM_KEY     your provider key (Groq or any OpenAI-compatible)
+   SITE_TOKEN  a long random token you invent (recommended)
+   Plain vars:
+   ALLOWED_ORIGIN  https://justinahiggins614-cmyk.github.io
+   MODEL           llama-3.3-70b-versatile (or your provider model)
+4. In ELF app or website chat type:
+   connect backend https://YOUR-WORKER.workers.dev
+   (token: connect backend URL token YOURTOKEN if SITE_TOKEN set)
+5. Type "backend" anytime for status. "cloud off" pauses. 
+   "disconnect backend" removes it from the device.
+
+NEVER paste the provider key into chat or into the page. It lives only
+as an encrypted backend secret serving all users.

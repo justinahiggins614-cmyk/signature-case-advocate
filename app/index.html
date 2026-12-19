@@ -144,4 +144,24 @@ const _askScene=ask;ask=async function(t){const low=t.trim().toLowerCase();
  if(low==='exhibits'||low==='scene exhibits'){add(t,1);const xs=await listExhibits();add('SCENE EXHIBITS — separate ELF memory, this phone only: '+xs.length+'\n'+(xs.map(x=>x.id+' | '+x.started+' | '+x.durationSec+'s | SHA-256 '+x.sha256+' | tags: '+(x.tags||[]).join('; ')).join('\n')||'None yet. Press RECORD on scene.'));return}
  return _askScene(t)};
 })();
+</script><script src="../cloud.js"></script><script>/* Cloud brain first when connected; local brain fallback, labeled. */
+(function(){const hist=[];const _a=ask;
+ask=async function(t){const low=t.trim().toLowerCase();
+ if(window.ELF_CLOUD){
+  if(low==='backend'||low==='cloud'||low==='cloud status'){add(t,1);add(ELF_CLOUD.status().text);return}
+  if(low.startsWith('connect backend ')){add(t,1);const rest=t.trim().slice(16).trim().split(/\s+token\s+/i);add(ELF_CLOUD.connect(rest[0],rest[1]||'').text);return}
+  if(low==='disconnect backend'){add(t,1);add(ELF_CLOUD.disconnect().text);return}
+  if(low==='cloud off'){add(t,1);add(ELF_CLOUD.setEnabled(false).text);return}
+  if(low==='cloud on'){add(t,1);add(ELF_CLOUD.setEnabled(true).text);return}
+  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data)/.test(low);
+  const c=ELF_CLOUD.cfg();
+  if(c&&c.url&&c.enabled!==false&&!cmd){
+   const ctx=(window.ELF_BRAIN&&S.brain)?ELF_BRAIN.summary(S.brain):'';
+   const r=await ELF_CLOUD.chat(t,ctx,hist);
+   if(r&&r.text){add(t,1);add(r.text);hist.push({role:'user',content:t},{role:'assistant',content:r.text});
+    try{S.notes.push({at:new Date().toISOString(),text:t});save()}catch(e){}return}
+   add('Cloud brain unreachable ('+((r&&r.error)||'offline')+') — local brain answering, labeled honestly.');
+  }
+ }
+ return _a(t)};})();
 </script></body></html>

@@ -166,8 +166,30 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
  try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
  return r.text;}
+var cloudHist=[];
 function handle(msg){
  ensureCase();
+ var low0=msg.toLowerCase().trim();
+ if(window.ELF_CLOUD){
+  if(low0==='backend'||low0==='cloud'||low0==='cloud status'){say('🧝 ELF',ELF_CLOUD.status().text);return;}
+  if(low0.indexOf('connect backend ')===0){var parts=msg.trim().slice(16).trim().split(/\s+token\s+/i);say('🧝 ELF',ELF_CLOUD.connect(parts[0],parts[1]||'').text);return;}
+  if(low0==='disconnect backend'){say('🧝 ELF',ELF_CLOUD.disconnect().text);return;}
+  if(low0==='cloud off'){say('🧝 ELF',ELF_CLOUD.setEnabled(false).text);return;}
+  if(low0==='cloud on'){say('🧝 ELF',ELF_CLOUD.setEnabled(true).text);return;}
+  var cc=ELF_CLOUD.cfg();
+  var isCmd=/^(layers|plan|packet|hold|resume|send|file|record|case file|board|email|export|benchmark|next best|gap agenda|scene|exhibits|memory|storage|online |search databases|patch memory)/.test(low0);
+  if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
+   var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}
+   ELF_CLOUD.chat(msg,ctx,cloudHist).then(function(r){
+    if(r&&r.text){say('🧝 ELF',r.text);cloudHist.push({role:'user',content:msg},{role:'assistant',content:r.text});}
+    else{say('🧝 ELF','Cloud brain unreachable ('+((r&&r.error)||'offline')+') — local brain answering, labeled honestly.');handleLocal(msg);}
+   });
+   return;
+  }
+ }
+ handleLocal(msg);
+}
+function handleLocal(msg){
  var bt=brainTalk(msg);if(bt){say('🧝 ELF',bt);return;}
  if(C.chatAction&&!/^(hi|hey|hello|yo)\b/i.test(msg)){
   var act=null;try{act=C.chatAction(cur,msg,user);}catch(e){act=null;}

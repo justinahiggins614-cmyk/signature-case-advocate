@@ -597,5 +597,18 @@ ok('brain honest identity + wired app/main/sw',(()=>{const B=require('./app/brai
   &&!app.includes('Tracked. Note')&&fs.readFileSync(__dirname+'/app/sw.js','utf8').includes('brain.js')
   &&fs.readFileSync(__dirname+'/index.html','utf8').includes('app/brain.js')
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('brainTalk');})());
+ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
+ delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
+ const st=CL.status();const bad=CL.connect('not a url');const good=CL.connect('https://elf.example.workers.dev','tok');
+ const ver=CL.verify('I sent the complaint for you.');
+ const w=fs.readFileSync(__dirname+'/backend/worker.js','utf8');
+ const app=fs.readFileSync(__dirname+'/app/index.html','utf8');
+ return !st.connected&&/not connected yet/.test(st.text)&&/local brain/.test(st.text)
+  &&!bad.ok&&good.ok&&CL.cfg().url==='https://elf.example.workers.dev'
+  &&/nothing has been sent/.test(ver)
+  &&w.includes('LLM_KEY')&&w.includes('timingSafeEqual')&&w.includes("origin === allowed")
+  &&!w.includes('api_key')&&app.includes('cloud.js')&&app.includes('connect backend')
+  &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
+  &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
