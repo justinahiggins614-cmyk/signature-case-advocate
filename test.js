@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v7-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v8-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,8 +627,23 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v7-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v8-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
+
+ok('brain secretary tracked answered moved ball',(()=>{const B=require('./app/brain.js');let st=B.newState();
+ const say=m=>{const r=B.respond(m,st);st=r.state;return r.text;};
+ say('my roommate guest kept coming back after I told him not welcome in writing, officers refused badge number and did nothing');
+ say('last night around 9');say('at my house');say('two neighbors heard it');say('I have texts and screenshots');say('I want written findings and him kept away');
+ const nxt=say('what is next?');const stat=say('status update please');
+ const rep=say('they replied today, record number ABC-123, closed without reviewing video');
+ const pkt=say('build the packet');const snd=say('send it');
+ const dl0=say('when is my deadline?');say('deadline is Dec 21, 2026');const dl1=say('when is my deadline?');
+ const holdSay=m=>{const r=B.respond(m,st);st=r.state;return r.text;};
+ holdSay('do not send anything, hold on all of it');const held=holdSay('send it');
+ return /Next:/.test(nxt)&&/picture so far/.test(stat)&&/Record number locked in: ABC-123/.test(rep)
+  &&/complaints-of-complaints/.test(rep)&&!/replied today/.test(st.facts.what)&&st.replies.length===1
+  &&/PACKET BUILT/.test(pkt)&&/ABC-123/.test(pkt)&&/never auto-send/.test(snd)&&/Nothing has been sent/.test(snd)
+  &&/No deadline is recorded/.test(dl0)&&/Dec 21, 2026/.test(dl1)&&/HOLD is on/.test(held);})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

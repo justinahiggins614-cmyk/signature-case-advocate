@@ -82,7 +82,28 @@ function missing(st){
  else if(!f.outcome)out.push({k:'outcome',q:'What outcome do you want — investigation, charges, money back, them kept away, written findings?'});
  return out;
 }
-function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[]};}
+
+/* Secretary tracking: replies, record numbers, deadlines, next step.
+   A reply is tracked, never merged into the event facts; a closed door
+   reroutes to the next layer; send/packet stay approval-gated. */
+function nextStep(st){
+ if(st.danger)return 'Safety first — get safe, call 911 if immediate danger, then tell me "safe now".';
+ if(st.hold)return 'HOLD is on: I keep organizing and tracking, nothing sends until you say "resume" and approve an exact draft.';
+ var miss=missing(st);
+ if(miss.length)return miss[0].q;
+ var last=(st.replies||[])[(st.replies||[]).length-1];
+ if(last&&/closed|denied|declined/i.test(last.text))
+  return 'That closed door is not the end: next is the complaints-of-complaints layer — written findings for each point, who was interviewed, what evidence was reviewed — plus the other avenues in your picture. I draft it; you approve the exact text before anything sends.';
+ if(last)return 'Reply tracked. Next: check it against your asks (record number, findings, viewing, deadline), then I draft the follow-up for your exact approval.';
+ var iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
+ return 'Picture complete. Next: verify the contact on the official source (UNVERIFIED until checked)'+(iss.length?' for '+iss[0].avenue:'')+', then approve the exact recipient, subject, and body. Say "packet" and I build it.';
+}
+function recordNumber(raw){
+ var m=raw.match(/\b(?:record|case|ia|prr|incident)[ -]?(?:number|no\.?|#)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9-]{2,})/i)
+   ||raw.match(/\b([A-Z]{2,}-\d[\w-]*)\b/);
+ return m?m[1]:'';
+}
+function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
  var raw=String(input||'').trim(),t=norm(raw);
@@ -109,6 +130,40 @@ function respond(input,state){
   st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
   if(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday)\b/.test(t))st.facts.when=raw;
   return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact. Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
+
+ /* secretary intents — tracked, answered, ball moved; these never
+    consume an intake answer and never pollute the event facts */
+ if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
+  return done(summary(st)+'\nNext: '+nextStep(st),!!st.facts.what);}
+ if(/\bdeadline\b/.test(t)&&/\?|when|what/.test(t)&&raw.length<80){
+  var dl=(st.deadlines||[]);
+  return done(dl.length?('Recorded deadline'+(dl.length>1?'s':'')+': '+dl.join(' | ')+'. I do not invent clocks — tell me any new date and I file it.')
+   :'No deadline is recorded yet, and I will not invent one. Tell me the date exactly as the letter or court gave it (for example "deadline is Dec 21") and I track it from then. Footage and filing clocks can run short, so preservation goes first.',!!st.facts.what);}
+ var dlm=raw.match(/\b(?:deadline|due|hearing|viewing|appointment)(?: is| on|:)?\s+([^.,;]{3,40})/i);
+ if(dlm&&!/\?/.test(raw)&&/\b(deadline|due)\b/.test(t)){
+  st.deadlines=st.deadlines||[];st.deadlines.push(raw.slice(0,160));
+  return done('Deadline filed in your words: "'+raw+'" — tracked, not guessed. Next: '+nextStep(st),true);}
+ if(/^\s*(build |make |show )?(the )?packet\b/.test(t)&&raw.length<40){
+  var missP=missing(st);
+  if(missP.length)return done('Packet is close, not complete — I will not dress a partial packet as done. Still missing: '+missP[0].k+'. '+missP[0].q,true);
+  return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'+summary(st)+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body.',true);}
+ if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
+  if(st.hold)return done('HOLD is on — I will not send anything. Say "resume" first, then approve the exact recipient, subject, and body.',true);
+  var missS=missing(st);
+  if(missS.length)return done('Not sending yet — the packet is incomplete (missing: '+missS[0].k+') and nothing sends half-built. '+missS[0].q,true);
+  return done('Ready for your exact approval — I never auto-send. Confirm the exact recipient (verified on the official source, UNVERIFIED until checked), subject, and body, and I hand you the draft to send yourself. Nothing has been sent.',true);}
+ if(/\b(replied|reply (landed|came|arrived)|record number|case number|closed (my|the|it|without)|denied|declined|appointment|hearing (is|set)|viewing (is|set|appointment)|letter (came|arrived))\b/.test(t)
+   &&(st.facts.what||recordNumber(raw)||raw.length<120)){
+  st.replies=st.replies||[];
+  var rec=recordNumber(raw);
+  st.replies.push({text:raw.slice(0,300),record:rec});
+  var note='Tracked as a reply/update — filed separately, your event facts stay clean.';
+  if(rec)note+=' Record number locked in: '+rec+'.';
+  if(/not (a )?determin|without determining|no merit determination|not determining merit/i.test(t))
+   note+=' "Closed without determining merit" is not a ruling against you — that door closed on scope, not on your facts.';
+  if(/without reviewing|never watched|did not review|no review/i.test(t))
+   note+=' Closed without reviewing the evidence is itself a complaint point for the next layer.';
+  return done(note+'\nNext: '+nextStep(st),true);}
  /* answering my last question */
  var wasQ=st.lastQ;st.lastQ='';
  if(wasQ&&raw.length>1&&!/^(hi|hey|hello)\b/.test(t)){
@@ -183,11 +238,13 @@ function summary(st){
  var f=st.facts,iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
  return 'Here is the picture so far:\n• What: '+(f.what||'—').slice(0,300)+'\n• When: '+(f.when||'—').slice(0,120)+'\n• Where: '+(f.where||'—').slice(0,120)+'\n• Who/witnesses: '+(f.witnesses||f.who||'—').slice(0,160)+'\n• Evidence: '+(f.evidence||'—').slice(0,160)+'\n• Outcome wanted: '+(f.outcome||'—').slice(0,160)
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
+ +((st.replies&&st.replies.length)?'\n• Replies tracked: '+st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ').slice(0,300):'')
+ +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+st.deadlines.join(' | ').slice(0,200):'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
