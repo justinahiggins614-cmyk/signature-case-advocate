@@ -211,7 +211,7 @@ function educationText(){return 'ELF MANUAL / FAQ / GLOSSARY\n'+
 var SUSTAINABILITY='PRO BONO COMMITMENT\nELF core is free forever: chat, organizing, violations, paperwork drafts, reporting routes, tracking, evidence vault, export. '+
  'No payments, no upsells, no selling confidential case information, no misleading advertising. Infrastructure/AI/storage costs are operating costs of the network, never billed to the user in the tool. '+
  'Donation questions are deferred until raised by the owner — no recipient, structure, or timing planned here. Governance: correct errors openly, mark wrong info UNVERIFIED, re-check primary sources.';
-var BRANDING='ELF identity: SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED / "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF) / RECORD EVENT OR VENT, IT DOES PAPER WORK. '+
+var BRANDING='ELF identity: "LEGAL AIDS" - EMPIRE (PRE) LAW FIRM (ELF) / RECORD EVENT OR VENT, IT DOES PAPER WORK. '+
  'Elf on shoulder, elf on shelf, elf in pool — Jarvis of legal help. Inspiration labeled inspiration, never claimed affiliation/partnership. Favicon + home-screen icon + footer version in place.';
 var API_DOCS='ELF INTERNAL API (client)\nCase record: one JSON object — caseId UUID, displayReference JAH-CASE internal, intake, people, organizations, events, evidence, documents, submissions, deadlines, auditEvents, conversation, factVersions, extractions, correspondence, swarmHistory.\n'+
  'Functions: chatAction, hitThePresses, classifyTracks, swarmRun, fileLibrary, makeZip, referralDirectory, emergencyPlan, calendarPlan, investigationPlan.\n'+

@@ -79,7 +79,7 @@ PASS faith closing toggle off overrides
 PASS swarm 7 specialists w/ status
 PASS paperwork queue real states from ledger (replied, not fake)
 PASS paperwork queue fresh: all drafted, never fake sent
-PASS brand exact: SUFFOLK/Jesus inspired + LEGAL AIDS EMPIRE (PRE) LAW + press record slogan
+PASS brand exact: LEGAL AIDS EMPIRE (PRE) LAW + record slogan, no removed references
 PASS swarm names exact seven
 PASS swarm deterministic vs probabilistic labeled
 PASS paperwork steps vent-event-evidence-waves 30min
@@ -315,5 +315,62 @@ PASS chat approve send logged not fake-sent
 PASS chat confirm sent record number real state
 PASS chat send needs attestation in chat
 PASS chat actions wired signin/chips/sw/guide
+PASS 107 ELF sets archive research connected
+PASS hit presses gate+approve
+PASS separated tracks route
+PASS ask presses after filing
+PASS public post gate+redact
+PASS 178 ELF sets crime-law archive research
+PASS levels frustration never consent
+PASS levels conversation subject+search
+PASS levels correction preserves previous
+PASS levels extraction correction interpretation
+PASS levels graph+investigation+hypothesis
+PASS levels calendar overdue+change log
+PASS levels referral+intake consent gate
+PASS levels emergency safe exit
+PASS levels correspondence duplicate prevention
+PASS levels file library+zip real
+PASS levels admin no private+swarm disagreement
+PASS levels education/sustainability/api/maturity
+PASS levels wired pages/sw/guide/favicon
+PASS simulations 20 fictional sets
+PASS simulations match police bodycam
+PASS simulations adapt user facts only
+PASS simulations check text labeled
+PASS simulations wired archive/research/guide
+PASS simulations underwear theft both sides move/or-not
+PASS simulations E2E chat manner rant->check->adapt->move/or-not
+PASS law identification sets wired
+PASS law library set wired
+PASS complaint routes 24 sets plan
+PASS complaint routes wired archive/research/guide/chip
+PASS that-night toolkit 20 sets generalized
+PASS decision sequencing 12 sets
+PASS layers 12 organized order
+PASS layers progress plan gates flood charitable projection
+PASS layers chat commands
+PASS layers hold blocks next wave
+PASS layers resume + next wave no auto-send
+PASS layers compound reply auto-draft only
+PASS full evidence withheld without allowance
+PASS full evidence allowed includes event evidence itself not private
+PASS full evidence chat command gate
+PASS layers wired pages/sw/guide/accessible
+PASS ease ideas generated
+PASS ease today checklist clocks
+PASS ease commands plain reply calm
+PASS ease wired chips sw guide
+PASS board replies clocks evidence channels
+PASS board export attorney pointers offline
+PASS board wired chips sw guide system
+PASS casefile order number demo export recall gate
+PASS casefile private withheld + wired 3d reduced motion
+PASS copilot benchmark anonymized
+PASS copilot typo draft reply next
+PASS copilot research media recover wired
+PASS email draft manifest withheld unverified
+PASS email approve handoff eml consent duplicate hold
+PASS email commands briefing form reply gap wired
 
-317 passed, 0 failed
+374 passed, 0 failed
