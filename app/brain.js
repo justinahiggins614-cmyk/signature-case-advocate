@@ -276,6 +276,7 @@ function recall(st,kind){
    '• '+(f.evidence?String(f.evidence).slice(0,240):'none named yet — this is the biggest gap; originals first'),
    '• Witnesses: '+(f.witnesses?String(f.witnesses).slice(0,160):'none named yet'),
    '• Record numbers in hand: '+(((st.replies||[]).filter(function(r){return r.record;}).map(function(r){return r.record;}).join(', '))||'none yet')];
+  lines.push(originalsReport(st));
   lines.push('Honest limit: named in chat is not the same as an original preserved in the vault — I count only what you told me here, and I never call a mention an exhibit. Add the originals and they get hashed and filed.');
   return lines.join('\n');}
  /* timeline */
@@ -291,6 +292,56 @@ function recall(st,kind){
  if(st.hold)tl.push('• HOLD is on — nothing sends until you say resume.');
  tl.push('Anything out of order or missing a date, correct me and the correction controls. Next: '+nextStep(st));
  return tl.join('\n');}
+/* Evidence-originals preservation ledger: named evidence is not the
+   same as a preserved original. When the user reports where an
+   original lives, that only a copy was sent, a backup, a copy-only
+   holding, an original given away, or a deletion/loss, ELF files it
+   as a preservation status — never as an event fact, never as proof
+   the vault holds it. Risks (original given away, deleted/lost) are
+   flagged first with recovery steps; "are my originals safe?" gets
+   the ledger plus what is still unknown, never a blanket "safe". */
+var EVID_NOUN='(?:video|texts?|screenshots?|photos?|recording|audio|lease|document|records?|evidence|originals?|footage|bodycam|receipt|messages?|emails?|file)';
+function originalsStatus(t){
+ var out=[];
+ if(new RegExp('\\b(i|we) (gave|handed|sent|mailed|turned over)\\b[^.]{0,40}\\b(the |my )?original\\b').test(t)
+  ||/\b(gave|handed) (them|him|her|the officer|the agency) (the |my )?only copy\b/.test(t))out.push('original-given-away');
+ if(new RegExp('\\b(i|we) (deleted|lost|erased|wiped)\\b[^.]{0,30}\\b'+EVID_NOUN+'\\b').test(t)
+  ||new RegExp("\\b(i|we) (can't|cannot|can not) find\\b[^.]{0,30}\\b"+EVID_NOUN+'\\b').test(t)
+  ||/\bmy phone (broke|died|was wiped|got wiped|was stolen)\b/.test(t))out.push('lost-or-deleted');
+ if(/\b(i|we) (only )?sent (them |him |her )?(a |the )?copy\b|\bonly (a |the )?copy (was )?sent\b|\bsent (a |the )?copy,? (kept|keeping) the original\b/.test(t))out.push('copy-sent-original-kept');
+ if(/\b(backed up|backup|second copy|saved (it |them )?(in |to )?a second|another copy (saved|stored|kept))\b/.test(t))out.push('backed-up');
+ if(/\bonly have a (copy|screenshot)\b|\bjust a copy\b|\bcopy only\b/.test(t))out.push('copy-only');
+ if(new RegExp('\\boriginal\\b[^.]{0,40}\\b(on my phone|still (have|got)|is safe|kept|in my (phone|drawer|files|possession))\\b').test(t)
+  ||/\b(i|we) (still )?(have|kept|hold) the original\b/.test(t))out.push('original-held');
+ if(/\b(added|put|saved|uploaded) (it |them |the \w+ )?(to|in) the (evidence )?vault\b|\bhashed (it|them|the)\b/.test(t))out.push('vault-reported');
+ return out;}
+var ORIG_LABEL={'original-given-away':'RISK — original given away','lost-or-deleted':'RISK — deleted/lost','copy-sent-original-kept':'copy sent, original kept','backed-up':'backed up (your report)','copy-only':'copy only — no original in hand','original-held':'original in your hands (your report)','vault-reported':'vault/hash (your report)'};
+function originalsReport(st){
+ var f=st.facts,led=st.originals||[];
+ var lines=['Originals ledger — preservation, separate from what the evidence shows:'];
+ lines.push('• Evidence named in chat: '+(f.evidence?String(f.evidence).slice(0,200):'none named yet'));
+ if(led.length)led.forEach(function(e){lines.push('• ['+e.statuses.map(function(x){return ORIG_LABEL[x]||x;}).join('; ')+'] "'+e.text+'"');});
+ else lines.push('• Preservation status: nothing reported yet — I do not know where any original lives, whether a backup exists, or whether only copies were sent. Named in chat is NOT preserved in the vault.');
+ var risks=led.filter(function(e){return e.statuses.indexOf('original-given-away')>-1||e.statuses.indexOf('lost-or-deleted')>-1;});
+ if(risks.length)lines.push('Risks first: '+risks.length+' item(s) above need recovery steps now — everything else waits behind that.');
+ var has=function(k){return led.some(function(e){return e.statuses.indexOf(k)>-1;});};
+ var unknown=[];
+ if(!has('original-held')&&!has('copy-sent-original-kept')&&!has('vault-reported'))unknown.push('where each original lives right now');
+ if(!has('backed-up'))unknown.push('a second copy in a second place (one phone is one accident from gone)');
+ if(!has('copy-sent-original-kept'))unknown.push('confirmation that anything sent out was a copy, never the original');
+ if(unknown.length)lines.push('Still unknown / to do: '+unknown.join('; ')+'. Tell me each one as you do it — "original video is on my phone", "backed up the screenshots", "only sent a copy" — and I file it here.');
+ else lines.push('On your reports: original kept, copy-only sent, backup made. That is as safe as chat can honestly say — the vault hash is the stronger proof, and only for files actually added there.');
+ lines.push('I never call an original "safe" from a mention, and a hash proves contents unchanged since hashing, not who made it or when.');
+ return lines.join('\n');}
+function originalsAdvice(statuses){
+ var out=[];
+ if(statuses.indexOf('original-given-away')>-1)out.push('That is a risk to fix, not a disaster to hide: note who has it, when you gave it, and any receipt; ask in writing for a copy back (or the original returned after copying); keep that ask and any answer. From here on, originals never leave your hands — copies go out.');
+ if(statuses.indexOf('lost-or-deleted')>-1)out.push('Recovery steps now: check trash / recently-deleted, the other party to the thread, any photo/cloud backup you already use, and anyone you sent a copy to. Do not factory-reset or keep overwriting the phone. Write down exactly what was lost and when — an honest loss note beats a silent gap, and I never reconstruct deleted evidence.');
+ if(statuses.indexOf('copy-only')>-1)out.push('A copy still counts, labeled as a copy: keep it unedited, note where the original is and who holds it, and get the original or a certified copy if a door will release it.');
+ if(statuses.indexOf('copy-sent-original-kept')>-1||statuses.indexOf('original-held')>-1)out.push('Good — original stays with you, copies go out. Next preservation step: a second copy in a second place, and add the file to the evidence vault so it gets hashed.');
+ if(statuses.indexOf('backed-up')>-1)out.push('Backup filed on your report. Keep the original unedited too — edits go on copies, always.');
+ if(statuses.indexOf('vault-reported')>-1)out.push('Vault/hash filed on your report — the hash proves unchanged since hashing, not authorship or event time.');
+ return out.join('\n');}
 /* Deadline day-math: a filed deadline gets a plain calendar count,
    never a guessed clock. Only a full date (month, day, year) or an
    explicit "in/within N days" is counted; no year = no count and no
@@ -402,6 +453,20 @@ function respond(input,state){
   return done(recall(st,'need'),false);}
  if(/\b(what evidence (do i|have i|is there)|list (my )?evidence|evidence (list|inventory)|what proof do i have)\b/.test(t)&&raw.length<80){
   return done(recall(st,'evidence'),false);}
+ if(/\b(are my originals safe|where are my originals|originals (safe|inventory|ledger|status)|is my evidence (safe|backed up|preserved)|do you have my originals|evidence preservation)\b/.test(t)&&raw.length<80){
+  return done(originalsReport(st),false);}
+ var origSt=(!/\?/.test(raw)&&raw.length<220)?originalsStatus(t):[];
+ if(origSt.length){
+  st.originals=st.originals||[];
+  if(st.originals.some(function(e){return norm(e.text)===t;}))
+   return done('Already tracked — that preservation report is in the originals ledger once, not counted twice.\n'+originalsReport(st),true);
+  st.originals.push({text:raw.slice(0,240),statuses:origSt});
+  if(origSt.indexOf('original-given-away')>-1||origSt.indexOf('copy-sent-original-kept')>-1){
+   st.userSent=st.userSent||[];
+   if(!st.userSent.some(function(x){return norm(x)===t;}))st.userSent.push(raw.slice(0,300));}
+  if(!st.facts.evidence)st.facts.evidence=raw;
+  return done('Filed in the originals ledger ['+origSt.map(function(x){return ORIG_LABEL[x]||x;}).join('; ')+']: "'+raw+'" — preservation status, not an event fact, and not proof the vault holds it.\n'
+   +originalsAdvice(origSt)+'\nNext: '+nextStep(st),true);}
  /* secretary intents — tracked, answered, ball moved; these never
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
@@ -547,11 +612,12 @@ function summary(st){
  +((st.replies&&st.replies.length)?'\n• Replies tracked: '+st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ').slice(0,300):'')
  +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+st.deadlines.join(' | ').slice(0,200):'')
  +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+st.userSent.join(' | ').slice(0,240):'')
+ +((st.originals&&st.originals.length)?'\n• Originals ledger: '+st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ').slice(0,240):'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

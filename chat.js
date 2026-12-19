@@ -165,6 +165,8 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
   ||/\b(what are my options|my options|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat|is it worth|likely (result|outcome))\b/.test(t)&&msg.length<120
   ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(t)&&msg.length<80
+  ||/\b(are my originals safe|where are my originals|originals (safe|inventory|ledger|status)|is my evidence (safe|backed up|preserved)|do you have my originals)\b/.test(t)&&msg.length<80
+  ||/\b(original (video|texts?|screenshots?|photos?|recording|lease|document|file) is|only sent (them )?(a )?copy|backed up the|gave (them|him|her) the original|deleted the (texts?|video|screenshots?|photos?|messages?)|only have a (copy|screenshot))\b/.test(t)
   ||(/^(deadline|due)\s+(is|on|:|in|within)\b/.test(t)||/\b(when|what|how many)[^.]{0,30}\bdeadline\b/.test(t)||/\bhow many days (left|until|do i have)\b/.test(t))&&msg.length<90
   ||/\b(did not|didn't|does not|never|nobody|no one|was not|wasn't)\b[^.]{0,30}\b(hit|beat|punched|kicked|attacked|hurt|injured|grabbed|stole|stolen|broke|damaged|threatened|refused|entered|came back|searched)\b/.test(t)
   ||(brainState&&brainState.lastQ)
@@ -196,6 +198,7 @@ function handle(msg){
    ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(low0)
    ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|\bcorrection\b|\bscratch that\b/.test(low0)
    ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(low0)
+   ||/\b(are my originals safe|where are my originals|originals (safe|inventory|ledger|status)|is my evidence (safe|backed up|preserved)|do you have my originals|original (video|texts?|screenshots?|photos?|recording|lease|document|file) is|only sent (them )?(a )?copy|backed up the|gave (them|him|her) the original|deleted the (texts?|video|screenshots?|photos?|messages?)|only have a (copy|screenshot))\b/.test(low0)
    ||(/^(deadline|due)\s+(is|on|:|in|within)\b/.test(low0)||/\b(when|what|how many)[^.]{0,30}\bdeadline\b/.test(low0)||/\bhow many days (left|until|do i have)\b/.test(low0))&&msg.length<90
    ||(brainState&&brainState.lastQ)
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));
