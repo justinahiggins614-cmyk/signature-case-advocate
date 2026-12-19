@@ -111,7 +111,7 @@ function slotCues(t){
   else if(/\b(witness|witnesses|heard|saw|was there|were there)\b/.test(cl))c.witnesses=true;
   if(/\b(no|none|not any)\b[^,]{0,20}\b(evidence|proof|texts?|screenshots?|video|photos?|recording|bodycam|records?)\b/.test(cl))c.noneEvidence=true;
   else if(/\b(texts?|screenshots?|video|photos?|recording|bodycam|doorbell|receipt|lease)\b/.test(cl))c.evidence=true;
-  if(/\b(i want|want (him|her|them|it)|outcome|arrested|fired|disciplined|money back|apology|investigat|charged|removed|stopped|written findings)\b/.test(cl))c.outcome=true;});
+  if(/\b(i want|want (him|her|them|it)|outcome|money back|apology|written findings)\b/.test(cl))c.outcome=true;});
  if(c.witnesses)c.noneWitness=false;
  if(c.evidence)c.noneEvidence=false;
  return c;}
@@ -229,6 +229,8 @@ function optionsForecast(st){
  if(!f.what)return 'I will not forecast an empty file — that would be inventing your case. Tell me what happened first, in your words, and I will lay out the real options and the honest expected results from your facts.';
  var iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
  var lines=['Your options, from your facts (you choose; I never steer you into one):'];
+ if((st.incidents||[]).length)lines.push('Scope: incident '+incidentN(st)+' (active) only — '
+  +(st.incidents||[]).length+' other incident(s) are separate files with their own options; say "switch to incident N" for those.');
  if(iss.length)iss.forEach(function(i,n){lines.push((n+1)+'. '+i.name+' — '+i.avenue+'. Proof that carries it: '+i.proof+'.');});
  else lines.push('1. No specific issue spotted yet in your words — add who did what and I map the exact doors instead of guessing.');
  lines.push((iss.length+1)+'. Legal aid / attorney review of the packet before anything files — a second set of eyes, your call.');
@@ -284,7 +286,7 @@ function recall(st,kind){
   return lines.join('\n');}
  /* timeline */
  if(!f.what)return 'No timeline yet — nothing is filed, and I will not invent one. Tell me what happened and I keep it in order from there, your words, corrections controlling.';
- var tl=['Timeline from your file — in the order you told me, no times invented:'];
+ var tl=['Timeline from your file — incident '+incidentN(st)+' (active), in the order you told me, no times invented:'];
  tl.push('1. Event'+(f.when?' ('+String(f.when).slice(0,100)+')':' (time not pinned yet — tell me and I file it)')
   +(f.where?' at '+String(f.where).slice(0,100):'')+': '+String(f.what).slice(0,300));
  var n=2;
@@ -293,6 +295,10 @@ function recall(st,kind){
  (st.replies||[]).forEach(function(r){tl.push((n++)+'. Reply tracked'+(r.record?' ('+r.record+')':' (no number given)')+': '+String(r.text).slice(0,200));});
  (st.deadlines||[]).forEach(function(d){tl.push((n++)+'. Deadline recorded: '+String(d).slice(0,160));});
  (st.conflicts||[]).forEach(function(c){tl.push((n++)+'. '+(c.resolved?'Conflict settled ('+String(c.resolution||'').slice(0,100)+'): ':'UNRESOLVED possible conflict: ')+c.label);});
+ (st.incidents||[]).forEach(function(s){
+  tl.push('• Separate incident '+s.n+' (archived, NOT in this timeline): '
+   +String((s.facts&&s.facts.what)||'').slice(0,140)
+   +' — say "switch to incident '+s.n+'" for its timeline.');});
  if(st.hold)tl.push('• HOLD is on — nothing sends until you say resume.');
  tl.push('Anything out of order or missing a date, correct me and the correction controls. Next: '+nextStep(st));
  return tl.join('\n');}
@@ -566,6 +572,33 @@ function deleteFromState(st,target){
  var ledger={money:'money',damages:'money',amounts:'money',deadline:'deadlines',
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact'};
+ /* a specific clause is deleted from archived incidents too — a
+    fact must not survive just because its incident is not active.
+    Whole-slot/ledger deletion stays active-incident only, so
+    "forget the witnesses" never nukes another incident's file. */
+ var arch={removed:0,places:[],scrub:{sets:[],clauses:[]}};
+ if(!slot&&!(words.length===1&&ledger[words[0]])&&(st.incidents||[]).length){
+  st.incidents.forEach(function(snap){
+   var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
+   ['corrections','replies','deadlines','userSent','originals','money',
+    'conflicts','excluded','draftExact'].forEach(function(k){
+     if(snap[k]!==undefined)pseudo[k]=snap[k];});
+   var r=deleteFromState(pseudo,target);
+   if(r.removed){arch.removed+=r.removed;
+    arch.places.push('incident '+snap.n);
+    arch.scrub.sets=arch.scrub.sets.concat(r.scrub.sets||[]);
+    arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
+    snap.facts=pseudo.facts;snap.issues=pseudo.issues;
+    ['corrections','replies','deadlines','userSent','originals','money',
+     'conflicts','excluded','draftExact'].forEach(function(k){
+      if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
+ function withArch(res){
+  if(!arch.removed)return res;
+  res.removed+=arch.removed;
+  arch.places.forEach(function(p){if(res.places.indexOf(p)<0)res.places.push(p);});
+  res.scrub.sets=(res.scrub.sets||[]).concat(arch.scrub.sets);
+  res.scrub.clauses=(res.scrub.clauses||[]).concat(arch.scrub.clauses);
+  return res;}
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -618,8 +651,8 @@ function deleteFromState(st,target){
      return e;}).filter(function(e){return (e.text||'').trim();});});
   if(removed){
    if(st.draftExact)delete st.draftExact;
-   recomputeIssues(st);return{removed:removed,places:places,scrub:scrub,words:words};}
- if(!words.length)return{removed:0,places:[],scrub:scrub,words:words};
+   recomputeIssues(st);return withArch({removed:removed,places:places,scrub:scrub,words:words});}
+ if(!words.length)return withArch({removed:0,places:[],scrub:scrub,words:words});
  scrub.sets.push(words);
  var scrubbedFields={};
  Object.keys(f).forEach(function(k){
@@ -662,7 +695,7 @@ function deleteFromState(st,target){
  if(removed){
   if(st.draftExact)delete st.draftExact;
   recomputeIssues(st);}
- return{removed:removed,places:places,scrub:scrub,words:words};}
+ return withArch({removed:removed,places:places,scrub:scrub,words:words});}
 function recomputeIssues(st){
  var f=st.facts;
  var src=norm([f.what||'',f.witnesses||'',f.evidence||'',f.outcome||'']
@@ -747,7 +780,84 @@ function deadlineReport(st,today){
   lines.push('No upcoming deadline in that list — every countable date has passed. Check for an extension or newer date.');
  lines.push('I do not invent clocks — tell me any new date and I file it.');
  return lines.join('\n');}
-function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[]};}
+/* Second-incident separation: when the user says a new event is a
+   separate / new / another / unrelated incident, it gets its OWN
+   file — its own what/when/where/witnesses/evidence/outcome and its
+   own reply/deadline/money/originals ledgers — instead of merging
+   into the first incident's packet and never being asked its own
+   missing pieces. The earlier incident is archived whole, listed,
+   and switchable ("switch to incident 1"); the packet, timeline,
+   options, and ledgers cover the ACTIVE incident only and say so.
+   Only an explicit marker splits: a sequence ("then Tuesday he came
+   back again") stays one case, a question or "not a separate
+   incident" never splits, and "merge incidents / same case" undoes
+   a split the user did not mean. HOLD and danger state are the
+   user's controls and carry across incidents; nothing sends. */
+var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
+ 'userSent','originals','money','conflicts','excluded','draftExact','lastQ'];
+function incidentN(st){return st.incidentN||1;}
+function archiveIncident(st){
+ if(!st.facts||!st.facts.what)return null;
+ var snap={n:incidentN(st)};
+ INC_FIELDS.forEach(function(k){snap[k]=st[k];});
+ st.incidents=st.incidents||[];st.incidents.push(snap);
+ return snap;}
+function freshIncident(st,n){
+ st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
+ ['corrections','replies','deadlines','userSent','originals','money',
+  'conflicts','excluded'].forEach(function(k){delete st[k];});
+ delete st.draftExact;}
+function restoreIncident(st,snap){
+ st.incidentN=snap.n;
+ INC_FIELDS.forEach(function(k){
+  if(snap[k]===undefined)delete st[k];else st[k]=snap[k];});
+ if(!st.facts)st.facts={};if(!st.issues)st.issues=[];}
+function incidentLine(n,facts,active){
+ return 'Incident '+n+(active?' (active)':'')+': '
+  +String((facts&&facts.what)||'(nothing filed yet)').slice(0,140)
+  +((facts&&facts.when)?' — when: '+String(facts.when).slice(0,60):'');}
+function incidentsReport(st){
+ var lines=['Incidents on file — kept separate, never merged into one packet:',
+  '• '+incidentLine(incidentN(st),st.facts,true)];
+ (st.incidents||[]).slice().sort(function(a,b){return a.n-b.n;})
+  .forEach(function(s){lines.push('• '+incidentLine(s.n,s.facts,false));});
+ if(!(st.incidents||[]).length)
+  lines.push('Only one incident so far. Say "separate incident: ..." and the next event gets its own file, its own witnesses/evidence/outcome questions, and its own packet.');
+ else lines.push('The packet, timeline, and ledgers cover the ACTIVE incident only. Say "switch to incident N" to work the other one, or "merge incidents" if they are really one case.');
+ return lines.join('\n');}
+var NUM_WORDS={one:1,two:2,three:3,four:4,five:5,first:1,second:2,third:3,fourth:4,fifth:5};
+function parseIncident(t,raw,st){
+ if(/^(show|list)( me)?( my)? (incidents|cases)$/.test(t)
+  ||/^how many (incidents|cases)\b/.test(t)
+  ||/^which incident\b/.test(t))return{kind:'list'};
+ var m=t.match(/^(?:switch|go|back|return)(?: back)? to incident (\d+|one|two|three|four|five)$/)
+  ||t.match(/^(?:open|show)(?: me)? incident (\d+|one|two|three|four|five)$/);
+ if(m)return{kind:'switch',n:NUM_WORDS[m[1]]||(+m[1])};
+ if(/^(same case|not separate|merge (the )?(incidents|cases|them)|they are (the )?same (case|incident)|one case)$/.test(t))
+  return{kind:'merge'};
+ if(/\bnot (a )?(separate|new|different) (incident|event|case)\b/.test(t))return null;
+ m=raw.match(/^(?:also,?\s+|and\s+)?(?:please\s+)?(?:start\s+|open\s+)?(?:a\s+)?(separate|new|another|second|different)\s+(incident|event|case)\b\s*[:,\-—]?\s*([\s\S]*)$/i)
+  ||raw.match(/^(?:also,?\s+)?unrelated(?:\s+(?:incident|event|case))?\s*[:,\-—]\s*([\s\S]+)$/i);
+ if(!m)return null;
+ var rest=(m[3]!==undefined?m[3]:m[1]||'').trim().replace(/^unrelated\s*[:,\-—]\s*/i,'');
+ if(/\?/.test(raw)&&rest.length<25)return null;
+ if(openConflicts(st).length&&rest.length<25)return null;
+ return{kind:'new',rest:rest};}
+function fileIncidentRest(st,rest){
+ /* file the new incident's own first words into its fresh slots —
+    its witnesses/evidence/outcome are asked for THIS incident,
+    never borrowed from the archived one */
+ st.facts.what=rest;
+ var rt=norm(rest);
+ captureSlots(rt,rest,st,'');
+ slotsFrom(rt,st,rest);
+ spotIssues(rt).found.forEach(function(i){
+  if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+ var mi=moneyItems(rest);
+ if(mi.length){st.money=[{text:rest.slice(0,200),items:mi}];}
+ var miss=missing(st);st.lastQ=miss.length?miss[0].k:'';
+ return miss;}
+function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[],incidentN:1,incidents:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
  var raw=String(input||'').trim(),t=norm(raw);
@@ -778,7 +888,7 @@ function respond(input,state){
  if(del){
   if(del.kind==='how')return done('Your file, your control. Say "forget ..." with the exact words (for example: forget that a named witness heard it), or a whole piece: "forget the witnesses", "forget the evidence", "forget my address", "forget the money", "forget the deadline". I remove it from this chat file and any draft built from it, and I do not keep the deletion request itself. Different thing: "leave ... out of the packet" keeps it in your private file and scrubs only the packet. "Forget everything" asks for an explicit confirm first. Limits, plain: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate — delete those in the vault, or clear the whole space on this device for a full wipe. Nothing was deleted by asking.',false,{noSaid:true});
   if(del.kind==='idiom'){
-   if(st.pendingDeleteAll){st.pendingDeleteAll=false;
+   if(st.pendingDeleteAll||st.pendingDeleteIncident){st.pendingDeleteAll=false;st.pendingDeleteIncident=0;
     return done('Cancelled — nothing deleted. Your file stands exactly as it was.',false,{noSaid:true});}
    return done('Nothing deleted — I will not guess what "forget it" points at. If you mean a specific fact, say "forget ..." with its exact words, or "forget the witnesses / evidence / address". If you just mean never mind, we move on — what is the next piece?',false,{noSaid:true});}
   if(del.kind==='all'){
@@ -809,6 +919,33 @@ function respond(input,state){
    return done(st.excluded.length<beforeE
     ?'Put back — that exclusion is lifted and it can appear in the packet again. Review the exact draft before anything sends.'
     :'No matching packet exclusion found — nothing changed. Exclusions on file: '+st.excluded.length+'.',false,{noSaid:true});}
+  /* whole-incident deletion: two steps, like the full wipe */
+  var incDel=del.target.match(/^(?:the )?(?:incident|case) (\d+|one|two|three|four|five)( confirm)?$/)
+   ||del.target.match(/^(?:the )?(first|second|third|fourth|fifth) (?:incident|case)( confirm)?$/);
+  if(incDel){
+   var delN=NUM_WORDS[incDel[1]]||(+incDel[1]);
+   var isActive=delN===incidentN(st);
+   var archIx=-1;(st.incidents||[]).forEach(function(s,i){if(s.n===delN)archIx=i;});
+   if(!isActive&&archIx<0)
+    return done('No incident '+delN+' on file — nothing deleted.\n'+incidentsReport(st),false,{noSaid:true});
+   if(!incDel[2]&&st.pendingDeleteIncident!==delN){
+    st.pendingDeleteIncident=delN;
+    return done('That deletes incident '+delN+' whole — its facts, witnesses, evidence named, replies, deadlines, and money. Nothing is deleted yet, and the other incident(s) are untouched. To go ahead, say exactly: delete incident '+delN+' confirm. To stop, say: cancel.',false,{noSaid:true});}
+   st.pendingDeleteIncident=0;
+   var goneFacts=isActive?st.facts:st.incidents[archIx].facts;
+   var goneScrub={sets:[],clauses:[]};
+   Object.keys(goneFacts||{}).forEach(function(k){
+    if(typeof goneFacts[k]==='string')
+     goneScrub.clauses=goneScrub.clauses.concat(splitClauses(goneFacts[k]));});
+   var nowActive='';
+   if(isActive){freshIncident(st,delN);
+    if((st.incidents||[]).length){var back=st.incidents.pop();
+     restoreIncident(st,back);nowActive=' Incident '+back.n+' is active now.';}}
+   else st.incidents.splice(archIx,1);
+   return done('Deleted incident '+delN+' whole from this chat file. I am not echoing its words back and I did not keep the deletion request itself. '
+    +((st.incidents||[]).length||!isActive?'The other incident(s) stand untouched — say "show incidents" to see them. ':'')
+    +nowActive+' Honest limits: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate stores this command does not erase.',
+    false,{noSaid:true,scrub:goneScrub});}
   /* specific deletion */
   var res=deleteFromState(st,del.target);
   if(!res.removed)return done('I searched this chat file and did not find that — nothing deleted, and I did not file your request as a fact. Try the exact words it was filed under, or a whole piece: "forget the witnesses", "forget the evidence", "forget my address", "forget the money", "forget the deadline". Ask "show me the timeline" to see what is actually on file.',false,{noSaid:true});
@@ -817,6 +954,68 @@ function respond(input,state){
    +' across '+res.places.join(', ')+'. I am not echoing the deleted words back, I did not keep the deletion request itself, and any draft built from it is invalidated so it cannot be sent by mistake.'
    +'\nHonest limits: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate stores this command does not erase — delete those in the vault, or clear the whole space for a full device wipe.'
    +'\nNext: '+nextStep(st),false,{noSaid:true,scrub:res.scrub});}
+ /* second-incident separation — before correction/conflict/intake,
+    so a separate event never merges into the first packet, never
+    fake-fills its slots, and is asked its own missing pieces */
+ var inc=parseIncident(t,raw,st);
+ if(inc){
+  if(inc.kind==='list')return done(incidentsReport(st),false);
+  if(inc.kind==='switch'){
+   if(inc.n===incidentN(st))
+    return done('Incident '+inc.n+' is already the active one.\n'+incidentsReport(st),false);
+   var target=null,ti=-1;
+   (st.incidents||[]).forEach(function(s,i){if(s.n===inc.n){target=s;ti=i;}});
+   if(!target)return done('No incident '+inc.n+' on file — nothing switched, nothing changed.\n'+incidentsReport(st),false);
+   st.incidents.splice(ti,1);
+   archiveIncident(st);
+   restoreIncident(st,target);
+   var missSw=missing(st);st.lastQ=missSw.length?missSw[0].k:'';
+   return done('Switched — incident '+inc.n+' is active now; the other incident is archived whole, not merged.\n'
+    +summary(st)+'\nNext: '+nextStep(st),true);}
+  if(inc.kind==='merge'){
+   if(!(st.incidents||[]).length)
+    return done('Nothing to merge — only one incident is on file, and it already stands as one case.',false);
+   var other=st.incidents.pop();
+   var of=other.facts||{};
+   if(of.what)st.facts.what=of.what+(st.facts.what?' '+st.facts.what:'');
+   ['when','where','who','witnesses','evidence','outcome'].forEach(function(k){
+    if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
+    else if(of[k])st.facts[k]=of[k];});
+   (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded']
+    .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
+   if(st.draftExact)delete st.draftExact;
+   var missMg=missing(st);st.lastQ=missMg.length?missMg[0].k:'';
+   return done('Merged by your word — incident '+other.n+' and incident '+incidentN(st)
+    +' are one case again, both wordings kept, any earlier draft invalidated. '
+    +((st.incidents||[]).length?st.incidents.length+' other incident(s) still separate. ':'')
+    +'Next: '+nextStep(st),true);}
+  /* new incident */
+  if(!st.facts.what&&!(st.incidents||[]).length){
+   if(inc.rest.length>=10){
+    var missFirst=fileIncidentRest(st,inc.rest);
+    return done('Filed as incident 1 — the first file, kept separate from anything you add later as a separate incident: "'
+     +inc.rest.slice(0,140)+'"\n'+(missFirst.length?missFirst[0].q:summary(st)),true);}
+   return done('Ready — this will be incident 1. What happened, in your words? Messy is fine, I organize it.',false);}
+  var archived=archiveIncident(st);
+  var newN=Math.max(incidentN(st),
+   (st.incidents||[]).reduce(function(a,s){return Math.max(a,s.n);},0))+1;
+  freshIncident(st,newN);
+  if(inc.rest.length>=10){
+   var missNew=fileIncidentRest(st,inc.rest);
+   var issNew=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
+   return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
+    +' is archived whole and will NOT merge into this packet. This incident gets its own witnesses, evidence, and outcome questions.\n'
+    +'Filed in your words: "'+inc.rest.slice(0,180)+'"'
+    +(issNew.length?'\nWhat I spot in this incident: '+issNew.map(function(i){return i.name;}).join('; ')
+      +'. Avenue: '+issNew[0].avenue+'. Proof that carries it: '+issNew[0].proof+'.':'')
+    +(st.money?'\n'+moneyReport(st):'')
+    +'\n'+(missNew.length?missNew[0].q:summary(st))
+    +'\nSay "show incidents" to see both files, "switch to incident '+(archived?archived.n:1)
+    +'" to go back, or "merge incidents" if they are really one case. Nothing sends without your exact approval.',true);}
+  st.lastQ='what';
+  return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
+   +' is archived whole and will NOT merge into this packet. What happened in this incident, in your words?',true);}
  if(/\b(correction|actually,? (wait|it|that|he|she|they)|wait,? (it was|that was)|scratch that|i meant|same event,? (it was|that was)|not .{1,30},? (it was|he was|she was|they were))\b/.test(t)&&st.facts.what){
   st.corrections=st.corrections||[];st.corrections.push(raw);
   st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
@@ -981,8 +1180,8 @@ function respond(input,state){
  var wasQ=st.lastQ;st.lastQ='';
  var filledSlots=[];
  if(raw.length>1&&!/^(hi|hey|hello)\b/.test(t))
-  filledSlots=captureSlots(t,raw,st,wasQ);
- slotsFrom(t,st,raw);
+  filledSlots=captureSlots(t,raw,st,/\?/.test(raw)?'':wasQ);
+ if(!/\?/.test(raw))slotsFrom(t,st,raw);
  var spot=spotIssues(t),found=spot.found;
  found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
  /* greetings / small talk — talk like a person first */
@@ -1061,7 +1260,13 @@ function summary(st){
    return '(left out of the packet by your word)';
   var s=scrubTextWith(String(val||''),exScrub);
   return s||(val?'(left out of the packet by your word)':'—');};
- return 'Here is the picture so far:\n• What: '+shown(f.what,'what').slice(0,300)+'\n• When: '+shown(f.when,'when').slice(0,120)+'\n• Where: '+shown(f.where,'where').slice(0,120)+'\n• Who/witnesses: '+shown(f.witnesses||f.who,'witnesses').slice(0,160)+'\n• Evidence: '+shown(f.evidence,'evidence').slice(0,160)+'\n• Outcome wanted: '+shown(f.outcome,'outcome').slice(0,160)
+ return 'Here is the picture so far:\n'
+ +((st.incidents||[]).length||incidentN(st)>1
+   ?'• Incident '+incidentN(st)+' (active) — this packet covers THIS incident only; '
+    +(st.incidents||[]).length+' other incident(s) archived separate ('
+    +(st.incidents||[]).map(function(s){return 'incident '+s.n;}).join(', ')
+    +'), never merged. Say "switch to incident N" to work another.\n':'')
+ +'• What: '+shown(f.what,'what').slice(0,300)+'\n• When: '+shown(f.when,'when').slice(0,120)+'\n• Where: '+shown(f.where,'where').slice(0,120)+'\n• Who/witnesses: '+shown(f.witnesses||f.who,'witnesses').slice(0,160)+'\n• Evidence: '+shown(f.evidence,'evidence').slice(0,160)+'\n• Outcome wanted: '+shown(f.outcome,'outcome').slice(0,160)
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
  +((st.replies&&st.replies.length)?'\n• Replies tracked: '+shown(st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ')).slice(0,300):'')
  +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+shown(st.deadlines.join(' | ')).slice(0,200):'')
@@ -1074,7 +1279,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

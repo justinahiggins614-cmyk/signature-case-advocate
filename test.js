@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v19-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v20-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v19-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v20-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -906,5 +906,35 @@ ok('brain delete/forget: clause removed everywhere, draft invalidated, leave-out
   &&chat.includes('(forget|delete|remove|erase) (?!everything')&&chat.includes('scrubTextWith')
   &&app.includes('r.deletedAll||r.scrub')&&app.includes('excludedScrub')
   &&guide.includes('forget that Ana heard it');})());
+ok('brain second-incident separation: own file/slots/packet, switch, merge, delete',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const main=run(['My neighbor stole my bike from my yard Monday night','Ana saw it happen and I have doorbell video','at my house','I want him charged and money back',
+  'Separate incident: my boss fired me Friday and withheld my last paycheck','show incidents','packet','switch to incident 1','packet','switch to incident 2','show me the timeline','what are my options']);
+ const seq=run(['He came Monday night at my house and broke the door','Then Tuesday he came back again','Is that a separate incident?']);
+ const misc=run(['Officer refused badge number at my house Tuesday, Ben heard it, I have texts, I want written findings',
+  'New incident, unrelated: landlord locked me out of my room and kept my $300 deposit','forget that Ben heard it','merge incidents','show incidents']);
+ const del=run(['Neighbor stole my bike Monday at my house, Ana saw it, I have video, I want him charged','Separate incident: boss fired me Friday',
+  'forget incident 2','cancel','forget incident 2','delete incident 2 confirm','show incidents']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Separate incident 2 started/.test(main.out[4])&&/will NOT merge/.test(main.out[4])
+  &&/work \/ wages/.test(main.out[4])&&/Where did it happen/.test(main.out[4])
+  &&/Incident 2 \(active\)/.test(main.out[5])&&/Incident 1:/.test(main.out[5])
+  &&/Packet is close, not complete/.test(main.out[6])
+  &&/Incident 1 \(active\)/.test(main.out[8])&&/stole my bike/.test(main.out[8])&&!/boss fired/.test(main.out[8])
+  &&/Incident 2 \(active\)/.test(B.summary(main.st))&&!/stole my bike/.test(B.summary(main.st))
+  &&!main.st.facts.outcome&&!main.st.facts.witnesses&&!main.st.facts.evidence
+  &&/NOT in this timeline/.test(main.out[10])&&/Scope: incident 2 \(active\) only/.test(main.out[11])
+  &&(seq.st.incidents||[]).length===0&&!/separate incident\?/.test(JSON.stringify(seq.st.facts))
+  &&/landlord locked me out/.test(misc.out[1])&&!/unrelated:/.test(misc.st.facts.what)
+  &&/Owed to you: \$300\.00/.test(misc.out[1])
+  &&!/Ben heard/.test(JSON.stringify(misc.st))&&/Merged by your word/.test(misc.out[3])
+  &&(misc.st.incidents||[]).length===0&&/Only one incident/.test(misc.out[4])
+  &&/Nothing is deleted yet/.test(del.out[2])&&/Cancelled — nothing deleted/.test(del.out[3])
+  &&/Deleted incident 2 whole/.test(del.out[5])&&/Incident 1 is active now/.test(del.out[5])
+  &&/stole my bike/.test(del.st.facts.what)&&!/boss fired/.test(JSON.stringify(del.st.facts))
+  &&chat.includes('(separate|new|another|second|different) (incident|event|case)')
+  &&guide.includes('Separate incidents stay separate');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
