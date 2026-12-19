@@ -11,7 +11,8 @@
     "replies/record numbers",
     "clocks/deadlines",
     "consent/approvals",
-    "corrections/patches"
+    "corrections/patches",
+    "scene recordings/exhibits (separate ELF memory)"
   ],
   "patch": "patch memory field: text",
   "export": "Export my data",

@@ -86,4 +86,59 @@ ask=async function(t){const low=t.trim().toLowerCase();
  if(low.startsWith('search databases ')){add(t,1);const q=t.trim().slice(17).toLowerCase();if(!navigator.onLine){add('Offline: same-origin databases not searched. Deterministic local tools/memory still work. Coverage: 0 online sources searched.');return}
   let hits=[],searched=0;for(const s of SOURCES){try{const r=await fetch(s.url);const txt=await r.text();searched++;txt.split(/\n/).forEach(line=>{if(line.toLowerCase().includes(q)&&hits.length<8)hits.push(s.name+': '+line.slice(0,220))})}catch(e){}}
   add('Deterministic database search — source: '+SOURCES.map(s=>s.name).join(', ')+'. Coverage: '+searched+'/'+SOURCES.length+' same-origin sources searched, keyword match only, not full network.\n'+(hits.join('\n')||'No keyword hit. Probabilistic backup available only if you type "online '+q+'" (labeled Wikipedia).'));return}
- return _ask3(t)};</script></body></html>
+ return _ask3(t)};</script><script>/* ELF SCENE MODE: press record on scene, auto-files exhibit. Separate ELF memory only. Nothing auto-sent. */
+(function(){
+const bar=document.createElement('div');bar.style.cssText='margin:10px 0;padding:12px;border:2px solid #facc15;border-radius:14px;background:#0b2417';
+bar.innerHTML='<button id="sceneRec" type="button" style="width:100%;padding:18px;font-size:20px;background:#dc2626;color:#fff;border-radius:14px">● PRESS RECORD — SCENE MODE</button><div id="sceneStatus" role="status" style="margin-top:8px">Scene mode ready. Recording stays on this phone. Announce recording; consent laws vary by place. ELF auto-files the exhibit, timeline, hash and packet note. Nothing is sent.</div><video id="sceneVid" playsinline muted style="width:100%;max-height:40vh;display:none;border-radius:12px;margin-top:8px"></video>';
+document.querySelector('main').insertBefore(bar,document.getElementById('log'));
+const btn=document.getElementById('sceneRec'),st=document.getElementById('sceneStatus'),vid=document.getElementById('sceneVid');
+let rec=null,stream=null,chunks=[],started=null,timer=null,transcript='',sr=null;
+function sceneDB(){return new Promise(res=>{const r=indexedDB.open('elf-scene-memory',1);r.onupgradeneeded=()=>r.result.createObjectStore('exhibits',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
+async function saveExhibit(ex,blob){const db=await sceneDB();if(!db)return false;return new Promise(res=>{const tx=db.transaction('exhibits','readwrite');tx.objectStore('exhibits').put({...ex,blob});tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}
+async function listExhibits(){const db=await sceneDB();if(!db)return[];return new Promise(res=>{const rq=db.transaction('exhibits').objectStore('exhibits').getAll();rq.onsuccess=()=>res(rq.result.map(({blob,...x})=>x));rq.onerror=()=>res([])})}
+function tags(t){const low=t.toLowerCase(),out=['1 Safety/Notes/Evidence'];if(/police|officer|cop|badge|sheriff/.test(low))out.push('6 Agency complaints','9 Oversight/politicians');if(/hurt|injur|blood|hospital|pain/.test(low))out.push('Safety/medical — seek care first');if(/damage|broke|broken|trespass|entered|locked/.test(low))out.push('2 Criminal state / 3 Civil state — facts to verify');if(/witness|saw|heard/.test(low))out.push('Witnesses');return [...new Set(out)]}
+async function sha(blob){try{const b=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'unavailable'}}
+async function start(){
+ if(rec)return stop();
+ add('SCENE MODE starting. Safety first. Announce: "I am recording." Consent laws vary — do not record where illegal. ELF files locally only; nothing sends without your exact approval.');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true})}
+ catch(e){try{stream=await navigator.mediaDevices.getUserMedia({audio:true});add('Camera unavailable, audio-only recording.')}catch(e2){st.textContent='Mic/camera blocked: '+e2.message+'. Allow permission, or type notes — typing works fully.';add(st.textContent);return}}
+ vid.srcObject=stream;vid.style.display=stream.getVideoTracks().length?'block':'none';vid.play().catch(()=>{});
+ chunks=[];transcript='';started=new Date();
+ const mime=['video/webm;codecs=vp9,opus','video/webm','audio/webm','audio/mp4'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=finish;rec.start(1000);
+ btn.textContent='■ STOP — AUTO-FILE EXHIBIT';
+ const tick=()=>{const s=Math.floor((Date.now()-started)/1000);st.textContent='● RECORDING '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+' — narrate date, place, who is present, what is happening. Original stays on this phone.'};
+ tick();timer=setInterval(tick,1000);
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(R){try{sr=new R();sr.continuous=true;sr.interimResults=false;sr.onresult=e=>{for(const r of e.results)if(r.isFinal)transcript+=r[0].transcript+' '};sr.onerror=()=>{};sr.start()}catch(e){}}
+}
+function stop(){if(rec&&rec.state!=='inactive')rec.stop();if(sr)try{sr.stop()}catch(e){}}
+async function finish(){
+ clearInterval(timer);const ended=new Date(),dur=Math.round((ended-started)/1000);
+ const type=chunks[0]?.type||'application/octet-stream',blob=new Blob(chunks,{type});
+ const ext=type.includes('mp4')?'mp4':type.includes('audio')?'webm':'webm';
+ const id='ELF-SCENE-'+started.toISOString().replace(/[:.]/g,'-'),file=id+'.'+ext,hash=await sha(blob);
+ const tg=tags(transcript);
+ const ex={id,file,started:started.toISOString(),ended:ended.toISOString(),durationSec:dur,bytes:blob.size,type,sha256:hash,transcript:transcript.trim(),tags:tg,source:'scene-mode',separateSystem:'elf'};
+ const saved=await saveExhibit(ex,blob);
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;rec=null;vid.style.display='none';
+ btn.textContent='● PRESS RECORD — SCENE MODE';
+ st.textContent='Auto-filed exhibit '+id+' ('+dur+'s, '+blob.size+' bytes)'+(saved?' in separate ELF scene memory on this phone.':' — IndexedDB save failed, download it now.');
+ // Auto-file into case timeline + separate ELF memory database
+ const note='SCENE EXHIBIT '+id+' | '+ex.started+' to '+ex.ended+' | '+dur+'s | file '+file+' | SHA-256 '+hash+' | tags: '+tg.join('; ')+(transcript.trim()?' | transcript: '+transcript.trim():' | no transcript (browser speech unavailable or silent)');
+ try{S.notes.push({at:ended.toISOString(),text:note});save()}catch(e){}
+ try{const m=JSON.parse(localStorage.getItem('elf-memory-db')||'{"version":1,"records":[]}');m.records.push({field:'scene exhibits',text:note,at:ended.toISOString(),source:'scene-mode'});localStorage.setItem('elf-memory-db',JSON.stringify(m))}catch(e){}
+ add('Auto-filed. '+note+'\nFiled to: timeline, evidence checklist, packet, separate ELF memory. Layers matched from words only — verify facts. Nothing sent. Type "packet", "exhibits", or "download packet".');
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.textContent='⬇ Download original recording '+file;a.style.cssText='display:block;padding:12px;background:#facc15;color:#000;font-weight:700;border-radius:12px;text-align:center';log.appendChild(a);a.scrollIntoView();
+}
+btn.onclick=start;
+const _askScene=ask;ask=async function(t){const low=t.trim().toLowerCase();
+ if(low==='scene'||low==='record'||low==='press record'){add(t,1);start();return}
+ if(low==='stop'||low==='stop recording'){add(t,1);if(rec)stop();else add('Not recording. Press the red RECORD button when ready.');return}
+ if(low==='exhibits'||low==='scene exhibits'){add(t,1);const xs=await listExhibits();add('SCENE EXHIBITS — separate ELF memory, this phone only: '+xs.length+'\n'+(xs.map(x=>x.id+' | '+x.started+' | '+x.durationSec+'s | SHA-256 '+x.sha256+' | tags: '+(x.tags||[]).join('; ')).join('\n')||'None yet. Press RECORD on scene.'));return}
+ return _askScene(t)};
+})();
+</script></body></html>
