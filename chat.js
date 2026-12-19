@@ -173,6 +173,9 @@ function handle(msg){
  ensureCase();
  var low0=msg.toLowerCase().trim();
  if(window.ELF_CLOUD){
+  if(low0==='offline check'){say('🧝 ELF',C.offlineCheck({online:navigator.onLine}).text);return;}
+  if(low0==='voice commands'){say('🧝 ELF',C.voiceCommands());return;}
+  if(low0==='backup verify'){say('🧝 ELF','Backup verify: export case + manifest + originals, then ELF checks each original against its SHA-256. Missing/mismatch = not complete. Keep a second copy; hash detects change, not authenticity.');return;}
   if(low0==='trust'||low0==='source rules'){say('🧝 ELF',C.trustText());return;}
   if(low0==='review document'||low0==='document review'){say('🧝 ELF',C.documentReview({title:'Current packet/document'}).text);return;}
   if(low0.indexOf('recording caution')===0){say('🧝 ELF',C.recordingCaution(msg.slice(17).trim()));return;}

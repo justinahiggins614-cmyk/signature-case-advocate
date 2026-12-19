@@ -36,7 +36,10 @@ function trustText(){return ['ELF TRUST RULES',
  '6. Backup = case + manifest + originals, verified against hashes, second copy kept.',
  '7. Cloud brain off by default; only a backend you connect receives messages you send there.',
  'Offline local transcription model, verified legal harvest, attorney review, and physical-phone install tests remain queued — not faked.'].join('\n');}
-var api={SOURCE_KINDS:SOURCE_KINDS,classifySource:classifySource,recordingCaution:recordingCaution,
+function offlineCheck(env){env=env||{};var online=env.online!==false;
+  return{online:online,text:'Offline check: '+(online?'online now':'OFFLINE now')+'. After first load, chat, recording, case organization, packets, exports work on-device from cache + phone storage. Online adds research/verified contacts/cloud brain only. Speech transcription and cloud AI may need network/provider — originals stay authoritative. Test: install, open once online, airplane mode, reopen, record, export.'};}
+function voiceCommands(){return 'Voice commands: tap mic and say — record, stop, layers, plan, packet, board, deadlines, trust, review document, backup verify, offline check, hold, resume, email everything. Typing works fully if voice is unsupported.';}
+var api={offlineCheck:offlineCheck,voiceCommands:voiceCommands,SOURCE_KINDS:SOURCE_KINDS,classifySource:classifySource,recordingCaution:recordingCaution,
  documentReview:documentReview,backupVerify:backupVerify,trustText:trustText};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;
  try{Object.assign(require('./v2spec.js'),api);}catch(e){}}
