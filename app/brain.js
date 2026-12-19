@@ -96,6 +96,57 @@ var KNOW={
  'internal affairs':'Internal Affairs investigates officer conduct inside the agency. File in writing, keep your copy, ask for the IA case number, the investigator, witness interviews, and a written disposition (sustained / not sustained / exonerated / unfounded) for each point. A closed federal door does not close IA.',
  'complaint':'A complaint that lands: one page of facts in time order, exact quotes, exhibits numbered, witnesses named, what you want (investigation, viewing, written findings), sent to the legitimate door for that layer, copy kept. I build that packet with you — nothing sends without your exact approval.'
 };
+/* Statement-source integrity: a second-hand report ("my neighbor
+   told me the officer hit a tenant — I did not see it") is NOT the
+   user's firsthand fact, and a hypothetical ("what if an officer
+   hit me?") is not an event at all. Second-hand reports go in their
+   own ledger with attribution kept, issues they raise are labeled
+   possible/unverified, and the packet never presents them as the
+   user's own observation — the proof that carries them is the
+   direct witness/victim's own statement. A direct order to the user
+   ("officer told me to leave") is firsthand, not second-hand. An
+   explicit "I saw it myself" upgrades; an explicit "I did not see
+   it" downgrades an earlier filing to reported-only. */
+var REPORT_PLACEHOLDER='Second-hand report (not witnessed by user) — see source ledger';
+function isHypothetical(t,raw){
+ return /^(what if|suppose|imagine|hypothetically|in theory)\b/.test(t)
+  ||(/\bwhat if\b/.test(t)&&/\?/.test(raw))
+  ||(/^if\b/.test(t)&&/\b(would|could|should)\b/.test(t)&&/\?/.test(raw));}
+function sourceKind(t,raw){
+ var explicitNot=/\b(i|we) (did not|didn't|do not|don't|was not|wasn't|were not|weren't|never) (see|hear|witness)\b|\b(i|we) (was|were) not (there|present)\b|\bnot (there|present) (myself|when it happened)\b|\b(i|we) (only|just) heard (about|of) it\b/.test(t);
+ var second=explicitNot
+  ||/\b(told|reported to) (me|us) that\b|\b(said|says) to (me|us) that\b|\baccording to\b|\b(heard|learned|got word) (it )?from\b|\bheard about it from\b/.test(t)
+  ||/\b(neighbor|tenant|renter|roommate|friend|sister|brother|mother|father|wife|husband|witness|victim|landlord|boss|coworker) (told me|said|says|reported|texted me)\b/.test(t)
+  ||/\b(he|she|they) told me (that|the|a|an|he|she|they|it)\b/.test(t)
+  ||/\b(people|everyone|somebody|someone) (is |are )?saying\b|\brumor has it\b|\bword is that\b/.test(t)
+  ||/^[A-Z][a-z]+ (told me|said|says|reported) (that|the|a|an|he|she|they)\b/.test(String(raw||''));
+ var first=/\b(i|we) (saw|heard|witnessed|recorded) (it|that|him|her|them|the)\b|\bi saw it myself\b|\b(i|we) (was|were) there\b|\bhappened to me\b|\bin front of me\b|\btold me to\b|\bsaid to me\b/.test(t)
+  &&!explicitNot;
+ return{secondhand:second,explicitNotWitnessed:explicitNot,firsthand:first,
+  hypothetical:isHypothetical(t,raw)};}
+function reportsOnly(st){return !!((st.reports||[]).length&&!st.firsthand);}
+function directStatementCue(t){
+ return /\b(gave|wrote|signed|sent me|handed me) (a |her |his |their |the )?(written )?(witness |victim )?statement\b/.test(t)
+  &&!/\b(i|we) (gave|wrote|signed)\b/.test(t)
+  ||/\bi have (her|his|their) (written )?statement\b/.test(t);}
+function sourceReport(st){
+ var reps=st.reports||[];
+ if(!reps.length)return '';
+ var iss=ISSUES.filter(function(i){return (st.reportIssues||[]).indexOf(i.id)>-1;});
+ return 'Source ledger — second-hand report(s), attribution kept, NOT your firsthand observation:\n'
+  +reps.map(function(r){return '• "'+String(r.text).slice(0,220)+'"';}).join('\n')
+  +(iss.length?'\n• Issues possibly raised by the report (unverified until a direct witness/victim confirms): '
+    +iss.map(function(i){return i.name;}).join('; ')+'.':'')
+  +'\n• Direct witness/victim statement: '+(st.directStatement
+    ?'in hand on your report — that is what carries this, keep the original.'
+    :'NOT in hand yet — get who directly saw/heard it to give their own words (name, date, exact acts/quotes); a packet must keep the attribution and never present this as something you saw.');}
+function cleanupSource(st){
+ if(!(st.reports||[]).length){
+  if(st.facts&&st.facts.what===REPORT_PLACEHOLDER)delete st.facts.what;
+  if(st.facts&&st.facts.source)delete st.facts.source;
+  if(st.directStatement)delete st.directStatement;
+  if(st.reportIssues)delete st.reportIssues;
+  if(st.firsthand===false&&!(st.facts&&st.facts.what))delete st.firsthand;}}
 /* Multi-slot capture: one answer can carry witnesses AND evidence
    (and outcome) at once — "Ana heard it and I have texts and video"
    files BOTH, so ELF never re-asks a piece already given. A witness
@@ -143,6 +194,7 @@ function slotsFrom(t,st,raw){
 function missing(st){
  var f=st.facts,out=[];
  if(!f.what)out.push({k:'what',q:'Start anywhere — what happened, in your words? Messy is fine, I organize it.'});
+ else if(reportsOnly(st)&&!f.source&&!st.directStatement)out.push({k:'source',q:'That is second-hand so far — who directly saw or heard it, and can they give their own statement in their words? Their direct account is the proof that carries a report you did not witness.'});
  else if(!f.when)out.push({k:'when',q:'When did that happen — date and rough time? Clocks matter for footage and deadlines.'});
  else if(!f.where)out.push({k:'where',q:'Where did it happen — your home, work, street, which town? Place decides which doors apply.'});
  else if(!f.witnesses)out.push({k:'witnesses',q:'Who saw or heard it? Witnesses who were there are proof — names if you have them.'});
@@ -161,6 +213,7 @@ function nextStep(st){
  if(openC.length)return 'Settle the possible conflict first ('+openC[0].label+'): tell me "correction: ..." with the version that controls, or "both are right" if they are two separate events/times. Neither version goes out as settled fact until you settle it.';
  var miss=missing(st);
  if(miss.length)return miss[0].q;
+ if(reportsOnly(st)&&!st.directStatement)return 'Second-hand only so far: get the direct witness/victim statement (their own words, name, date) before any packet presents this — the packet keeps the attribution and never calls it your own observation.';
  var last=(st.replies||[])[(st.replies||[]).length-1];
  if(last&&/closed|denied|declined/i.test(last.text))
   return 'That closed door is not the end: next is the complaints-of-complaints layer — written findings for each point, who was interviewed, what evidence was reviewed — plus the other avenues in your picture. I draft it; you approve the exact text before anything sends.';
@@ -211,7 +264,7 @@ function honestLedger(st){
   g.given.forEach(function(x){if(given.indexOf(x)<0)given.push(x);});});
  REPLY_ASKS.forEach(function(a){if(given.indexOf(a.k)<0)owed.push(a.need);});
  return 'Straight answer, no comfort dressing:\n'
-  +'• On the record: '+(st.facts.what?'your facts in your words':'no facts filed yet')
+  +'• On the record: '+(reportsOnly(st)?'a second-hand report in the source ledger (not your firsthand observation; direct statement '+(st.directStatement?'in hand':'still needed')+')':st.facts.what?'your facts in your words':'no facts filed yet')
   +(reps.length?'; '+reps.length+' repl'+(reps.length>1?'ies':'y')+' tracked ('+reps.map(function(r){return r.record||'no number given';}).join(', ')+')':'; no reply tracked yet')
   +((st.deadlines||[]).length?'; deadline recorded: '+st.deadlines.join(' | '):'; no deadline recorded')
   +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
@@ -232,16 +285,20 @@ function optionsForecast(st){
  if((st.incidents||[]).length)lines.push('Scope: incident '+incidentN(st)+' (active) only — '
   +(st.incidents||[]).length+' other incident(s) are separate files with their own options; say "switch to incident N" for those.');
  if(iss.length)iss.forEach(function(i,n){lines.push((n+1)+'. '+i.name+' — '+i.avenue+'. Proof that carries it: '+i.proof+'.');});
- else lines.push('1. No specific issue spotted yet in your words — add who did what and I map the exact doors instead of guessing.');
- lines.push((iss.length+1)+'. Legal aid / attorney review of the packet before anything files — a second set of eyes, your call.');
- lines.push((iss.length+2)+'. Press/public attention — a separate track from court or discipline, consent-gated, only on your exact approved packet.');
- lines.push((iss.length+3)+'. Wait / do nothing for now — allowed, but clocks run: footage deletes, memories fade, filing windows close.');
+ var rIss=ISSUES.filter(function(i){return (st.reportIssues||[]).indexOf(i.id)>-1&&st.issues.indexOf(i.id)<0;});
+ rIss.forEach(function(i,n){lines.push((iss.length+n+1)+'. POSSIBLE, second-hand only (unverified): '+i.name+' — '+i.avenue+'. Proof that carries it: the direct witness/victim statement first, then '+i.proof+'.');});
+ if(!iss.length&&!rIss.length)lines.push('1. No specific issue spotted yet in your words — add who did what and I map the exact doors instead of guessing.');
+ var nOpt=iss.length+rIss.length;
+ lines.push((nOpt+1)+'. Legal aid / attorney review of the packet before anything files — a second set of eyes, your call.');
+ lines.push((nOpt+2)+'. Press/public attention — a separate track from court or discipline, consent-gated, only on your exact approved packet.');
+ lines.push((nOpt+3)+'. Wait / do nothing for now — allowed, but clocks run: footage deletes, memories fade, filing windows close.');
  var strong=[],weak=[];
  if(f.evidence&&!isNone(f.evidence))strong.push('evidence named ('+String(f.evidence).slice(0,60)+')');else weak.push(f.evidence?'no evidence — you said none exists':'no evidence named yet');
  if(f.witnesses&&!isNone(f.witnesses))strong.push('witnesses named');else weak.push(f.witnesses?'no witnesses — you said none':'no witnesses named yet');
  if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
  if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
  if(openConflicts(st).length)weak.push('an unresolved conflict in your own versions ('+openConflicts(st)[0].label+') — settle it before any packet, the other side will use a mismatch');
+ if(reportsOnly(st))weak.push(st.directStatement?'the event reached you second-hand, though a direct statement is in hand':'second-hand only — you did not witness it and no direct witness/victim statement is in hand yet; presented as your own observation it would collapse, presented with attribution plus their statement it can carry');
  var last=(st.replies||[])[(st.replies||[]).length-1];
  lines.push('\nExpected results — SPECULATION, not exact, no promises and no invented percentages:');
  lines.push('• What usually happens first: an acknowledgment or record number, then delay or silence, sometimes a closed-on-scope letter that is not a ruling on your facts. Findings, discipline, charges, or money are slower and never guaranteed.');
@@ -260,6 +317,7 @@ function optionsForecast(st){
 function allMissing(st){
  var f=st.facts,out=[];
  if(!f.what)out.push('what happened, in your words');
+ if(reportsOnly(st)&&!st.directStatement)out.push('the direct witness/victim statement — this reached you second-hand, so their own words (name, date, exact acts/quotes) are the proof that carries it; the packet keeps the attribution');
  if(!f.when)out.push('when — date and rough time (clocks matter for footage/deadlines)');
  if(!f.where)out.push('where — home, work, street, which town (place decides the doors)');
  if(!f.witnesses)out.push('who saw or heard it — witness names if you have them');
@@ -281,15 +339,19 @@ function recall(st,kind){
    '• '+(f.evidence?String(f.evidence).slice(0,240):'none named yet — this is the biggest gap; originals first'),
    '• Witnesses: '+(f.witnesses?String(f.witnesses).slice(0,160):'none named yet'),
    '• Record numbers in hand: '+(((st.replies||[]).filter(function(r){return r.record;}).map(function(r){return r.record;}).join(', '))||'none yet')];
+  if((st.reports||[]).length)lines.push(sourceReport(st));
   lines.push(originalsReport(st));
   lines.push('Honest limit: named in chat is not the same as an original preserved in the vault — I count only what you told me here, and I never call a mention an exhibit. Add the originals and they get hashed and filed.');
   return lines.join('\n');}
  /* timeline */
  if(!f.what)return 'No timeline yet — nothing is filed, and I will not invent one. Tell me what happened and I keep it in order from there, your words, corrections controlling.';
  var tl=['Timeline from your file — incident '+incidentN(st)+' (active), in the order you told me, no times invented:'];
- tl.push('1. Event'+(f.when?' ('+String(f.when).slice(0,100)+')':' (time not pinned yet — tell me and I file it)')
+ tl.push('1. '+(reportsOnly(st)?'Reported event (SECOND-HAND — not witnessed by you)':'Event')
+  +(f.when?' ('+String(f.when).slice(0,100)+')':' (time not pinned yet — tell me and I file it)')
   +(f.where?' at '+String(f.where).slice(0,100):'')+': '+String(f.what).slice(0,300));
  var n=2;
+ (st.reports||[]).forEach(function(r){tl.push((n++)+'. Second-hand report (attribution kept, not your observation): '+String(r.text).slice(0,220));});
+ if((st.reports||[]).length)tl.push('• Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — their own words are the proof that carries a second-hand report.'));
  (st.corrections||[]).forEach(function(c){tl.push((n++)+'. Correction (controls over earlier wording): '+String(c).slice(0,200));});
  (st.userSent||[]).forEach(function(x){tl.push((n++)+'. Sent by you (your report; ELF sent nothing): '+String(x).slice(0,200));});
  (st.replies||[]).forEach(function(r){tl.push((n++)+'. Reply tracked'+(r.record?' ('+r.record+')':' (no number given)')+': '+String(r.text).slice(0,200));});
@@ -571,7 +633,8 @@ function deleteFromState(st,target){
  var slot=delSlot(words);
  var ledger={money:'money',damages:'money',amounts:'money',deadline:'deadlines',
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
-  preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact'};
+  preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
+  report:'reports',reports:'reports',secondhand:'reports',source:'reports'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -581,7 +644,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -590,7 +653,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -599,6 +662,8 @@ function deleteFromState(st,target){
   res.scrub.sets=(res.scrub.sets||[]).concat(arch.scrub.sets);
   res.scrub.clauses=(res.scrub.clauses||[]).concat(arch.scrub.clauses);
   return res;}
+ var ledgerPhrase=(words.join(' ')==='second hand report'||words.join(' ')==='second hand reports');
+ if(ledgerPhrase&&!slot){words=['reports'];}
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -635,6 +700,12 @@ function deleteFromState(st,target){
      return !isAddr;});
     var after2=kept.join(', ');
     if(after2!==f[k]){note(k,1);if(after2)f[k]=after2;else delete f[k];}});}
+  /* whole-ledger deletion also scrubs derived fact fields (when/
+     where/who copied from a report must not survive its deletion) */
+  if(scrub.clauses.length)Object.keys(f).forEach(function(k){
+   if(typeof f[k]!=='string')return;
+   var after3=scrubTextWith(f[k],{sets:[],clauses:scrub.clauses});
+   if(after3!==f[k]){note(k,1);if(after3)f[k]=after3;else delete f[k];}});
   scrub.sets=scrub.sets.filter(function(s){return s.length;});
   /* said-history and ledgers get the same scrub — a deleted clause
      must not survive in the transcript the brain keeps */
@@ -643,7 +714,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money'].forEach(function(k){
+  ['replies','originals','money','reports'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -651,7 +722,7 @@ function deleteFromState(st,target){
      return e;}).filter(function(e){return (e.text||'').trim();});});
   if(removed){
    if(st.draftExact)delete st.draftExact;
-   recomputeIssues(st);return withArch({removed:removed,places:places,scrub:scrub,words:words});}
+   cleanupSource(st);recomputeIssues(st);return withArch({removed:removed,places:places,scrub:scrub,words:words});}
  if(!words.length)return withArch({removed:0,places:[],scrub:scrub,words:words});
  scrub.sets.push(words);
  var scrubbedFields={};
@@ -674,7 +745,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money'].forEach(function(k){
+ ['replies','originals','money','reports'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -694,13 +765,19 @@ function deleteFromState(st,target){
   if(st[k]&&clauseHas(st[k],words)){st[k]='';note(k,1);}});
  if(removed){
   if(st.draftExact)delete st.draftExact;
-  recomputeIssues(st);}
+  cleanupSource(st);recomputeIssues(st);}
  return withArch({removed:removed,places:places,scrub:scrub,words:words});}
 function recomputeIssues(st){
  var f=st.facts;
- var src=norm([f.what||'',f.witnesses||'',f.evidence||'',f.outcome||'']
+ var what=(f.what&&f.what!==REPORT_PLACEHOLDER)?f.what:'';
+ var src=norm([what,f.witnesses||'',f.evidence||'',f.outcome||'']
   .concat(st.corrections||[]).join(' '));
- st.issues=spotIssues(src).found.map(function(i){return i.id;});}
+ var repSrc=norm((st.reports||[]).map(function(r){return r.text;}).join(' '));
+ st.reportIssues=repSrc?spotIssues(repSrc).found.map(function(i){return i.id;}):[];
+ if(reportsOnly(st)){st.issues=[];}
+ else st.issues=spotIssues(src).found.map(function(i){return i.id;});
+ st.reportIssues=st.reportIssues.filter(function(id){return st.issues.indexOf(id)<0;});
+ if(!st.reportIssues.length&&!(st.reports||[]).length)delete st.reportIssues;}
 function excludedScrub(st){
  var sets=[],clauses=[];
  (st.excluded||[]).forEach(function(e){
@@ -794,7 +871,8 @@ function deadlineReport(st,today){
    a split the user did not mean. HOLD and danger state are the
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
- 'userSent','originals','money','conflicts','excluded','draftExact','lastQ'];
+ 'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
+ 'reports','reportIssues','firsthand','directStatement'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -805,8 +883,8 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded'].forEach(function(k){delete st[k];});
- delete st.draftExact;}
+  'conflicts','excluded','reports','reportIssues'].forEach(function(k){delete st[k];});
+ delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
  INC_FIELDS.forEach(function(k){
@@ -847,12 +925,18 @@ function fileIncidentRest(st,rest){
  /* file the new incident's own first words into its fresh slots —
     its witnesses/evidence/outcome are asked for THIS incident,
     never borrowed from the archived one */
- st.facts.what=rest;
- var rt=norm(rest);
- captureSlots(rt,rest,st,'');
- slotsFrom(rt,st,rest);
- spotIssues(rt).found.forEach(function(i){
-  if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+ var rt=norm(rest),sk=sourceKind(rt,rest);
+ if(sk.secondhand&&!sk.firsthand){
+  st.reports=[{text:rest.slice(0,300)}];st.firsthand=false;
+  st.facts.what=REPORT_PLACEHOLDER;
+  st.reportIssues=spotIssues(rt).found.map(function(i){return i.id;});
+  slotsFrom(rt,st,rest);}
+ else{
+  st.facts.what=rest;st.firsthand=true;
+  captureSlots(rt,rest,st,'');
+  slotsFrom(rt,st,rest);
+  spotIssues(rt).found.forEach(function(i){
+   if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});}
  var mi=moneyItems(rest);
  if(mi.length){st.money=[{text:rest.slice(0,200),items:mi}];}
  var miss=missing(st);st.lastQ=miss.length?miss[0].k:'';
@@ -982,8 +1066,15 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
+   (other.reportIssues||[]).forEach(function(i){st.reportIssues=st.reportIssues||[];
+    if(st.reportIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.reportIssues.push(i);});
+   if(other.firsthand)st.firsthand=true;
+   if(other.directStatement)st.directStatement=true;
+   if(st.facts.what&&st.facts.what.indexOf(REPORT_PLACEHOLDER)>-1
+    &&st.facts.what.replace(REPORT_PLACEHOLDER,'').trim())
+    st.facts.what=st.facts.what.split(REPORT_PLACEHOLDER).join('').replace(/\s+/g,' ').trim();
    if(st.draftExact)delete st.draftExact;
    var missMg=missing(st);st.lastQ=missMg.length?missMg[0].k:'';
    return done('Merged by your word — incident '+other.n+' and incident '+incidentN(st)
@@ -1025,9 +1116,22 @@ function respond(input,state){
   spotC.negatedOnly.forEach(function(i){var ix=st.issues.indexOf(i.id);
    if(ix>-1){st.issues.splice(ix,1);removed.push(i.name);}});
   spotC.found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+  var skC=sourceKind(t,raw),srcNote='';
+  if(skC.explicitNotWitnessed&&!skC.firsthand){
+   st.reports=st.reports||[];
+   if(!st.reports.some(function(r){return norm(r.text)===t;}))st.reports.push({text:raw.slice(0,300)});
+   st.reportIssues=st.issues.slice();st.issues=[];st.firsthand=false;
+   srcNote=' Source corrected too: this is now filed SECOND-HAND only, not your firsthand observation — get the direct witness/victim statement, and any packet keeps the attribution.';}
+  else if(skC.firsthand&&(st.reports||[]).length){
+   st.firsthand=true;
+   (st.reportIssues||[]).forEach(function(id){if(st.issues.indexOf(id)<0)st.issues.push(id);});
+   st.reportIssues=[];
+   if(st.lastQ==='source')st.lastQ='';
+   srcNote=' Source corrected too: you witnessed it yourself, so it stands as your firsthand account now (the earlier report stays in the source ledger with attribution).';}
   return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact.'
    +(settled.length?' That settles '+settled.length+' flagged conflict(s) — the corrected version is the one that goes in any packet.':'')
    +(removed.length?' I removed '+removed.join('; ')+' from the spotted issues — what you said did NOT happen is not filed as if it did.':'')
+   +srcNote
    +' Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
  /* settling a flagged conflict without the word "correction":
     "both are right" = two events; naming one side as right = that
@@ -1047,6 +1151,88 @@ function respond(input,state){
   var setN=openConflicts(st).length;
   openConflicts(st).forEach(function(c){c.resolved=true;c.resolution='user named controlling version: '+raw.slice(0,120);});
   return done('Settled: "'+raw+'" is the version that controls ('+setN+' flagged conflict(s) cleared); the other wording stays only as superseded, never sent as fact. What is the next piece?',true);}
+ /* statement-source intercept: hypotheticals file nothing;
+    second-hand reports go to the source ledger with attribution,
+    never into the user's firsthand facts; a direct statement or an
+    explicit "I saw it myself" upgrades the source. Money, reply,
+    and deadline reports keep their own ledgers. */
+ var sk=sourceKind(t,raw);
+ if(sk.hypothetical&&raw.length<220){
+  var spotH=spotIssues(t);
+  var knowH='';for(var kh in KNOW){if(t.indexOf(kh)>-1){knowH=KNOW[kh];break;}}
+  return done('Hypothetical — I am answering it as a what-if, and filing NOTHING as an event: no facts, no spotted issues, no timeline entry from a scenario that has not happened.\n'
+   +(knowH?knowH+'\n':'')
+   +(spotH.found.length?'If those facts actually happened, what it would raise: '+spotH.found.map(function(i){return i.name;}).join('; ')
+     +'. Avenue: '+spotH.found[0].avenue+'. Proof that would carry it: '+spotH.found[0].proof+'.\n':'')
+   +'If it does happen: get safe, note date/time/place and exact words, name witnesses, preserve originals early, and tell me "it happened" with the facts — then I file it for real. Nothing sends without your exact approval.',false);}
+ var directStmt=directStatementCue(t)&&raw.length<220;
+ var upgrade=reportsOnly(st)&&sk.firsthand&&!sk.secondhand;
+ if((sk.secondhand||directStmt||upgrade)&&raw.length<600
+  &&!/\$\s?\d|\b\d[\d,]* dollars\b/.test(t)
+  &&!/\b(record number|case number|closed (my|the|it|without)|denied|declined|deadline is|due on)\b/.test(t)){
+  if(directStmt&&!sk.secondhand&&!upgrade){
+   st.directStatement=true;
+   captureSlots(t,raw,st,'');
+   var missDS=missing(st);st.lastQ=missDS.length?missDS[0].k:'';
+   if(!st.facts.witnesses)st.facts.witnesses=raw;
+   return done('Direct statement filed: "'+raw+'" — that is the proof that carries a second-hand report. Keep the original unedited; edits go on copies.\n'
+    +((st.reports||[]).length?sourceReport(st)+'\n':'')
+    +'Next: '+nextStep(st),true);}
+  var pieces=raw.split(/(?<=[.!?])\s+|;\s+|,\s+and\s+|\s+but\s+/i)
+   .map(function(x){return x.trim();}).filter(Boolean);
+  var secondPieces=[],otherPieces=[];
+  pieces.forEach(function(pc){
+   var pk=sourceKind(norm(pc),pc);
+   if(pk.secondhand&&!pk.firsthand)secondPieces.push(pc);else otherPieces.push(pc);});
+  if(!secondPieces.length&&sk.secondhand)secondPieces=[raw],otherPieces=[];
+  st.reports=st.reports||[];st.reportIssues=st.reportIssues||[];
+  var addedReports=0;
+  secondPieces.forEach(function(pc){
+   if(!st.reports.some(function(r){return norm(r.text)===norm(pc);})){
+    st.reports.push({text:pc.slice(0,300)});addedReports++;}
+   spotIssues(norm(pc)).found.forEach(function(i){
+    if(st.issues.indexOf(i.id)<0&&st.reportIssues.indexOf(i.id)<0)st.reportIssues.push(i.id);});});
+  if(directStmt)st.directStatement=true;
+  var otherText=otherPieces.join('. '),otherT=norm(otherText);
+  var otherFound=otherText?spotIssues(otherT).found:[];
+  var otherIsEvent=!!otherText&&(sourceKind(otherT,otherText).firsthand
+   ||(otherFound.length&&otherText.length>=30)||otherText.length>=70);
+  if(otherText){
+   captureSlots(otherT,otherText,st,'');
+   slotsFrom(otherT,st,otherText);}
+  slotsFrom(t,st,raw);
+  var downgraded=false;
+  if(otherIsEvent){
+   otherFound.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   if(upgrade){st.reportIssues.forEach(function(id){if(st.issues.indexOf(id)<0)st.issues.push(id);});st.reportIssues=[];}
+   else st.reportIssues=st.reportIssues.filter(function(id){return st.issues.indexOf(id)<0;});
+   if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER)st.facts.what=otherText;
+   else if(st.facts.what.indexOf(otherText)<0)st.facts.what=st.facts.what+' '+otherText;
+   st.firsthand=true;}
+  else if(sk.explicitNotWitnessed&&!upgrade){
+   if(st.issues.length){st.reportIssues=st.reportIssues.concat(
+    st.issues.filter(function(id){return st.reportIssues.indexOf(id)<0;}));st.issues=[];}
+   if(st.firsthand!==false&&st.facts.what&&st.facts.what!==REPORT_PLACEHOLDER)downgraded=true;
+   st.firsthand=false;
+   if(!st.facts.what)st.facts.what=REPORT_PLACEHOLDER;}
+  else{
+   if(st.facts.what&&st.facts.what!==REPORT_PLACEHOLDER&&st.firsthand===undefined)st.firsthand=true;
+   if(!st.facts.what){st.facts.what=REPORT_PLACEHOLDER;
+    if(st.firsthand===undefined)st.firsthand=false;}}
+  if(st.draftExact)delete st.draftExact;
+  var missSrc=missing(st);st.lastQ=missSrc.length?missSrc[0].k:'';
+  var rIssNames=ISSUES.filter(function(i){return (st.reportIssues||[]).indexOf(i.id)>-1;})
+   .map(function(i){return i.name;});
+  return done((upgrade&&!secondPieces.length
+    ?'Source upgraded by your word: you witnessed it yourself, so this stands as your firsthand account now — the earlier report stays in the source ledger with its attribution, not erased.'
+    :'Filed as a SECOND-HAND REPORT — attribution kept, NOT your firsthand observation'+(addedReports?'':' (already in the source ledger, not counted twice)')+': "'+secondPieces.join(' ').slice(0,220)+'"')
+   +(downgraded?'\nThat also corrects the source of what was filed before: it now stands as reported-only, not something you saw — I moved its issues to possible/unverified until a direct statement lands.':'')
+   +(otherIsEvent?'\nYour own firsthand part is filed separately as your account: "'+otherText.slice(0,180)+'"':'')
+   +(rIssNames.length?'\nIssues possibly raised by the report (unverified): '+rIssNames.join('; ')+'. I do not spot these as established from a report you did not witness.':'')
+   +'\n'+(st.directStatement?'Direct witness/victim statement: in hand on your report — keep the original.'
+     :'What carries this is the direct witness/victim giving their own statement (name, date, exact acts/quotes). A packet keeps the attribution — presented as your own observation it would collapse.')
+   +'\n'+(missSrc.length?missSrc[0].q:'Next: '+nextStep(st))
+   +'\nNothing sends without your exact approval.',true);}
  /* possible-conflict intercept: file the words, flag the mismatch,
     ask same-event-or-two — before the statement can fake-fill an
     intake slot or silently merge into the packet. Money statements
@@ -1149,6 +1335,7 @@ function respond(input,state){
   if(missP.length)return done('Packet is close, not complete — I will not dress a partial packet as done. Still missing: '+missP[0].k+'. '+missP[0].q,true);
   st.draftExact=summary(st);
   return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'
+   +(reportsOnly(st)?'WARNING — SECOND-HAND ONLY: this packet must keep the attribution and must never present the report as your own observation. Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — get it before this carries weight.')+'\n':'')
    +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
    +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
@@ -1156,7 +1343,8 @@ function respond(input,state){
   if(openConflicts(st).length)return done('Not sending yet — your file has an unresolved conflict and I will not send two versions as one fact.\n'+conflictReport(st),true);
   var missS=missing(st);
   if(missS.length)return done('Not sending yet — the packet is incomplete (missing: '+missS[0].k+') and nothing sends half-built. '+missS[0].q,true);
-  return done('Ready for your exact approval — I never auto-send. Confirm the exact recipient (verified on the official source, UNVERIFIED until checked), subject, and body, and I hand you the draft to send yourself. Nothing has been sent.',true);}
+  return done((reportsOnly(st)?'Second-hand only: any send must keep the attribution exactly as drafted and never claim you witnessed it'+(st.directStatement?'; direct statement in hand on your report.':'; no direct witness/victim statement in hand yet — that is the weak point, get it first if you can.')+'\n':'')
+   +'Ready for your exact approval — I never auto-send. Confirm the exact recipient (verified on the official source, UNVERIFIED until checked), subject, and body, and I hand you the draft to send yourself. Nothing has been sent.',true);}
  if(/\b(replied|reply (landed|came|arrived)|record number|case number|closed (my|the|it|without)|denied|declined|appointment|hearing (is|set)|viewing (is|set|appointment)|letter (came|arrived))\b/.test(t)
    &&(st.facts.what||recordNumber(raw)||raw.length<120)){
   st.replies=st.replies||[];
@@ -1181,9 +1369,14 @@ function respond(input,state){
  var filledSlots=[];
  if(raw.length>1&&!/^(hi|hey|hello)\b/.test(t))
   filledSlots=captureSlots(t,raw,st,/\?/.test(raw)?'':wasQ);
+ /* naming the direct source also names the witness — never ask
+    the same person twice under two labels */
+ if(wasQ==='source'&&st.facts.source&&!st.facts.witnesses)
+  st.facts.witnesses=st.facts.source;
  if(!/\?/.test(raw))slotsFrom(t,st,raw);
  var spot=spotIssues(t),found=spot.found;
- found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+ /* issues are filed only from a substantive account below — a
+    question about a scenario never spots issues into the case */
  /* greetings / small talk — talk like a person first */
  if(/^(hi|hey|hello|yo|sup|good (morning|afternoon|evening))\b/.test(t)&&raw.length<40){
   var g=st.turns>1?['Hey again — I kept your place. Where were we?','Hey. Still right here on your shoulder. What is on your mind?']
@@ -1225,11 +1418,20 @@ function respond(input,state){
  /* event / vent: reflect, spot issues, solve step by step */
  var substantive=raw.length>=25||found.length||wasQ;
  if(substantive){
-  if(!st.facts.what||raw.length>60)st.facts.what=st.facts.what?st.facts.what+' '+raw:raw;
+  /* a short answer to an intake slot (source/witness/evidence...)
+     fills that slot only — it never becomes the event, never marks
+     the user firsthand, and never spots issues into the case */
+  var slotAnswer=wasQ&&wasQ!=='what'&&raw.length<70;
+  if(!slotAnswer){
+   found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   if(st.reportIssues)st.reportIssues=st.reportIssues.filter(function(id){return st.issues.indexOf(id)<0;});
+   if(st.facts.what===REPORT_PLACEHOLDER)st.facts.what=raw;
+   else if(!st.facts.what||raw.length>60)st.facts.what=st.facts.what?st.facts.what+' '+raw:raw;
+   if(raw.length>=25||found.length)st.firsthand=true;}
   var lines=[];
   var reflect=pick(['Okay. I am following you.','Got it — that matters.','Right. I have that piece.','Understood. Keep going at your pace.'],seed);
   lines.push(reflect+' "'+raw.slice(0,140)+(raw.length>140?'…':'')+'" — filed in your words, context kept.');
-  if(found.length)lines.push('What I spot in that: '+found.map(function(i){return i.name;}).join('; ')+'. Avenue: '+found[0].avenue+'. Proof that carries it: '+found[0].proof+'.');
+  if(found.length&&!slotAnswer)lines.push('What I spot in that: '+found.map(function(i){return i.name;}).join('; ')+'. Avenue: '+found[0].avenue+'. Proof that carries it: '+found[0].proof+'.');
   if(spot.negatedOnly.length)lines.push('Noted what you said did NOT happen: '+spot.negatedOnly.map(function(i){return i.name;}).join('; ')+' — I will not spot or file that from a negated mention. Correct me if I misread you.');
   else if(spot.negated.length)lines.push('You ruled '+spot.negated.map(function(i){return i.name;}).join('; ')+' out in one part and stated it in another, so I keep it spotted only from the positive words — tell me which time and place each part belongs to.');
   if(filledSlots.indexOf('witnesses')>-1&&filledSlots.indexOf('evidence')>-1)
@@ -1268,6 +1470,8 @@ function summary(st){
     +'), never merged. Say "switch to incident N" to work another.\n':'')
  +'• What: '+shown(f.what,'what').slice(0,300)+'\n• When: '+shown(f.when,'when').slice(0,120)+'\n• Where: '+shown(f.where,'where').slice(0,120)+'\n• Who/witnesses: '+shown(f.witnesses||f.who,'witnesses').slice(0,160)+'\n• Evidence: '+shown(f.evidence,'evidence').slice(0,160)+'\n• Outcome wanted: '+shown(f.outcome,'outcome').slice(0,160)
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
+ +((st.reports||[]).length?'\n• Source: '+(reportsOnly(st)?'SECOND-HAND ONLY — not witnessed by user; direct statement '+(st.directStatement?'in hand':'NOT in hand yet'):'firsthand account plus second-hand report(s) kept separate')
+   +'\n'+((exScrub.sets.length||exScrub.clauses.length)?shown(sourceReport(st)):sourceReport(st)).slice(0,420):'')
  +((st.replies&&st.replies.length)?'\n• Replies tracked: '+shown(st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ')).slice(0,300):'')
  +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+shown(st.deadlines.join(' | ')).slice(0,200):'')
  +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+shown(st.userSent.join(' | ')).slice(0,240):'')
@@ -1279,7 +1483,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

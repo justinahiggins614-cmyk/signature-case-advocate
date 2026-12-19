@@ -170,6 +170,9 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/^(show|list)( me)?( my)? (incidents|cases)$|^(switch|go|back|return)( back)? to incident |^(open|show)( me)? incident \d|^(same case|merge (the )?(incidents|cases|them)|not separate)$/.test(t)
   ||/^take .+ out of (my |the )?(file|record|notes?)$/.test(t)
   ||/^(leave|keep|include|put back|add back|do not|don't|never)\b[^.]*\b(out of|in) (the |any )?(packet|draft|letter|email)$/.test(t)
+  ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(t)
+  ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(t)
+  ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(t)
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
   ||/\b(what are my options|my options|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat|is it worth|likely (result|outcome))\b/.test(t)&&msg.length<120
   ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(t)&&msg.length<80
@@ -239,6 +242,9 @@ function handle(msg){
    ||(brainState&&brainState.lastQ)
    ||(brainState&&brainState.conflicts&&brainState.conflicts.some(function(c){return !c.resolved;}))
    ||(brainState&&brainState.facts&&brainState.facts.what&&/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|no witnesses|no evidence|both are right)\b|\b\d{1,2}(:\d{2})?\s*(am|pm)\b/.test(low0)&&!/\b(deadline|hearing|viewing|appointment|then|came back|again)\b/.test(low0))
+  ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(low0)
+  ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(low0)
+  ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(low0)
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));
   if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
    var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}
