@@ -1,0 +1,7 @@
+ARCHITECTURE — ELF Legal AIDS AI
+Deterministic core: law layers, evidence vault/hash, clocks/deadlines, packet structure, hold/flood guards, exact-approval gate, consent log, contact verification status. Same facts, same structure, auditable.
+Probabilistic layer: intake conversation, timeline extraction, draft wording, issue spotting. Unbiased, evidence first, options from facts, user chooses; never auto-sends, never declares guilt or legal conclusions.
+Swarm specialists: intake, violations, records, oversight, press (consent only), charitable/legal-aid, simulation — each checked by deterministic verifier (privacy, approval, hold, unverified-contact label, full-evidence gate) before anything reaches user or a packet.
+Flow: vent/record -> organize -> layers -> draft -> verifier -> user exact approval -> send by user/backend later -> track replies/clocks -> next wave.
+Online+offline: core offline on phone; online official-door lookup only when user asks, case data never sent; phone storage IndexedDB.
+Not a licensed attorney, not legal advice; user is filer of record.

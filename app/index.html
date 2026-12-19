@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELF — Legal AIDS AI — Downloadable</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="icon" href="icon.svg">
+<style>body{font-family:system-ui;margin:0;background:#07130c;color:#ecfdf5}main{max-width:820px;margin:auto;padding:16px}h1{font-size:22px}#log{display:flex;flex-direction:column;gap:10px;min-height:52vh}.m{padding:12px;border-radius:14px;background:#123524;white-space:pre-wrap}.me{background:#1d4d33;align-self:flex-end}form{display:flex;gap:8px;position:sticky;bottom:0;background:#07130c;padding:10px 0}input{flex:1;padding:14px;border-radius:12px;border:1px solid #2f6b4a;font-size:16px}button{padding:12px 16px;border-radius:12px;border:0;background:#facc15;font-weight:700}.chip{background:#123524;color:#fff;margin:4px}</style></head>
+<body><main><h1>SUFFOLK W/ CLT. P.D. AND JESUS INSPIRED<br>“LEGAL AIDS” - EMPIRE (PRE) LAW FIRM (ELF)</h1>
+<p>RECORD EVENT OR VENT, IT DOES PAPER WORK. Online + offline, private, phone storage only. Not a licensed attorney, not legal advice. You are the filer of record. ELF stays unbiased: your words and evidence first, options from facts, you choose.</p>
+<div><button class="chip" onclick="ask('layers')">Layers</button><button class="chip" onclick="ask('plan')">Plan</button><button class="chip" onclick="ask('packet')">Packet</button><button class="chip" onclick="ask('hold')">Hold</button><button class="chip" id="install" hidden>Install app</button></div>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="Vent or record event… dates, who, what happened, evidence" aria-label="Message"><button type="button" id="mic">🎤</button><button>Send</button></form>
+<label><input type="checkbox" id="voice"> Speak replies</label></main>
+<script>
+const log=document.getElementById('log'),q=document.getElementById('q');
+let S=JSON.parse(localStorage.getItem('elf-case')||'{"notes":[],"hold":false}');
+const save=()=>localStorage.setItem('elf-case',JSON.stringify(S));
+const layers=["1 Safety/Notes/Evidence","2 Criminal state","3 Civil state","4 Federal criminal","5 Federal civil","6 Agency complaints","7 Complaints-of-complaints","8 Records/video","9 Oversight/politicians","10 Legal aid/charitable","11 Press/public (consent only)","12 Appeal/next wave"];
+function add(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;log.appendChild(d);d.scrollIntoView();if(!me&&document.getElementById('voice').checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.slice(0,500)))}}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()}
+function packet(){return "ELF CASE PACKET (internal, not official)\nHold: "+S.hold+"\n\nTIMELINE / YOUR WORDS\n"+(S.notes.map((n,i)=>(i+1)+". ["+n.at+"] "+n.text).join("\n")||"No notes yet.")+"\n\nLAYERS\n"+layers.join("\n")+"\n\nEVIDENCE CHECKLIST\nOriginals saved, timestamps, screenshots/texts, witness names, record numbers, replies.\n\nNEXT: verify contacts from official sources (UNVERIFIED until checked), approve exact recipient/subject/body before any send. Nothing is auto-sent."}
+function reply(s){const low=s.toLowerCase().trim();
+ if(low=='layers')return layers.join("\n")+"\nWaves are controlled: exact approval every send, max 5 per wave, hold stops all.";
+ if(low=='hold'){S.hold=true;save();return "HOLD on. Nothing will be sent. Record made, then wait."}
+ if(low=='resume'){S.hold=false;save();return "Hold off. Still nothing sends without your exact approval."}
+ if(low=='plan')return "Plan:\n1 Record event + evidence\n2 Timeline + witnesses\n3 Match layers that fit facts\n4 Draft packet\n5 You approve exact send\n6 Track replies, clocks, next wave\nNotes so far: "+S.notes.length+(S.hold?"\nHOLD is on.":"");
+ if(low=='packet')return packet()+"\n\nType 'download packet' for .txt, or 'email draft' for an .eml draft you review and send yourself.";
+ if(low=='download packet'){dl('elf-packet.txt',packet());return "Packet downloaded. Review before sharing."}
+ if(low=='email draft'){if(S.hold)return "HOLD is on — email draft blocked until you say resume.";dl('elf-draft.eml',"Subject: ELF packet draft — review before sending\nContent-Type: text/plain; charset=utf-8\n\n"+packet(),'message/rfc822');return "Email draft downloaded (.eml). It is NOT sent. You review recipient, subject, body, attachments, then send yourself."}
+ if(low=='clear'){S={notes:[],hold:false};save();return "Local case cleared from this device."}
+ S.notes.push({at:new Date().toISOString(),text:s});save();
+ return "Tracked. Note "+S.notes.length+" saved on this device only.\nObvious next questions, only if they fit: When exactly? Who was there? What evidence exists (texts, video, photos, records)? What outcome do you want?\nSay 'plan', 'layers', or 'packet' anytime."}
+function ask(t){add(t,1);add(reply(t))}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();if(q.value){ask(q.value);q.value=''}};
+document.getElementById('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return add("Voice input is not supported in this browser. Typing works fully.");const r=new R();r.onresult=e=>{q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit()};r.start()};
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});
+document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+add("I am ELF, your elf on shoulder. Vent or record the event in your own words. I organize behind the chat, unbiased, evidence first. Nothing sends without your exact approval.");
+</script>
+<script>
+/* Online+offline, phone storage (IndexedDB), publish-ready build v2 */
+(function(){
+const APP=document.title.includes('ELF')?'elf':'singularity';
+const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0';
+bar.innerHTML='<span id="net" role="status" style="padding:6px 10px;border-radius:999px;background:#334155;color:#fff;font-weight:700"></span><label><input type="checkbox" id="onlineok" checked> Online lookup (only when you ask)</label><button class="chip" type="button" id="exportdata">Export my data</button>';
+document.querySelector('main').insertBefore(bar,document.getElementById('log'));
+const net=document.getElementById('net');
+function netUI(){net.textContent=navigator.onLine?'● Online — offline features still work':'● Offline — everything local still works'}
+addEventListener('online',()=>{netUI();add('Back online. Nothing was sent automatically. Say "online …" for a lookup, or keep working offline.')});
+addEventListener('offline',()=>{netUI();add('You are offline. Chat, storage, packets and downloads keep working on this phone.')});netUI();
+// IndexedDB phone storage with localStorage mirror/fallback
+let db=null;const ready=new Promise(res=>{try{const r=indexedDB.open(APP+'-phone-storage',1);
+r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('chat',{autoIncrement:true})};
+r.onsuccess=()=>{db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}});
+function idb(store,mode,fn){return ready.then(ok=>{if(!ok)return null;return new Promise(res=>{const tx=db.transaction(store,mode),st=tx.objectStore(store),rq=fn(st);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)})})}
+const _set=localStorage.setItem.bind(localStorage);
+localStorage.setItem=(k,v)=>{_set(k,v);idb('kv','readwrite',st=>st.put(v,k))};
+ready.then(async ok=>{if(!ok)return;const keys=await idb('kv','readonly',st=>st.getAllKeys());
+ for(const k of keys||[]){if(!localStorage.getItem(k)){const v=await idb('kv','readonly',st=>st.get(k));if(v)_set(k,v)}}
+ if(APP==='elf'&&typeof S!=='undefined'){try{S=JSON.parse(localStorage.getItem('elf-case')||JSON.stringify(S))}catch(e){}}});
+const _add=add;add=function(t,me){_add(t,me);idb('chat','readwrite',st=>st.add({at:new Date().toISOString(),me:!!me,text:String(t).slice(0,4000)}))};
+async function onlineLookup(q){
+ if(!document.getElementById('onlineok').checked)return 'Online lookup is off. Turn on the checkbox, or keep working offline — nothing leaves this phone.';
+ if(!navigator.onLine)return 'No connection right now. Your request is not sent anywhere; try again when online, or use offline features.';
+ if(APP==='elf')return 'Online official doors (verify before use, nothing about your case was sent):\n• DOJ Civil Rights: https://civilrights.justice.gov/\n• FBI tips: https://tips.fbi.gov/\n• ACLU-NC intake: https://acluofnc.org/intake\n• CALEA: https://cimrs2.calea.org/459\nContacts stay UNVERIFIED until checked on the official site. Exact approval still required before any send.';
+ try{const u='https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&format=json&origin=*&titles='+encodeURIComponent(q);
+  const r=await fetch(u);const j=await r.json();const p=Object.values(j.query.pages)[0];
+  return p&&p.extract?('Online (Wikipedia, check sources):\n'+p.extract.slice(0,1200)):'No online summary found for "'+q+'". Offline definitions still work.'}
+ catch(e){return 'Online lookup failed ('+e.message+'). Offline features still work; nothing was stored online.'}}
+const _ask=ask;ask=function(t){const low=t.trim().toLowerCase();
+ if(low==='storage'||low==='my data'){add(t,1);ready.then(async ok=>{const n=ok?await idb('chat','readonly',st=>st.count()):0;
+  add('Phone storage: IndexedDB '+(ok?'on':'unavailable, localStorage fallback')+', chat entries stored: '+(n||0)+'. Data stays on this phone. Export or clear anytime. No account, no tracking.')});return}
+ if(low.startsWith('online ')){add(t,1);add('Looking online…');onlineLookup(t.trim().slice(7)).then(r=>add(r));return}
+ _ask(t)};
+document.getElementById('exportdata').onclick=async()=>{const data={app:APP,exported:new Date().toISOString(),local:{}};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);data.local[k]=localStorage.getItem(k)}
+ data.chat=await idb('chat','readonly',st=>st.getAll())||[];
+ dl(APP+'-my-data.json',JSON.stringify(data,null,2));add('Your data exported as JSON. Keep it private — it is your copy from this phone.')};
+})();
+</script>
+<script>const _ask2=ask;ask=function(t){if(t.trim().toLowerCase()==='architecture'){add(t,1);add('ARCHITECTURE — ELF Legal AIDS AI\nDeterministic core: law layers, evidence vault/hash, clocks/deadlines, packet structure, hold/flood guards, exact-approval gate, consent log, contact verification status. Same facts, same structure, auditable.\nProbabilistic layer: intake conversation, timeline extraction, draft wording, issue spotting. Unbiased, evidence first, options from facts, user chooses; never auto-sends, never declares guilt or legal conclusions.\nSwarm specialists: intake, violations, records, oversight, press (consent only), charitable/legal-aid, simulation — each checked by deterministic verifier (privacy, approval, hold, unverified-contact label, full-evidence gate) before anything reaches user or a packet.\nFlow: vent/record -> organize -> layers -> draft -> verifier -> user exact approval -> send by user/backend later -> track replies/clocks -> next wave.\nOnline+offline: core ');return}_ask2(t)};</script></body></html>

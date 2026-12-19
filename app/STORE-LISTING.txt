@@ -1,0 +1,11 @@
+App name: ELF — Legal AIDS AI
+Short description (<=80 chars): Record event or vent. It does paper work. Private, online or offline.
+Full description:
+ELF organizes behind the chat: unbiased intake in your own words, evidence first, 12 layers from criminal to civil to federal to complaints to press, controlled waves, hold switch, packet and email-draft export. Nothing auto-sends; exact approval every send. Works offline; online only for official-door lookup when you ask, case data never sent. Phone storage only, exportable. Not a licensed attorney, not legal advice; you are the filer of record. Free forever.
+Category: Productivity
+Price: Free, no ads, no in-app purchases
+Author: Anonymous of Peace
+Support: via website contact page (add before submission)
+Privacy policy: PRIVACY.txt / privacy.html in package (host at public URL before submission)
+Data safety: No data collected. No data shared. Optional online lookup sends only the query you type after 'online'. Voice uses device browser speech services if enabled.
+Content rating: Everyone (ELF: legal information, not advice)

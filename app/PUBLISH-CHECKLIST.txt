@@ -1,0 +1,9 @@
+Publish-ready checklist
+[x] Installable PWA: manifest, service worker, icon, screenshots, standalone display
+[x] Online + offline, phone storage IndexedDB, export data
+[x] Store listing, privacy policy, data-safety answers (STORE-LISTING.txt)
+[ ] Host folder on HTTPS (GitHub Pages path below) — required for install + TWA
+[ ] Google Play: Bubblewrap TWA from hosted manifest, signing key (keep private), $25 developer account, upload AAB, listing + privacy URL, submit review
+[ ] Apple: no PWA in App Store; wrap with Capacitor/Xcode, $99/yr developer account, submit review. iOS users can Add to Home Screen today once hosted.
+[ ] Phone test: install, airplane-mode chat, online lookup, export, voice
+Hosted install path (on Justin approval to push): singularity -> technological-singularity repo /app/ ; ELF -> signature-case-advocate repo /app/ . Then install link is that HTTPS URL in Chrome > Install app.

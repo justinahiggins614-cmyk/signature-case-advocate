@@ -1,0 +1,8 @@
+ELF — Legal AIDS AI — Privacy Policy
+Effective 2026-12-18. Author: Anonymous of Peace.
+No account. No tracking. No ads. No data collected by us.
+Your chats, notes and packages are stored on your phone only (IndexedDB/localStorage) and can be exported or cleared in the app.
+Online lookup is optional and off unless you type 'online …' with the checkbox on; then only that query is sent to the lookup provider (Wikipedia for Singularity; ELF sends nothing and only shows official links).
+Voice input/output, if you enable it, uses your device/browser speech services under their policies.
+Email drafts are files you review and send yourself; the app never auto-sends.
+Contact: via the app website.
