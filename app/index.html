@@ -34,7 +34,7 @@ document.getElementById('f').onsubmit=e=>{e.preventDefault();if(q.value){ask(q.v
 document.getElementById('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return add("Voice input is not supported in this browser. Typing works fully.");const r=new R();r.onresult=e=>{q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit()};r.start()};
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});
 document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice}};
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 add("I am ELF, your elf on shoulder. Vent or record the event in your own words. I organize behind the chat, unbiased, evidence first. Nothing sends without your exact approval.");
 </script>
 <script>
