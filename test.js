@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v11-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v12-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v11-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v12-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -701,5 +701,29 @@ ok('brain options + honest forecast separate from advocacy, no invented odds',((
   &&/SPECULATION, not exact/.test(opt)&&/no invented percentages/.test(opt)&&!/\d+%/.test(opt)
   &&/Advocacy stays separate from forecast/.test(opt)&&st.facts.what===before
   &&chat.includes('expected (results?|outcome)');})());
+ok('brain case-file recall: timeline/need/evidence exact, question never filed as fact',(()=>{const B=require('./app/brain.js');let st=B.newState();
+ const say=m=>{const r=B.respond(m,st);st=r.state;return r;};
+ const emptyTl=say('show me the timeline').text;
+ const emptyNeed=say('what do you still need from me?').text;
+ say('officers refused badge number after guest kept coming back not welcome');
+ say('last night around 9');say('at my house');
+ const before=st.facts.what;
+ const tlR=say('show me the timeline');const tl=tlR.text;
+ const need=say('what do you still need from me?').text;
+ const ev=say('what evidence do I have?').text;
+ say('neighbors heard it');say('texts and screenshots');say('I want written findings');
+ say('they replied, record number ABC-123, no findings');
+ const tl2=say('timeline').text;const need2=say("what's missing?").text;const ev2=say('list my evidence').text;
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ return /No timeline yet/.test(emptyTl)&&/will not invent one/.test(emptyTl)
+  &&/still need everything/.test(emptyNeed)
+  &&/order you told me, no times invented/.test(tl)&&/last night around 9/.test(tl)
+  &&!/show me the timeline/.test(st.facts.what)&&st.facts.what.includes(before.slice(0,40))
+  &&tlR.caseNote===false
+  &&/Still needed from you \(3\)/.test(need)&&/who saw or heard/.test(need)&&/outcome you want/.test(need)
+  &&/none named yet/.test(ev)&&/never call a mention an exhibit/.test(ev)
+  &&/Reply tracked \(ABC-123\)/.test(tl2)&&/Intake is complete/.test(need2)
+  &&/texts and screenshots/.test(ev2)&&/Record numbers in hand: ABC-123/.test(ev2)
+  &&chat.includes('what evidence (do i|have i)');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

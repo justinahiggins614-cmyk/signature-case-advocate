@@ -179,6 +179,50 @@ function optionsForecast(st){
  lines.push('• What changes the odds most: originals preserved early, witnesses named, exact quotes with dates, and one exact-approval follow-up asking only for what is still owed — not a flood.');
  lines.push('\nAdvocacy stays separate from forecast: I will draft as strong as your facts honestly support, and I will keep telling you the realistic picture straight. '+(st.hold?'HOLD is on — nothing sends until you lift it. ':'')+'Next: '+nextStep(st));
  return lines.join('\n');}
+/* Case-file recall: timeline / still-needed / evidence-named, answered
+   from the file itself. A recall question is never filed as a fact,
+   times are never invented (order told, labeled), evidence named in
+   chat is never dressed up as an original in the vault, and an empty
+   file says so instead of producing a dressed-up blank. */
+function allMissing(st){
+ var f=st.facts,out=[];
+ if(!f.what)out.push('what happened, in your words');
+ if(!f.when)out.push('when — date and rough time (clocks matter for footage/deadlines)');
+ if(!f.where)out.push('where — home, work, street, which town (place decides the doors)');
+ if(!f.witnesses)out.push('who saw or heard it — witness names if you have them');
+ if(!f.evidence)out.push('what proof exists — texts, screenshots, video, photos, damage, records');
+ if(!f.outcome)out.push('the outcome you want — investigation, charges, money back, kept away, written findings');
+ return out;}
+function recall(st,kind){
+ var f=st.facts;
+ if(kind==='need'){
+  var miss=allMissing(st);
+  if(!f.what)return 'Straight answer: I still need everything, starting with what happened in your words — messy is fine, I organize it. I will not build a timeline, packet, or forecast on an empty file.';
+  if(miss.length)return 'Still needed from you ('+miss.length+'), in the order that helps most:\n'
+   +miss.map(function(m,i){return (i+1)+'. '+m;}).join('\n')
+   +'\nGive me one piece at a time or all at once — either works. Nothing sends without your exact approval.';
+  return 'Intake is complete — nothing missing from the picture. What is still owed is on the other side: check "so nothing happened?" for the exact owed list (record number, findings, dates). Next: '+nextStep(st);}
+ if(kind==='evidence'){
+  if(!f.what&&!f.evidence)return 'No evidence is named in this chat yet, and I will not invent exhibits. Tell me what exists — texts, screenshots, video, photos, damage, records — or add originals with the evidence button, and I file each one.';
+  var lines=['Evidence named to me in this chat (your words):',
+   '• '+(f.evidence?String(f.evidence).slice(0,240):'none named yet — this is the biggest gap; originals first'),
+   '• Witnesses: '+(f.witnesses?String(f.witnesses).slice(0,160):'none named yet'),
+   '• Record numbers in hand: '+(((st.replies||[]).filter(function(r){return r.record;}).map(function(r){return r.record;}).join(', '))||'none yet')];
+  lines.push('Honest limit: named in chat is not the same as an original preserved in the vault — I count only what you told me here, and I never call a mention an exhibit. Add the originals and they get hashed and filed.');
+  return lines.join('\n');}
+ /* timeline */
+ if(!f.what)return 'No timeline yet — nothing is filed, and I will not invent one. Tell me what happened and I keep it in order from there, your words, corrections controlling.';
+ var tl=['Timeline from your file — in the order you told me, no times invented:'];
+ tl.push('1. Event'+(f.when?' ('+String(f.when).slice(0,100)+')':' (time not pinned yet — tell me and I file it)')
+  +(f.where?' at '+String(f.where).slice(0,100):'')+': '+String(f.what).slice(0,300));
+ var n=2;
+ (st.corrections||[]).forEach(function(c){tl.push((n++)+'. Correction (controls over earlier wording): '+String(c).slice(0,200));});
+ (st.userSent||[]).forEach(function(x){tl.push((n++)+'. Sent by you (your report; ELF sent nothing): '+String(x).slice(0,200));});
+ (st.replies||[]).forEach(function(r){tl.push((n++)+'. Reply tracked'+(r.record?' ('+r.record+')':' (no number given)')+': '+String(r.text).slice(0,200));});
+ (st.deadlines||[]).forEach(function(d){tl.push((n++)+'. Deadline recorded: '+String(d).slice(0,160));});
+ if(st.hold)tl.push('• HOLD is on — nothing sends until you say resume.');
+ tl.push('Anything out of order or missing a date, correct me and the correction controls. Next: '+nextStep(st));
+ return tl.join('\n');}
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
@@ -211,6 +255,12 @@ function respond(input,state){
   return done(honestLedger(st),!!st.facts.what);}
  if(/\b(what are my options|my options|options\?|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat\w*|is it worth|likely (result|outcome)|realistic(ally)?)\b/.test(t)&&raw.length<120){
   return done(optionsForecast(st),!!st.facts.what);}
+ if(/\b(show (me )?(the )?timeline|timeline\??|in (time )?order|chronolog\w*|what happened when)\b/.test(t)&&raw.length<80){
+  return done(recall(st,'timeline'),false);}
+ if(/\b(what (do you|else do you) (still )?need|what('s| is) missing|what else (do you need|is missing)|missing (info|information|pieces?)|still need from me)\b/.test(t)&&raw.length<80){
+  return done(recall(st,'need'),false);}
+ if(/\b(what evidence (do i|have i|is there)|list (my )?evidence|evidence (list|inventory)|what proof do i have)\b/.test(t)&&raw.length<80){
+  return done(recall(st,'evidence'),false);}
  /* secretary intents — tracked, answered, ball moved; these never
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
@@ -354,7 +404,7 @@ function summary(st){
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
