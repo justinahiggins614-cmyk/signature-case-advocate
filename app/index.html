@@ -89,7 +89,7 @@ ask=async function(t){const low=t.trim().toLowerCase();
  return _ask3(t)};</script><script>/* ELF SCENE MODE: press record on scene, auto-files exhibit. Separate ELF memory only. Nothing auto-sent. */
 (function(){
 const bar=document.createElement('div');bar.style.cssText='margin:10px 0;padding:12px;border:2px solid #facc15;border-radius:14px;background:#0b2417';
-bar.innerHTML='<button id="sceneRec" type="button" style="width:100%;padding:18px;font-size:20px;background:#dc2626;color:#fff;border-radius:14px">● PRESS RECORD — SCENE MODE</button><div id="sceneStatus" role="status" style="margin-top:8px">Scene mode ready. Recording stays on this phone. Announce recording; consent laws vary by place. ELF auto-files the exhibit, timeline, hash and packet note. Nothing is sent.</div><video id="sceneVid" playsinline muted style="width:100%;max-height:40vh;display:none;border-radius:12px;margin-top:8px"></video>';
+bar.innerHTML='<button id="sceneRec" type="button" style="width:100%;padding:18px;font-size:20px;background:#dc2626;color:#fff;border-radius:14px">● PRESS RECORD — SCENE MODE</button><div id="sceneStatus" role="status" style="margin-top:8px">Scene mode ready. Press record or rant: complaint process starts immediately — intake, timeline, layers, packet draft. Evidence records now; submit and analyze after, when safe. Do not argue with officers: stay calm, say little, let ELF do paperwork later. Recording stays on this phone; announce recording, consent laws vary. Nothing is sent.</div><video id="sceneVid" playsinline muted style="width:100%;max-height:40vh;display:none;border-radius:12px;margin-top:8px"></video>';
 document.querySelector('main').insertBefore(bar,document.getElementById('log'));
 const btn=document.getElementById('sceneRec'),st=document.getElementById('sceneStatus'),vid=document.getElementById('sceneVid');
 let rec=null,stream=null,chunks=[],started=null,timer=null,transcript='',sr=null;
@@ -100,7 +100,7 @@ function tags(t){const low=t.toLowerCase(),out=['1 Safety/Notes/Evidence'];if(/p
 async function sha(blob){try{const b=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'unavailable'}}
 async function start(){
  if(rec)return stop();
- add('SCENE MODE starting. Safety first. Announce: "I am recording." Consent laws vary — do not record where illegal. ELF files locally only; nothing sends without your exact approval.');
+ add('SCENE MODE — complaint process started now. Safety first, do not argue with officers. Calm words only: "I do not consent to searches. Am I free to leave? I want a lawyer. I am recording." Rant to ELF, not at them. Evidence records now; ELF analyzes and prepares submit after, when safe. Consent laws vary — do not record where illegal. Nothing sends without your exact approval.');try{S.notes.push({at:new Date().toISOString(),text:'COMPLAINT PROCESS ACTIVATED (scene mode) — intake/timeline/layers/packet draft started; evidence recording; submit+analyze after; no-argue guidance given.'});save()}catch(e){}
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true})}
  catch(e){try{stream=await navigator.mediaDevices.getUserMedia({audio:true});add('Camera unavailable, audio-only recording.')}catch(e2){st.textContent='Mic/camera blocked: '+e2.message+'. Allow permission, or type notes — typing works fully.';add(st.textContent);return}}
  vid.srcObject=stream;vid.style.display=stream.getVideoTracks().length?'block':'none';vid.play().catch(()=>{});
@@ -131,7 +131,7 @@ async function finish(){
  const note='SCENE EXHIBIT '+id+' | '+ex.started+' to '+ex.ended+' | '+dur+'s | file '+file+' | SHA-256 '+hash+' | tags: '+tg.join('; ')+(transcript.trim()?' | transcript: '+transcript.trim():' | no transcript (browser speech unavailable or silent)');
  try{S.notes.push({at:ended.toISOString(),text:note});save()}catch(e){}
  try{const m=JSON.parse(localStorage.getItem('elf-memory-db')||'{"version":1,"records":[]}');m.records.push({field:'scene exhibits',text:note,at:ended.toISOString(),source:'scene-mode'});localStorage.setItem('elf-memory-db',JSON.stringify(m))}catch(e){}
- add('Auto-filed. '+note+'\nFiled to: timeline, evidence checklist, packet, separate ELF memory. Layers matched from words only — verify facts. Nothing sent. Type "packet", "exhibits", or "download packet".');
+ add('Auto-filed. '+note+'\nFiled to: timeline, evidence checklist, packet, separate ELF memory. Now analyze after: layers matched from words only — verify facts, witnesses, outcome wanted. Submit only on your exact approval. Type "plan", "packet", "exhibits", or "download packet".');
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.textContent='⬇ Download original recording '+file;a.style.cssText='display:block;padding:12px;background:#facc15;color:#000;font-weight:700;border-radius:12px;text-align:center';log.appendChild(a);a.scrollIntoView();
 }
 btn.onclick=start;
