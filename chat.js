@@ -163,6 +163,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(t)
   ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|^\s*resume\b|\bcorrection\b|\bscratch that\b/.test(t)
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
+  ||/\b(what are my options|my options|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat|is it worth|likely (result|outcome))\b/.test(t)&&msg.length<120
   ||(msg.length<25&&!/\b(officer|police|trespass|badge|evidence|packet|plan|layers|hold|send|file|report|record)\b/.test(t));
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;

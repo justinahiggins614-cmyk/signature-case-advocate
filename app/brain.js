@@ -150,6 +150,35 @@ function honestLedger(st){
   +'Paperwork sent is not an outcome, and I will not call it one. '
   +(st.hold?'While HOLD is on I keep this ledger exact; when you lift it, the next lever is one exact-approval follow-up asking only for the owed items above — not a flood.'
     :'Next lever: one follow-up, exact text approved by you first, asking only for the owed items above — silence past a stated date is itself the next complaint point. Nothing sends without your exact approval.');}
+/* Options + honest forecast: advocacy and prediction stay separate.
+   Options come only from issues actually spotted in the user's facts;
+   the forecast is labeled speculation, never a promise, never an
+   invented percentage, and an empty file gets no forecast at all. */
+function optionsForecast(st){
+ var f=st.facts;
+ if(!f.what)return 'I will not forecast an empty file — that would be inventing your case. Tell me what happened first, in your words, and I will lay out the real options and the honest expected results from your facts.';
+ var iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
+ var lines=['Your options, from your facts (you choose; I never steer you into one):'];
+ if(iss.length)iss.forEach(function(i,n){lines.push((n+1)+'. '+i.name+' — '+i.avenue+'. Proof that carries it: '+i.proof+'.');});
+ else lines.push('1. No specific issue spotted yet in your words — add who did what and I map the exact doors instead of guessing.');
+ lines.push((iss.length+1)+'. Legal aid / attorney review of the packet before anything files — a second set of eyes, your call.');
+ lines.push((iss.length+2)+'. Press/public attention — a separate track from court or discipline, consent-gated, only on your exact approved packet.');
+ lines.push((iss.length+3)+'. Wait / do nothing for now — allowed, but clocks run: footage deletes, memories fade, filing windows close.');
+ var strong=[],weak=[];
+ if(f.evidence)strong.push('evidence named ('+String(f.evidence).slice(0,60)+')');else weak.push('no evidence named yet');
+ if(f.witnesses)strong.push('witnesses named');else weak.push('no witnesses named yet');
+ if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
+ if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
+ var last=(st.replies||[])[(st.replies||[]).length-1];
+ lines.push('\nExpected results — SPECULATION, not exact, no promises and no invented percentages:');
+ lines.push('• What usually happens first: an acknowledgment or record number, then delay or silence, sometimes a closed-on-scope letter that is not a ruling on your facts. Findings, discipline, charges, or money are slower and never guaranteed.');
+ if(last&&/closed|denied|declined/i.test(last.text))
+  lines.push('• With a closed reply already tracked, that door is unlikely to reopen on the same ask — the realistic lever is the next layer: written findings per point, who was interviewed, what was reviewed.');
+ lines.push('• Working for you: '+(strong.length?strong.join('; '):'your facts are on record in your words')+'.');
+ lines.push('• Working against you: '+(weak.length?weak.join('; '):'nothing obvious in the file itself — delay and scope-closing are the usual obstacles')+'.');
+ lines.push('• What changes the odds most: originals preserved early, witnesses named, exact quotes with dates, and one exact-approval follow-up asking only for what is still owed — not a flood.');
+ lines.push('\nAdvocacy stays separate from forecast: I will draft as strong as your facts honestly support, and I will keep telling you the realistic picture straight. '+(st.hold?'HOLD is on — nothing sends until you lift it. ':'')+'Next: '+nextStep(st));
+ return lines.join('\n');}
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
@@ -180,6 +209,8 @@ function respond(input,state){
 
  if(/\b(nothing (has )?happened|so (all )?you did nothing|you (did nothing|failed)|still no (reply|answer|date|findings)|no (one|body) (replied|answered|cares)|so nothing\b)/.test(t)&&raw.length<90){
   return done(honestLedger(st),!!st.facts.what);}
+ if(/\b(what are my options|my options|options\?|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat\w*|is it worth|likely (result|outcome)|realistic(ally)?)\b/.test(t)&&raw.length<120){
+  return done(optionsForecast(st),!!st.facts.what);}
  /* secretary intents — tracked, answered, ball moved; these never
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
@@ -323,7 +354,7 @@ function summary(st){
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
