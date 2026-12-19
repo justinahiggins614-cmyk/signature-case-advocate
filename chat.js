@@ -162,6 +162,11 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  var small=/^(hi|hey|hello|yo|thanks|thank you|bye|goodbye|how are you|who are you|what can you do)\b/.test(t)
   ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(t)
   ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|^\s*resume\b|\bcorrection\b|\bscratch that\b/.test(t)
+  ||/^(elf,? )?(please )?(forget|delete|remove|erase) (?!everything\b|my (space|case)\b)/.test(t)
+  ||/^(can|could|will) you (please )?(forget|delete|remove|erase)\b/.test(t)
+  ||/^how (do|can) i (delete|forget|remove|erase)\b/.test(t)
+  ||/^take .+ out of (my |the )?(file|record|notes?)$/.test(t)
+  ||/^(leave|keep|include|put back|add back|do not|don't|never)\b[^.]*\b(out of|in) (the |any )?(packet|draft|letter|email)$/.test(t)
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
   ||/\b(what are my options|my options|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat|is it worth|likely (result|outcome))\b/.test(t)&&msg.length<120
   ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(t)&&msg.length<80
@@ -180,6 +185,20 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
  try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
+ if(r.scrub||r.deletedAll){
+  /* deletion reaches the main case store too, not just the brain;
+     ids/hashes/timestamps are never scrubbed, vault originals stay */
+  var scrubDeep=function(o,d){
+   if(!o||typeof o!=='object'||d>6)return;
+   Object.keys(o).forEach(function(k){
+    if(/^(sha|hash|id|caseNumber|scopeId|created|at|caseId)$/i.test(k))return;
+    if(typeof o[k]==='string')o[k]=r.deletedAll?'':ELF_BRAIN.scrubTextWith(o[k],r.scrub);
+    else scrubDeep(o[k],d+1);});};
+  try{if(cur){scrubDeep(cur.intake,0);scrubDeep(cur.evidence,0);
+   scrubDeep(cur.replies,0);scrubDeep(cur.ledger,0);
+   if(typeof cur.contextNote==='string')cur.contextNote=r.deletedAll?'':ELF_BRAIN.scrubTextWith(cur.contextNote,r.scrub);
+   save();}}catch(e){}
+  try{cloudHist.length=0;}catch(e){}}
  return r.text;}
 var cloudHist=[];
 function handle(msg){
@@ -201,6 +220,11 @@ function handle(msg){
   var isCmd=/^(layers|plan|packet|hold|resume|send|file|record|case file|board|email|export|benchmark|next best|gap agenda|scene|exhibits|memory|storage|online |search databases|patch memory)/.test(low0)
    ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(low0)
    ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|\bcorrection\b|\bscratch that\b/.test(low0)
+   ||/^(elf,? )?(please )?(forget|delete|remove|erase) (?!everything\b|my (space|case)\b)/.test(low0)
+   ||/^(can|could|will) you (please )?(forget|delete|remove|erase)\b/.test(low0)
+   ||/^how (do|can) i (delete|forget|remove|erase)\b/.test(low0)
+   ||/^take .+ out of (my |the )?(file|record|notes?)$/.test(low0)
+   ||/^(leave|keep|include|put back|add back|do not|don't|never)\b[^.]*\b(out of|in) (the |any )?(packet|draft|letter|email)$/.test(low0)
    ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(low0)
    ||/\b(are my originals safe|where are my originals|originals (safe|inventory|ledger|status)|is my evidence (safe|backed up|preserved)|do you have my originals|original (video|texts?|screenshots?|photos?|recording|lease|document|file) is|only sent (them )?(a )?copy|backed up the|gave (them|him|her) the original|deleted the (texts?|video|screenshots?|photos?|messages?)|only have a (copy|screenshot))\b/.test(low0)
    ||/\b(how much (do i claim|total|altogether)|damages total|money (total|ledger)|total (damages|claim|owed)|what do i claim)\b/.test(low0)&&msg.length<90

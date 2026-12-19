@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v18-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v19-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v18-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v19-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -873,5 +873,38 @@ ok('brain conflicting-facts flag: versions kept, settled by correction or both-r
   &&/version that controls/.test(blocked.out[4])&&B.openConflicts(blocked.st).length===0
   &&/UNRESOLVED CONFLICT/.test(B.summary(money.st))
   &&chat.includes('both are right')&&guide.includes('Conflicting facts get flagged');})());
+ok('brain delete/forget: clause removed everywhere, draft invalidated, leave-out vs delete, wipe confirm',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=[],res=msgs.map(m=>{const r=B.respond(m,st);st=r.state;out.push(r.text);return r;});return{st:st,out:out,res:res};};
+ const main=run(['Monday at my house a neighbor broke my door, Ana heard it, I have texts, I want written findings','packet','forget that Ana heard it']);
+ const door=run(['Monday at my house a neighbor broke my door, Ana heard it, I have texts, I want written findings','delete the part about the door']);
+ const slot=run(['Monday at my house a neighbor broke my door, Ana heard it, I have texts, I want written findings','forget the witnesses']);
+ const addr=run(['Monday at 12 Oak Street a neighbor broke my door, Ana heard it, I have texts, I want written findings','forget my address']);
+ const excl=run(['Monday at my house a neighbor broke my door, Ana heard it, I have texts, I want written findings','leave Ana heard it out of the packet','packet']);
+ const incl=run(['Monday at my house a neighbor broke my door, Ana heard it, I have texts, I want written findings','leave the witnesses out of the packet','include the witnesses again']);
+ const wipe=run(['Monday at my house a neighbor broke my door, Ana heard it','forget everything','cancel','forget everything','delete everything confirm']);
+ const misc=run(['Monday at my house a neighbor broke my door, Ana heard it, I have texts, I want written findings','forget the purple elephant','how do I delete a fact?','forget it','he deleted the video from his phone','I deleted the texts by accident','remove him from my house']);
+ const notes=B.scrubTextWith('Monday a neighbor broke my door, Ana heard it, I have texts',main.res[2].scrub);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Deleted from this chat file/.test(main.out[2])&&!/Ana/.test(JSON.stringify(main.st))
+  &&/broke my door/.test(main.st.facts.what)&&!main.st.facts.witnesses&&!main.st.draftExact
+  &&!/Ana/.test(notes)&&/broke my door/.test(notes)
+  &&!/door/.test(JSON.stringify(door.st.facts))&&door.st.issues.indexOf('damage')<0
+  &&!/Ana/.test(JSON.stringify(slot.st))&&/broke my door/.test(slot.st.facts.what)
+  &&!/Oak Street/.test(JSON.stringify(addr.st))&&!addr.st.facts.where
+  &&/Left out of the packet/.test(excl.out[1])&&/Ana/.test(JSON.stringify(excl.st.facts))
+  &&!/Ana heard/.test(excl.out[2])&&/Left out of this packet by your word/.test(excl.out[2])
+  &&/Put back/.test(incl.out[2])&&incl.st.excluded.length===0
+  &&/Nothing is deleted yet/.test(wipe.out[1])&&/Cancelled — nothing deleted/.test(wipe.out[2])
+  &&wipe.res[4].deletedAll===true&&!wipe.st.facts.what&&wipe.st.said.length===0
+  &&/did not find that — nothing deleted/.test(misc.out[1])
+  &&/Your file, your control/.test(misc.out[2])&&/Nothing deleted — I will not guess/.test(misc.out[3])
+  &&!/originals ledger/.test(misc.out[4])&&/RISK — deleted\/lost/.test(misc.out[5])
+  &&!/Deleted from this chat file/.test(misc.out[6])
+  &&chat.includes('(forget|delete|remove|erase) (?!everything')&&chat.includes('scrubTextWith')
+  &&app.includes('r.deletedAll||r.scrub')&&app.includes('excludedScrub')
+  &&guide.includes('forget that Ana heard it');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

@@ -15,7 +15,7 @@ const save=()=>localStorage.setItem('elf-case',JSON.stringify(S));
 const layers=["1 Safety/Notes/Evidence","2 Criminal state","3 Civil state","4 Federal criminal","5 Federal civil","6 Agency complaints","7 Complaints-of-complaints","8 Records/video","9 Oversight/politicians","10 Legal aid/charitable","11 Press/public (consent only)","12 Appeal/next wave"];
 function add(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;log.appendChild(d);d.scrollIntoView();if(!me&&document.getElementById('voice').checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.slice(0,500)))}}
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()}
-function packet(){return "ELF CASE PACKET (internal, not official)\nHold: "+S.hold+"\n\nTIMELINE / YOUR WORDS\n"+(S.notes.map((n,i)=>(i+1)+". ["+n.at+"] "+n.text).join("\n")||"No notes yet.")+(S.brain&&window.ELF_BRAIN?"\n\nPICTURE\n"+ELF_BRAIN.summary(S.brain):"")+"\n\nLAYERS\n"+layers.join("\n")+"\n\nEVIDENCE CHECKLIST\nOriginals saved, timestamps, screenshots/texts, witness names, record numbers, replies.\n\nNEXT: verify contacts from official sources (UNVERIFIED until checked), approve exact recipient/subject/body before any send. Nothing is auto-sent."}
+function packet(){const ex=(S.brain&&window.ELF_BRAIN&&ELF_BRAIN.excludedScrub)?ELF_BRAIN.excludedScrub(S.brain):null;const notes=S.notes.map(n=>({...n,text:ex?ELF_BRAIN.scrubTextWith(n.text,ex):n.text})).filter(n=>n.text.trim());return "ELF CASE PACKET (internal, not official)\nHold: "+S.hold+"\n\nTIMELINE / YOUR WORDS\n"+(notes.map((n,i)=>(i+1)+". ["+n.at+"] "+n.text).join("\n")||"No notes yet.")+(S.brain&&window.ELF_BRAIN?"\n\nPICTURE\n"+ELF_BRAIN.summary(S.brain):"")+"\n\nLAYERS\n"+layers.join("\n")+"\n\nEVIDENCE CHECKLIST\nOriginals saved, timestamps, screenshots/texts, witness names, record numbers, replies.\n\nNEXT: verify contacts from official sources (UNVERIFIED until checked), approve exact recipient/subject/body before any send. Nothing is auto-sent."}
 function reply(s){const low=s.toLowerCase().trim();
  if(low=='layers')return layers.join("\n")+"\nWaves are controlled: exact approval every send, max 5 per wave, hold stops all.";
  if(low=='hold'){S.hold=true;save();return "HOLD on. Nothing will be sent. Record made, then wait."}
@@ -26,7 +26,25 @@ function reply(s){const low=s.toLowerCase().trim();
  if(low=='email draft'){if(S.hold)return "HOLD is on — email draft blocked until you say resume.";dl('elf-draft.eml',"Subject: ELF packet draft — review before sending\nContent-Type: text/plain; charset=utf-8\n\n"+packet(),'message/rfc822');return "Email draft downloaded (.eml). It is NOT sent. You review recipient, subject, body, attachments, then send yourself."}
  if(low=='clear'){S={notes:[],hold:false,brain:null};save();return "Local case cleared from this device."}
  const r=window.ELF_BRAIN?ELF_BRAIN.respond(s,S.brain):null;
- if(r){S.brain=r.state;if(r.caseNote)S.notes.push({at:new Date().toISOString(),text:s});save();return r.text}
+ if(r){S.brain=r.state;
+  if(r.deletedAll||r.scrub){
+   /* deletion reaches notes, memory records, and the stored chat
+      log on this phone — not just the brain file */
+   S.notes=r.deletedAll?[]:S.notes.map(n=>({...n,text:ELF_BRAIN.scrubTextWith(n.text,r.scrub)})).filter(n=>n.text.trim());
+   if(r.deletedAll)S.hold=false;
+   try{const m=JSON.parse(localStorage.getItem('elf-memory-db')||'{"version":1,"records":[]}');
+    m.records=r.deletedAll?[]:(m.records||[]).map(x=>({...x,text:ELF_BRAIN.scrubTextWith(x.text||'',r.scrub)})).filter(x=>x.text.trim());
+    localStorage.setItem('elf-memory-db',JSON.stringify(m));}catch(e){}
+   try{const rq=indexedDB.open('elf-phone-storage',1);
+    rq.onsuccess=()=>{try{const tx=rq.result.transaction('chat','readwrite'),store=tx.objectStore('chat');
+     if(r.deletedAll){store.clear();return;}
+     const cur=store.openCursor();
+     cur.onsuccess=()=>{const c=cur.result;if(!c)return;
+      const v=c.value,after=ELF_BRAIN.scrubTextWith(v.text||'',r.scrub);
+      if(!after.trim())c.delete();else if(after!==v.text){v.text=after;c.update(v);}
+      c.continue();};}catch(e){}};}catch(e){}
+  }
+  if(r.caseNote)S.notes.push({at:new Date().toISOString(),text:s});save();return r.text}
  S.notes.push({at:new Date().toISOString(),text:s});save();
  return "I have that saved on this device. Tell me a little more — what happened?"}
 function ask(t){add(t,1);add(reply(t))}
@@ -153,7 +171,7 @@ ask=async function(t){const low=t.trim().toLowerCase();
   if(low==='disconnect backend'){add(t,1);add(ELF_CLOUD.disconnect().text);return}
   if(low==='cloud off'){add(t,1);add(ELF_CLOUD.setEnabled(false).text);return}
   if(low==='cloud on'){add(t,1);add(ELF_CLOUD.setEnabled(true).text);return}
-  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data)/.test(low);
+  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data|forget|delete|remove|erase|leave|keep|include|put back|add back|take .+ out of|how do i (delete|forget|remove|erase)|can you (forget|delete|remove|erase)|do not put|don't put|never put)/.test(low);if(/^(forget|delete|remove|erase)\b/.test(low))hist.length=0;
   const c=ELF_CLOUD.cfg();
   if(c&&c.url&&c.enabled!==false&&!cmd){
    const ctx=(window.ELF_BRAIN&&S.brain)?ELF_BRAIN.summary(S.brain):'';

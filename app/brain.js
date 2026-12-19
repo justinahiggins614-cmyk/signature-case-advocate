@@ -477,6 +477,209 @@ function moneyConflict(st,items,raw){
    var shared=words(e.text).filter(function(w){return nw.indexOf(w)>-1;});
    if(shared.length>=2)found={kind:'money',label:'money: same item ('+shared.slice(0,3).join(', ')+') filed at '+fmtMoney(i.amount)+' vs now '+fmtMoney(n.amount)+' — the subtotal may double-count one item',earlier:e.text.slice(0,120),later:raw.slice(0,120)};});});});
  return found;}
+/* Delete / forget / leave-out control: the user's word removes a fact
+   from this chat file — clause by clause, so "forget that Ana heard
+   it" removes that clause everywhere it was filed (facts, ledgers,
+   said-history, exclusions) without wiping the rest of the event.
+   The deletion request itself is never kept in the file, any draft
+   built from the deleted fact is invalidated, and ELF never echoes
+   the deleted words back. "Leave X out of the packet" is different:
+   kept in the private file, scrubbed from summary/packet only.
+   "Forget everything" needs an explicit confirm — never one tap.
+   Honest limits, stated every time: copies already sent/exported
+   cannot be recalled, and evidence-vault originals/exhibits are
+   separate stores this chat command does not erase. A third-party
+   report ("he deleted the video") or the user's own past-tense
+   report ("I deleted the texts") is NOT a deletion command. */
+var DEL_STOP={the:1,a:1,an:1,that:1,this:1,it:1,part:1,about:1,fact:1,from:1,my:1,me:1,i:1,we:1,please:1,file:1,record:1,notes:1,note:1,of:1,in:1,on:1,was:1,is:1,were:1,are:1,to:1,for:1,with:1,and:1,or:1,all:1,any:1,thing:1,things:1,stuff:1};
+function targetWords(target){
+ return norm(target).replace(/[^a-z0-9 ]/g,' ').split(/\s+/)
+  .filter(function(w){return w.length>=2&&!DEL_STOP[w];});}
+function clauseHas(clause,words){
+ if(!words.length)return false;
+ var c=' '+norm(clause).replace(/[^a-z0-9 ]/g,' ')+' ';
+ return words.every(function(w){return c.indexOf(' '+w+' ')>-1;});}
+function splitClauses(text){
+ return String(text||'').split(/\s*\|\s*|,\s+|;\s+|\.\s+/).filter(function(x){return x.trim();});}
+function scrubClauses(text,words){
+ var removed=[],kept=[];
+ splitClauses(text).forEach(function(cl){
+  if(clauseHas(cl,words))removed.push(cl.trim());else kept.push(cl.trim());});
+ return{text:kept.join(', '),removed:removed};}
+/* scrub = {sets:[[words..],..], clauses:[exact clause..]} — a clause
+   goes if it carries every word of one set, or matches a removed
+   clause. Used by the app/main shells to scrub their note stores. */
+function scrubTextWith(text,scrub){
+ if(!scrub)return String(text||'');
+ var sets=scrub.sets||[],cls=(scrub.clauses||[]).map(function(c){return norm(c);})
+  .filter(function(c){return c.length>=3;});
+ var kept=splitClauses(text).filter(function(cl){
+  if(sets.some(function(w){return clauseHas(cl,w);}))return false;
+  var n=norm(cl);
+  return !cls.some(function(c){return n===c||n.indexOf(c)>-1||c.indexOf(n)>-1;});});
+ return kept.join(', ');}
+var DEL_SLOTS=[
+ {k:'witnesses',syn:['witness','witnesses'],cue:/\b(witness|witnesses|heard|saw|was there|were there)\b/},
+ {k:'evidence',syn:['evidence','proof'],cue:/\b(texts?|screenshots?|video|photos?|recording|bodycam|doorbell|receipt|lease|evidence|proof)\b/},
+ {k:'outcome',syn:['outcome'],cue:/\b(want|outcome|arrested|fired|disciplined|money back|apology|investigat|charged|removed|stopped|written findings)\b/},
+ {k:'when',syn:['when','date','time'],cue:/\b(today|tonight|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}\/\d{1,2}|\d{4}-\d{2}-\d{2}|\d{1,2}\s*(am|pm))\b/},
+ {k:'where',syn:['where','address','location','place'],cue:/\b(address|house|home|room|yard|street|work|town|city)\b/},
+ {k:'who',syn:['who'],cue:/\b(officer|police|landlord|tenant|renter|boyfriend|girlfriend|neighbor|boss|husband|wife|roommate)\b/},
+ {k:'what',syn:['what','event','facts'],cue:null}];
+function delSlot(words){
+ if(!words.length||words.length>2)return null;
+ var found=null;
+ DEL_SLOTS.forEach(function(s){
+  if(words.every(function(w){return s.syn.indexOf(w)>-1;}))found=s;});
+ return found;}
+function parseDelete(t){
+ var m;
+ if(/^(?:yes,? (?:delete|forget|wipe|clear) everything|(?:delete|forget|wipe|clear) everything (?:confirm|confirmed)|confirm (?:delete|forget|wipe|clear) everything)$/.test(t))return{kind:'confirm-all'};
+ if(/^(cancel|never mind|nevermind|forget it|stop)$/.test(t))return{kind:'idiom'};
+ if(/^how (do|can) i (delete|forget|remove|erase)\b/.test(t)
+  ||/^can i (delete|forget|remove|erase)\b/.test(t))return{kind:'how'};
+ if(/^(please )?(forget|delete|erase|wipe|clear) (everything|all of it|my whole (file|case)|the whole (file|case)|my (case|space|file))$/.test(t))
+  return{kind:'all'};
+ m=t.match(/^(?:please )?(?:do not|don't|never) (?:put|include|send) (.+?) in (?:the |any )?(?:packet|draft|letter|email)$/)
+  ||t.match(/^(?:please )?(?:leave|keep) (.+?) out of (?:the )?(?:packet|draft|letter|email)$/);
+ if(m)return{kind:'exclude',target:m[1]};
+ m=t.match(/^(?:please )?(?:include|put back|add back) (.+?)(?: again| back| in the packet)$/);
+ if(m)return{kind:'include',target:m[1]};
+ m=t.match(/^(?:elf,? )?(?:please )?(?:forget|delete|remove|erase) (.+)$/)
+  ||t.match(/^(?:can|could|will) you (?:please )?(?:forget|delete|remove|erase) (.+)$/)
+  ||t.match(/^i want you to (?:forget|delete|remove|erase) (.+)$/)
+  ||t.match(/^take (.+?) out of (?:my |the )?(?:file|record|notes?)$/);
+ if(m){
+  var target=m[1].replace(/\s+from (?:my |the )?(?:file|record|notes?|packet)$/,'')
+   .replace(/^(?:that |the part about |the fact that |about )/,'')
+   .replace(/\s+please$/,'').replace(/[?.!]+$/,'').trim();
+  if(/\bfrom (?:my|the) (?:house|home|property|room)\b/.test(target))return null;
+  if(/^(?:him|her|them|it|that)$/.test(target))return{kind:'idiom'};
+  if(target)return{kind:'specific',target:target};}
+ return null;}
+function deleteFromState(st,target){
+ var words=targetWords(target),removed=0,places=[],scrub={sets:[],clauses:[]};
+ var f=st.facts;
+ function note(label,n){if(n>0){removed+=n;if(places.indexOf(label)<0)places.push(label);}}
+ /* whole-slot / whole-ledger deletion */
+ var slot=delSlot(words);
+ var ledger={money:'money',damages:'money',amounts:'money',deadline:'deadlines',
+  deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
+  preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact'};
+ if(slot){
+  if(f[slot.k]){
+   var val=String(f[slot.k]);
+   var cueClauses=slot.cue?splitClauses(val).filter(function(cl){return slot.cue.test(norm(cl));}):[];
+   scrub.clauses=scrub.clauses.concat(cueClauses.length?cueClauses:splitClauses(val));
+   delete f[slot.k];note(slot.k,1);}
+ }else if(words.length===1&&ledger[words[0]]){
+  var lk=ledger[words[0]];
+  if(lk==='draftExact'){if(st.draftExact){delete st.draftExact;note('draft',1);}}
+  else if((st[lk]||[]).length){
+   (st[lk]||[]).forEach(function(e){
+    var txt=typeof e==='string'?e:(e.text||'');
+    scrub.clauses=scrub.clauses.concat(splitClauses(txt));
+    if(lk==='money')(e.items||[]).forEach(function(i){
+     if(i.amount)scrub.sets.push([String(Math.round(i.amount))]);});
+    if(lk==='replies'&&e.record)scrub.sets.push(targetWords(e.record));});
+   note(lk,st[lk].length);st[lk]=[];}
+ }
+ /* slot deletion also removes that slot's own clauses from the
+     other fields (a witness clause filed inside "what" must not
+     leak back), without touching event clauses for when/where */
+  if(slot&&['witnesses','evidence','outcome'].indexOf(slot.k)>-1){
+   Object.keys(f).forEach(function(k){
+    if(typeof f[k]!=='string')return;
+    var after=scrubTextWith(f[k],{sets:[],clauses:scrub.clauses});
+    if(after!==f[k]){note(k,1);if(after)f[k]=after;else delete f[k];}});}
+  if(slot&&slot.k==='where'){
+   Object.keys(f).forEach(function(k){
+    if(typeof f[k]!=='string')return;
+    var kept=splitClauses(f[k]).filter(function(cl){
+     var isAddr=/\baddress\b/i.test(cl)
+      ||/\b\d{1,6}\s+\w+(?:\s+\w+)?\s+(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|court|ct)\b/i.test(cl);
+     if(isAddr&&scrub.clauses.indexOf(cl.trim())<0)scrub.clauses.push(cl.trim());
+     return !isAddr;});
+    var after2=kept.join(', ');
+    if(after2!==f[k]){note(k,1);if(after2)f[k]=after2;else delete f[k];}});}
+  scrub.sets=scrub.sets.filter(function(s){return s.length;});
+  /* said-history and ledgers get the same scrub — a deleted clause
+     must not survive in the transcript the brain keeps */
+  ['said','corrections','userSent','deadlines'].forEach(function(k){
+   if(!st[k])return;var before=st[k].join('|');
+   st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
+    .filter(function(x){return x.trim();});
+   if(st[k].join('|')!==before)note(k,1);});
+  ['replies','originals','money'].forEach(function(k){
+   if(!st[k])return;
+   st[k]=st[k].map(function(e){
+     var after=scrubTextWith(e.text||'',scrub);
+     if(after!==(e.text||'')){note(k,1);e.text=after;}
+     return e;}).filter(function(e){return (e.text||'').trim();});});
+  if(removed){
+   if(st.draftExact)delete st.draftExact;
+   recomputeIssues(st);return{removed:removed,places:places,scrub:scrub,words:words};}
+ if(!words.length)return{removed:0,places:[],scrub:scrub,words:words};
+ scrub.sets.push(words);
+ var scrubbedFields={};
+ Object.keys(f).forEach(function(k){
+  if(typeof f[k]!=='string')return;
+  var r=scrubClauses(f[k],words);
+  if(r.removed.length){scrubbedFields[k]=true;scrub.clauses=scrub.clauses.concat(r.removed);
+   note(k,r.removed.length);
+   if(r.text)f[k]=r.text;else delete f[k];}});
+ /* a slot field scrubbed down to unrelated clauses no longer counts
+    as that slot filled — ELF re-asks honestly instead of fake-filling */
+ [['witnesses',/\b(witness|witnesses|heard|saw|was there|were there)\b/],
+  ['evidence',/\b(texts?|screenshots?|video|photos?|recording|bodycam|doorbell|receipt|lease)\b/],
+  ['outcome',/\b(want|outcome|arrested|fired|disciplined|money back|apology|investigat|charged|removed|stopped|written findings)\b/]
+ ].forEach(function(pair){
+  if(scrubbedFields[pair[0]]&&f[pair[0]]&&!isNone(f[pair[0]])&&!pair[1].test(norm(f[pair[0]])))
+   delete f[pair[0]];});
+ ['corrections','userSent','deadlines','said'].forEach(function(k){
+  if(!st[k])return;var before=st[k].length;
+  st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
+   .filter(function(x){return x.trim();});
+  note(k,before-st[k].length);});
+ ['replies','originals','money'].forEach(function(k){
+  if(!st[k])return;var before=st[k].length;
+  st[k]=st[k].filter(function(e){
+   if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
+   return !clauseHas(e.text||'',words)
+    &&scrubClauses(e.text||'',words).removed.length===0;});
+  note(k,before-st[k].length);});
+ if(st.conflicts){var cb=st.conflicts.length;
+  st.conflicts=st.conflicts.filter(function(c){
+   return !clauseHas((c.text||'')+' '+(c.earlier||'')+' '+(c.later||''),words);});
+  note('conflicts',cb-st.conflicts.length);}
+ if(st.excluded){var eb=st.excluded.length;
+  st.excluded=st.excluded.filter(function(e){
+   var w=typeof e==='string'?targetWords(e):(e.words||[]);
+   return !words.every(function(x){return w.indexOf(x)>-1;});});
+  note('packet exclusions',eb-st.excluded.length);}
+ ['topic','name','mood'].forEach(function(k){
+  if(st[k]&&clauseHas(st[k],words)){st[k]='';note(k,1);}});
+ if(removed){
+  if(st.draftExact)delete st.draftExact;
+  recomputeIssues(st);}
+ return{removed:removed,places:places,scrub:scrub,words:words};}
+function recomputeIssues(st){
+ var f=st.facts;
+ var src=norm([f.what||'',f.witnesses||'',f.evidence||'',f.outcome||'']
+  .concat(st.corrections||[]).join(' '));
+ st.issues=spotIssues(src).found.map(function(i){return i.id;});}
+function excludedScrub(st){
+ var sets=[],clauses=[];
+ (st.excluded||[]).forEach(function(e){
+  var words=typeof e==='string'?targetWords(e):(e.words||[]);
+  var slotK=typeof e==='string'?null:e.slot;
+  if(slotK&&st.facts[slotK]){
+   var slot=null;DEL_SLOTS.forEach(function(s){if(s.k===slotK)slot=s;});
+   var val=String(st.facts[slotK]);
+   var cc=slot&&slot.cue?splitClauses(val).filter(function(cl){return slot.cue.test(norm(cl));}):[];
+   clauses=clauses.concat(cc.length?cc:splitClauses(val));}
+  else if(words.length)sets.push(words);});
+ return{sets:sets,clauses:clauses};}
 /* Deadline day-math: a filed deadline gets a plain calendar count,
    never a guessed clock. Only a full date (month, day, year) or an
    explicit "in/within N days" is counted; no year = no count and no
@@ -550,8 +753,11 @@ function respond(input,state){
  var raw=String(input||'').trim(),t=norm(raw);
  st.turns++;
  var seed=st.turns*7+raw.length;
- function done(text,caseNote){st.said.push(raw.slice(0,300));if(st.said.length>30)st.said.shift();
-  return{text:text,state:st,caseNote:!!caseNote};}
+ function done(text,caseNote,extra){
+  if(!(extra&&extra.noSaid)){st.said.push(raw.slice(0,300));if(st.said.length>30)st.said.shift();}
+  var out={text:text,state:st,caseNote:!!caseNote};
+  if(extra)for(var k in extra)if(k!=='noSaid')out[k]=extra[k];
+  return out;}
  if(!raw)return done('I am here. Say it however it comes out.');
  /* urgent / control intents first — safety and the user's stop word
     outrank intake questions, knowledge answers, and any cloud wait */
@@ -566,6 +772,51 @@ function respond(input,state){
   return done('HOLD on. Nothing sends — not now, not later — until you say "resume", and even then only an exact draft you approve. I keep organizing and tracking replies behind the chat. Take the time you need; tell me what you are weighing when ready.',true);}
  if(/^\s*resume\b/.test(t)&&st.hold){st.hold=false;
   return done('Hold lifted by your word. Still nothing sends without your exact approval of recipient, subject, and body. What is the next piece?',true);}
+ /* delete / forget / leave-out control — before correction, intake,
+    or any cloud path; the request itself is never filed or kept */
+ var del=raw.length<180?parseDelete(t):null;
+ if(del){
+  if(del.kind==='how')return done('Your file, your control. Say "forget ..." with the exact words (for example: forget that a named witness heard it), or a whole piece: "forget the witnesses", "forget the evidence", "forget my address", "forget the money", "forget the deadline". I remove it from this chat file and any draft built from it, and I do not keep the deletion request itself. Different thing: "leave ... out of the packet" keeps it in your private file and scrubs only the packet. "Forget everything" asks for an explicit confirm first. Limits, plain: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate — delete those in the vault, or clear the whole space on this device for a full wipe. Nothing was deleted by asking.',false,{noSaid:true});
+  if(del.kind==='idiom'){
+   if(st.pendingDeleteAll){st.pendingDeleteAll=false;
+    return done('Cancelled — nothing deleted. Your file stands exactly as it was.',false,{noSaid:true});}
+   return done('Nothing deleted — I will not guess what "forget it" points at. If you mean a specific fact, say "forget ..." with its exact words, or "forget the witnesses / evidence / address". If you just mean never mind, we move on — what is the next piece?',false,{noSaid:true});}
+  if(del.kind==='all'){
+   st.pendingDeleteAll=true;
+   return done('That wipes this whole chat file — facts, witnesses, evidence named, replies, deadlines, money, drafts. Nothing is deleted yet. Export first if you want a copy. To go ahead, say exactly: delete everything confirm. To stop, say: cancel. Copies already sent or exported cannot be recalled either way, and vault originals/exhibits are separate stores.',false,{noSaid:true});}
+  if(del.kind==='confirm-all'){
+   if(!st.pendingDeleteAll)return done('Nothing deleted — a full wipe takes two steps so it never happens by accident. Say "forget everything" first, then confirm when I ask.',false,{noSaid:true});
+   var turnsKeep=st.turns;
+   Object.keys(st).forEach(function(k){delete st[k];});
+   var fresh=newState();for(var fk in fresh)st[fk]=fresh[fk];
+   st.turns=turnsKeep;
+   return done('Deleted. This chat file is wiped — facts, ledgers, drafts, and the deletion request itself are gone, and a fresh empty file is open. Honest limits: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate stores this command does not erase. Rant, ask, or record whenever you are ready.',false,{noSaid:true,deletedAll:true});}
+  if(del.kind==='exclude'||del.kind==='include'){
+   var wordsE=targetWords(del.target),slotE=delSlot(wordsE);
+   st.excluded=st.excluded||[];
+   if(del.kind==='exclude'){
+    if(!wordsE.length)return done('Nothing left out — tell me exactly what to leave out of the packet, in the words it was filed under.',false,{noSaid:true});
+    if(!st.excluded.some(function(e){return (e.words||[]).join(' ')===wordsE.join(' ');}))
+     st.excluded.push({words:wordsE,slot:slotE?slotE.k:null});
+    if(st.draftExact)delete st.draftExact;
+    return done('Left out of the packet by your word ('+st.excluded.length+' item'+(st.excluded.length>1?'s':'')+' excluded) — still in your private file here, scrubbed from the summary and any packet draft, and any earlier draft is invalidated so it cannot slip back in. Say "include it again" naming it to put it back, or "forget ..." naming it to delete it fully. Nothing sends without your exact approval.',false,{noSaid:true});}
+   var beforeE=st.excluded.length;
+   st.excluded=st.excluded.filter(function(e){
+    var w=e.words||[];
+    return !(wordsE.length&&wordsE.every(function(x){return w.indexOf(x)>-1;}))
+     &&!(slotE&&e.slot===slotE.k);});
+   if(st.excluded.length<beforeE&&st.draftExact)delete st.draftExact;
+   return done(st.excluded.length<beforeE
+    ?'Put back — that exclusion is lifted and it can appear in the packet again. Review the exact draft before anything sends.'
+    :'No matching packet exclusion found — nothing changed. Exclusions on file: '+st.excluded.length+'.',false,{noSaid:true});}
+  /* specific deletion */
+  var res=deleteFromState(st,del.target);
+  if(!res.removed)return done('I searched this chat file and did not find that — nothing deleted, and I did not file your request as a fact. Try the exact words it was filed under, or a whole piece: "forget the witnesses", "forget the evidence", "forget my address", "forget the money", "forget the deadline". Ask "show me the timeline" to see what is actually on file.',false,{noSaid:true});
+  var missAfter=missing(st);st.lastQ=missAfter.length?missAfter[0].k:'';
+  return done('Deleted from this chat file: '+res.removed+' piece'+(res.removed>1?'s':'')
+   +' across '+res.places.join(', ')+'. I am not echoing the deleted words back, I did not keep the deletion request itself, and any draft built from it is invalidated so it cannot be sent by mistake.'
+   +'\nHonest limits: copies already sent or exported cannot be recalled, and evidence-vault originals/exhibits are separate stores this command does not erase — delete those in the vault, or clear the whole space for a full device wipe.'
+   +'\nNext: '+nextStep(st),false,{noSaid:true,scrub:res.scrub});}
  if(/\b(correction|actually,? (wait|it|that|he|she|they)|wait,? (it was|that was)|scratch that|i meant|same event,? (it was|that was)|not .{1,30},? (it was|he was|she was|they were))\b/.test(t)&&st.facts.what){
   st.corrections=st.corrections||[];st.corrections.push(raw);
   st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
@@ -802,19 +1053,28 @@ function respond(input,state){
 function issueText(i){return i.name.charAt(0).toUpperCase()+i.name.slice(1)+', plain: the avenue is '+i.avenue+'. The proof that carries it: '+i.proof+'.';}
 function summary(st){
  var f=st.facts,iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
- return 'Here is the picture so far:\n• What: '+(f.what||'—').slice(0,300)+'\n• When: '+(f.when||'—').slice(0,120)+'\n• Where: '+(f.where||'—').slice(0,120)+'\n• Who/witnesses: '+(f.witnesses||f.who||'—').slice(0,160)+'\n• Evidence: '+(f.evidence||'—').slice(0,160)+'\n• Outcome wanted: '+(f.outcome||'—').slice(0,160)
+ /* packet exclusions scrub the summary (which becomes the draft);
+    the private file keeps the fact, the packet never shows it */
+ var exScrub=excludedScrub(st);
+ var shown=function(val,slotK){
+  if(slotK&&(st.excluded||[]).some(function(e){return e.slot===slotK;}))
+   return '(left out of the packet by your word)';
+  var s=scrubTextWith(String(val||''),exScrub);
+  return s||(val?'(left out of the packet by your word)':'—');};
+ return 'Here is the picture so far:\n• What: '+shown(f.what,'what').slice(0,300)+'\n• When: '+shown(f.when,'when').slice(0,120)+'\n• Where: '+shown(f.where,'where').slice(0,120)+'\n• Who/witnesses: '+shown(f.witnesses||f.who,'witnesses').slice(0,160)+'\n• Evidence: '+shown(f.evidence,'evidence').slice(0,160)+'\n• Outcome wanted: '+shown(f.outcome,'outcome').slice(0,160)
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
- +((st.replies&&st.replies.length)?'\n• Replies tracked: '+st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ').slice(0,300):'')
- +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+st.deadlines.join(' | ').slice(0,200):'')
- +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+st.userSent.join(' | ').slice(0,240):'')
- +((st.originals&&st.originals.length)?'\n• Originals ledger: '+st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ').slice(0,240):'')
+ +((st.replies&&st.replies.length)?'\n• Replies tracked: '+shown(st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ')).slice(0,300):'')
+ +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+shown(st.deadlines.join(' | ')).slice(0,200):'')
+ +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+shown(st.userSent.join(' | ')).slice(0,240):'')
+ +((st.originals&&st.originals.length)?'\n• Originals ledger: '+shown(st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ')).slice(0,240):'')
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
- +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
+ +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+shown(st.corrections.join(' | ')).slice(0,240):'')
+ +((st.excluded&&st.excluded.length)?'\n• Left out of this packet by your word: '+st.excluded.length+' item(s) — still in your private file; say "forget ..." naming it to delete fully':'')
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
