@@ -1,0 +1,173 @@
+/* ELF conversational brain — runs on the phone, offline.
+   Not a canned auto-response: it tracks topic, facts, mood and the last
+   question asked; answers what was actually said; spots legal issues in
+   the user's own words; asks ONE next question chosen from what is still
+   missing; and turns enough facts into a summary + avenues + next step.
+   Honest limit: this is an on-device conversational engine, not a cloud
+   LLM. It never claims otherwise, never auto-sends, never declares guilt
+   or legal conclusions. Deterministic core, probabilistic-style phrasing. */
+(function(root){
+'use strict';
+var TYPOS={tresspass:'trespass','tres pass':'trespass',wirh:'with',vodeo:'video',cop:'officer',cops:'officers',wanna:'want to',gonna:'going to',idk:"i don't know",dunno:"don't know",bc:'because',cuz:'because',pls:'please',thx:'thanks',u:'you',ur:'your',im:"i'm",dont:"don't",cant:"can't",wont:"won't",didnt:"didn't",wasnt:"wasn't",isnt:"isn't",recieve:'receive',seperate:'separate',occured:'occurred',happend:'happened',evidance:'evidence',complant:'complaint',laywer:'lawyer',attorny:'attorney',landord:'landlord',tenent:'tenant',badgee:'badge'};
+function norm(s){var t=' '+String(s||'').toLowerCase().trim()+' ';
+ Object.keys(TYPOS).forEach(function(k){t=t.split(' '+k+' ').join(' '+TYPOS[k]+' ');});
+ return t.trim().replace(/\s+/g,' ');}
+function has(t,re){return re.test(t);}
+function pick(arr,seed){return arr[Math.abs(seed)%arr.length];}
+
+/* Legal issue spotting: pattern -> plain meaning + avenue + proof that matters */
+var ISSUES=[
+ {id:'police-conduct',re:/\b(officer|police|sheriff|deputy|trooper)\b.*\b(refused|wouldn't|won't|ignored|dismissed|laughed|yelled|threatened|told me to leave|did nothing|nothing.*do|no power)\b|\b(refused|declined).{0,20}badge\b|\bbadge (number|refus)/,
+  name:'officer conduct / failure to act',avenue:'agency Internal Affairs + chain of command; oversight/CRC; state standards after IA',
+  proof:'badge numbers, bodycam preservation, exact words, witnesses who heard it'},
+ {id:'trespass',re:/\btrespass|not welcome|banned|kept coming back|came back after|entered (my|the) (house|home|room)|walked in|broke in|breaking in\b/,
+  name:'unwanted entry / trespass after notice',avenue:'police report + magistrate/DA referral; IA if officers refused to enforce notice',
+  proof:'written notice that they were not welcome, texts revoking welcome, damage/photos, witnesses'},
+ {id:'assault',re:/\b(hit|beat|punched|kicked|attacked|assault|hurt me|injured|blood|bruise|choked|grabbed)\b/,
+  name:'assault / physical harm',avenue:'911/police + medical care first; victim services; protective order; civil claim',
+  proof:'photos of injuries, medical records, texts, witnesses, timeline'},
+ {id:'confinement',re:/\b(locked (me|her|him|in)|wouldn't let (me|her|him) (leave|out)|blocked the door|trapped|held against)\b/,
+  name:'confinement / false imprisonment',avenue:'police + DA referral; protective order; civil claim',
+  proof:'door/room damage photos, texts asking for help, witnesses who heard yelling'},
+ {id:'damage',re:/\b(broke|broken|smashed|damaged|trashed|holes? in|kicked the door|destroyed)\b.*\b(door|wall|window|house|room|car|property|phone)\b|\bproperty damage\b/,
+  name:'property damage',avenue:'police report; civil/small-claims; landlord-tenant if rental',
+  proof:'before/after photos, repair estimates, who was present'},
+ {id:'theft',re:/\b(stole|stolen|theft|robbed|took my|missing from my)\b/,
+  name:'theft',avenue:'police report; civil claim; insurance if covered',
+  proof:'what was taken, value, serial numbers/photos, who had access'},
+ {id:'harassment',re:/\b(harass|stalking|following me|threaten(ed|ing)? me|keeps texting|won't stop (calling|texting|coming))\b/,
+  name:'harassment / stalking / threats',avenue:'police; protective/no-contact order; preserve every message',
+  proof:'screenshots with dates, call log, witnesses, pattern timeline'},
+ {id:'landlord-tenant',re:/\b(landlord|tenant|renter|rent|lease|evict|lock(ed)? (me )?out|deposit|guest rule|overnight guest)\b/,
+  name:'landlord / tenant / guest rights',avenue:'lease terms first; housing/code enforcement; legal aid; court for eviction — no self-help lockouts',
+  proof:'the lease clause itself (photo), rent records, written notices with dates'},
+ {id:'records',re:/\b(bodycam|body camera|dashcam|records request|public records|footage|video of the (stop|incident))\b/,
+  name:'bodycam / public records',avenue:'video disclosure/viewing request; public-records request; court petition for release where required',
+  proof:'incident date/time, CAD/incident numbers, preservation request sent early — footage gets deleted on a clock'},
+ {id:'search',re:/\b(search(ed)? (my|the)|without (my )?consent|warrant|seized|took my phone)\b/,
+  name:'search / seizure',avenue:'IA complaint; suppression if charged; civil rights review',
+  proof:'exact words about consent, bodycam, what was taken, receipt or none'},
+ {id:'discrimination',re:/\b(discriminat|because of my (race|religion|disability|age|sex|gender)|civil rights)\b/,
+  name:'civil rights / discrimination',avenue:'DOJ Civil Rights; state AG; ACLU/legal aid intake; agency IA',
+  proof:'exact words used, comparators treated differently, witnesses, records'},
+ {id:'workplace',re:/\b(fired|boss|employer|workplace|wages|paycheck|overtime)\b/,
+  name:'work / wages',avenue:'labor department wage claim; EEOC if discrimination; legal aid',
+  proof:'pay stubs, schedule, termination writing, messages'}
+];
+var KNOW={
+ 'trespass':'Trespass, plain: entering or staying on property without authorization after being told not to — by the owner, person in charge, or lawful occupant — is the core. Written notice plus proof they came back anyway is what makes it provable. A tenant inviting a guest complicates it, which is why the lease guest rule and any texts revoking welcome matter so much.',
+ 'badge':'An officer refusing a name/badge number is itself a complaint point. Note the date, time, place, agency, and every officer present — IA can identify them from CAD/bodycam even without the badge. Ask in writing, keep the refusal in your timeline with witnesses.',
+ 'record police':'Recording police in public is generally protected, but consent laws vary by state and place — announce you are recording, stay calm, do not interfere physically. The recording plus a written timeline beats arguing on scene.',
+ 'bodycam':'Bodycam: ask for preservation immediately (footage deletes on a retention clock), then viewing through the agency video-disclosure route; a copy/release often needs a court order. Get incident/CAD numbers for every call that night, not just one.',
+ 'protective order':'A protective/no-contact order is a court order telling a person to stay away and not contact you. You usually file at the courthouse/magistrate with specific recent acts, dates, and evidence. Violating it is itself arrestable — that paper changes the next police response.',
+ 'eviction':'Eviction is a court process. A landlord generally cannot lock out, shut off utilities, or seize belongings to force someone out — self-help can flip liability onto the landlord. Notice type and timing depend on the lease and state law; the lease clause photo is the key document.',
+ 'internal affairs':'Internal Affairs investigates officer conduct inside the agency. File in writing, keep your copy, ask for the IA case number, the investigator, witness interviews, and a written disposition (sustained / not sustained / exonerated / unfounded) for each point. A closed federal door does not close IA.',
+ 'complaint':'A complaint that lands: one page of facts in time order, exact quotes, exhibits numbered, witnesses named, what you want (investigation, viewing, written findings), sent to the legitimate door for that layer, copy kept. I build that packet with you — nothing sends without your exact approval.'
+};
+function slotsFrom(t,st){
+ var f=st.facts;
+ if(has(t,/\b(today|tonight|yesterday|last night|this morning|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}\/\d{1,2}|\d{4}-\d{2}-\d{2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/))f.when=f.when||t;
+ if(has(t,/\b(at my (house|home)|in my (house|home|room|yard)|at work|on the street|in (charlotte|the city|town)|address)\b/))f.where=f.where||t;
+ if(has(t,/\b(texts?|screenshots?|video|photos?|recording|bodycam|witness|witnesses|doorbell|receipt|lease)\b/))f.evidence=f.evidence||t;
+ if(has(t,/\b(i want|want (him|her|them|it)|outcome|arrested|fired|disciplined|money back|apology|investigat|charged|removed|stopped)\b/))f.outcome=f.outcome||t;
+ if(has(t,/\b(officer|police|landlord|tenant|renter|boyfriend|girlfriend|neighbor|boss|husband|wife|roommate)\b/))f.who=f.who||t;
+}
+function missing(st){
+ var f=st.facts,out=[];
+ if(!f.what)out.push({k:'what',q:'Start anywhere — what happened, in your words? Messy is fine, I organize it.'});
+ else if(!f.when)out.push({k:'when',q:'When did that happen — date and rough time? Clocks matter for footage and deadlines.'});
+ else if(!f.where)out.push({k:'where',q:'Where did it happen — your home, work, street, which town? Place decides which doors apply.'});
+ else if(!f.witnesses)out.push({k:'witnesses',q:'Who saw or heard it? Witnesses who were there are proof — names if you have them.'});
+ else if(!f.evidence)out.push({k:'evidence',q:'What proof exists — texts, screenshots, video, photos, damage, records? Originals first, I file them as exhibits.'});
+ else if(!f.outcome)out.push({k:'outcome',q:'What outcome do you want — investigation, charges, money back, them kept away, written findings?'});
+ return out;
+}
+function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[]};}
+function respond(input,state){
+ var st=state&&state.facts?state:newState();
+ var raw=String(input||'').trim(),t=norm(raw);
+ st.turns++;
+ var seed=st.turns*7+raw.length;
+ function done(text,caseNote){st.said.push(raw.slice(0,300));if(st.said.length>30)st.said.shift();
+  return{text:text,state:st,caseNote:!!caseNote};}
+ if(!raw)return done('I am here. Say it however it comes out.');
+ /* answering my last question */
+ var wasQ=st.lastQ;st.lastQ='';
+ if(wasQ&&raw.length>1&&!/^(hi|hey|hello)\b/.test(t)){
+  var slot=wasQ;
+  if(/\b(texts?|screenshots?|video|photos?|recording|bodycam|lease|receipt)\b/.test(t)&&wasQ!=='what')slot='evidence';
+  else if(/\b(heard|saw|witness|was there|were there)\b/.test(t)&&wasQ!=='what')slot='witnesses';
+  else if(/\b(i want|investigat|written findings|arrested|charged|kept away|money back)\b/.test(t)&&wasQ!=='what')slot='outcome';
+  st.facts[slot]=raw;
+ }
+ slotsFrom(t,st);
+ var found=ISSUES.filter(function(i){return i.re.test(t);});
+ found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+ /* greetings / small talk — talk like a person first */
+ if(/^(hi|hey|hello|yo|sup|good (morning|afternoon|evening))\b/.test(t)&&raw.length<40){
+  var g=st.turns>1?['Hey again — I kept your place. Where were we?','Hey. Still right here on your shoulder. What is on your mind?']
+   :['Hey. I am ELF, right here on your shoulder. Talk to me like a person — vent what happened, ask me anything, or just start with one piece and I will pull the thread.',
+     'Hey there. No forms, no script — tell me what is going on and I will think it through with you, then do the paperwork side.'];
+  return done(pick(g,seed));}
+ if(/how are you|how'?s it going|you ok|you good/.test(t))
+  return done(pick(['Steady and listening. More important: how are you doing with all this?','Running fine on your phone, fully yours. How are you holding up?'],seed));
+ if(/^(thanks|thank you|thx|appreciate)/.test(t))
+  return done(pick(['Anytime. That is literally what I am for. What is the next piece?','You got it. Keep talking — I will keep organizing behind us.'],seed));
+ if(/^(bye|goodbye|later|see you)/.test(t))
+  return done('I will be right here when you come back — everything you told me stays saved on this phone. Take care of yourself first.');
+ if(/who are you|your name|are you (an? )?(ai|robot|human|real)|are you alive|sentient/.test(t))
+  return done('I am ELF — Empire (Pre) Law Firm, your elf on your shoulder. Honest answer: I am a conversational engine running on your phone, built to think through events with you, spot the legal issues, and build the packet. I am not a cloud chatbot and not a licensed attorney; the cloud brain is design, not live yet, and I will never pretend otherwise. What I do here is real: your words, evidence, timeline, avenues, drafts — nothing sends without your exact approval.');
+ if(/what can you do|help me|what do you do|abilities|functions/.test(t))
+  return done('Talk, and I work: I listen and organize your story into a timeline, spot which laws and complaint layers fit, tell you what proof matters, build the packet and exact drafts, track replies and clocks, and plan the next wave. Press RECORD on scene and I file the exhibit. Ask me case law plain, or just vent — where do you want to start?');
+ if(/^(yes|yeah|yep|sure|ok|okay|right|exactly)\b/.test(t)&&raw.length<25&&!wasQ)
+  return done(pick(['Good — then give me the next piece. What happened right before that?','Locked in. What else belongs in the picture?'],seed));
+ if(/^(no|nope|nah)\b/.test(t)&&raw.length<25&&!wasQ)
+  return done('Fair enough — your call, always. What would you rather do instead?');
+ /* topic talk: pets, family, everyday — respond to the thing itself */
+ var pet=t.match(/\b(cat|dog|kitten|puppy|pet)\b/);
+ if(pet&&raw.length<80&&!found.length){
+  st.topic=pet[1];
+  if(/the (cat|dog)$/.test(t)||raw.split(/\s+/).length<=3)
+   return done(pick(['The '+pet[1]+' — okay, I am listening. What about the '+pet[1]+'? Did something happen, or are we just appreciating the '+pet[1]+' for a second?',
+    'Ha — the '+pet[1]+' gets mentioned first, as is right. Tell me: is the '+pet[1]+' part of the story, or is the '+pet[1]+' the calm before it?'],seed));
+  return done('Noted — the '+pet[1]+' is in the picture now. Is the '+pet[1]+' safe? And what happened around that?');}
+ if(/\b(i'?m (scared|afraid|angry|mad|furious|tired|done|sick of|stressed|overwhelmed)|this is (crazy|insane|unfair|wrong))\b/.test(t)){
+  st.mood='venting';
+  return done('I hear you — and you do not have to be calm or tidy with me. Rant it raw; I keep your words with context, never clipped against you. When you are ready, the facts inside the vent become the case. What is the worst part of it?');}
+ /* knowledge questions */
+ var isQ=/\?/.test(raw)||/^(what|how|can|does|do|is|are|why|when|where|who)\b/.test(t);
+ if(isQ){
+  for(var k in KNOW){if(t.indexOf(k)>-1)return done(KNOW[k]+'\n\nWant me to apply that to your situation? Tell me the facts and I will map it.');}
+  if(found.length)return done(issueText(found[0])+'\n\nTell me your facts and I will fit it to you specifically — general information, not legal advice on your case.');
+  if(raw.length<120)return done('Good question. On this phone I answer from ELF law and case knowledge; for anything outside that, type "online '+raw.replace(/\?/g,'')+'" and I will look it up labeled, sources checked. Or tell me the situation behind the question and I will work that directly.');
+ }
+ /* event / vent: reflect, spot issues, solve step by step */
+ var substantive=raw.length>=25||found.length||wasQ;
+ if(substantive){
+  if(!st.facts.what||raw.length>60)st.facts.what=st.facts.what?st.facts.what+' '+raw:raw;
+  var lines=[];
+  var reflect=pick(['Okay. I am following you.','Got it — that matters.','Right. I have that piece.','Understood. Keep going at your pace.'],seed);
+  lines.push(reflect+' "'+raw.slice(0,140)+(raw.length>140?'…':'')+'" — filed in your words, context kept.');
+  if(found.length)lines.push('What I spot in that: '+found.map(function(i){return i.name;}).join('; ')+'. Avenue: '+found[0].avenue+'. Proof that carries it: '+found[0].proof+'.');
+  var miss=missing(st);
+  if(miss.length){st.lastQ=miss[0].k;lines.push(miss[0].q);}
+  else lines.push(summary(st)+'\nSay "packet" and I build the full packet from this, or keep adding facts — every reply updates the plan.');
+  return done(lines.join('\n'),true);
+ }
+ /* short fragment continuation */
+ if(st.topic)return done('Still with you on the '+st.topic+'. Give me a little more — what happened next?');
+ var miss2=missing(st);
+ if(miss2.length&&st.facts.what){st.lastQ=miss2[0].k;return done('I have that. '+miss2[0].q,true);}
+ return done(pick(['I am with you. Say a little more about that — what happened?','Okay — expand that for me. Who, what, when, any order you like.','Noted. What is the story behind that piece?'],seed));
+}
+function issueText(i){return i.name.charAt(0).toUpperCase()+i.name.slice(1)+', plain: the avenue is '+i.avenue+'. The proof that carries it: '+i.proof+'.';}
+function summary(st){
+ var f=st.facts,iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
+ return 'Here is the picture so far:\n• What: '+(f.what||'—').slice(0,300)+'\n• When: '+(f.when||'—').slice(0,120)+'\n• Where: '+(f.where||'—').slice(0,120)+'\n• Who/witnesses: '+(f.witnesses||f.who||'—').slice(0,160)+'\n• Evidence: '+(f.evidence||'—').slice(0,160)+'\n• Outcome wanted: '+(f.outcome||'—').slice(0,160)
+ +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
+ +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
+}
+var api={respond:respond,newState:newState,summary:summary,ISSUES:ISSUES,norm:norm};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+root.ELF_BRAIN=api;
+})(typeof window!=='undefined'?window:globalThis);

@@ -7,6 +7,7 @@
 <div id="log" aria-live="polite"></div>
 <form id="f"><input id="q" autocomplete="off" placeholder="Vent or record event… dates, who, what happened, evidence" aria-label="Message"><button type="button" id="mic">🎤</button><button>Send</button></form>
 <label><input type="checkbox" id="voice"> Speak replies</label></main>
+<script src="brain.js"></script>
 <script>
 const log=document.getElementById('log'),q=document.getElementById('q');
 let S=JSON.parse(localStorage.getItem('elf-case')||'{"notes":[],"hold":false}');
@@ -14,7 +15,7 @@ const save=()=>localStorage.setItem('elf-case',JSON.stringify(S));
 const layers=["1 Safety/Notes/Evidence","2 Criminal state","3 Civil state","4 Federal criminal","5 Federal civil","6 Agency complaints","7 Complaints-of-complaints","8 Records/video","9 Oversight/politicians","10 Legal aid/charitable","11 Press/public (consent only)","12 Appeal/next wave"];
 function add(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;log.appendChild(d);d.scrollIntoView();if(!me&&document.getElementById('voice').checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.slice(0,500)))}}
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()}
-function packet(){return "ELF CASE PACKET (internal, not official)\nHold: "+S.hold+"\n\nTIMELINE / YOUR WORDS\n"+(S.notes.map((n,i)=>(i+1)+". ["+n.at+"] "+n.text).join("\n")||"No notes yet.")+"\n\nLAYERS\n"+layers.join("\n")+"\n\nEVIDENCE CHECKLIST\nOriginals saved, timestamps, screenshots/texts, witness names, record numbers, replies.\n\nNEXT: verify contacts from official sources (UNVERIFIED until checked), approve exact recipient/subject/body before any send. Nothing is auto-sent."}
+function packet(){return "ELF CASE PACKET (internal, not official)\nHold: "+S.hold+"\n\nTIMELINE / YOUR WORDS\n"+(S.notes.map((n,i)=>(i+1)+". ["+n.at+"] "+n.text).join("\n")||"No notes yet.")+(S.brain&&window.ELF_BRAIN?"\n\nPICTURE\n"+ELF_BRAIN.summary(S.brain):"")+"\n\nLAYERS\n"+layers.join("\n")+"\n\nEVIDENCE CHECKLIST\nOriginals saved, timestamps, screenshots/texts, witness names, record numbers, replies.\n\nNEXT: verify contacts from official sources (UNVERIFIED until checked), approve exact recipient/subject/body before any send. Nothing is auto-sent."}
 function reply(s){const low=s.toLowerCase().trim();
  if(low=='layers')return layers.join("\n")+"\nWaves are controlled: exact approval every send, max 5 per wave, hold stops all.";
  if(low=='hold'){S.hold=true;save();return "HOLD on. Nothing will be sent. Record made, then wait."}
@@ -23,9 +24,11 @@ function reply(s){const low=s.toLowerCase().trim();
  if(low=='packet')return packet()+"\n\nType 'download packet' for .txt, or 'email draft' for an .eml draft you review and send yourself.";
  if(low=='download packet'){dl('elf-packet.txt',packet());return "Packet downloaded. Review before sharing."}
  if(low=='email draft'){if(S.hold)return "HOLD is on — email draft blocked until you say resume.";dl('elf-draft.eml',"Subject: ELF packet draft — review before sending\nContent-Type: text/plain; charset=utf-8\n\n"+packet(),'message/rfc822');return "Email draft downloaded (.eml). It is NOT sent. You review recipient, subject, body, attachments, then send yourself."}
- if(low=='clear'){S={notes:[],hold:false};save();return "Local case cleared from this device."}
+ if(low=='clear'){S={notes:[],hold:false,brain:null};save();return "Local case cleared from this device."}
+ const r=window.ELF_BRAIN?ELF_BRAIN.respond(s,S.brain):null;
+ if(r){S.brain=r.state;if(r.caseNote)S.notes.push({at:new Date().toISOString(),text:s});save();return r.text}
  S.notes.push({at:new Date().toISOString(),text:s});save();
- return "Tracked. Note "+S.notes.length+" saved on this device only.\nObvious next questions, only if they fit: When exactly? Who was there? What evidence exists (texts, video, photos, records)? What outcome do you want?\nSay 'plan', 'layers', or 'packet' anytime."}
+ return "I have that saved on this device. Tell me a little more — what happened?"}
 function ask(t){add(t,1);add(reply(t))}
 document.getElementById('f').onsubmit=e=>{e.preventDefault();if(q.value){ask(q.value);q.value=''}};
 document.getElementById('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return add("Voice input is not supported in this browser. Typing works fully.");const r=new R();r.onresult=e=>{q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit()};r.start()};

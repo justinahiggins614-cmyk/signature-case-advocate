@@ -156,8 +156,19 @@ function renderAction(r){
  if(r.kind==='send-approved'||r.kind==='sent-confirmed'){opts.push({label:'📰 You want to hit the presses?',go:askPresses});}
  opts.push({label:'Keep talking',go:function(){$('chat-input').focus();}});
  taps(opts);}
+var brainState=null;try{brainState=JSON.parse(sessionStorage.getItem('elf:brain')||'null');}catch(e){}
+function brainTalk(msg){if(!window.ELF_BRAIN)return null;
+ var t=msg.toLowerCase().trim();
+ var small=/^(hi|hey|hello|yo|thanks|thank you|bye|goodbye|how are you|who are you|what can you do)\b/.test(t)
+  ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
+  ||(msg.length<25&&!/\b(officer|police|trespass|badge|evidence|packet|plan|layers|hold|send|file|report|record)\b/.test(t));
+ if(!small)return null;
+ var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
+ try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
+ return r.text;}
 function handle(msg){
  ensureCase();
+ var bt=brainTalk(msg);if(bt){say('🧝 ELF',bt);return;}
  if(C.chatAction&&!/^(hi|hey|hello|yo)\b/i.test(msg)){
   var act=null;try{act=C.chatAction(cur,msg,user);}catch(e){act=null;}
   if(act){save();renderAction(act);return;}}

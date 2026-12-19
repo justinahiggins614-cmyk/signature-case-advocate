@@ -583,5 +583,19 @@ require('./email.js');
 ok('email draft manifest withheld unverified',(()=>{const c={caseNumber:'ELF-T',intake:{vent:'event'},evidence:[{title:'pub',sha256:'a'.repeat(64)},{title:'secret',private:true}]};const p=C.draftEmail(c,{allowed:true});return p.text.includes('UNVERIFIED')&&p.text.includes('pub')&&!p.text.includes('secret')&&p.text.includes('WITHHELD')&&p.bodyHash.length===8;})());
 ok('email approve handoff eml consent duplicate hold',(()=>{const c={intake:{vent:'event'},evidence:[]};const p=C.draftEmail(c,{to:'office@example.gov',verified:true});const r=C.approveEmail(c,p);const dup=C.approveEmail(c,C.draftEmail(c,{to:'office@example.gov',verified:true}));const held=C.approveEmail({waveHold:true},C.draftEmail({},{to:'a@b.gov'}));return r.ok&&r.text.includes('HANDED TO YOUR MAIL APP')&&r.download.name.endsWith('.eml')&&r.download.text.includes('Subject:')&&c.consentLog.length===1&&dup.kind==='email-duplicate'&&held.kind==='email-held'&&C.confirmEmailSent(c,'R-9').text.includes('R-9');})());
 ok('email commands briefing form reply gap wired',(()=>{const c={intake:{vent:'v',name:'N'},evidence:[],ledger:[],replies:[]};const idx=fs.readFileSync(__dirname+'/index.html','utf8');return C.emailCommand(c,'email everything').kind==='email-draft'&&C.emailCommand(c,'gap agenda').text.includes('Backend pending')&&C.dailyBriefingEmail(c).type==='daily briefing'&&C.formBlocks(c,{email:'e@x.com'}).text.includes('email only')&&C.replyThreadEmail(c,'closed').subject.startsWith('Re:')&&idx.includes('email.js')&&idx.includes('data-chip="email"')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('email.js')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('EMAIL EVERYTHING');})());
+ok('brain conversational not auto-response',(()=>{const B=require('./app/brain.js');let st=B.newState();
+ const hi=B.respond('Hi',st);st=hi.state;const cat=B.respond('The cat',st);st=cat.state;
+ const vent=B.respond('officers did nothing and refused badge number after he kept coming back not welcome',st);st=vent.state;
+ const when=B.respond('last night around 9',st);st=when.state;
+ return /Hey/.test(hi.text)&&/cat/i.test(cat.text)&&!/Tracked\. Note/.test(hi.text+cat.text)
+  &&/officer conduct/.test(vent.text)&&/trespass/.test(vent.text)&&/When did/.test(vent.text)
+  &&/Where did/.test(when.text)&&hi.text!==cat.text;})());
+ok('brain honest identity + wired app/main/sw',(()=>{const B=require('./app/brain.js');
+ const who=B.respond('are you an ai',B.newState());
+ const app=fs.readFileSync(__dirname+'/app/index.html','utf8');
+ return /not a cloud chatbot/.test(who.text)&&app.includes('brain.js')&&app.includes('ELF_BRAIN.respond')
+  &&!app.includes('Tracked. Note')&&fs.readFileSync(__dirname+'/app/sw.js','utf8').includes('brain.js')
+  &&fs.readFileSync(__dirname+'/index.html','utf8').includes('app/brain.js')
+  &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('brainTalk');})());
  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
