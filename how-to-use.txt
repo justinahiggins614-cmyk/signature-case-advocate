@@ -27,6 +27,12 @@ Say what did NOT happen too — ELF will not spot or file a negated
 mention ("he did not hit me" is not assault, "nobody stole
 anything" is not theft), and a correction that rules an act out
 removes it from the spotted issues.
+Deadlines get counted, not guessed: tell ELF "deadline is
+Dec 21, 2026" and ask "how many days left?" — ELF gives the plain
+calendar count, flags a date that has already passed as OVERDUE,
+and refuses to count a date with no year. Weekends, holidays,
+and court/agency counting rules can move a legal deadline, so
+the letter or court source always controls — verify against it.
 Sign-in only when saving, signing, or sending for legal purposes.
 The second page is the full ELF system (system.html) — tap
 "Open full ELF system" for record, intake, case, law, waves,

@@ -255,6 +255,73 @@ function recall(st,kind){
  if(st.hold)tl.push('• HOLD is on — nothing sends until you say resume.');
  tl.push('Anything out of order or missing a date, correct me and the correction controls. Next: '+nextStep(st));
  return tl.join('\n');}
+/* Deadline day-math: a filed deadline gets a plain calendar count,
+   never a guessed clock. Only a full date (month, day, year) or an
+   explicit "in/within N days" is counted; no year = no count and no
+   invented year; a past date is flagged overdue, not dressed as
+   upcoming; an impossible date (Feb 30) is called out. The count is
+   arithmetic only — weekends, holidays, and court/agency counting
+   rules can move a legal deadline, so the letter/court source
+   controls and ELF says so every time. */
+var MONTHS={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+function dayNum(y,m,d){return Math.round(Date.UTC(y,m,d)/86400000);}
+function isoOf(y,m,d){return y+'-'+(m+1<10?'0':'')+(m+1)+'-'+(d<10?'0':'')+d;}
+function todayParts(today){
+ if(typeof today==='string'){var p=today.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(p)return{y:+p[1],m:+p[2]-1,d:+p[3]};}
+ var n=today instanceof Date?today:new Date();
+ return{y:n.getFullYear(),m:n.getMonth(),d:n.getDate()};}
+function deadlineInfo(raw,today){
+ var s=String(raw||''),tp=todayParts(today),tn=dayNum(tp.y,tp.m,tp.d);
+ function finish(y,m,d,extra){
+  var dt=new Date(Date.UTC(y,m,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m||dt.getUTCDate()!==d)
+   return{ok:false,invalid:true};
+  var out={ok:true,date:isoOf(y,m,d),days:dayNum(y,m,d)-tn};
+  if(extra)for(var k in extra)out[k]=extra[k];
+  return out;}
+ var m=s.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+ if(m)return finish(+m[1],+m[2]-1,+m[3]);
+ m=s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i);
+ if(m)return finish(+m[3],MONTHS[m[1].toLowerCase()],+m[2]);
+ m=s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+ if(m)return finish(+m[3],+m[1]-1,+m[2],{slash:true});
+ m=s.match(/\b(?:in|within)\s+(\d{1,3})\s+days?\b/i);
+ if(m){var n=+m[1],dt2=new Date(Date.UTC(tp.y,tp.m,tp.d+n));
+  return{ok:true,relative:n,date:isoOf(dt2.getUTCFullYear(),dt2.getUTCMonth(),dt2.getUTCDate()),days:n};}
+ if(/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b/i.test(s)
+  ||/\b\d{1,2}\/\d{1,2}\b/.test(s))return{ok:false,noYear:true};
+ return{ok:false,unparseable:true};}
+function deadlineLine(raw,today){
+ var i=deadlineInfo(raw,today);
+ if(i.invalid)return 'That date does not exist on the calendar — check for a typo. Filed verbatim; no day count until it is corrected.';
+ if(i.noYear)return 'No year in that date, so I will not guess one or count days from it — give the full date exactly as the letter or court gave it (for example "deadline is Dec 21, 2026") and I count from then.';
+ if(!i.ok)return 'No countable date in that wording — filed verbatim, not guessed. Give a full date (month, day, year) and I count the days.';
+ var when;
+ if(i.days>1)when=i.days+' days from today';
+ else if(i.days===1)when='tomorrow — 1 day from today';
+ else if(i.days===0)when='TODAY';
+ else if(i.days===-1)when='OVERDUE by 1 day — that date was yesterday';
+ else when='OVERDUE by '+(-i.days)+' days';
+ var s=(i.relative?'Counting today as day 0, '+i.relative+' days lands on '+i.date+' ('+when+')'
+   :'That date is '+i.date+' — '+when)
+  +(i.slash?', read as month/day/year — correct me if the source meant day/month':'')
+  +(i.days<0?'. If that date is right it has already passed: check for an extension or a newer date, and tell me what the source says':'')
+  +'. Plain calendar count only: weekends, holidays, and court/agency counting rules can move a legal deadline — the letter or court source controls, verify against it.';
+ return s;}
+function deadlineReport(st,today){
+ var dl=st.deadlines||[];
+ if(!dl.length)return 'No deadline is recorded yet, and I will not invent one. Tell me the date exactly as the letter or court gave it (for example "deadline is Dec 21, 2026") and I track and count it from then. Footage and filing clocks can run short, so preservation goes first.';
+ var lines=['Recorded deadline'+(dl.length>1?'s':'')+' ('+dl.length+'):'];
+ dl.forEach(function(d){lines.push('• "'+d+'" — '+deadlineLine(d,today));});
+ var infos=dl.map(function(d){return deadlineInfo(d,today);})
+  .filter(function(i){return i.ok&&i.days>=0;})
+  .sort(function(a,b){return a.days-b.days;});
+ if(infos.length)lines.push('Soonest upcoming: '+infos[0].date+' — '+(infos[0].days===0?'TODAY':infos[0].days+' day'+(infos[0].days===1?'':'s')+' from today')+'.');
+ else if(dl.some(function(d){return deadlineInfo(d,today).ok;}))
+  lines.push('No upcoming deadline in that list — every countable date has passed. Check for an extension or newer date.');
+ lines.push('I do not invent clocks — tell me any new date and I file it.');
+ return lines.join('\n');}
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
@@ -303,14 +370,16 @@ function respond(input,state){
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
   return done(summary(st)+'\nNext: '+nextStep(st),!!st.facts.what);}
- if(/\bdeadline\b/.test(t)&&/\?|when|what/.test(t)&&raw.length<80){
-  var dl=(st.deadlines||[]);
-  return done(dl.length?('Recorded deadline'+(dl.length>1?'s':'')+': '+dl.join(' | ')+'. I do not invent clocks — tell me any new date and I file it.')
-   :'No deadline is recorded yet, and I will not invent one. Tell me the date exactly as the letter or court gave it (for example "deadline is Dec 21") and I track it from then. Footage and filing clocks can run short, so preservation goes first.',!!st.facts.what);}
+ if((/\bdeadline\b/.test(t)&&/\?|when|what|how many/.test(t)
+   ||/\bhow many days (left|until|do i have)\b/.test(t))&&raw.length<90){
+  return done(deadlineReport(st),!!st.facts.what);}
  var dlm=raw.match(/\b(?:deadline|due|hearing|viewing|appointment)(?: is| on|:)?\s+([^.,;]{3,40})/i);
  if(dlm&&!/\?/.test(raw)&&/\b(deadline|due)\b/.test(t)){
-  st.deadlines=st.deadlines||[];st.deadlines.push(raw.slice(0,160));
-  return done('Deadline filed in your words: "'+raw+'" — tracked, not guessed. Next: '+nextStep(st),true);}
+  st.deadlines=st.deadlines||[];
+  if(st.deadlines.some(function(d){return norm(d)===t;}))
+   return done('Already tracked — that exact deadline is on record once, not counted twice. '+deadlineLine(raw),true);
+  st.deadlines.push(raw.slice(0,160));
+  return done('Deadline filed in your words: "'+raw+'" — tracked, not guessed. '+deadlineLine(raw)+'\nNext: '+nextStep(st),true);}
  /* sent / exact-wording accountability: ELF never sends, so "what did
     you send" gets a straight ledger — ELF-sent (always nothing),
     user-reported sends (their words, body only if they filed it),
@@ -444,7 +513,7 @@ function summary(st){
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
