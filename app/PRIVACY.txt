@@ -6,3 +6,6 @@ Online lookup is optional and off unless you type 'online …' with the checkbox
 Voice input/output, if you enable it, uses your device/browser speech services under their policies.
 Email drafts are files you review and send yourself; the app never auto-sends.
 Contact: via the app website.
+Cloud brain (optional, off by default): only if you connect a backend you control/deploy and send a message does that message plus case context you include leave this phone to that backend and its AI provider, under their policies. ELF never connects or sends case data on its own. Disconnect anytime; local/offline mode then resumes.
+Speech recognition/transcription may use your browser/device provider and may not work offline; the original recording is authoritative, a transcript can contain errors.
+A SHA-256 hash detects later file changes; it does not by itself prove when a recording was made or that contents are authentic.

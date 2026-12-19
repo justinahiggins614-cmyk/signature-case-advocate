@@ -173,6 +173,9 @@ function handle(msg){
  ensureCase();
  var low0=msg.toLowerCase().trim();
  if(window.ELF_CLOUD){
+  if(low0==='trust'||low0==='source rules'){say('🧝 ELF',C.trustText());return;}
+  if(low0==='review document'||low0==='document review'){say('🧝 ELF',C.documentReview({title:'Current packet/document'}).text);return;}
+  if(low0.indexOf('recording caution')===0){say('🧝 ELF',C.recordingCaution(msg.slice(17).trim()));return;}
   if(low0==='backend'||low0==='cloud'||low0==='cloud status'){say('🧝 ELF',ELF_CLOUD.status().text);return;}
   if(low0.indexOf('connect backend ')===0){var parts=msg.trim().slice(16).trim().split(/\s+token\s+/i);say('🧝 ELF',ELF_CLOUD.connect(parts[0],parts[1]||'').text);return;}
   if(low0==='disconnect backend'){say('🧝 ELF',ELF_CLOUD.disconnect().text);return;}
