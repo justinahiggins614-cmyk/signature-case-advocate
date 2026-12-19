@@ -17,7 +17,7 @@ function pick(arr,seed){return arr[Math.abs(seed)%arr.length];}
 
 /* Legal issue spotting: pattern -> plain meaning + avenue + proof that matters */
 var ISSUES=[
- {id:'police-conduct',re:/\b(officer|police|sheriff|deputy|trooper)\b.*\b(refused|wouldn't|won't|ignored|dismissed|laughed|yelled|threatened|told me to leave|did nothing|nothing.*do|no power)\b|\b(refused|declined).{0,20}badge\b|\bbadge (number|refus)/,
+ {id:'police-conduct',re:/\b(officer|police|sheriff|deputy|trooper)\b.*\b(refused|wouldn't|won't|ignored|dismissed|laughed|yelled|threatened|told me to leave|did nothing|nothing.*do|no power)\b|\b(refused|declined).{0,20}badge\b|\bbadge refus\w*/,
   name:'officer conduct / failure to act',avenue:'agency Internal Affairs + chain of command; oversight/CRC; state standards after IA',
   proof:'badge numbers, bodycam preservation, exact words, witnesses who heard it'},
  {id:'trespass',re:/\btrespass|not welcome|banned|kept coming back|came back after|entered (my|the) (house|home|room)|walked in|broke in|breaking in\b/,
@@ -26,7 +26,7 @@ var ISSUES=[
  {id:'assault',re:/\b(hit|beat|punched|kicked|attacked|assault|hurt me|injured|blood|bruise|choked|grabbed)\b/,
   name:'assault / physical harm',avenue:'911/police + medical care first; victim services; protective order; civil claim',
   proof:'photos of injuries, medical records, texts, witnesses, timeline'},
- {id:'confinement',re:/\b(locked (me|her|him|in)|wouldn't let (me|her|him) (leave|out)|blocked the door|trapped|held against)\b/,
+ {id:'confinement',re:/\b(locked (me|her|him|in)|(wouldn't|would not|will not|won't) let (me|her|him) (leave|out)|blocked the door|trapped|held against)\b/,
   name:'confinement / false imprisonment',avenue:'police + DA referral; protective order; civil claim',
   proof:'door/room damage photos, texts asking for help, witnesses who heard yelling'},
  {id:'damage',re:/\b(broke|broken|smashed|damaged|trashed|holes? in|kicked the door|destroyed)\b.*\b(door|wall|window|house|room|car|property|phone)\b|\bproperty damage\b/,
@@ -54,6 +54,38 @@ var ISSUES=[
   name:'work / wages',avenue:'labor department wage claim; EEOC if discrimination; legal aid',
   proof:'pay stubs, schedule, termination writing, messages'}
 ];
+/* Negation-aware spotting: "he did not hit me" is not assault, "nobody
+   stole anything" is not theft, and a correction that negates an act
+   removes it from the spotted issues. A positive clause in the same
+   message still spots ("did not hit me yesterday but punched me
+   today"); negation that is the substance of an issue ("not welcome",
+   "without consent", "wouldn't let me leave", "did nothing") is part
+   of the match itself and never filters it out. */
+function negatedBefore(clause,idx,matchText,issue){
+ var before=clause.slice(0,idx);
+ if(/(?:didn't|did not|doesn't|does not|don't|do not|wasn't|was not|weren't|were not|isn't|is not|aren't|are not|hasn't|has not|haven't|have not|hadn't|had not|couldn't|could not|wouldn't|would not|can't|cannot|never|not|no)\s+(?:to\s+)?(?:ever\s+|even\s+|once\s+|really\s+|actually\s+|just\s+)?(?:\w+ly\s+)?(?:a\s+|an\s+)?$/.test(before))return true;
+ if(/(?:nobody|no one|none)(?:\s+(?:in|at|on|from|of|the|a|an|house|home|room|there|here|ever|else)){0,4}\s+$/.test(before))return true;
+ if(/(?:never|didn't|did not|doesn't|does not|not|no|nobody|no one)\b[^.;,]{0,30}\b(?:or|nor)\s+$/.test(before))return true;
+ /* match spans subject..verb ("officer never refused"): negation
+    inside the span, before the verb, negates it — but "wouldn't /
+    did nothing / no power" inside a police match is the substance */
+ if(issue.id==='police-conduct'&&/\b(never|didn't|did not|doesn't|does not|wasn't|was not)\b/.test(matchText))return true;
+ return false;}
+function spotIssues(t){
+ var clauses=String(t||'').split(/[.;!?]|\bbut\b|\bhowever\b/);
+ var found=[],negated=[];
+ ISSUES.forEach(function(issue){
+  var pos=false,neg=false;
+  clauses.forEach(function(clause){
+   var re=new RegExp(issue.re.source,'g'),m;
+   while((m=re.exec(clause))!==null){
+    if(negatedBefore(clause,m.index,m[0],issue))neg=true;else pos=true;
+    if(re.lastIndex===m.index)re.lastIndex++;}});
+  if(pos)found.push(issue);
+  if(neg)negated.push(issue);});
+ return{found:found,negated:negated,
+  negatedOnly:negated.filter(function(i){return found.indexOf(i)<0;})};
+}
 var KNOW={
  'trespass':'Trespass, plain: entering or staying on property without authorization after being told not to — by the owner, person in charge, or lawful occupant — is the core. Written notice plus proof they came back anyway is what makes it provable. A tenant inviting a guest complicates it, which is why the lease guest rule and any texts revoking welcome matter so much.',
  'badge':'An officer refusing a name/badge number is itself a complaint point. Note the date, time, place, agency, and every officer present — IA can identify them from CAD/bodycam even without the badge. Ask in writing, keep the refusal in your timeline with witnesses.',
@@ -249,7 +281,13 @@ function respond(input,state){
   st.corrections=st.corrections||[];st.corrections.push(raw);
   st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
   if(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday)\b/.test(t))st.facts.when=raw;
-  return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact. Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
+  var spotC=spotIssues(t),removed=[];
+  spotC.negatedOnly.forEach(function(i){var ix=st.issues.indexOf(i.id);
+   if(ix>-1){st.issues.splice(ix,1);removed.push(i.name);}});
+  spotC.found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+  return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact.'
+   +(removed.length?' I removed '+removed.join('; ')+' from the spotted issues — what you said did NOT happen is not filed as if it did.':'')
+   +' Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
 
  if(/\b(nothing (has )?happened|so (all )?you did nothing|you (did nothing|failed)|still no (reply|answer|date|findings)|no (one|body) (replied|answered|cares)|so nothing\b)/.test(t)&&raw.length<90){
   return done(honestLedger(st),!!st.facts.what);}
@@ -333,7 +371,7 @@ function respond(input,state){
   st.facts[slot]=raw;
  }
  slotsFrom(t,st);
- var found=ISSUES.filter(function(i){return i.re.test(t);});
+ var spot=spotIssues(t),found=spot.found;
  found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
  /* greetings / small talk — talk like a person first */
  if(/^(hi|hey|hello|yo|sup|good (morning|afternoon|evening))\b/.test(t)&&raw.length<40){
@@ -381,6 +419,8 @@ function respond(input,state){
   var reflect=pick(['Okay. I am following you.','Got it — that matters.','Right. I have that piece.','Understood. Keep going at your pace.'],seed);
   lines.push(reflect+' "'+raw.slice(0,140)+(raw.length>140?'…':'')+'" — filed in your words, context kept.');
   if(found.length)lines.push('What I spot in that: '+found.map(function(i){return i.name;}).join('; ')+'. Avenue: '+found[0].avenue+'. Proof that carries it: '+found[0].proof+'.');
+  if(spot.negatedOnly.length)lines.push('Noted what you said did NOT happen: '+spot.negatedOnly.map(function(i){return i.name;}).join('; ')+' — I will not spot or file that from a negated mention. Correct me if I misread you.');
+  else if(spot.negated.length)lines.push('You ruled '+spot.negated.map(function(i){return i.name;}).join('; ')+' out in one part and stated it in another, so I keep it spotted only from the positive words — tell me which time and place each part belongs to.');
   var miss=missing(st);
   if(miss.length){st.lastQ=miss[0].k;lines.push(miss[0].q);}
   else lines.push(summary(st)+'\nSay "packet" and I build the full packet from this, or keep adding facts — every reply updates the plan.');
@@ -404,7 +444,7 @@ function summary(st){
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

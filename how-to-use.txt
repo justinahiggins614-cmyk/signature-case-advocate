@@ -23,6 +23,10 @@ ask case law, add evidence, give an update — ELF understands
 which it is, organizes behind the chat, answers plain, offers
 the package under the conversation, one-tap decisions. Record
 button right there.
+Say what did NOT happen too — ELF will not spot or file a negated
+mention ("he did not hit me" is not assault, "nobody stole
+anything" is not theft), and a correction that rules an act out
+removes it from the spotted issues.
 Sign-in only when saving, signing, or sending for legal purposes.
 The second page is the full ELF system (system.html) — tap
 "Open full ELF system" for record, intake, case, law, waves,
