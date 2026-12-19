@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v21-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v22-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v21-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v22-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -975,5 +975,42 @@ ok('brain statement-source integrity: second-hand/hypothetical never filed as fi
   &&/stole my bike/.test(inc.out[4])&&!/fired a coworker/.test(B.summary(inc.st))
   &&chat.includes('what if|suppose|imagine|told me that')
   &&guide.includes('Second-hand reports and what-ifs stay honest');})());
+ok('brain certainty integrity: hedged clauses never filed as settled fact',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const main=run(['I think the officer refused his badge number Tuesday around 9 pm at my house, maybe Ana heard it, I am not sure I have video, I want written findings','packet','send it','leave it uncertain','Tuesday at my house, Ana heard it and I have texts','packet','send it']);
+ const day=run(['Officer refused badge Tuesday at my house, Ana heard it, I have texts, I want written findings','Actually I am not sure it was Tuesday, it might have been Monday','packet','send it','I checked the calendar, it was Monday','packet','send it']);
+ const misc=run(['I am pretty sure he broke the door, probably around $400 to fix, maybe he stole my bike too','what are my options','show me the timeline','forget the uncertain items','status']);
+ const wit=run(['Neighbor broke my door Monday at my house','maybe Ana heard it','Ana confirmed she heard it and I have texts','I want written findings','packet']);
+ const approx=run(['Officer refused badge around 9 pm Tuesday at my house, Ana heard it, I have texts, I want written findings','packet']);
+ const inc=run(['Neighbor stole my bike Monday at my house, Ana saw it, I have video, I want him charged','Separate incident: I think my boss fired me Friday, maybe he withheld my paycheck','show incidents','switch to incident 1','status','merge incidents','status']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Filed as UNCERTAIN/.test(main.out[0])&&/NOT a settled fact/.test(main.out[0])
+  &&/definite part is filed separately/.test(main.out[0])
+  &&main.st.issues.length===0&&(main.st.uncertainIssues||[]).includes('police-conduct')
+  &&/Packet is close, not complete/.test(main.out[1])&&/Still missing: uncertain/.test(main.out[1])
+  &&/Not sending yet/.test(main.out[2])&&/will not send a guess/.test(main.out[2])
+  &&/Kept uncertain by your word/.test(main.out[3])
+  &&/kept hedged by your word/.test(main.out[5])&&!/WARNING — UNCERTAIN/.test(main.out[5])
+  &&/Ready for your exact approval/.test(main.out[6])
+  &&/Filed as UNCERTAIN/.test(day.out[1])&&!/Corrected and locked in/.test(day.out[1])
+  &&/WARNING — UNCERTAIN/.test(day.out[2])&&/Not sending yet/.test(day.out[3])
+  &&/Confirmed and locked in/.test(day.out[4])&&/settles 2 uncertain/.test(day.out[4])
+  &&B.openUncertain(day.st).length===0&&/it was Monday/.test(day.st.facts.when)
+  &&!/WARNING — UNCERTAIN/.test(day.out[5])&&/Ready for your exact approval/.test(day.out[6])
+  &&misc.st.issues.length===0&&!misc.st.money
+  &&/POSSIBLE, uncertain only/.test(misc.out[1])&&/uncertain item\(s\) not confirmed/.test(misc.out[1])
+  &&/Uncertain \(hedged, NOT confirmed\)/.test(misc.out[2])
+  &&/Deleted from this chat file/.test(misc.out[3])&&!(misc.st.uncertain||[]).length
+  &&!/broke the door/.test(JSON.stringify(misc.st.facts))
+  &&/maybe-witness is not a witness/.test(wit.out[1])&&/Ana confirmed/.test(wit.st.facts.witnesses)
+  &&B.openUncertain(wit.st).length===0
+  &&!(approx.st.uncertain||[]).length&&/PACKET BUILT/.test(approx.out[1])
+  &&/Separate incident 2 started/.test(inc.out[1])&&/stole my bike/.test(inc.out[4])
+  &&!/boss fired/.test(inc.out[4])&&/UNCERTAIN/.test(inc.out[6])
+  &&chat.includes('leave it uncertain')&&app.includes('leave it uncertain')
+  &&guide.includes('Uncertain facts stay uncertain');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

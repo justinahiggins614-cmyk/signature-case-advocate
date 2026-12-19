@@ -173,6 +173,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(t)
   ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(t)
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(t)
+  ||/\b(i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|confirmed she|confirmed he|confirmed it)\b/.test(t)
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
   ||/\b(what are my options|my options|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat|is it worth|likely (result|outcome))\b/.test(t)&&msg.length<120
   ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(t)&&msg.length<80
@@ -245,6 +246,7 @@ function handle(msg){
   ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(low0)
   ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(low0)
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(low0)
+  ||/\b(i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|confirmed she|confirmed he|confirmed it)\b/.test(low0)
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));
   if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
    var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}

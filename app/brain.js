@@ -140,6 +140,86 @@ function sourceReport(st){
   +'\n• Direct witness/victim statement: '+(st.directStatement
     ?'in hand on your report — that is what carries this, keep the original.'
     :'NOT in hand yet — get who directly saw/heard it to give their own words (name, date, exact acts/quotes); a packet must keep the attribution and never present this as something you saw.');}
+/* Certainty integrity: a hedged clause ("I think the officer
+   refused...", "maybe Ana heard it", "not sure I have video",
+   "might have been Monday") is NOT a settled fact. It goes in an
+   uncertainty ledger in the user's own hedged words, spots issues
+   only as possible, and never fake-fills witnesses/evidence/when.
+   Definite clauses in the same message still file normally.
+   Resolution is the user's: check/confirm it ("I checked, it was
+   Monday"), or explicitly keep it hedged ("leave it uncertain") so
+   any packet states it as belief, never as fact. Approximate
+   wording alone ("around 9 pm") is honest precision, not a hedge. */
+var UNCERTAIN_PLACEHOLDER='Uncertain account (not confirmed) — see uncertainty ledger';
+var HEDGE_RE=/\b(i think|i believe|i guess|i suppose|maybe|might|probably|possibly|pretty sure|not sure|unsure|not certain|uncertain|don'?t know if|do not know if|not sure if)\b/;
+function hedgeClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+|,\s+|\s+but\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .filter(function(pc){return HEDGE_RE.test(norm(pc));});}
+function uncertainCue(pc){
+ var t=norm(pc);
+ return spotIssues(t).found.length>0
+  ||/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday|\d{1,2}\s*(am|pm)|\d{1,2}\/\d{1,2})\b/.test(t)
+  ||/\b(witness|witnesses|heard|saw|was there|texts?|screenshots?|video|photos?|recording|bodycam|evidence|proof)\b/.test(t)
+  ||/\$\s?\d|\b\d[\d,]* dollars\b/.test(t)
+  ||/\b(officer|police|landlord|tenant|renter|boyfriend|girlfriend|neighbor|boss|husband|wife|roommate|house|home|room|yard|street|work)\b/.test(t);}
+function openUncertain(st){return (st.uncertain||[]).filter(function(e){return !e.resolved;});}
+function uncertainOnly(st){
+ return openUncertain(st).length>0
+  &&(!st.facts.what||st.facts.what===UNCERTAIN_PLACEHOLDER);}
+function fileUncertain(st,pieces){
+ st.uncertain=st.uncertain||[];st.uncertainIssues=st.uncertainIssues||[];
+ var added=0;
+ pieces.forEach(function(pc){
+  if(!st.uncertain.some(function(e){return norm(e.text)===norm(pc)&&!e.resolved;})){
+   st.uncertain.push({text:pc.slice(0,300)});added++;}
+  spotIssues(norm(pc)).found.forEach(function(i){
+   if(st.issues.indexOf(i.id)<0&&st.uncertainIssues.indexOf(i.id)<0)
+    st.uncertainIssues.push(i.id);});});
+ if(added&&st.draftExact)delete st.draftExact;
+ return added;}
+function uncertaintyReport(st){
+ var led=st.uncertain||[];
+ if(!led.length)return '';
+ var iss=ISSUES.filter(function(i){return (st.uncertainIssues||[]).indexOf(i.id)>-1
+  &&st.issues.indexOf(i.id)<0;});
+ return 'Uncertainty ledger — your hedged words, NOT confirmed facts:\n'
+  +led.map(function(e){return '• "'+String(e.text).slice(0,220)+'"'
+   +(e.resolved==='kept-hedged'?' [kept hedged by your word — any packet states it as belief, not fact]'
+     :e.resolved?' [resolved: '+e.resolved+']':' [NOT confirmed]');}).join('\n')
+  +(iss.length?'\n• Issues possibly raised (unverified until confirmed): '
+   +iss.map(function(i){return i.name;}).join('; ')+'.':'')
+  +(openUncertain(st).length
+   ?'\n• To settle: check the source (texts, photos, calendar, the witness) and tell me "I checked, ..." with what controls — or say "leave it uncertain" and any packet keeps the hedge exactly.'
+   :'');}
+function cleanupUncertain(st){
+ if(!(st.uncertain||[]).length){
+  if(st.facts&&st.facts.what===UNCERTAIN_PLACEHOLDER)delete st.facts.what;
+  if(st.uncertainIssues)delete st.uncertainIssues;}}
+function resolveUncertain(st,raw,mode){
+ var open=openUncertain(st);if(!open.length)return 0;
+ if(mode==='kept-hedged'){
+  open.forEach(function(e){e.resolved='kept-hedged';});
+  if(st.draftExact)delete st.draftExact;
+  return open.length;}
+ var words=targetWords(raw),matched=open.filter(function(e){
+  var ew=targetWords(e.text),et=norm(e.text),rt=norm(raw);
+  /* confirming a weekday/time settles every hedged weekday/time —
+     "not sure Tuesday, might be Monday" is one question */
+  if(weekdaysIn(rt).length&&weekdaysIn(et).length)return true;
+  if(timesIn(rt).length&&timesIn(et).length)return true;
+  return words.some(function(w){return w.length>=3&&ew.indexOf(w)>-1
+   &&['checked','confirmed','sure','definitely','calendar'].indexOf(w)<0;});});
+ var settle=matched.length?matched:(raw.length<60?open:[]);
+ settle.forEach(function(e){e.resolved='confirmed: '+String(raw).slice(0,140);});
+ if(settle.length&&st.draftExact)delete st.draftExact;
+ /* confirmed issues leave the possible-only list once spotted for real */
+ st.uncertainIssues=(st.uncertainIssues||[]).filter(function(id){
+  return st.issues.indexOf(id)<0
+   &&openUncertain(st).some(function(e){
+    return spotIssues(norm(e.text)).found.some(function(i){return i.id===id;});});});
+ if(!st.uncertainIssues.length)delete st.uncertainIssues;
+ return settle.length;}
 function cleanupSource(st){
  if(!(st.reports||[]).length){
   if(st.facts&&st.facts.what===REPORT_PLACEHOLDER)delete st.facts.what;
@@ -194,6 +274,7 @@ function slotsFrom(t,st,raw){
 function missing(st){
  var f=st.facts,out=[];
  if(!f.what)out.push({k:'what',q:'Start anywhere — what happened, in your words? Messy is fine, I organize it.'});
+ else if(f.what===UNCERTAIN_PLACEHOLDER&&openUncertain(st).length)out.push({k:'uncertain',q:'That account is hedged so far — not confirmed. Check what you can (texts, photos, calendar, the witness) and tell me "I checked, ..." with what controls, or say "leave it uncertain" and I keep the hedge exactly in any packet, never as fact.'});
  else if(reportsOnly(st)&&!f.source&&!st.directStatement)out.push({k:'source',q:'That is second-hand so far — who directly saw or heard it, and can they give their own statement in their words? Their direct account is the proof that carries a report you did not witness.'});
  else if(!f.when)out.push({k:'when',q:'When did that happen — date and rough time? Clocks matter for footage and deadlines.'});
  else if(!f.where)out.push({k:'where',q:'Where did it happen — your home, work, street, which town? Place decides which doors apply.'});
@@ -213,6 +294,7 @@ function nextStep(st){
  if(openC.length)return 'Settle the possible conflict first ('+openC[0].label+'): tell me "correction: ..." with the version that controls, or "both are right" if they are two separate events/times. Neither version goes out as settled fact until you settle it.';
  var miss=missing(st);
  if(miss.length)return miss[0].q;
+ if(openUncertain(st).length)return 'Settle the uncertain piece first ('+openUncertain(st).length+' hedged item(s) not confirmed): check the source and tell me "I checked, ..." — or say "leave it uncertain" so any packet states it as belief, not fact. I will not send a guess as a settled fact.';
  if(reportsOnly(st)&&!st.directStatement)return 'Second-hand only so far: get the direct witness/victim statement (their own words, name, date) before any packet presents this — the packet keeps the attribution and never calls it your own observation.';
  var last=(st.replies||[])[(st.replies||[]).length-1];
  if(last&&/closed|denied|declined/i.test(last.text))
@@ -267,6 +349,7 @@ function honestLedger(st){
   +'• On the record: '+(reportsOnly(st)?'a second-hand report in the source ledger (not your firsthand observation; direct statement '+(st.directStatement?'in hand':'still needed')+')':st.facts.what?'your facts in your words':'no facts filed yet')
   +(reps.length?'; '+reps.length+' repl'+(reps.length>1?'ies':'y')+' tracked ('+reps.map(function(r){return r.record||'no number given';}).join(', ')+')':'; no reply tracked yet')
   +((st.deadlines||[]).length?'; deadline recorded: '+st.deadlines.join(' | '):'; no deadline recorded')
+  +(openUncertain(st).length?'; '+openUncertain(st).length+' uncertain item(s) on file, not confirmed — never sent as settled fact':'')
   +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
   +'• Actually given so far: '+(given.length?given.join(', '):'nothing concrete yet — no record number, findings, or date in hand')+'.\n'
   +'• Still owed / has NOT happened: '+owed.join('; ')+'.\n'
@@ -287,8 +370,10 @@ function optionsForecast(st){
  if(iss.length)iss.forEach(function(i,n){lines.push((n+1)+'. '+i.name+' — '+i.avenue+'. Proof that carries it: '+i.proof+'.');});
  var rIss=ISSUES.filter(function(i){return (st.reportIssues||[]).indexOf(i.id)>-1&&st.issues.indexOf(i.id)<0;});
  rIss.forEach(function(i,n){lines.push((iss.length+n+1)+'. POSSIBLE, second-hand only (unverified): '+i.name+' — '+i.avenue+'. Proof that carries it: the direct witness/victim statement first, then '+i.proof+'.');});
- if(!iss.length&&!rIss.length)lines.push('1. No specific issue spotted yet in your words — add who did what and I map the exact doors instead of guessing.');
- var nOpt=iss.length+rIss.length;
+ var uIss=ISSUES.filter(function(i){return (st.uncertainIssues||[]).indexOf(i.id)>-1&&st.issues.indexOf(i.id)<0;});
+ if(!iss.length&&!rIss.length&&!uIss.length)lines.push('1. No specific issue spotted yet in your words — add who did what and I map the exact doors instead of guessing.');
+ uIss.forEach(function(i,n){lines.push((iss.length+rIss.length+n+1)+'. POSSIBLE, uncertain only (not confirmed): '+i.name+' — '+i.avenue+'. Proof that carries it: confirm the fact first, then '+i.proof+'.');});
+ var nOpt=iss.length+rIss.length+uIss.length;
  lines.push((nOpt+1)+'. Legal aid / attorney review of the packet before anything files — a second set of eyes, your call.');
  lines.push((nOpt+2)+'. Press/public attention — a separate track from court or discipline, consent-gated, only on your exact approved packet.');
  lines.push((nOpt+3)+'. Wait / do nothing for now — allowed, but clocks run: footage deletes, memories fade, filing windows close.');
@@ -298,6 +383,7 @@ function optionsForecast(st){
  if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
  if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
  if(openConflicts(st).length)weak.push('an unresolved conflict in your own versions ('+openConflicts(st)[0].label+') — settle it before any packet, the other side will use a mismatch');
+ if(openUncertain(st).length)weak.push(openUncertain(st).length+' uncertain item(s) not confirmed — stated as fact they collapse, stated with the hedge or checked first they hold');
  if(reportsOnly(st))weak.push(st.directStatement?'the event reached you second-hand, though a direct statement is in hand':'second-hand only — you did not witness it and no direct witness/victim statement is in hand yet; presented as your own observation it would collapse, presented with attribution plus their statement it can carry');
  var last=(st.replies||[])[(st.replies||[]).length-1];
  lines.push('\nExpected results — SPECULATION, not exact, no promises and no invented percentages:');
@@ -317,6 +403,7 @@ function optionsForecast(st){
 function allMissing(st){
  var f=st.facts,out=[];
  if(!f.what)out.push('what happened, in your words');
+ if(openUncertain(st).length)out.push('confirmation of the uncertain piece(s) — check texts/photos/calendar/the witness, or say "leave it uncertain" to keep the hedge in any packet');
  if(reportsOnly(st)&&!st.directStatement)out.push('the direct witness/victim statement — this reached you second-hand, so their own words (name, date, exact acts/quotes) are the proof that carries it; the packet keeps the attribution');
  if(!f.when)out.push('when — date and rough time (clocks matter for footage/deadlines)');
  if(!f.where)out.push('where — home, work, street, which town (place decides the doors)');
@@ -340,6 +427,7 @@ function recall(st,kind){
    '• Witnesses: '+(f.witnesses?String(f.witnesses).slice(0,160):'none named yet'),
    '• Record numbers in hand: '+(((st.replies||[]).filter(function(r){return r.record;}).map(function(r){return r.record;}).join(', '))||'none yet')];
   if((st.reports||[]).length)lines.push(sourceReport(st));
+  if((st.uncertain||[]).length)lines.push(uncertaintyReport(st)+'\nUncertain evidence is NOT counted as evidence in hand above until you confirm it.');
   lines.push(originalsReport(st));
   lines.push('Honest limit: named in chat is not the same as an original preserved in the vault — I count only what you told me here, and I never call a mention an exhibit. Add the originals and they get hashed and filed.');
   return lines.join('\n');}
@@ -350,6 +438,7 @@ function recall(st,kind){
   +(f.when?' ('+String(f.when).slice(0,100)+')':' (time not pinned yet — tell me and I file it)')
   +(f.where?' at '+String(f.where).slice(0,100):'')+': '+String(f.what).slice(0,300));
  var n=2;
+ (st.uncertain||[]).forEach(function(e){tl.push((n++)+'. Uncertain (hedged, '+(e.resolved?e.resolved:'NOT confirmed')+'): '+String(e.text).slice(0,220));});
  (st.reports||[]).forEach(function(r){tl.push((n++)+'. Second-hand report (attribution kept, not your observation): '+String(r.text).slice(0,220));});
  if((st.reports||[]).length)tl.push('• Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — their own words are the proof that carries a second-hand report.'));
  (st.corrections||[]).forEach(function(c){tl.push((n++)+'. Correction (controls over earlier wording): '+String(c).slice(0,200));});
@@ -634,7 +723,8 @@ function deleteFromState(st,target){
  var ledger={money:'money',damages:'money',amounts:'money',deadline:'deadlines',
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
-  report:'reports',reports:'reports',secondhand:'reports',source:'reports'};
+  report:'reports',reports:'reports',secondhand:'reports',source:'reports',
+  uncertain:'uncertain',uncertainty:'uncertain'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -644,7 +734,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -653,7 +743,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -664,6 +754,7 @@ function deleteFromState(st,target){
   return res;}
  var ledgerPhrase=(words.join(' ')==='second hand report'||words.join(' ')==='second hand reports');
  if(ledgerPhrase&&!slot){words=['reports'];}
+ if(['uncertain items','uncertainty ledger','uncertain item','uncertain facts'].indexOf(words.join(' '))>-1&&!slot)words=['uncertain'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -714,7 +805,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -722,7 +813,7 @@ function deleteFromState(st,target){
      return e;}).filter(function(e){return (e.text||'').trim();});});
   if(removed){
    if(st.draftExact)delete st.draftExact;
-   cleanupSource(st);recomputeIssues(st);return withArch({removed:removed,places:places,scrub:scrub,words:words});}
+   cleanupSource(st);cleanupUncertain(st);recomputeIssues(st);return withArch({removed:removed,places:places,scrub:scrub,words:words});}
  if(!words.length)return withArch({removed:0,places:[],scrub:scrub,words:words});
  scrub.sets.push(words);
  var scrubbedFields={};
@@ -745,7 +836,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -765,7 +856,7 @@ function deleteFromState(st,target){
   if(st[k]&&clauseHas(st[k],words)){st[k]='';note(k,1);}});
  if(removed){
   if(st.draftExact)delete st.draftExact;
-  cleanupSource(st);recomputeIssues(st);}
+  cleanupSource(st);cleanupUncertain(st);recomputeIssues(st);}
  return withArch({removed:removed,places:places,scrub:scrub,words:words});}
 function recomputeIssues(st){
  var f=st.facts;
@@ -777,6 +868,10 @@ function recomputeIssues(st){
  if(reportsOnly(st)){st.issues=[];}
  else st.issues=spotIssues(src).found.map(function(i){return i.id;});
  st.reportIssues=st.reportIssues.filter(function(id){return st.issues.indexOf(id)<0;});
+ var uncSrc=norm(openUncertain(st).map(function(e){return e.text;}).join(' '));
+ st.uncertainIssues=uncSrc?spotIssues(uncSrc).found.map(function(i){return i.id;})
+  .filter(function(id){return st.issues.indexOf(id)<0;}):[];
+ if(!st.uncertainIssues.length)delete st.uncertainIssues;
  if(!st.reportIssues.length&&!(st.reports||[]).length)delete st.reportIssues;}
 function excludedScrub(st){
  var sets=[],clauses=[];
@@ -872,7 +967,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -883,7 +978,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -926,7 +1021,17 @@ function fileIncidentRest(st,rest){
     its witnesses/evidence/outcome are asked for THIS incident,
     never borrowed from the archived one */
  var rt=norm(rest),sk=sourceKind(rt,rest);
- if(sk.secondhand&&!sk.firsthand){
+ var hRest=hedgeClauses(rest).filter(uncertainCue);
+ if(hRest.length&&!sk.secondhand){
+  var defRest=rest.split(/(?<=[.!?])\s+|;\s+|,\s+/i).map(function(x){return x.trim();})
+   .filter(function(pc){return pc&&hRest.indexOf(pc)<0;}).join(', ');
+  fileUncertain(st,hRest);
+  if(defRest.length>=25){st.facts.what=defRest;st.firsthand=true;
+   captureSlots(norm(defRest),defRest,st,'');slotsFrom(norm(defRest),st,defRest);
+   spotIssues(norm(defRest)).found.forEach(function(i){
+    if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});}
+  else st.facts.what=UNCERTAIN_PLACEHOLDER;}
+ else if(sk.secondhand&&!sk.firsthand){
   st.reports=[{text:rest.slice(0,300)}];st.firsthand=false;
   st.facts.what=REPORT_PLACEHOLDER;
   st.reportIssues=spotIssues(rt).found.map(function(i){return i.id;});
@@ -1066,8 +1171,10 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
+   (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
+    if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
    (other.reportIssues||[]).forEach(function(i){st.reportIssues=st.reportIssues||[];
     if(st.reportIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.reportIssues.push(i);});
    if(other.firsthand)st.firsthand=true;
@@ -1107,6 +1214,62 @@ function respond(input,state){
   st.lastQ='what';
   return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
    +' is archived whole and will NOT merge into this packet. What happened in this incident, in your words?',true);}
+ /* certainty resolution — the user's check settles a hedged item,
+    or their word keeps it hedged; neither is guessed by ELF */
+ if(openUncertain(st).length&&raw.length<220
+  &&/\b(leave (it|that|them) uncertain|keep (it|that|them) (uncertain|hedged|as (i believe|uncertain))|state (it|that) as uncertain|send (it|that) as (i believe|uncertain))\b/.test(t)){
+  var keptN=resolveUncertain(st,raw,'kept-hedged');
+  var missK=missing(st);st.lastQ=missK.length?missK[0].k:'';
+  return done('Kept uncertain by your word ('+keptN+' item(s)) — any packet states it with the hedge exactly, as belief, never as a settled fact. If you later check it, tell me "I checked, ..." and the confirmed version controls.\nNext: '+nextStep(st),true);}
+ if(openUncertain(st).length&&raw.length<260&&!HEDGE_RE.test(t)
+  &&/\b(i checked|checked (the|my|with)|confirmed|now i'?m sure|now i am sure|i am sure now|definitely was|it was definitely)\b/.test(t)){
+  captureSlots(t,raw,st,'');slotsFrom(t,st,raw);
+  spotIssues(t).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+  if(weekdaysIn(t).length||timesIn(t).length)st.facts.when=raw;
+  if(!st.facts.what||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=raw;
+  else if(st.facts.what.indexOf(raw)<0){
+   st.corrections=st.corrections||[];st.corrections.push(raw);
+   st.facts.what=st.facts.what+' [CONFIRMED, controls over the uncertain wording: '+raw+']';}
+  var settledU=resolveUncertain(st,raw,'confirmed');
+  var missU=missing(st);st.lastQ=missU.length?missU[0].k:'';
+  return done('Confirmed and locked in: "'+raw+'" — that settles '+settledU+' uncertain item(s); the hedged wording stays in the ledger as superseded, never sent as fact. '
+   +(openUncertain(st).length?openUncertain(st).length+' uncertain item(s) still open — check those too, or say "leave it uncertain". ':'')
+   +'Next: '+nextStep(st),true);}
+ /* certainty intercept: hedged clauses file as uncertain, definite
+    clauses in the same message file normally — before correction,
+    conflict, money, or slot capture can dress a guess as settled.
+    Second-hand reports keep their own ledger (hedges noted there);
+    hypotheticals and questions file nothing here. */
+ var hedgePieces=(!/\?/.test(raw)&&raw.length<600&&!isHypothetical(t,raw)
+  &&!sourceKind(t,raw).secondhand)?hedgeClauses(raw).filter(uncertainCue):[];
+ if(hedgePieces.length){
+  var allPieces=raw.split(/(?<=[.!?])\s+|;\s+|,\s+|\s+but\s+/i)
+   .map(function(x){return x.trim();}).filter(Boolean);
+  var defPieces=allPieces.filter(function(pc){return hedgePieces.indexOf(pc)<0;});
+  var defText=defPieces.join(', '),defT=norm(defText);
+  var addedU=fileUncertain(st,hedgePieces);
+  var defIssues=defText?spotIssues(defT).found:[];
+  if(defText){
+   captureSlots(defT,defText,st,'');slotsFrom(defT,st,defText);
+   defIssues.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var defMoney=moneyItems(defText);
+   if(defMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===defT;}))
+     st.money.push({text:defText.slice(0,200),items:defMoney});}
+   if(defText.length>=25||defIssues.length){
+    if(!st.facts.what||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=defText;
+    else if(st.facts.what.indexOf(defText)<0)st.facts.what=st.facts.what+' '+defText;
+    st.firsthand=true;}}
+  if(!st.facts.what)st.facts.what=UNCERTAIN_PLACEHOLDER;
+  var uIssNames=ISSUES.filter(function(i){return (st.uncertainIssues||[]).indexOf(i.id)>-1;})
+   .map(function(i){return i.name;});
+  var missH=missing(st);st.lastQ=missH.length?missH[0].k:'';
+  return done('Filed as UNCERTAIN — your hedged words kept exactly, NOT a settled fact'+(addedU?'':' (already in the uncertainty ledger, not counted twice)')+': "'+hedgePieces.join('; ').slice(0,240)+'"'
+   +(defText?'\nThe definite part is filed separately as your account: "'+defText.slice(0,180)+'"':'')
+   +(uIssNames.length?'\nIssues possibly raised (unverified until confirmed): '+uIssNames.join('; ')+'. I do not spot these as established from a guess.':'')
+   +'\nA maybe-witness is not a witness and maybe-evidence is not evidence in hand, so I did not fill those slots from the hedged words.'
+   +'\n'+(missH.length?missH[0].q:'Next: '+nextStep(st))
+   +'\nNothing sends on a guess: check it and tell me "I checked, ...", or say "leave it uncertain" and any packet keeps the hedge.',true);}
  if(/\b(correction|actually,? (wait|it|that|he|she|they)|wait,? (it was|that was)|scratch that|i meant|same event,? (it was|that was)|not .{1,30},? (it was|he was|she was|they were))\b/.test(t)&&st.facts.what){
   st.corrections=st.corrections||[];st.corrections.push(raw);
   st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
@@ -1165,6 +1328,8 @@ function respond(input,state){
    +(spotH.found.length?'If those facts actually happened, what it would raise: '+spotH.found.map(function(i){return i.name;}).join('; ')
      +'. Avenue: '+spotH.found[0].avenue+'. Proof that would carry it: '+spotH.found[0].proof+'.\n':'')
    +'If it does happen: get safe, note date/time/place and exact words, name witnesses, preserve originals early, and tell me "it happened" with the facts — then I file it for real. Nothing sends without your exact approval.',false);}
+ if(sk.secondhand&&!sk.hypothetical&&!/\?/.test(raw))
+  fileUncertain(st,hedgeClauses(raw).filter(uncertainCue));
  var directStmt=directStatementCue(t)&&raw.length<220;
  var upgrade=reportsOnly(st)&&sk.firsthand&&!sk.secondhand;
  if((sk.secondhand||directStmt||upgrade)&&raw.length<600
@@ -1337,9 +1502,11 @@ function respond(input,state){
   return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'
    +(reportsOnly(st)?'WARNING — SECOND-HAND ONLY: this packet must keep the attribution and must never present the report as your own observation. Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — get it before this carries weight.')+'\n':'')
    +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
+   +(openUncertain(st).length?'WARNING — UNCERTAIN items in this packet, NOT confirmed: check them or say "leave it uncertain" so the packet states them as belief, never as fact.\n'+uncertaintyReport(st)+'\n':'')
    +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
   if(st.hold)return done('HOLD is on — I will not send anything. Say "resume" first, then approve the exact recipient, subject, and body.',true);
+  if(openUncertain(st).length)return done('Not sending yet — your file has '+openUncertain(st).length+' uncertain item(s) that are not confirmed, and I will not send a guess as a settled fact.\n'+uncertaintyReport(st)+'\nCheck it and tell me "I checked, ...", or say "leave it uncertain" and the exact draft keeps the hedge.',true);
   if(openConflicts(st).length)return done('Not sending yet — your file has an unresolved conflict and I will not send two versions as one fact.\n'+conflictReport(st),true);
   var missS=missing(st);
   if(missS.length)return done('Not sending yet — the packet is incomplete (missing: '+missS[0].k+') and nothing sends half-built. '+missS[0].q,true);
@@ -1472,6 +1639,8 @@ function summary(st){
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
  +((st.reports||[]).length?'\n• Source: '+(reportsOnly(st)?'SECOND-HAND ONLY — not witnessed by user; direct statement '+(st.directStatement?'in hand':'NOT in hand yet'):'firsthand account plus second-hand report(s) kept separate')
    +'\n'+((exScrub.sets.length||exScrub.clauses.length)?shown(sourceReport(st)):sourceReport(st)).slice(0,420):'')
+ +((st.uncertain&&st.uncertain.length)?'\n• Certainty: '+(openUncertain(st).length?openUncertain(st).length+' UNCERTAIN item(s) NOT confirmed — never stated as settled fact':'uncertain item(s) resolved/kept hedged by your word')
+   +'\n'+((exScrub.sets.length||exScrub.clauses.length)?shown(uncertaintyReport(st)):uncertaintyReport(st)).slice(0,420):'')
  +((st.replies&&st.replies.length)?'\n• Replies tracked: '+shown(st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ')).slice(0,300):'')
  +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+shown(st.deadlines.join(' | ')).slice(0,200):'')
  +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+shown(st.userSent.join(' | ')).slice(0,240):'')
@@ -1483,7 +1652,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -171,7 +171,7 @@ ask=async function(t){const low=t.trim().toLowerCase();
   if(low==='disconnect backend'){add(t,1);add(ELF_CLOUD.disconnect().text);return}
   if(low==='cloud off'){add(t,1);add(ELF_CLOUD.setEnabled(false).text);return}
   if(low==='cloud on'){add(t,1);add(ELF_CLOUD.setEnabled(true).text);return}
-  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data|forget|delete|remove|erase|leave|keep|include|put back|add back|take .+ out of|how do i (delete|forget|remove|erase)|can you (forget|delete|remove|erase)|do not put|don't put|never put)/.test(low);if(/^(forget|delete|remove|erase)\b/.test(low))hist.length=0;
+  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data|forget|delete|remove|erase|leave|keep|include|put back|add back|take .+ out of|how do i (delete|forget|remove|erase)|can you (forget|delete|remove|erase)|do not put|don't put|never put)|i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked/.test(low);if(/^(forget|delete|remove|erase)\b/.test(low))hist.length=0;
   const c=ELF_CLOUD.cfg();
   if(c&&c.url&&c.enabled!==false&&!cmd){
    const ctx=(window.ELF_BRAIN&&S.brain)?ELF_BRAIN.summary(S.brain):'';
