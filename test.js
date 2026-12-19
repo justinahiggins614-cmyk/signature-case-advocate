@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v17-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v18-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v17-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v18-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -848,5 +848,30 @@ ok('brain money ledger: kinds tallied separate, never fake-filled or double-coun
   &&/will not invent a claim amount/.test(empty.out[0])&&!empty.st.facts.what
   &&/Money ledger:/.test(B.summary(main.st))
   &&chat.includes('how much (do i claim')&&guide.includes('how much do I claim total');})());
+ok('brain conflicting-facts flag: versions kept, settled by correction or both-right, send blocked',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const day=run(['My neighbor broke my door lock on Monday at 8 pm at my house','The neighbor broke the door Tuesday at 10 pm','correction: Tuesday at 10 pm is when it happened']);
+ const wait=run(['My neighbor broke my door lock on Monday at 8 pm at my house','Actually wait it was Tuesday at 10 pm, same neighbor broke the door']);
+ const wit=run(['Ana and Ben saw him break the door at my house Monday','No witnesses at all, nobody saw anything','both are right, two separate events']);
+ const seq=run(['He came Monday night at my house and broke the door','Then Tuesday he came back again','deadline is Dec 21, 2026','The hearing is Friday']);
+ const money=run(['Door repair cost $400 at my house Monday','Door repair cost $900']);
+ const diff=run(['Door repair cost $400','Fence repair cost $900']);
+ const blocked=run(['Officer refused badge Monday at my house, Ana heard it, I have video, I want written findings','Officer came Tuesday','packet','send it','Tuesday is right, same event']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /two versions/.test(day.out[1])&&/weekday: filed "monday" vs now "tuesday"/.test(day.out[1])
+  &&/time: filed "8 pm" vs now "10 pm"/.test(day.out[1])&&!day.st.facts.witnesses
+  &&/settles 2 flagged conflict/.test(day.out[2])&&B.openConflicts(day.st).length===0
+  &&/Corrected and locked in/.test(wait.out[1])&&/tuesday/i.test(wait.st.facts.when)
+  &&/witnesses: named earlier/.test(wit.out[1])&&/both versions stand/.test(wit.out[2])
+  &&B.openConflicts(wit.st).length===0
+  &&!seq.st.conflicts
+  &&/possible conflict: money: same item/.test(money.out[1])&&B.openConflicts(money.st).length===1
+  &&!diff.st.conflicts
+  &&/WARNING — unresolved conflict/.test(blocked.out[2])&&/Not sending yet/.test(blocked.out[3])
+  &&/version that controls/.test(blocked.out[4])&&B.openConflicts(blocked.st).length===0
+  &&/UNRESOLVED CONFLICT/.test(B.summary(money.st))
+  &&chat.includes('both are right')&&guide.includes('Conflicting facts get flagged');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

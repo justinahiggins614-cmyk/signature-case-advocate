@@ -157,6 +157,8 @@ function missing(st){
 function nextStep(st){
  if(st.danger)return 'Safety first — get safe, call 911 if immediate danger, then tell me "safe now".';
  if(st.hold)return 'HOLD is on: I keep organizing and tracking, nothing sends until you say "resume" and approve an exact draft.';
+ var openC=(st.conflicts||[]).filter(function(c){return !c.resolved;});
+ if(openC.length)return 'Settle the possible conflict first ('+openC[0].label+'): tell me "correction: ..." with the version that controls, or "both are right" if they are two separate events/times. Neither version goes out as settled fact until you settle it.';
  var miss=missing(st);
  if(miss.length)return miss[0].q;
  var last=(st.replies||[])[(st.replies||[]).length-1];
@@ -237,6 +239,7 @@ function optionsForecast(st){
  if(f.witnesses&&!isNone(f.witnesses))strong.push('witnesses named');else weak.push(f.witnesses?'no witnesses — you said none':'no witnesses named yet');
  if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
  if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
+ if(openConflicts(st).length)weak.push('an unresolved conflict in your own versions ('+openConflicts(st)[0].label+') — settle it before any packet, the other side will use a mismatch');
  var last=(st.replies||[])[(st.replies||[]).length-1];
  lines.push('\nExpected results — SPECULATION, not exact, no promises and no invented percentages:');
  lines.push('• What usually happens first: an acknowledgment or record number, then delay or silence, sometimes a closed-on-scope letter that is not a ruling on your facts. Findings, discipline, charges, or money are slower and never guaranteed.');
@@ -289,6 +292,7 @@ function recall(st,kind){
  (st.userSent||[]).forEach(function(x){tl.push((n++)+'. Sent by you (your report; ELF sent nothing): '+String(x).slice(0,200));});
  (st.replies||[]).forEach(function(r){tl.push((n++)+'. Reply tracked'+(r.record?' ('+r.record+')':' (no number given)')+': '+String(r.text).slice(0,200));});
  (st.deadlines||[]).forEach(function(d){tl.push((n++)+'. Deadline recorded: '+String(d).slice(0,160));});
+ (st.conflicts||[]).forEach(function(c){tl.push((n++)+'. '+(c.resolved?'Conflict settled ('+String(c.resolution||'').slice(0,100)+'): ':'UNRESOLVED possible conflict: ')+c.label);});
  if(st.hold)tl.push('• HOLD is on — nothing sends until you say resume.');
  tl.push('Anything out of order or missing a date, correct me and the correction controls. Next: '+nextStep(st));
  return tl.join('\n');}
@@ -414,6 +418,65 @@ function moneyReport(st){
  if(userOwes)lines.push('• Money you owe others: '+fmtMoney(userOwes)+' — tracked separately, never added to your claim.');
  lines.push('Arithmetic only, from your words: a court or agency decides what is recoverable, and receipts, estimates, and the lease/deposit record are the proof for each line. Nothing here is sent without your exact approval.');
  return lines.join('\n');}
+/* Conflicting-facts flag: two versions of the same event must never
+   silently merge into a packet. A different weekday/time than the
+   filed one, "no witnesses/evidence" after named proof, or the same
+   money item at a different amount is flagged as a POSSIBLE conflict
+   — same event with one version wrong, or two separate events —
+   both wordings kept, neither sent as settled fact, until the user
+   settles it by correction or "both are right". A sequence ("then",
+   "came back", "separate incident"), a reply/deadline date, and a
+   timeline naming both days are not flagged. Never an accusation:
+   memory under stress moves details; the packet is what must match. */
+var WEEKDAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+function weekdaysIn(t){return WEEKDAYS.filter(function(d){return new RegExp('\\b'+d+'\\b').test(t);});}
+function timesIn(t){var out=[],re=/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/g,m;
+ while((m=re.exec(t))!==null){var h=+m[1]%12;if(m[3]==='pm')h+=12;
+  out.push({key:h*60+(+(m[2]||0)),label:m[1]+(m[2]?':'+m[2]:'')+' '+m[3]});}
+ return out;}
+function conflictCheck(t,raw,st){
+ var f=st.facts,out=[];
+ if(!f.what||/\?/.test(raw))return out;
+ if(/\b(separate|another|second) (incident|event|time|thing)\b|\bthen\b|\blater\b|\bnext (day|night|morning)\b|\bcame back\b|\breturned\b|\bagain\b/.test(t))return out;
+ if(/\b(deadline|due|hearing|viewing|appointment|record number|case number|replied|reply|closed|denied|declined)\b/.test(t))return out;
+ var filed=norm((f.when||'')+' '+(f.what||''));
+ var fw=weekdaysIn(filed),nw=weekdaysIn(t);
+ if(fw.length&&nw.length&&nw.indexOf(fw[0])<0)
+  out.push({kind:'weekday',label:'weekday: filed "'+fw[0]+'" vs now "'+nw[0]+'"',earlier:fw[0],later:nw[0]});
+ else if(fw.length&&new RegExp('\\bnot '+fw[0]+'\\b').test(t)&&nw.indexOf(fw[0])<0)
+  out.push({kind:'weekday',label:'weekday: filed "'+fw[0]+'", now said not '+fw[0],earlier:fw[0],later:'not '+fw[0]});
+ var ft=timesIn(filed),nt=timesIn(t);
+ if(ft.length&&nt.length&&!nt.some(function(x){return x.key===ft[0].key;}))
+  out.push({kind:'time',label:'time: filed "'+ft[0].label+'" vs now "'+nt[0].label+'"',earlier:ft[0].label,later:nt[0].label});
+ var cues=slotCues(t);
+ if(cues.noneWitness&&f.witnesses&&!isNone(f.witnesses))
+  out.push({kind:'witnesses',label:'witnesses: named earlier vs "no witnesses" now',earlier:String(f.witnesses).slice(0,120),later:raw.slice(0,120)});
+ if(cues.noneEvidence&&f.evidence&&!isNone(f.evidence))
+  out.push({kind:'evidence',label:'evidence: named earlier vs "no evidence" now',earlier:String(f.evidence).slice(0,120),later:raw.slice(0,120)});
+ return out;}
+function fileConflicts(st,list,raw){
+ st.conflicts=st.conflicts||[];var added=[];
+ list.forEach(function(c){
+  if(!st.conflicts.some(function(x){return !x.resolved&&x.kind===c.kind&&x.earlier===c.earlier&&x.later===c.later;})){
+   c.text=raw.slice(0,200);c.resolved=false;st.conflicts.push(c);added.push(c);}});
+ return added;}
+function openConflicts(st){return (st.conflicts||[]).filter(function(c){return !c.resolved;});}
+function conflictReport(st){
+ var open=openConflicts(st);
+ if(!open.length)return '';
+ return 'Possible conflict to settle before anything sends ('+open.length+'):\n'
+  +open.map(function(c){return '• '+c.label+' — earlier: "'+c.earlier+'" / now: "'+c.later+'"';}).join('\n')
+  +'\nBoth wordings are kept; neither goes out as settled fact. Tell me "correction: ..." with the version that controls, or "both are right" if these are two separate events/times.';}
+var MONEY_STOP={cost:1,costs:1,paid:1,pay:1,was:1,the:1,and:1,for:1,estimate:1,estimated:1,quoted:1,dollars:1,total:1,claim:1,damages:1,will:1,would:1,with:1,that:1,this:1,from:1,have:1};
+function moneyConflict(st,items,raw){
+ var words=function(s){return norm(s).replace(/[^a-z ]/g,' ').split(/\s+/).filter(function(w){return w.length>=3&&!MONEY_STOP[w];});};
+ var nw=words(raw),found=null;
+ (st.money||[]).forEach(function(e){e.items.forEach(function(i){
+  items.forEach(function(n){
+   if(found||i.kind!==n.kind||i.kind==='range'||i.amount===n.amount)return;
+   var shared=words(e.text).filter(function(w){return nw.indexOf(w)>-1;});
+   if(shared.length>=2)found={kind:'money',label:'money: same item ('+shared.slice(0,3).join(', ')+') filed at '+fmtMoney(i.amount)+' vs now '+fmtMoney(n.amount)+' — the subtotal may double-count one item',earlier:e.text.slice(0,120),later:raw.slice(0,120)};});});});
+ return found;}
 /* Deadline day-math: a filed deadline gets a plain calendar count,
    never a guessed clock. Only a full date (month, day, year) or an
    explicit "in/within N days" is counted; no year = no count and no
@@ -503,17 +566,51 @@ function respond(input,state){
   return done('HOLD on. Nothing sends — not now, not later — until you say "resume", and even then only an exact draft you approve. I keep organizing and tracking replies behind the chat. Take the time you need; tell me what you are weighing when ready.',true);}
  if(/^\s*resume\b/.test(t)&&st.hold){st.hold=false;
   return done('Hold lifted by your word. Still nothing sends without your exact approval of recipient, subject, and body. What is the next piece?',true);}
- if(/\b(correction|actually,? (it|that|he|she|they)|scratch that|i meant|not .{1,30},? (it was|he was|she was|they were))\b/.test(t)&&st.facts.what){
+ if(/\b(correction|actually,? (wait|it|that|he|she|they)|wait,? (it was|that was)|scratch that|i meant|same event,? (it was|that was)|not .{1,30},? (it was|he was|she was|they were))\b/.test(t)&&st.facts.what){
   st.corrections=st.corrections||[];st.corrections.push(raw);
   st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
-  if(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday)\b/.test(t))st.facts.when=raw;
+  if(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday)\b/.test(t)||timesIn(t).length)st.facts.when=raw;
+  var settled=openConflicts(st);settled.forEach(function(c){c.resolved=true;c.resolution='correction: '+raw.slice(0,160);});
   var spotC=spotIssues(t),removed=[];
   spotC.negatedOnly.forEach(function(i){var ix=st.issues.indexOf(i.id);
    if(ix>-1){st.issues.splice(ix,1);removed.push(i.name);}});
   spotC.found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
   return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact.'
+   +(settled.length?' That settles '+settled.length+' flagged conflict(s) — the corrected version is the one that goes in any packet.':'')
    +(removed.length?' I removed '+removed.join('; ')+' from the spotted issues — what you said did NOT happen is not filed as if it did.':'')
    +' Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
+ /* settling a flagged conflict without the word "correction":
+    "both are right" = two events; naming one side as right = that
+    side controls. Only fires while a conflict is actually open. */
+ if(openConflicts(st).length&&raw.length<120
+  &&/\b(both (are |were )?(right|true|correct)|two (separate )?(events|incidents|times)|separate events)\b/.test(t)){
+  var bothN=openConflicts(st).length;
+  openConflicts(st).forEach(function(c){c.resolved=true;c.resolution='both right — two separate events/times: '+raw.slice(0,120);});
+  st.facts.what=st.facts.what+' [BOTH VERSIONS STAND — two separate events/times, per user: '+raw+']';
+  return done('Settled: both versions stand as two separate events/times ('+bothN+' flagged conflict(s) cleared). I keep them labeled separate so a packet never merges them into one event. What is the next piece?',true);}
+ if(openConflicts(st).length&&raw.length<100
+  &&/\b(is|was) (right|correct)\b|\bthat one\b|\bsame event\b/.test(t)
+  &&(weekdaysIn(t).length||timesIn(t).length||/\b(first|second|earlier|later)\b/.test(t))){
+  st.corrections=st.corrections||[];st.corrections.push(raw);
+  st.facts.what=st.facts.what+' [CORRECTION, controls over earlier wording: '+raw+']';
+  if(weekdaysIn(t).length||timesIn(t).length)st.facts.when=raw;
+  var setN=openConflicts(st).length;
+  openConflicts(st).forEach(function(c){c.resolved=true;c.resolution='user named controlling version: '+raw.slice(0,120);});
+  return done('Settled: "'+raw+'" is the version that controls ('+setN+' flagged conflict(s) cleared); the other wording stays only as superseded, never sent as fact. What is the next piece?',true);}
+ /* possible-conflict intercept: file the words, flag the mismatch,
+    ask same-event-or-two — before the statement can fake-fill an
+    intake slot or silently merge into the packet. Money statements
+    go through the money ledger, which flags amount conflicts. */
+ var confFound=(!/\$\s?\d|\b\d[\d,]* dollars\b/.test(t))?conflictCheck(t,raw,st):[];
+ if(confFound.length){
+  var addedC=fileConflicts(st,confFound,raw);
+  st.facts.what=st.facts.what+' '+raw;
+  captureSlots(t,raw,st,'');slotsFrom(t,st,raw);
+  spotIssues(t).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+  st.lastQ='';
+  return done('Quick check before this goes in any packet — I may have two versions, and I will not silently merge them:\n'
+   +confFound.map(function(c){return '• '+c.label;}).join('\n')
+   +'\nFiled in your words, both versions kept. This is not me doubting you — details move under stress, and the packet is what has to match. Same event with one version wrong, or two separate events/times? Tell me "correction: ..." with the version that controls, or "both are right". Until you settle it, neither version goes out as settled fact and nothing sends on it.',true);}
 
  if(/\b(nothing (has )?happened|so (all )?you did nothing|you (did nothing|failed)|still no (reply|answer|date|findings)|no (one|body) (replied|answered|cares)|so nothing\b)/.test(t)&&raw.length<90){
   return done(honestLedger(st),!!st.facts.what);}
@@ -546,6 +643,8 @@ function respond(input,state){
   st.money=st.money||[];
   if(st.money.some(function(e){return norm(e.text)===t;}))
    return done('Already tracked — that exact money report is in the ledger once, not counted twice.\n'+moneyReport(st),true);
+  var mConf=moneyConflict(st,moneyFound,raw);
+  if(mConf)fileConflicts(st,[mConf],raw);
   st.money.push({text:raw.slice(0,200),items:moneyFound});
   /* a money report can also carry the event itself — file those
      pieces too, but the dollar figure never fake-fills the slot
@@ -557,7 +656,9 @@ function respond(input,state){
   if(!st.facts.what&&raw.length>=25)st.facts.what=raw;
   return done('Filed in the money ledger: '+moneyFound.map(function(i){
     return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' ['+MONEY_LABEL[i.kind]+']';}).join('; ')
-   +'.\n'+moneyReport(st)+'\nNext: '+nextStep(st),true);}
+   +'.\n'+moneyReport(st)
+   +(mConf?'\nQuick check — possible conflict: '+mConf.label+'. Same item at a corrected price, or a second charge? Tell me "correction: ..." or "both are right" — until settled, treat that subtotal as possibly double-counting one item.':'')
+   +'\nNext: '+nextStep(st),true);}
  /* secretary intents — tracked, answered, ball moved; these never
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
@@ -597,9 +698,12 @@ function respond(input,state){
   var missP=missing(st);
   if(missP.length)return done('Packet is close, not complete — I will not dress a partial packet as done. Still missing: '+missP[0].k+'. '+missP[0].q,true);
   st.draftExact=summary(st);
-  return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'+st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
+  return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'
+   +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
+   +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
   if(st.hold)return done('HOLD is on — I will not send anything. Say "resume" first, then approve the exact recipient, subject, and body.',true);
+  if(openConflicts(st).length)return done('Not sending yet — your file has an unresolved conflict and I will not send two versions as one fact.\n'+conflictReport(st),true);
   var missS=missing(st);
   if(missS.length)return done('Not sending yet — the packet is incomplete (missing: '+missS[0].k+') and nothing sends half-built. '+missS[0].q,true);
   return done('Ready for your exact approval — I never auto-send. Confirm the exact recipient (verified on the official source, UNVERIFIED until checked), subject, and body, and I hand you the draft to send yourself. Nothing has been sent.',true);}
@@ -707,9 +811,10 @@ function summary(st){
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
+ +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

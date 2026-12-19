@@ -174,6 +174,8 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||(brainState&&brainState.lastQ)
   ||(/\b(heard|saw|witness|witnesses)\b/.test(t)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(t))
   ||/\b(no witnesses|nobody (saw|heard)|no evidence)\b/.test(t)
+  ||(brainState&&brainState.conflicts&&brainState.conflicts.some(function(c){return !c.resolved;}))
+  ||(brainState&&brainState.facts&&brainState.facts.what&&/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{1,2}(:\d{2})?\s*(am|pm)\b/.test(t)&&!/\b(deadline|hearing|viewing|appointment|then|came back|again)\b/.test(t))
   ||(msg.length<25&&!/\b(officer|police|trespass|badge|evidence|packet|plan|layers|hold|send|file|report|record)\b/.test(t));
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
@@ -205,6 +207,8 @@ function handle(msg){
    ||(/\$\s?\d|\b\d[\d,]* dollars\b/.test(low0)&&/\b(cost|paid|spent|repair|bill|damage|owes?|owed|withheld|deposit|refund|repaid|estimate|quoted|lost wages|medical|claim)\b/.test(low0)&&msg.length<260)
    ||(/^(deadline|due)\s+(is|on|:|in|within)\b/.test(low0)||/\b(when|what|how many)[^.]{0,30}\bdeadline\b/.test(low0)||/\bhow many days (left|until|do i have)\b/.test(low0))&&msg.length<90
    ||(brainState&&brainState.lastQ)
+   ||(brainState&&brainState.conflicts&&brainState.conflicts.some(function(c){return !c.resolved;}))
+   ||(brainState&&brainState.facts&&brainState.facts.what&&/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|no witnesses|no evidence|both are right)\b|\b\d{1,2}(:\d{2})?\s*(am|pm)\b/.test(low0)&&!/\b(deadline|hearing|viewing|appointment|then|came back|again)\b/.test(low0))
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));
   if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
    var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}
