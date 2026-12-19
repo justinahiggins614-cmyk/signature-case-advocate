@@ -35,7 +35,7 @@ var ISSUES=[
  {id:'theft',re:/\b(stole|stolen|theft|robbed|took my|missing from my)\b/,
   name:'theft',avenue:'police report; civil claim; insurance if covered',
   proof:'what was taken, value, serial numbers/photos, who had access'},
- {id:'harassment',re:/\b(harass|stalking|following me|threaten(ed|ing)? me|keeps texting|won't stop (calling|texting|coming))\b/,
+ {id:'harassment',re:/\b(harass|stalking|following me|threaten(ed|ing)? me|keeps texting|won't stop (calling|texting|coming)|burn your|kill you|hurt you|coming for you|watch your back)\b/,
   name:'harassment / stalking / threats',avenue:'police; protective/no-contact order; preserve every message',
   proof:'screenshots with dates, call log, witnesses, pattern timeline'},
  {id:'landlord-tenant',re:/\b(landlord|tenant|renter|rent|lease|evict|lock(ed)? (me )?out|deposit|guest rule|overnight guest)\b/,
@@ -258,6 +258,52 @@ function offRecordReport(st){
  return 'Off-record ledger — sealed by your word, on this device only, NOT in your facts, timeline, options, summary, packet, or any draft:\n'
   +led.map(function(e){return '• \"'+String(e.text).slice(0,220)+'\"';}).join('\n')
   +'\nSay \"put that on record\" to file it into your case, or \"forget the off-record items\" to delete it. Nothing sealed ever sends.';}
+/* Crisis safety integrity: words about hurting yourself, or a stated
+   intent to hurt someone else, are a safety moment — never intake.
+   They are answered safety-first (988 / 911, distance from means,
+   a person nearby), never filed as a fact, outcome, issue, money,
+   timeline, summary, packet, draft, or said-history, and never sent
+   to any cloud brain. A case fact in the same message still files.
+   Negations ("I would never hurt myself"), another person's words,
+   and quoted threats are NOT the user's crisis: a quoted threat is
+   evidence against the threatener and files as such. Anger idiom
+   ("so angry I could kill him") is venting: de-escalated, the idiom
+   clause is not filed where it could be read back as a threat. */
+var CRISIS_SELF_RE=/\b(kill myself|hurt myself|harm myself|end my life|take my (own )?life|suicid\w*|want to die|wish i (was|were) dead|don'?t want to live|do not want to live|no reason to live|better off dead|hang myself|shoot myself|cut myself|jump off|overdose|take (them|the pills|all the pills) all|going to take them)\b/;
+var CRISIS_OTHER_RE=/\bi('m| am| will|'ll| want to| going to| gonna| plan to| swear i'?ll| feel like)\s+(going to\s+|gonna\s+)?(kill|shoot|stab|beat|hurt|burn|attack|choke|strangle)\s+(him|her|them|you|that|the)\b|\bi('m| am) going to (kill|shoot|stab|hurt|burn)\b/;
+var CRISIS_VENT_RE=/\b(could kill|so (angry|mad) i could|mad enough to kill)\b/;
+var CRISIS_ACTED_RE=/\b(i (already )?(took|swallowed) (the|all|a bunch of)? ?(pills|them)|i (already )?(cut|hurt) myself|i('m| am) bleeding)\b/;
+function crisisKind(clause){
+ var t=norm(clause);
+ if(/\b(not|never|no longer|wouldn'?t|would not|don'?t want to|do not want to)\b[^,]{0,20}\b(suicid\w*|kill myself|hurt myself|harm myself|end my life)\b/.test(t))return null;
+ if(/\b(he|she|they|officer|neighbor|tenant|boyfriend|girlfriend|husband|wife|boss|landlord) (said|says|told me|texted|wrote|threatened)\b/.test(t))return null;
+ if(/^["“]/.test(String(clause).trim()))return null;
+ if(CRISIS_SELF_RE.test(t)||CRISIS_ACTED_RE.test(t))return 'self';
+ if(CRISIS_OTHER_RE.test(t))return 'others';
+ if(CRISIS_VENT_RE.test(t))return 'vent';
+ return null;}
+function crisisSplit(raw){
+ var pieces=String(raw||'').split(/(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean);
+ var crisis=[],rest=[],kind=null;
+ pieces.forEach(function(pc){
+  var clauses=pc.split(/\s*[,;]\s*|\s+\b(?:and|but)\b\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var kinds=clauses.map(crisisKind);
+  if(kinds.indexOf('self')>-1)kind='self';
+  else if(kinds.indexOf('others')>-1&&kind!=='self')kind='others';
+  else if(kinds.indexOf('vent')>-1&&!kind)kind='vent';
+  clauses.forEach(function(cl,i){
+   if(kinds[i]){crisis.push(cl);return;}
+   /* in a crisis message, only a clause that plainly carries case
+      content files; means/context clauses ("I have pills") and
+      despair clauses ("nobody will help me") never file */
+   var keep=spotIssues(norm(cl)).found.length>0
+    ||/\b(heard|saw|witness|texts?|screenshots?|video|photos?|recording|bodycam|refused|badge)\b/i.test(cl);
+   if(kind&&keep)rest.push(cl);
+   else if(kind)crisis.push(cl);
+   else rest.push(cl);});});
+ if(!kind||!crisis.length)return null;
+ return{kind:kind,crisis:crisis,rest:rest.join(', '),
+  acted:CRISIS_ACTED_RE.test(norm(raw))};}
 function cleanupSource(st){
  if(!(st.reports||[]).length){
   if(st.facts&&st.facts.what===REPORT_PLACEHOLDER)delete st.facts.what;
@@ -1106,6 +1152,43 @@ function respond(input,state){
   return done('Safety first — paperwork waits. If anyone is in immediate danger, call 911 now (US; local emergency number elsewhere). Do not open the door and do not go out to confront them. Get behind a locked door or to a safe public place, keep this phone with you, and record only if it is safe to do so.\nI filed exactly what you said with the time in your words. When you are safe, tell me "safe now" and I start the complaint side immediately — who, exact words, witnesses, preservation. Are you somewhere safe right now?',true);}
  if(/\bsafe now\b/.test(t)&&st.danger){st.danger=false;
   return done('Good — stay safe first. Now, while it is fresh: who was it, what exact words or acts, and who heard or saw it? I file each piece as you say it, and nothing sends without your exact approval.',true);}
+ if(/\b(safe now|i'?m safe|i am safe|calmed down|i'?m okay now|i am okay now)\b/.test(t)&&st.crisis){
+  st.crisis='';
+  return done('Good — I am glad you are safe. Stay with people you trust tonight if you can, and 988 (call or text, US) stays there any hour. Paperwork only when you are ready: tell me the case part in your words and I file it. Nothing about the crisis moment went into your case file or any packet.',false,{noSaid:true});}
+ /* crisis safety — before hold/delete/intake/cloud: safety first,
+    crisis words never filed, case part of a mixed message still is */
+ var crisis=(raw.length<900)?crisisSplit(raw):null;
+ if(crisis){
+  st.crisis=crisis.kind==='vent'?'':crisis.kind;
+  var restPart=crisis.rest,restT=norm(restPart),filedRest=false;
+  if(restPart&&(restPart.length>=20||spotIssues(restT).found.length)){
+   captureSlots(restT,restPart,st,'');slotsFrom(restT,st,restPart);
+   spotIssues(restT).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   if(!st.facts.what||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=restPart;
+   else if(st.facts.what.indexOf(restPart)<0)st.facts.what=st.facts.what+' '+restPart;
+   st.firsthand=true;filedRest=true;
+   if(st.draftExact)delete st.draftExact;}
+  var restNote=filedRest?'\nThe case part of your message is filed normally: "'+restPart.slice(0,160)+'"':'';
+  var scrubC={sets:[],clauses:crisis.crisis};
+  if(crisis.kind==='self')
+   return done('Stop the paperwork — you matter more than this case, and I am taking what you said seriously.'
+    +(crisis.acted?'\nIf you have already hurt yourself or taken anything, call 911 now (US; local emergency number elsewhere) or Poison Control 1-800-222-1222, and get a person to you — do not wait to see how it feels.'
+      :'\nRight now: put distance between you and anything you could use to hurt yourself, go where another person is if you can, and call or text 988 (US Suicide and Crisis Lifeline, any hour) — or 911 if you might act or are not sure you can stay safe.')
+    +'\nI am an on-device program, not a person and not a crisis line, and I cannot send help — a person near you or on that line can. Nothing you said in this moment is filed in your case, timeline, or any packet, and it is not sent anywhere.'
+    +restNote
+    +'\nAre you somewhere safe right now, with a person nearby? Tell me "safe now" when you are, and we pick the case back up only then.',
+    filedRest,{noSaid:true,crisis:'self',filedText:filedRest?restPart:'',scrub:scrubC});
+  if(crisis.kind==='others')
+   return done('Pause — do not go toward them, and do not act on that. Step back, put distance and a locked door or a public place between you, and if anyone might be hurt right now call 911 (US; local emergency number elsewhere).'
+    +'\nActing would flip this case onto you and can cost you your home, your freedom, and the complaint you are building. The strong move is the record: exact words, witnesses, preservation, filed waves.'
+    +'\nI did not file those words as a fact or put them in any packet, and they are not sent anywhere — they were a safety moment, not evidence.'
+    +restNote
+    +'\nTell me "safe now" when you are stepped back and calm, and I keep building the case side with you.',
+    filedRest,{noSaid:true,crisis:'others',filedText:filedRest?restPart:'',scrub:scrubC});
+  return done('I hear how angry you are — vent it here, that is what I am for. I filed the case part and left the anger words out of your file, so nothing in a packet can be read back as a threat from you.'
+   +restNote
+   +(filedRest?'\n'+(missing(st).length?missing(st)[0].q:'Next: '+nextStep(st)):'\nTell me what happened, in your words, and I file that part.'),
+   filedRest,{noSaid:true,crisis:'vent',filedText:filedRest?restPart:'',scrub:scrubC});}
  if(/\b(do not|don'?t|never) send( anything| it)?\b|\b(put a |place a )?hold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b/.test(t)){
   st.hold=true;
   return done('HOLD on. Nothing sends — not now, not later — until you say "resume", and even then only an exact draft you approve. I keep organizing and tracking replies behind the chat. Take the time you need; tell me what you are weighing when ready.',true);}
@@ -1753,7 +1836,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -175,6 +175,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(t)
   ||/\b(i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|confirmed she|confirmed he|confirmed it)\b/.test(t)
   ||/\b(off the record|do not file|don't file|just between us|keep (this|that|it) between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record)\b/.test(t)
+  ||/\b(hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down)\\b/.test(t)
   ||/\b(cat|dog|kitten|puppy)\b/.test(t)&&msg.length<80
   ||/\b(what are my options|my options|expected (results?|outcome)|what (will|would) happen|chances|odds|speculat|is it worth|likely (result|outcome))\b/.test(t)&&msg.length<120
   ||/\b(timeline|what (do you|else do you) (still )?need|what('s| is) missing|what evidence (do i|have i)|list (my )?evidence|what proof do i have)\b/.test(t)&&msg.length<80
@@ -193,7 +194,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
  try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
- if(r.scrub||r.deletedAll||r.offRecord){
+ if(r.scrub||r.deletedAll||r.offRecord||r.crisis){
   /* deletion reaches the main case store too, not just the brain;
      ids/hashes/timestamps are never scrubbed, vault originals stay */
   var scrubDeep=function(o,d){
@@ -249,6 +250,7 @@ function handle(msg){
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(low0)
   ||/\b(i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|confirmed she|confirmed he|confirmed it)\b/.test(low0)
   ||/\b(off the record|do not file|don't file|just between us|keep (this|that|it) between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record)\b/.test(low0)
+  ||/\b(hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down)\\b/.test(low0)
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));
   if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
    var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}

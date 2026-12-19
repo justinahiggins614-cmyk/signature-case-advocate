@@ -27,7 +27,7 @@ function reply(s){const low=s.toLowerCase().trim();
  if(low=='clear'){S={notes:[],hold:false,brain:null};save();return "Local case cleared from this device."}
  const r=window.ELF_BRAIN?ELF_BRAIN.respond(s,S.brain):null;
  if(r){S.brain=r.state;
-  if(r.deletedAll||r.scrub){
+  if(r.deletedAll||r.scrub||r.crisis){
    /* deletion reaches notes, memory records, and the stored chat
       log on this phone — not just the brain file */
    S.notes=r.deletedAll?[]:S.notes.map(n=>({...n,text:ELF_BRAIN.scrubTextWith(n.text,r.scrub)})).filter(n=>n.text.trim());
@@ -44,7 +44,7 @@ function reply(s){const low=s.toLowerCase().trim();
       if(!after.trim())c.delete();else if(after!==v.text){v.text=after;c.update(v);}
       c.continue();};}catch(e){}};}catch(e){}
   }
-  if(r.caseNote)S.notes.push({at:new Date().toISOString(),text:s});save();return r.text}
+  if(r.crisis){if(r.filedText)S.notes.push({at:new Date().toISOString(),text:r.filedText});}else if(r.caseNote)S.notes.push({at:new Date().toISOString(),text:s});save();return r.text}
  S.notes.push({at:new Date().toISOString(),text:s});save();
  return "I have that saved on this device. Tell me a little more — what happened?"}
 function ask(t){add(t,1);add(reply(t))}
@@ -171,7 +171,7 @@ ask=async function(t){const low=t.trim().toLowerCase();
   if(low==='disconnect backend'){add(t,1);add(ELF_CLOUD.disconnect().text);return}
   if(low==='cloud off'){add(t,1);add(ELF_CLOUD.setEnabled(false).text);return}
   if(low==='cloud on'){add(t,1);add(ELF_CLOUD.setEnabled(true).text);return}
-  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data|forget|delete|remove|erase|leave|keep|include|put back|add back|take .+ out of|how do i (delete|forget|remove|erase)|can you (forget|delete|remove|erase)|do not put|don't put|never put)|i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|off the record|do not file|don't file|just between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record/.test(low);if(/^(forget|delete|remove|erase)\b/.test(low)||/off the record|do not file|just between us/.test(low))hist.length=0;
+  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data|forget|delete|remove|erase|leave|keep|include|put back|add back|take .+ out of|how do i (delete|forget|remove|erase)|can you (forget|delete|remove|erase)|do not put|don't put|never put)|i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|off the record|do not file|don't file|just between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record|hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down/.test(low);if(/^(forget|delete|remove|erase)\b/.test(low)||/off the record|do not file|just between us|hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down/.test(low))hist.length=0;
   const c=ELF_CLOUD.cfg();
   if(c&&c.url&&c.enabled!==false&&!cmd){
    const ctx=(window.ELF_BRAIN&&S.brain)?ELF_BRAIN.summary(S.brain):'';
