@@ -1,0 +1,19 @@
+{
+  "system": "elf",
+  "version": 1,
+  "fields": [
+    "identity/contact preference (user-approved)",
+    "case timeline",
+    "evidence/exhibits",
+    "witnesses",
+    "violations/issues",
+    "channels/waves",
+    "replies/record numbers",
+    "clocks/deadlines",
+    "consent/approvals",
+    "corrections/patches"
+  ],
+  "patch": "patch memory field: text",
+  "export": "Export my data",
+  "separate": true
+}
