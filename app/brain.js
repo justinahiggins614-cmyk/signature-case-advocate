@@ -192,10 +192,32 @@ function respond(input,state){
  if(dlm&&!/\?/.test(raw)&&/\b(deadline|due)\b/.test(t)){
   st.deadlines=st.deadlines||[];st.deadlines.push(raw.slice(0,160));
   return done('Deadline filed in your words: "'+raw+'" — tracked, not guessed. Next: '+nextStep(st),true);}
+ /* sent / exact-wording accountability: ELF never sends, so "what did
+    you send" gets a straight ledger — ELF-sent (always nothing),
+    user-reported sends (their words, body only if they filed it),
+    and the exact internal draft or an honest "no draft yet". Never
+    reconstruct a sent body from memory and call it exact. */
+ if(/\b(i|we) (sent|emailed|mailed|filed|submitted)\b/.test(t)&&!/\?/.test(raw)&&raw.length<200){
+  st.userSent=st.userSent||[];
+  if(st.userSent.some(function(x){return norm(x)===t;}))
+   return done('Already tracked — that same send report is on record once, not counted twice. ELF itself has sent nothing; sending stays in your hands.',true);
+  st.userSent.push(raw.slice(0,300));
+  return done('Tracked as sent BY YOU, in your words: "'+raw+'" — separate from anything ELF does, because ELF sends nothing itself. If you paste the exact body you sent, I file it verbatim; until then I will not reconstruct it and call it exact. Any reply that lands, tell me and I check it against the asks.',true);}
+ if(/\b(what did you send|did you send|what (exactly )?(was|has been) sent|show (me )?(the )?exact (wording|draft|text)|exact wording|read (me )?back the draft|what does the draft say)\b/.test(t)&&raw.length<80){
+  var sentLines=['Straight answer on sending:','• Sent by ELF: nothing. ELF never sends — every send is yours, after your exact approval.'];
+  sentLines.push('• Sent by you (as you reported it): '+((st.userSent&&st.userSent.length)?st.userSent.map(function(x){return '"'+x+'"';}).join(' | ')+' — exact body on record only if you pasted it; I do not reconstruct it.':'nothing reported yet.'));
+  if(st.draftExact)sentLines.push('• Exact internal draft wording on record (NOT sent):\n'+st.draftExact);
+  else{var missD=missing(st);
+   if(missD.length)sentLines.push('• Exact draft: none exists yet — the packet is still missing '+missD[0].k+', and I will not invent wording and call it the draft. '+missD[0].q);
+   else{st.draftExact=summary(st);
+    sentLines.push('• Exact internal draft wording, built now from your current facts (NOT sent):\n'+st.draftExact);}}
+  sentLines.push('Nothing above has been sent by me, and nothing will be without your exact approval of recipient, subject, and body.');
+  return done(sentLines.join('\n'),!!st.facts.what);}
  if(/^\s*(build |make |show )?(the )?packet\b/.test(t)&&raw.length<40){
   var missP=missing(st);
   if(missP.length)return done('Packet is close, not complete — I will not dress a partial packet as done. Still missing: '+missP[0].k+'. '+missP[0].q,true);
-  return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'+summary(st)+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body.',true);}
+  st.draftExact=summary(st);
+  return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'+st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
   if(st.hold)return done('HOLD is on — I will not send anything. Say "resume" first, then approve the exact recipient, subject, and body.',true);
   var missS=missing(st);
@@ -296,6 +318,7 @@ function summary(st){
  +(iss.length?'\n• Issues spotted: '+iss.map(function(i){return i.name;}).join('; ')+'\n• First avenue: '+iss[0].avenue:'')
  +((st.replies&&st.replies.length)?'\n• Replies tracked: '+st.replies.map(function(r){return (r.record?r.record+' — ':'')+r.text;}).join(' | ').slice(0,300):'')
  +((st.deadlines&&st.deadlines.length)?'\n• Deadlines recorded: '+st.deadlines.join(' | ').slice(0,200):'')
+ +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+st.userSent.join(' | ').slice(0,240):'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
