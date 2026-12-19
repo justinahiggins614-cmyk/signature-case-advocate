@@ -103,6 +103,41 @@ function recordNumber(raw){
    ||raw.match(/\b([A-Z]{2,}-\d[\w-]*)\b/);
  return m?m[1]:'';
 }
+/* Reply accountability: a reply is checked against the asks, item by
+   item. Paperwork is not an outcome — what the reply actually gave is
+   separated from what is still owed, and silence is tracked as data,
+   never dressed up as progress. */
+var REPLY_ASKS=[
+ {k:'record number',re:/record|case|ia|prr|incident/i,need:'a record/case number'},
+ {k:'findings',re:/sustained|not sustained|exonerated|unfounded|findings|disposition|determined/i,need:'written findings for each point'},
+ {k:'viewing/date',re:/viewing|appointment|hearing|scheduled|date (is|set)|on (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i,need:'a viewing/hearing date'},
+ {k:'investigator',re:/investigator|assigned to|detective|sergeant|lieutenant|captain/i,need:'the named investigator/contact'},
+ {k:'witnesses',re:/witness|interviewed|spoke (to|with)/i,need:'which witnesses were interviewed'},
+ {k:'evidence reviewed',re:/reviewed|watched|examined|bodycam|footage|video/i,need:'what evidence was reviewed'},
+ {k:'next deadline',re:/deadline|by (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\d{1,2}\/\d{1,2}|within \d+ days/i,need:'the next deadline/date'}];
+function replyGaps(raw){
+ var t=String(raw||''),given=[],owed=[];
+ REPLY_ASKS.forEach(function(a){
+  var neg=new RegExp('(no|not|never|without|refused|declined)[^.]{0,30}('+a.re.source+')','i').test(t)
+   ||/without (reviewing|determining)|no (findings|date|number|investigator)/i.test(t)&&a.k!=='record number';
+  if(a.re.test(t)&&!neg)given.push(a.k);else owed.push(a.need);});
+ if(recordNumber(t)&&given.indexOf('record number')<0)given.unshift('record number');
+ return{given:given,owed:owed};}
+function honestLedger(st){
+ var reps=st.replies||[],given=[],owed=[];
+ reps.forEach(function(r){var g=replyGaps(r.text);
+  g.given.forEach(function(x){if(given.indexOf(x)<0)given.push(x);});});
+ REPLY_ASKS.forEach(function(a){if(given.indexOf(a.k)<0)owed.push(a.need);});
+ return 'Straight answer, no comfort dressing:\n'
+  +'• On the record: '+(st.facts.what?'your facts in your words':'no facts filed yet')
+  +(reps.length?'; '+reps.length+' repl'+(reps.length>1?'ies':'y')+' tracked ('+reps.map(function(r){return r.record||'no number given';}).join(', ')+')':'; no reply tracked yet')
+  +((st.deadlines||[]).length?'; deadline recorded: '+st.deadlines.join(' | '):'; no deadline recorded')
+  +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
+  +'• Actually given so far: '+(given.length?given.join(', '):'nothing concrete yet — no record number, findings, or date in hand')+'.\n'
+  +'• Still owed / has NOT happened: '+owed.join('; ')+'.\n'
+  +'Paperwork sent is not an outcome, and I will not call it one. '
+  +(st.hold?'While HOLD is on I keep this ledger exact; when you lift it, the next lever is one exact-approval follow-up asking only for the owed items above — not a flood.'
+    :'Next lever: one follow-up, exact text approved by you first, asking only for the owed items above — silence past a stated date is itself the next complaint point. Nothing sends without your exact approval.');}
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
@@ -131,6 +166,8 @@ function respond(input,state){
   if(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|yesterday)\b/.test(t))st.facts.when=raw;
   return done('Corrected and locked in: "'+raw+'" — that version controls; the earlier wording stays in the record only as superseded, never sent as fact. Everything else you told me still stands unless you correct it too. What is the next piece?',true);}
 
+ if(/\b(nothing (has )?happened|so (all )?you did nothing|you (did nothing|failed)|still no (reply|answer|date|findings)|no (one|body) (replied|answered|cares)|so nothing\b)/.test(t)&&raw.length<90){
+  return done(honestLedger(st),!!st.facts.what);}
  /* secretary intents — tracked, answered, ball moved; these never
     consume an intake answer and never pollute the event facts */
  if(/\b(what'?s next|what is next|what next|next step|status|where do (i|we) stand|update me)\b/.test(t)&&raw.length<60){
@@ -163,6 +200,9 @@ function respond(input,state){
    note+=' "Closed without determining merit" is not a ruling against you — that door closed on scope, not on your facts.';
   if(/without reviewing|never watched|did not review|no review/i.test(t))
    note+=' Closed without reviewing the evidence is itself a complaint point for the next layer.';
+  var gaps=replyGaps(raw);
+  note+='\nReply checked against the asks — given: '+(gaps.given.length?gaps.given.join(', '):'nothing concrete in that reply')
+   +'. Still owed: '+gaps.owed.join('; ')+'.';
   return done(note+'\nNext: '+nextStep(st),true);}
  /* answering my last question */
  var wasQ=st.lastQ;st.lastQ='';
@@ -244,7 +284,7 @@ function summary(st){
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
