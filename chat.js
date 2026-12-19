@@ -241,6 +241,7 @@ document.querySelectorAll('#chat-chips [data-chip]').forEach(function(b){
   else if(k==='today'){say('You','Today — plain');handle('today');}
   else if(k==='ideas'){say('You','New ideas');handle('ideas');}
   else if(k==='casefile'){say('You','Open virtual case file');handle('case file');}
+  else if(k==='email'){say('You','Email everything');handle('email everything');}
   else if(k==='board'){say('You','Board');handle('board');}
   else if(k==='exportpacket'){say('You','Export packet');handle('export packet');}
   else if(k==='layers'){say('You','Layers — progress + plan');handle('layers');}

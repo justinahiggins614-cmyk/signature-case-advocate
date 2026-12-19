@@ -353,6 +353,7 @@ function isSendCommand(msg){
 /* ---------- One entry: update / do / send / memory / no-wall fallback ---------- */
 function chatAction(c,msg,user,opts){
  ensure(c);opts=opts||{};var raw=s(msg),m=raw.toLowerCase();
+ if(C.emailCommand){var em=C.emailCommand(c,raw,user);if(em)return em;}
  if(C.copilotCommand){var cp=C.copilotCommand(c,raw);if(cp)return cp;}
  if(C.caseFileCommand){var cf=C.caseFileCommand(c,raw);if(cf)return cf;}
  if(C.boardCommand){var bd=C.boardCommand(c,raw);if(bd)return bd;}

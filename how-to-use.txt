@@ -378,3 +378,6 @@ ELF case number atop (internal, not official). Cop-report order images, video, a
 AI gives virtual case file inline in chat: open card, review tabs, approve whole/parts for export; approval is not sending.
 
 Copilot commands: benchmark · next best · draft check [text] · parse reply [text] · research plan [question] · media check · context · recover. Never auto-sends.
+
+EMAIL EVERYTHING
+Type: email everything / approve email <address> / daily briefing email / form blocks / reply draft <reply> / gap agenda. Exact packet shown, approve tap, mailto or .eml handoff, never fake-sent, hold + duplicate + flood guards.
