@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v14-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v15-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v14-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v15-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -776,5 +776,27 @@ ok('brain deadline day-math: counted, overdue flagged, no guessed year, no doubl
   &&/will not guess one or count days/.test(noYear)
   &&chat.includes('how many days (left|until|do i have)')
   &&guide.includes('how many days left');})());
+ok('brain multi-slot answer: witness+evidence filed together, honest none, no loop',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const both=run(['A guest kept coming back after I told him not welcome','last night','at my house','My neighbor Ana heard it all and I have texts and doorbell video']);
+ const all=run(['Last night at my house a guest kept coming back not welcome, my neighbor Ana heard it, I have texts and video, I want written findings']);
+ const none=run(['A guest kept coming back after I told him not welcome','last night','at my house','no witnesses, nobody saw or heard it','no evidence, no texts or video','I want written findings','what are my options?']);
+ const witOnly=run(['A guest kept coming back after I told him not welcome','last night','at my house','I have a witness']);
+ const mixed=run(['A guest kept coming back after I told him not welcome','last night','at my house','nobody saw it but Ana heard it, no video but I have texts']);
+ const evOnly=run(['A guest kept coming back after I told him not welcome','last night','at my house','I have texts and video']);
+ const second=run(['A guest kept coming back after I told him not welcome','last night','at my house','neighbors heard it','I have screenshots and my sister saw it too']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Filed BOTH from that one answer/.test(both.out[3])&&/What outcome/.test(both.out[3])
+  &&!/Who saw or heard/.test(both.out[3])&&!!both.st.facts.witnesses&&!!both.st.facts.evidence
+  &&/Say "packet"/.test(all.out[0])&&!!all.st.facts.witnesses&&!!all.st.facts.outcome
+  &&/Filed honestly: no witnesses/.test(none.out[3])&&/Filed honestly: no evidence/.test(none.out[4])
+  &&/no witnesses — you said none/.test(none.out[6])&&/no evidence — you said none/.test(none.out[6])
+  &&!/Working for you:.*witnesses named/.test(none.out[6])
+  &&!!witOnly.st.facts.witnesses&&!witOnly.st.facts.evidence&&/What proof exists/.test(witOnly.out[3])
+  &&/Filed BOTH/.test(mixed.out[3])&&!/^none/.test(mixed.st.facts.witnesses)
+  &&!!evOnly.st.facts.evidence&&!evOnly.st.facts.witnesses&&/Who saw or heard/.test(evOnly.out[3])
+  &&/neighbors heard it/.test(second.st.facts.witnesses)&&/sister saw/.test(second.st.facts.witnesses)
+  &&chat.includes('brainState.lastQ')&&guide.includes('files witnesses AND evidence together');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

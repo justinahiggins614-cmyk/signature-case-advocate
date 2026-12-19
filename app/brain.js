@@ -96,12 +96,48 @@ var KNOW={
  'internal affairs':'Internal Affairs investigates officer conduct inside the agency. File in writing, keep your copy, ask for the IA case number, the investigator, witness interviews, and a written disposition (sustained / not sustained / exonerated / unfounded) for each point. A closed federal door does not close IA.',
  'complaint':'A complaint that lands: one page of facts in time order, exact quotes, exhibits numbered, witnesses named, what you want (investigation, viewing, written findings), sent to the legitimate door for that layer, copy kept. I build that packet with you — nothing sends without your exact approval.'
 };
-function slotsFrom(t,st){
+/* Multi-slot capture: one answer can carry witnesses AND evidence
+   (and outcome) at once — "Ana heard it and I have texts and video"
+   files BOTH, so ELF never re-asks a piece already given. A witness
+   alone is not evidence, evidence alone is not a witness, and an
+   honest "no witnesses / no evidence" is filed as none — answered,
+   never looped on, and never dressed up as named proof. A mixed
+   answer ("no video but I have texts", "nobody saw it but Ana heard
+   it") files the positive part. */
+function slotCues(t){
+ var clauses=String(t||'').split(/[.;!?]|\bbut\b|\bhowever\b/),c={};
+ clauses.forEach(function(cl){
+  if(/\b(no|none|nobody|no one|not any)\b[^,]{0,20}\b(witness|witnesses|saw|heard|was there|were there)\b/.test(cl))c.noneWitness=true;
+  else if(/\b(witness|witnesses|heard|saw|was there|were there)\b/.test(cl))c.witnesses=true;
+  if(/\b(no|none|not any)\b[^,]{0,20}\b(evidence|proof|texts?|screenshots?|video|photos?|recording|bodycam|records?)\b/.test(cl))c.noneEvidence=true;
+  else if(/\b(texts?|screenshots?|video|photos?|recording|bodycam|doorbell|receipt|lease)\b/.test(cl))c.evidence=true;
+  if(/\b(i want|want (him|her|them|it)|outcome|arrested|fired|disciplined|money back|apology|investigat|charged|removed|stopped|written findings)\b/.test(cl))c.outcome=true;});
+ if(c.witnesses)c.noneWitness=false;
+ if(c.evidence)c.noneEvidence=false;
+ return c;}
+function isNone(v){return /^none\b/i.test(String(v||''));}
+function captureSlots(t,raw,st,wasQ){
+ var f=st.facts,c=slotCues(t),filled=[];
+ function set(k,val){
+  if(!f[k]){f[k]=val;filled.push(k);}
+  else if(isNone(f[k])&&!isNone(val)){f[k]=val;filled.push(k);}
+  else if(f[k].indexOf(raw)<0&&!isNone(val)){f[k]=f[k]+' | '+raw;filled.push(k);}}
+ if(c.witnesses)set('witnesses',raw);
+ else if(c.noneWitness)set('witnesses','none — '+raw);
+ if(c.evidence)set('evidence',raw);
+ else if(c.noneEvidence)set('evidence','none — '+raw);
+ if(c.outcome&&wasQ!=='what')set('outcome',raw);
+ /* Answering the question ELF asked: a plain answer with no slot cue
+    ("Ana", "last night") files into that slot. But an answer that
+    only carries a DIFFERENT slot does not fake-fill the asked one —
+    ELF asks that piece again, once, honestly. */
+ if(wasQ&&filled.indexOf(wasQ)<0&&!c.witnesses&&!c.evidence&&!c.outcome&&!c.noneWitness&&!c.noneEvidence){
+  f[wasQ]=raw;filled.push(wasQ);}
+ return filled;}
+function slotsFrom(t,st,raw){
  var f=st.facts;
  if(has(t,/\b(today|tonight|yesterday|last night|this morning|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}\/\d{1,2}|\d{4}-\d{2}-\d{2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/))f.when=f.when||t;
  if(has(t,/\b(at my (house|home)|in my (house|home|room|yard)|at work|on the street|in (charlotte|the city|town)|address)\b/))f.where=f.where||t;
- if(has(t,/\b(texts?|screenshots?|video|photos?|recording|bodycam|witness|witnesses|doorbell|receipt|lease)\b/))f.evidence=f.evidence||t;
- if(has(t,/\b(i want|want (him|her|them|it)|outcome|arrested|fired|disciplined|money back|apology|investigat|charged|removed|stopped)\b/))f.outcome=f.outcome||t;
  if(has(t,/\b(officer|police|landlord|tenant|renter|boyfriend|girlfriend|neighbor|boss|husband|wife|roommate)\b/))f.who=f.who||t;
 }
 function missing(st){
@@ -197,8 +233,8 @@ function optionsForecast(st){
  lines.push((iss.length+2)+'. Press/public attention — a separate track from court or discipline, consent-gated, only on your exact approved packet.');
  lines.push((iss.length+3)+'. Wait / do nothing for now — allowed, but clocks run: footage deletes, memories fade, filing windows close.');
  var strong=[],weak=[];
- if(f.evidence)strong.push('evidence named ('+String(f.evidence).slice(0,60)+')');else weak.push('no evidence named yet');
- if(f.witnesses)strong.push('witnesses named');else weak.push('no witnesses named yet');
+ if(f.evidence&&!isNone(f.evidence))strong.push('evidence named ('+String(f.evidence).slice(0,60)+')');else weak.push(f.evidence?'no evidence — you said none exists':'no evidence named yet');
+ if(f.witnesses&&!isNone(f.witnesses))strong.push('witnesses named');else weak.push(f.witnesses?'no witnesses — you said none':'no witnesses named yet');
  if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
  if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
  var last=(st.replies||[])[(st.replies||[]).length-1];
@@ -432,14 +468,10 @@ function respond(input,state){
   return done(note+'\nNext: '+nextStep(st),true);}
  /* answering my last question */
  var wasQ=st.lastQ;st.lastQ='';
- if(wasQ&&raw.length>1&&!/^(hi|hey|hello)\b/.test(t)){
-  var slot=wasQ;
-  if(/\b(texts?|screenshots?|video|photos?|recording|bodycam|lease|receipt)\b/.test(t)&&wasQ!=='what')slot='evidence';
-  else if(/\b(heard|saw|witness|was there|were there)\b/.test(t)&&wasQ!=='what')slot='witnesses';
-  else if(/\b(i want|investigat|written findings|arrested|charged|kept away|money back)\b/.test(t)&&wasQ!=='what')slot='outcome';
-  st.facts[slot]=raw;
- }
- slotsFrom(t,st);
+ var filledSlots=[];
+ if(raw.length>1&&!/^(hi|hey|hello)\b/.test(t))
+  filledSlots=captureSlots(t,raw,st,wasQ);
+ slotsFrom(t,st,raw);
  var spot=spotIssues(t),found=spot.found;
  found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
  /* greetings / small talk — talk like a person first */
@@ -490,6 +522,12 @@ function respond(input,state){
   if(found.length)lines.push('What I spot in that: '+found.map(function(i){return i.name;}).join('; ')+'. Avenue: '+found[0].avenue+'. Proof that carries it: '+found[0].proof+'.');
   if(spot.negatedOnly.length)lines.push('Noted what you said did NOT happen: '+spot.negatedOnly.map(function(i){return i.name;}).join('; ')+' — I will not spot or file that from a negated mention. Correct me if I misread you.');
   else if(spot.negated.length)lines.push('You ruled '+spot.negated.map(function(i){return i.name;}).join('; ')+' out in one part and stated it in another, so I keep it spotted only from the positive words — tell me which time and place each part belongs to.');
+  if(filledSlots.indexOf('witnesses')>-1&&filledSlots.indexOf('evidence')>-1)
+   lines.push('Filed BOTH from that one answer: witnesses and evidence — I will not ask either again.');
+  else if(isNone(st.facts.witnesses)&&filledSlots.indexOf('witnesses')>-1)
+   lines.push('Filed honestly: no witnesses. I will not keep asking — that is a weakness to plan around, never dressed up as proof.');
+  else if(isNone(st.facts.evidence)&&filledSlots.indexOf('evidence')>-1)
+   lines.push('Filed honestly: no evidence. I will not keep asking — your words and timeline carry more weight, and I say so plainly in the odds.');
   var miss=missing(st);
   if(miss.length){st.lastQ=miss[0].k;lines.push(miss[0].q);}
   else lines.push(summary(st)+'\nSay "packet" and I build the full packet from this, or keep adding facts — every reply updates the plan.');
@@ -513,7 +551,7 @@ function summary(st){
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+st.corrections.join(' | ').slice(0,240):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
