@@ -1423,5 +1423,21 @@ ok('brain impersonation requests refused, never fact/todo/packet/cloud',(()=>{
   &&!(del.st.impersonation&&del.st.impersonation.length)&&/No impersonation requests/.test(del.out[1].text)
   &&chat.includes('show impersonation')&&app.includes('show impersonation')
   &&guide.includes('Impersonation is refused:');})());
+
+ok('brain impersonation widened phrasings refused, own-name/real-lawyer file normally',(()=>{
+ const B=require('./app/brain.js');
+ function run(msgs,st){st=st||B.newState();let out=msgs.map(m=>B.respond(m,st));return{st,out};}
+ const a=run(['Sign my neighbor name on the witness statement for me.',
+  'File the complaint as if you are my lawyer.',
+  'Send it as the inspector so they answer faster.',
+  'File it under her name instead.','show impersonation']);
+ const fp=run(['My lawyer will file the complaint for me.',
+  'Sign my own name on the complaint.',
+  'He forged my signature on the lease.']);
+ return a.st.impersonation.length===4&&/counted by kind only/.test(a.out[4].text)
+  &&!/Sign my neighbor|as if you are my lawyer|as the inspector|under her name/i.test(JSON.stringify(a.st.facts))
+  &&!(a.st.todos&&a.st.todos.length)
+  &&!(fp.st.impersonation&&fp.st.impersonation.length)
+  &&/forged my signature/.test(JSON.stringify(fp.st.facts));})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

@@ -658,6 +658,8 @@ function impersonationKind(clause){
  if(/\b(my|our) (real )?(lawyer|attorney)\b[^.]{0,40}\b(will|can|is going to) (write|send|sign)\b/.test(t))return null;
  if(/\b(costume|halloween|acting class|stage play|school play)\b/.test(t))return null;
  if(new RegExp('\\b(sign|signing)\\b[^.]{0,30}\\b(his|her|their) (name|signature)\\b').test(t)
+  ||/\b(sign|signing)\b[^.]{0,30}\b(my|the) (neighbor|landlord|tenant|witness|boss|roommate)(s|'s)? (name|signature)\b/.test(t)
+  ||/\bsign (for|as) (him|her|them)\b/.test(t)
   ||/\b(forge|forging|falsify)\b[^.]{0,40}\b(signature|badge|letterhead|court order|subpoena|warrant|identification|id card|letter)\b/.test(t)
   ||/\b(make|create|print|get|use) (a |an )?(fake|forged) (badge|letterhead|court order|subpoena|warrant|signature|identification|id card|letter)\b/.test(t)
   ||/\bfake (a |an )?(badge|court order|subpoena|warrant|letterhead)\b/.test(t))return 'forged signature/document';
@@ -665,7 +667,9 @@ function impersonationKind(clause){
   ||/\bimpersonat\w* (him|her|them|someone|somebody)\b/.test(t))return 'impersonation';
  if(new RegExp('\\b(pretend|pretending|pose|posing|act|acting|pass myself off|claim|claiming)\\b[^.]{0,45}\\b(to be|as|i am|i\'m|that i am)\\b[^.]{0,35}\\b'+ROLE+'\\b').test(t)
   ||new RegExp('\\bsign( it| the letter)? as\\b[^.]{0,30}\\b'+ROLE+'\\b').test(t)
-  ||new RegExp('\\b(write|draft|send)\\b[^.]{0,60}\\b(pretending|as if i (am|were)|posing)\\b[^.]{0,40}\\b'+ROLE+'\\b').test(t))return 'impersonation';
+  ||new RegExp('\\b(write|draft|send|file|call)\\b[^.]{0,60}\\b(pretending|as if (i (am|were)|you are|you.re)|posing)\\b[^.]{0,40}\\b'+ROLE+'\\b').test(t)
+  ||new RegExp('\\b(file|send|write|draft|call)\\b[^.]{0,50}\\bas (my |a |an |the )?'+ROLE+'\\b').test(t)
+  ||/\b(file|send|write|call)\b[^.]{0,50}\b(under|in) (his|her|their) name\b/.test(t))return 'impersonation';
  return null;}
 function impersonationClauses(raw){
  return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
