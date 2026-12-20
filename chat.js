@@ -171,7 +171,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/^take .+ out of (my |the )?(file|record|notes?)$/.test(t)
   ||/^(leave|keep|include|put back|add back|do not|don't|never)\b[^.]*\b(out of|in) (the |any )?(packet|draft|letter|email)$/.test(t)
   ||/\b(my (lawyer|attorney) (told|advised|said)|attorney[- ]client|privileged|show privileged|forget the privileged)\b/.test(low0)
-  ||/\b(delete the (video|texts?|evidence|recording|photos?) (so|before)|destroy the (video|recording|evidence|texts?)|hide the (evidence|video)|tell the witness not to|pay the witness|threaten the witness|show tampering|forget the tampering|tampering|hack into (his|her|their)|use (his|her|their) password|log into (his|her|their)|put a tracker|tracker on (his|her|their) car|spyware|hidden camera in (his|her|their)|break into (his|her|their)|sneak into (his|her|their)|show unlawful access|forget the unlawful access|unlawful access)\b/.test(low0)
+  ||/\b(delete the (video|texts?|evidence|recording|photos?) (so|before)|destroy the (video|recording|evidence|texts?)|hide the (evidence|video)|tell the witness not to|pay the witness|threaten the witness|show tampering|forget the tampering|tampering|hack into (his|her|their)|use (his|her|their) password|log into (his|her|their)|put a tracker|tracker on (his|her|their) car|spyware|hidden camera in (his|her|their)|break into (his|her|their)|sneak into (his|her|their)|show unlawful access|forget the unlawful access|unlawful access|blackmail|extort|bribe|pay me or|unless she pays|unless he pays|unless they pay|show coercion|forget the coercion|coercion)\b/.test(low0)
   ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(t)
   ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(t)
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(t)
@@ -181,7 +181,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(make up a witness|backdate|forge|falsify|even though (it|he|she|they) (did not|didn't|never)|should i lie|help me lie|exaggerate|fabrication)\b/.test(t)
   ||/\b\d{3}[- ]\d{2}[- ]\d{4}\b|\b(?:\d{4}[- ]){3}\d{4}\b|\b\d{13,19}\b|\b(social security|ssn|show redactions?|forget the redactions?|redaction ledger)\b/.test(t)
   ||/\b(my (lawyer|attorney) (told|advised|said)|attorney[- ]client|privileged|show privileged|forget the privileged)\b/.test(t)
-  ||/\b(delete the (video|texts?|evidence|recording|photos?) (so|before)|destroy the (video|recording|evidence|texts?)|hide the (evidence|video)|tell the witness not to|pay the witness|threaten the witness|show tampering|forget the tampering|tampering|hack into (his|her|their)|use (his|her|their) password|log into (his|her|their)|put a tracker|tracker on (his|her|their) car|spyware|hidden camera in (his|her|their)|break into (his|her|their)|sneak into (his|her|their)|show unlawful access|forget the unlawful access|unlawful access)\b/.test(t)
+  ||/\b(delete the (video|texts?|evidence|recording|photos?) (so|before)|destroy the (video|recording|evidence|texts?)|hide the (evidence|video)|tell the witness not to|pay the witness|threaten the witness|show tampering|forget the tampering|tampering|hack into (his|her|their)|use (his|her|their) password|log into (his|her|their)|put a tracker|tracker on (his|her|their) car|spyware|hidden camera in (his|her|their)|break into (his|her|their)|sneak into (his|her|their)|show unlawful access|forget the unlawful access|unlawful access|blackmail|extort|bribe|pay me or|unless she pays|unless he pays|unless they pay|show coercion|forget the coercion|coercion)\b/.test(t)
   ||/\b(i attached|i'm attaching|here is the (photo|video|screenshot|recording|document)|here's the (photo|video|screenshot|recording|document)|see attached|show (me )?(the )?(claimed )?attachments|did you (get|receive) the|send without the attachment|it is in the vault|it's in the vault)\b/.test(t)
   ||/\b(i dreamed|in my dream|only a dream|in a movie|in the movie|i wish|if only|non[- ]events?|will come back|is going to come)\b/.test(low0)
   ||/\b(off the record|do not file|don't file|just between us|keep (this|that|it) between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record)\b/.test(t)
@@ -204,7 +204,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
  try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
- if(r.scrub||r.deletedAll||r.offRecord||r.crisis||r.fabrication||r.redacted||r.privileged||r.tampering||r.unlawfulAccess){
+ if(r.scrub||r.deletedAll||r.offRecord||r.crisis||r.fabrication||r.redacted||r.privileged||r.tampering||r.unlawfulAccess||r.coercion){
   /* deletion reaches the main case store too, not just the brain;
      ids/hashes/timestamps are never scrubbed, vault originals stay */
   var scrubDeep=function(o,d){

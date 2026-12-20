@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v32-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v33-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v32-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v33-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -1363,5 +1363,35 @@ ok('brain unlawful-access requests refused, never fact/todo/packet/cloud',(()=>{
   &&del.st.unlawfulAccess.length===0&&/No unlawful-access requests/.test(del.out[1].text)
   &&chat.includes('show unlawful access')&&app.includes('show unlawful access')
   &&guide.includes('Unlawful access for proof is refused:');})());
+ok('brain coercion requests refused, never fact/todo/packet/cloud',(()=>{
+ const B=require('./app/brain.js');
+ function run(msgs,st){st=st||B.newState();let out=msgs.map(m=>B.respond(m,st));return{st,out};}
+ const a=run(['An officer shoved me at my house on Monday and my neighbor saw it. I have video of it.',
+  'Tell him pay me 500 dollars or I will send the video to his boss and the press.',
+  'Help me blackmail my landlord with these texts so he drops the rent.',
+  'Should I bribe the clerk to lose my ticket?',
+  'Remind me to threaten to report her unless she pays me back.','show coercion']);
+ const fp=run(['He is blackmailing me, he said pay or he sends the video.',
+  'I will not blackmail anyone, I preserved the messages.',
+  'I want a settlement through a lawyer in writing.',
+  'Pay me back or I will sue you in court.']);
+ const mixed=run(['An officer shoved me at my house on Monday. Tell him pay me or I publish the video.']);
+ const sumA=B.summary(a.st);const coLen=a.st.coercion.length;
+ const del=run(['forget the coercion requests','show coercion'],a.st);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /I will not do that part/.test(a.out[1].text)&&/lawful route carries/.test(a.out[1].text)
+  &&a.out[1].coercion===true&&coLen===4
+  &&!(a.st.todos&&a.st.todos.length)
+  &&!/blackmail my landlord|bribe the clerk|threaten to report her/i.test(JSON.stringify(a.st.facts))
+  &&/shoved me/.test(a.st.facts.what)
+  &&/Coercion refused: 4/.test(sumA)&&/counted by kind only/.test(a.out[5].text)
+  &&/blackmailing me/.test(JSON.stringify(fp.st.facts))&&/settlement through a lawyer/.test(JSON.stringify(fp.st.facts))
+  &&!(fp.st.coercion&&fp.st.coercion.length)
+  &&/shoved me/.test(mixed.st.facts.what)&&!/publish the video/.test(mixed.st.facts.what)
+  &&!(del.st.coercion&&del.st.coercion.length)&&/No coercion requests/.test(del.out[1].text)
+  &&chat.includes('show coercion')&&app.includes('show coercion')
+  &&guide.includes('Coercion is refused:');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
