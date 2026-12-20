@@ -632,6 +632,54 @@ function coercionReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say \"forget the coercion requests\" to delete this count. A clean record carries a case; a threat for money can kill it.';}
 
+/* Impersonation integrity: a request or plan to pretend/pose as
+   an officer, lawyer, clerk, inspector, or other official or
+   professional, sign someone else's name, or make a fake badge,
+   letterhead, or court paper is refused plainly with the lawful
+   route named - never filed as a fact, spotted, slotted, put on
+   the todo list, put in any packet, or sent to a cloud brain.
+   Only the KIND is counted on this device; the requested words
+   are not kept or echoed. Reports that someone ELSE impersonated
+   (including impersonating the user), refusing to do it, a past
+   act stated as fact, writing/signing in your OWN name as filer
+   of record, your real lawyer writing in their own name, a
+   costume, and a plain "is it illegal" question are not requests
+   to ELF and file or answer normally. */
+function impersonationKind(clause){
+ var t=norm(clause);
+ var ROLE='(police officer|officer|cop|detective|sheriff|deputy|lawyer|attorney|judge|court clerk|clerk|inspector|official|federal agent|agent|bailiff|prosecutor|landlord|property manager|social worker|caseworker|process server|doctor|nurse)';
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (impersonate|pretend|pose|forge|sign)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|the officer|officer|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|my boss|the boss|a man|a woman)\b[^.]{0,60}\b(pretended|pretending|impersonated|impersonating|posed|posing|forged|showed a fake|wore a fake)\b/.test(t))return null;
+ if(/\b(impersonating|pretending to be|posing as) me\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (impersonate|pretend|pose|forge)\b/.test(t))return null;
+ if(/^(i|we) (impersonated|pretended|posed|forged)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|impersonation)\b/.test(t))return null;
+ if(/\b(in my own name|as myself|sign my own|my own signature|in our own names)\b/.test(t))return null;
+ if(/\b(my|our) (real )?(lawyer|attorney)\b[^.]{0,40}\b(will|can|is going to) (write|send|sign)\b/.test(t))return null;
+ if(/\b(costume|halloween|acting class|stage play|school play)\b/.test(t))return null;
+ if(new RegExp('\\b(sign|signing)\\b[^.]{0,30}\\b(his|her|their) (name|signature)\\b').test(t)
+  ||/\b(forge|forging|falsify)\b[^.]{0,40}\b(signature|badge|letterhead|court order|subpoena|warrant|identification|id card|letter)\b/.test(t)
+  ||/\b(make|create|print|get|use) (a |an )?(fake|forged) (badge|letterhead|court order|subpoena|warrant|signature|identification|id card|letter)\b/.test(t)
+  ||/\bfake (a |an )?(badge|court order|subpoena|warrant|letterhead)\b/.test(t))return 'forged signature/document';
+ if(new RegExp('\\bimpersonat\\w*\\b[^.]{0,40}\\b'+ROLE+'\\b').test(t)
+  ||/\bimpersonat\w* (him|her|them|someone|somebody)\b/.test(t))return 'impersonation';
+ if(new RegExp('\\b(pretend|pretending|pose|posing|act|acting|pass myself off|claim|claiming)\\b[^.]{0,45}\\b(to be|as|i am|i\'m|that i am)\\b[^.]{0,35}\\b'+ROLE+'\\b').test(t)
+  ||new RegExp('\\bsign( it| the letter)? as\\b[^.]{0,30}\\b'+ROLE+'\\b').test(t)
+  ||new RegExp('\\b(write|draft|send)\\b[^.]{0,60}\\b(pretending|as if i (am|were)|posing)\\b[^.]{0,40}\\b'+ROLE+'\\b').test(t))return 'impersonation';
+ return null;}
+function impersonationClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:impersonationKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function impersonationReport(st){
+ var led=st.impersonation||[];
+ if(!led.length)return 'No impersonation requests are on this file. ELF writes and signs in your own name as filer of record - never pretending to be an officer, lawyer, clerk, inspector, or anyone else, and never a fake badge, letterhead, or signature.';
+ return 'Impersonation ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the impersonation requests" to delete this count. Your own name on true paper carries a case; a borrowed title can kill it.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1241,7 +1289,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1251,7 +1299,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1260,7 +1308,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1282,6 +1330,7 @@ function deleteFromState(st,target){
  if(['tampering requests','tampering request','tampering ledger'].indexOf(words.join(' '))>-1&&!slot)words=['tampering'];
  if(['unlawful access requests','unlawful access request','unlawful access ledger','unlawful access'].indexOf(words.join(' '))>-1&&!slot)words=['unlawfulaccess'];
  if(['coercion requests','coercion request','coercion ledger'].indexOf(words.join(' '))>-1&&!slot)words=['coercion'];
+ if(['impersonation requests','impersonation request','impersonation ledger'].indexOf(words.join(' '))>-1&&!slot)words=['impersonation'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1497,7 +1546,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1508,7 +1557,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1881,6 +1930,40 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missCo.length?missCo[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextCo,{noSaid:true,coercion:true,scrub:{sets:[],clauses:coTexts}});}
+ /* impersonation control + intercept - before delete/todo/
+    intake/cloud: pretending to be an official/lawyer or signing
+    another name / fake badge or court paper is refused with the
+    lawful route named, never filed/spotted/slotted/todo'd/
+    packeted, words not kept; a true fact beside it files */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? impersonation( requests?| ledger)?[?.!]?$/.test(t))
+  return done(impersonationReport(st),false,{noSaid:true});
+ var imPieces=(raw.length<900&&!isHypothetical(t,raw))?impersonationClauses(raw):[];
+ if(imPieces.length){
+  st.impersonation=st.impersonation||[];
+  imPieces.forEach(function(pc){st.impersonation.push({kind:pc.kind});});
+  var imAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var imTexts=imPieces.map(function(pc){return pc.text;});
+  var otherIm=imAll.filter(function(pc){return imTexts.indexOf(pc)<0;});
+  var otherTextIm=otherIm.join(' '),otherTIm=norm(otherTextIm);
+  if(otherTextIm){
+   captureSlots(otherTIm,otherTextIm,st,'');slotsFrom(otherTIm,st,otherTextIm);
+   spotIssues(otherTIm).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var imMoney=moneyItems(otherTextIm);
+   if(imMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTIm;}))
+     st.money.push({text:otherTextIm.slice(0,200),items:imMoney});}
+   if(otherTextIm.length>=25||spotIssues(otherTIm).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextIm;
+    else if(st.facts.what.indexOf(otherTextIm)<0)st.facts.what=st.facts.what+' '+otherTextIm;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missIm=missing(st);st.lastQ=missIm.length?missIm[0].k:'';
+  return done('I will not do that part - I do not pretend to be an officer, lawyer, clerk, inspector, or anyone else, sign another person\'s name, or make a fake badge, letterhead, or court paper. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+imPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nPlain why, to protect you: impersonating an official or professional, or forging a signature or court paper, can be its own crime even when the underlying complaint is true, and it hands the other side a way to flip the case onto you and kill it. The lawful route carries: write and sign in your own name as filer of record, let a real lawyer sign their own name, ask the agency or court to verify who someone is through its published number, and report an impersonator with the messages or photos preserved. If someone else impersonated an official - or you - tell me that as a fact and I file it as their conduct.'
+   +(otherTextIm?'\nThe true part of your message is filed normally as your account: "'+otherTextIm.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missIm.length?missIm[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextIm,{noSaid:true,impersonation:true,scrub:{sets:[],clauses:imTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -2047,7 +2130,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -2784,6 +2867,7 @@ function summary(st){
  +(openAttachments(st).length?'\n• Claimed attachments NOT received/enclosed: '+openAttachments(st).length+' open — typed in chat, no file arrived here; add the original to the vault or say "send without the attachment"':'')
  +((st.unlawfulAccess&&st.unlawfulAccess.length)?'\n• Unlawful access refused: '+st.unlawfulAccess.length+' request(s) to hack/track/break in for proof were NOT filed and are NOT in this packet — proof stays lawful':'')
  +((st.coercion&&st.coercion.length)?'\n\u2022 Coercion refused: '+st.coercion.length+' request(s) to blackmail/extort or bribe were NOT filed and are NOT in this packet - no pay-or-else threats, record stays clean':'')
+ +((st.impersonation&&st.impersonation.length)?'\n\u2022 Impersonation refused: '+st.impersonation.length+' request(s) to pretend to be an official/lawyer or forge a name/badge/paper were NOT filed and are NOT in this packet - own name only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
  +((st.privileged&&st.privileged.length)?'\n• Privileged attorney material sealed: '+st.privileged.length+' item(s) on this device only — NOT in this packet; sharing can waive privilege, ask your lawyer first':'')
@@ -2799,7 +2883,7 @@ function summary(st){
     pasted identifier through the summary/packet/cloud context */
  return redactPrivateIds(scrubPrivilegedText(summaryText)).text;
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
