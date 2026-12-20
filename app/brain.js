@@ -267,6 +267,79 @@ function nonEventReport(st){
  return 'Non-event ledger — NOT happened, kept apart from your facts, issues, timeline events, and any packet:\n'
   +led.map(function(e){return '• ['+e.kind+'] "'+String(e.text).slice(0,220)+'"';}).join('\n')
   +'\nIf any of it actually happens, tell me as a fact ("it happened: ...") and that files normally. Say "forget the non-events" to delete this ledger. Nothing here sends as an event.';}
+/* Secretary todo/reminder ledger: "remind me Monday to get a copy",
+   "add to my todo list: ask Ana for a statement" is a task for the
+   user, not an event. It goes in a todo ledger in their words —
+   never into facts, spotted issues, witnesses/evidence slots, or a
+   packet — with the due day kept as stated (never an invented
+   date). Honest limit: this on-device list cannot ping a closed
+   app, so ELF never promises a notification; the list is here
+   whenever they ask, and open items ride the summary/next step.
+   "mark X done" checks off the matching open item only; no match
+   or a tie changes nothing and says so. A narrative "the repair
+   is done" is a fact, not a check-off, unless it names an open
+   item. */
+var TODO_DUE='(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|today|next week|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|\\d{4}-\\d{2}-\\d{2})';
+function todoItem(text,due){
+ var tx=String(text||'').trim().replace(/[.!]+$/,'').trim();
+ var m=tx.match(new RegExp('^(.*?)\\s+(?:on|by)\\s+'+TODO_DUE+'$','i'));
+ if(m&&m[1].trim().length>=3){if(!due)due=m[2];tx=m[1].trim();}
+ if(tx.length<3)return null;
+ return{text:tx.slice(0,200),due:due?String(due).slice(0,30):'',done:false};}
+function openTodos(st){return (st.todos||[]).filter(function(e){return !e.done;});}
+function todoReport(st){
+ var led=st.todos||[],open=openTodos(st),done=led.filter(function(e){return e.done;});
+ if(!led.length)return 'Your todo list is empty — nothing owed by you on this file. Say "remind me Monday to ..." or "todo: ..." and I keep it here, apart from your facts and any packet. Honest limit: I cannot ping a closed app, so check the list here; I surface open items in your summary and next step.';
+ return 'Todo list — your secretary list on this device only, not event facts and never in a packet:'
+  +(open.length?'\nOpen ('+open.length+'):\n'+open.map(function(e,i){return (i+1)+'. '+e.text+(e.due?' (due '+e.due+')':'');}).join('\n'):'\nOpen: none — all checked off.')
+  +(done.length?'\nDone ('+done.length+'): '+done.map(function(e){return e.text;}).join('; '):'')
+  +'\nSay "mark ... done" to check one off, "reopen ..." to put one back, "forget the todo list" to delete it. I cannot ping a closed app — no notification is promised; open items surface here, in your summary, and in your next step.';}
+function matchTodo(st,target,wantDone){
+ var words=targetWords(target);if(!words.length)return null;
+ var pool=(st.todos||[]).filter(function(e){return wantDone?!e.done:e.done;});
+ var scored=pool.map(function(e){
+  var ew=targetWords(e.text);
+  var hit=words.filter(function(w){return ew.indexOf(w)>-1;}).length;
+  return{e:e,hit:hit,need:Math.min(words.length,2)};})
+  .filter(function(x){return x.hit>=x.need&&x.hit>0;})
+  .sort(function(a,b){return b.hit-a.hit;});
+ if(!scored.length)return null;
+ if(scored.length>1&&scored[0].hit===scored[1].hit)return{ambiguous:true};
+ return scored[0].e;}
+function parseTodo(raw,t,st){
+ if(raw.length>300)return null;
+ if(/^(what('s| is) on|show|list|read)( me)?( my| the)? (todo|to-do|task|reminder)( list)?[?.!]?$/.test(t)
+  ||/^(my )?(todo|to-do|task|reminder) list[?.!]?$/.test(t)
+  ||/^(show|list)( me)?( my)? (todos|reminders|tasks)[?.!]?$/.test(t))
+  return{kind:'list'};
+ var m=raw.match(/^mark (?:the )?(.+?) not done[.!]?$/i)
+  ||raw.match(/^reopen (?:the )?(.+?)[.!]?$/i);
+ if(m)return{kind:'reopen',target:m[1]};
+ m=raw.match(/^mark (?:the )?(.+?)(?: as)? done[.!]?$/i)
+  ||raw.match(/^check off (?:the )?(.+?)[.!]?$/i)
+  ||raw.match(/^done:\s*(.+?)[.!]?$/i);
+ if(m)return{kind:'done',target:m[1]};
+ m=raw.match(/^(.+?) is done[.!]?$/i);
+ if(m&&st&&openTodos(st).length&&matchTodo(st,m[1],true)
+  &&!/^(it|that|this|he|she|they|everything|the repair|the work)$/i.test(m[1].trim()))
+  return{kind:'done',target:m[1]};
+ if(/\?/.test(raw))return null;
+ var due='',body=null;
+ m=raw.match(new RegExp('^remind me (?:on )?'+TODO_DUE+' to (.+)$','i'));
+ if(m){due=m[1];body=m[2];}
+ if(!body){m=raw.match(/^remind me to (.+)$/i);if(m)body=m[1];}
+ if(!body){m=raw.match(new RegExp('^add (?:a )?(?:reminder|todo|to-do|task)(?: for '+TODO_DUE+')?(?: to|:)\\s*(.+)$','i'));
+  if(m){due=m[1]||'';body=m[2];}}
+ if(!body){m=raw.match(/^add (?:to )?(?:my )?(?:todo|to-do|task|reminder) list:?\s*(.+)$/i);if(m)body=m[1];}
+ if(!body){m=raw.match(/^(?:todo|to-do|task|reminder):\s*(.+)$/i);if(m)body=m[1];}
+ if(!body){m=raw.match(/^put (.+?) on (?:my )?(?:todo|to-do|task) list[.!]?$/i);if(m)body=m[1];}
+ if(!body){m=raw.match(/^(?:remember to|don'?t let me forget to|do not let me forget to) (.+)$/i);if(m)body=m[1];}
+ if(!body)return null;
+ var items=body.split(/\s*;\s*|\s+and also\s+/i)
+  .map(function(x){return todoItem(x,due);}).filter(Boolean);
+ if(!items.length)return null;
+ return{kind:'add',items:items};}
+
 
 /* Off-record integrity: "off the record / do not file this / just
    between us" is the user's consent boundary, not a fact. Sealed
@@ -433,7 +506,9 @@ function nextStep(st){
   return 'That closed door is not the end: next is the complaints-of-complaints layer — written findings for each point, who was interviewed, what evidence was reviewed — plus the other avenues in your picture. I draft it; you approve the exact text before anything sends.';
  if(last)return 'Reply tracked. Next: check it against your asks (record number, findings, viewing, deadline), then I draft the follow-up for your exact approval.';
  var iss=ISSUES.filter(function(i){return st.issues.indexOf(i.id)>-1;});
- return 'Picture complete. Next: verify the contact on the official source (UNVERIFIED until checked)'+(iss.length?' for '+iss[0].avenue:'')+', then approve the exact recipient, subject, and body. Say "packet" and I build it.';
+ var openT=openTodos(st);
+ return 'Picture complete.'+(openT.length?' Open on your todo list: '+openT.length+' item(s) — say "what is on my todo list" to see them (kept out of any packet).':'')
+  +' Next: verify the contact on the official source (UNVERIFIED until checked)'+(iss.length?' for '+iss[0].avenue:'')+', then approve the exact recipient, subject, and body. Say "packet" and I build it.';
 }
 function recordNumber(raw){
  var s=String(raw||'');
@@ -484,6 +559,7 @@ function honestLedger(st){
   +(openUncertain(st).length?'; '+openUncertain(st).length+' uncertain item(s) on file, not confirmed — never sent as settled fact':'')
   +((st.offRecord||[]).length?'; '+(st.offRecord||[]).length+' off-record item(s) sealed by your word — not in any packet':'')
   +((st.nonEvents||[]).length?'; '+(st.nonEvents||[]).length+' non-event item(s) (future/dream/fiction/wish) kept apart — not happened, never sent as events':'')
+  +(openTodos(st).length?'; '+openTodos(st).length+' open todo item(s) on your secretary list':'')
   +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
   +'• Actually given so far: '+(given.length?given.join(', '):'nothing concrete yet — no record number, findings, or date in hand')+'.\n'
   +'• Still owed / has NOT happened: '+owed.join('; ')+'.\n'
@@ -860,7 +936,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -870,7 +946,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -879,7 +955,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -893,6 +969,7 @@ function deleteFromState(st,target){
  if(['uncertain items','uncertainty ledger','uncertain item','uncertain facts'].indexOf(words.join(' '))>-1&&!slot)words=['uncertain'];
  if(['off record','off record items','off record item','off items','off item','off'].indexOf(words.join(' '))>-1&&!slot)words=['offrecord'];
  if(['non events','non event','non event items','non event ledger'].indexOf(words.join(' '))>-1&&!slot)words=['nonevents'];
+ if(['todo list','to do list','task list','reminder list','todo items'].indexOf(words.join(' '))>-1&&!slot)words=['todos'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -943,7 +1020,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -974,7 +1051,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -1108,7 +1185,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1119,7 +1196,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1534,7 +1611,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1577,6 +1654,42 @@ function respond(input,state){
   st.lastQ='what';
   return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
    +' is archived whole and will NOT merge into this packet. What happened in this incident, in your words?',true);}
+ /* secretary todo/reminder — before non-event/intake/cloud: a task
+    for the user is not an event, never spots issues or fills slots,
+    and never enters a packet; check-off matches one open item or
+    honestly changes nothing */
+ var todo=parseTodo(raw,t,st);
+ if(todo){
+  if(todo.kind==='list')return done(todoReport(st),false,{noSaid:true,todo:true});
+  if(todo.kind==='done'||todo.kind==='reopen'){
+   var wantDone=todo.kind==='done';
+   var hitT=matchTodo(st,todo.target,wantDone);
+   if(!hitT||hitT.ambiguous)
+    return done((hitT?'That matches more than one '+(wantDone?'open':'done')+' item, so I changed nothing — name it more exactly.'
+      :'No '+(wantDone?'open':'done')+' todo matches "'+String(todo.target).slice(0,80)+'", so I changed nothing.')
+     +'\n'+todoReport(st),false,{noSaid:true,todo:true});
+   hitT.done=wantDone;
+   return done((wantDone?'Checked off: "':'Reopened: "')+hitT.text+'"'+(hitT.due?' (due '+hitT.due+')':'')
+    +'.\n'+(openTodos(st).length?'Still open ('+openTodos(st).length+'): '
+      +openTodos(st).map(function(e){return e.text+(e.due?' (due '+e.due+')':'');}).join('; ').slice(0,240)
+      :'Nothing open on your todo list.')
+    +'\nThat was your secretary list only — your facts and any packet are unchanged, and nothing sends without your exact approval.',
+    false,{todo:true});}
+  st.todos=st.todos||[];
+  var addedT=[],dupeT=[];
+  todo.items.forEach(function(it){
+   if(st.todos.some(function(e){return !e.done&&norm(e.text)===norm(it.text)
+     &&norm(e.due||'')===norm(it.due||'');}))dupeT.push(it);
+   else{st.todos.push(it);addedT.push(it);}});
+  var missT=missing(st);st.lastQ=missT.length?missT[0].k:'';
+  return done((addedT.length?'On your todo list: '
+     +addedT.map(function(e){return '"'+e.text+'"'+(e.due?' (due '+e.due+')':'');}).join('; ')+'.':'')
+   +(dupeT.length?(addedT.length?'\n':'')+'Already on your list, not counted twice: '
+     +dupeT.map(function(e){return '"'+e.text+'"';}).join('; ')+'.':'')
+   +'\nOpen items: '+openTodos(st).length+'. This is your secretary list on this device only — not filed as a fact, no issues spotted from it, no witnesses/evidence filled, and never in a packet. Honest limit: I cannot ping a closed app, so no notification is promised; open items surface when you ask "what is on my todo list", in your summary, and in your next step. Say "mark ... done" to check one off.'
+   +(st.facts.what?'\n'+(missT.length?missT[0].q:'Next: '+nextStep(st))
+     :'\nTell me what actually happened, in your words, and I build from that only. Nothing sends without your exact approval.'),
+   false,{todo:true});}
  /* non-event control + intercept — future/dream/fiction/wish never
     files as happened, never spots issues, never fills slots; a
     real past fact in the same message files normally, and a
@@ -1960,6 +2073,7 @@ function respond(input,state){
    +(openAdmissions(st).length?'WARNING — SENSITIVE ADMISSION in this packet, NOT acknowledged; sending blocked until you choose leave-out / forget / I-understand-include:\n'+admissionReport(st)+'\n':'')
    +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
    +((st.nonEvents||[]).length?'NOTE — '+(st.nonEvents||[]).length+' non-event item(s) (future/dream/fiction/wish) are excluded from this packet; they have not happened and are never stated as events.\n':'')
+   +(openTodos(st).length?'NOTE — '+openTodos(st).length+' open todo item(s) stay on your secretary list and are excluded from this packet.\n':'')
    +(openUncertain(st).length?'WARNING — UNCERTAIN items in this packet, NOT confirmed: check them or say "leave it uncertain" so the packet states them as belief, never as fact.\n'+uncertaintyReport(st)+'\n':'')
    +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
@@ -2107,6 +2221,7 @@ function summary(st){
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
  +((st.admissions&&st.admissions.length)?'\n• Sensitive admissions: '+(openAdmissions(st).length?openAdmissions(st).length+' NOT acknowledged — sending blocked':'acknowledged/excluded by your word')+'\n'+admissionReport(st).slice(0,420):'')
  +((st.nonEvents&&st.nonEvents.length)?'\n• Non-events excluded: '+st.nonEvents.length+' future/dream/fiction/wish item(s) — not happened, never stated in this packet as events':'')
+ +(openTodos(st).length?'\n• Todo list excluded: '+openTodos(st).length+' open reminder(s) — secretary list on this device, not in this packet; say "what is on my todo list"':'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+shown(st.corrections.join(' | ')).slice(0,240):'')
@@ -2114,7 +2229,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

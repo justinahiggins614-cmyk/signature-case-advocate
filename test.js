@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v25-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v26-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v25-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v26-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -1153,5 +1153,36 @@ ok('brain non-event integrity: future/dream/fiction/wish never filed as happened
   &&dup.st.nonEvents.length===1&&/not counted twice/.test(dup.out[1].text)
   &&chat.includes('i dreamed|in my dream')&&app.includes('i dreamed|in my dream')
   &&guide.includes('Non-events stay not-happened');})());
+ok('brain todo/reminder ledger: secretary list, never fact/packet, check-off honest',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r;});return{st:st,out:out};};
+ const a=run(['my neighbor broke my door last night at my house, Ana saw it, I have photos, I want him charged',
+  'remind me Monday to get a copy of the report',
+  'add to my todo list: ask Ana for a written statement',
+  'todo: photograph the door before repairs',
+  'what is on my todo list','mark the report copy done','mark the xyzzy done','packet']);
+ const dup=run(['remind me to call the office','remind me to call the office',
+  'todo: call the office about records','mark call the office done']);
+ const narr=run(['the repair is done']);
+ const del=run(['remind me to get a copy of the report','forget the todo list','what is on my todo list']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /On your todo list: "get a copy of the report" \(due Monday\)/.test(a.out[1].text)
+  &&a.out[1].todo===true&&!/remind me|todo list|photograph the door/.test(a.st.facts.what)
+  &&a.st.issues.length===1&&a.st.issues[0]==='damage'
+  &&/Open \(3\)/.test(a.out[4].text)&&/ask Ana for a written statement/.test(a.out[4].text)
+  &&/Checked off: "get a copy of the report"/.test(a.out[5].text)
+  &&/No open todo matches/.test(a.out[6].text)&&B.openTodos(a.st).length===2
+  &&/2 open todo item\(s\) stay on your secretary list and are excluded from this packet/.test(a.out[7].text)
+  &&!/ask Ana for a written statement|photograph the door before repairs/.test(a.out[7].text)
+  &&/cannot ping a closed app/.test(a.out[1].text)
+  &&dup.st.todos.length===2&&/not counted twice/.test(dup.out[1].text)
+  &&/matches more than one open item, so I changed nothing/.test(dup.out[3].text)
+  &&B.openTodos(dup.st).length===2
+  &&!(narr.st.todos&&narr.st.todos.length)
+  &&del.st.todos.length===0&&/todo list is empty/.test(del.out[2].text)
+  &&chat.includes('remind me|todo:')&&app.includes('remind me|todo:')
+  &&guide.includes('Todo list / reminders:');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
