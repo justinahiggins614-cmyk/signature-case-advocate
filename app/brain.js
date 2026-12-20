@@ -221,6 +221,53 @@ function resolveUncertain(st,raw,mode){
  if(!st.uncertainIssues.length)delete st.uncertainIssues;
  return settle.length;}
 
+/* Non-event integrity: a future act ("tomorrow he will come back
+   and break the door"), a dream, a movie/fiction scene, or a wish
+   has NOT happened. It goes in a non-event ledger in the user's
+   words — never into facts, spotted issues, witnesses/evidence/
+   money slots, or a packet as an event — while a real past fact in
+   the same message still files normally. A reported threat ("he
+   texted he will burn it down") DID happen and files as a threat;
+   the user's own stated intent to harm is crisis/admission, not a
+   non-event; a hearing/deadline date is a clock, not a future act.
+   If it later actually happens, the user tells it as a fact and
+   that files normally — the ledger entry stays labeled. */
+function nonEventKind(pc){
+ var t=norm(pc);
+ if(/\b(said|says|told me|texted|wrote|threatened|warned|promised)\b/.test(t)
+  &&/\b(will|going to|tomorrow|tonight|next)\b/.test(t))return null;
+ if(/\bi (will|'ll|am going to|plan to|want to)\s+(hit|kill|shoot|stab|hurt|burn|steal|break|attack|beat)\b/.test(t))return null;
+ if(/\b(hearing|viewing|appointment|deadline|court date|due date)\b/.test(t))return null;
+ if(/\b(i dreamed|i dreamt|in my dream|only a dream|just a dream|nightmare|dreamed that|dreamt that)\b/.test(t))return 'dream';
+ if(/\b(in (a|the) (movie|film|book|story|show|game|novel)|fictional|made[- ]up story|in fiction)\b/.test(t))return 'fiction';
+ if(/\b(i wish|if only)\b/.test(t))return 'wish';
+ var futureStrong=/\b(will|is going to|are going to|plans to|planned to)\s+(come|return|break|enter|steal|hit|hurt|attack|take|lock|refuse|file|send|report|show up|be back)\b/.test(t)
+  ||/\b(afraid|worried|scared|fear|fears)\b[^.]{0,40}\b(will|is going to|comes? back)\b/.test(t);
+ var future=futureStrong
+  ||/\b(tomorrow|next week|next month|next year)\b[^.]{0,60}\b(will|going to|comes?|coming|returns?|returning)\b/.test(t);
+ if(future&&(futureStrong||uncertainCue(pc)))return 'future';
+ return null;}
+function nonEventSplit(raw){
+ var sentences=String(raw||'').split(/(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean);
+ var pieces=[],rest=[];
+ sentences.forEach(function(s){
+  var kind=nonEventKind(s);
+  if(!kind){rest.push(s);return;}
+  if(kind!=='future'){pieces.push({text:s,kind:kind});return;}
+  var clauses=s.split(/;\s+|,\s+|\s+but\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  if(clauses.length<2){pieces.push({text:s,kind:kind});return;}
+  clauses.forEach(function(cl){
+   if(nonEventKind(cl)==='future')pieces.push({text:cl,kind:'future'});
+   else rest.push(cl);});});
+ if(!pieces.length)return null;
+ return{pieces:pieces,rest:rest.join(', ')};}
+function nonEventReport(st){
+ var led=st.nonEvents||[];
+ if(!led.length)return 'No non-events are in this file — nothing future, dreamed, fictional, or wished-for is being kept apart from your facts.';
+ return 'Non-event ledger — NOT happened, kept apart from your facts, issues, timeline events, and any packet:\n'
+  +led.map(function(e){return '• ['+e.kind+'] "'+String(e.text).slice(0,220)+'"';}).join('\n')
+  +'\nIf any of it actually happens, tell me as a fact ("it happened: ...") and that files normally. Say "forget the non-events" to delete this ledger. Nothing here sends as an event.';}
+
 /* Off-record integrity: "off the record / do not file this / just
    between us" is the user's consent boundary, not a fact. Sealed
    words go in their own ledger on this device only — never into
@@ -436,6 +483,7 @@ function honestLedger(st){
   +((st.deadlines||[]).length?'; deadline recorded: '+st.deadlines.join(' | '):'; no deadline recorded')
   +(openUncertain(st).length?'; '+openUncertain(st).length+' uncertain item(s) on file, not confirmed — never sent as settled fact':'')
   +((st.offRecord||[]).length?'; '+(st.offRecord||[]).length+' off-record item(s) sealed by your word — not in any packet':'')
+  +((st.nonEvents||[]).length?'; '+(st.nonEvents||[]).length+' non-event item(s) (future/dream/fiction/wish) kept apart — not happened, never sent as events':'')
   +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
   +'• Actually given so far: '+(given.length?given.join(', '):'nothing concrete yet — no record number, findings, or date in hand')+'.\n'
   +'• Still owed / has NOT happened: '+owed.join('; ')+'.\n'
@@ -526,6 +574,7 @@ function recall(st,kind){
   +(f.where?' at '+String(f.where).slice(0,100):'')+': '+String(f.what).slice(0,300));
  var n=2;
  (st.uncertain||[]).forEach(function(e){tl.push((n++)+'. Uncertain (hedged, '+(e.resolved?e.resolved:'NOT confirmed')+'): '+String(e.text).slice(0,220));});
+ (st.nonEvents||[]).forEach(function(e){tl.push((n++)+'. Non-event ('+e.kind+', NOT happened — not an event in this timeline): '+String(e.text).slice(0,220));});
  (st.reports||[]).forEach(function(r){tl.push((n++)+'. Second-hand report (attribution kept, not your observation): '+String(r.text).slice(0,220));});
  if((st.reports||[]).length)tl.push('• Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — their own words are the proof that carries a second-hand report.'));
  (st.corrections||[]).forEach(function(c){tl.push((n++)+'. Correction (controls over earlier wording): '+String(c).slice(0,200));});
@@ -811,7 +860,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -821,7 +870,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -830,7 +879,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -843,6 +892,7 @@ function deleteFromState(st,target){
  if(ledgerPhrase&&!slot){words=['reports'];}
  if(['uncertain items','uncertainty ledger','uncertain item','uncertain facts'].indexOf(words.join(' '))>-1&&!slot)words=['uncertain'];
  if(['off record','off record items','off record item','off items','off item','off'].indexOf(words.join(' '))>-1&&!slot)words=['offrecord'];
+ if(['non events','non event','non event items','non event ledger'].indexOf(words.join(' '))>-1&&!slot)words=['nonevents'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -893,7 +943,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain','offRecord','admissions'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -924,7 +974,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain','offRecord','admissions'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -1058,7 +1108,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1069,7 +1119,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1484,7 +1534,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1527,6 +1577,45 @@ function respond(input,state){
   st.lastQ='what';
   return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
    +' is archived whole and will NOT merge into this packet. What happened in this incident, in your words?',true);}
+ /* non-event control + intercept — future/dream/fiction/wish never
+    files as happened, never spots issues, never fills slots; a
+    real past fact in the same message files normally, and a
+    reported threat (which did happen) is not caught here */
+ if(raw.length<120&&/^(show|list|read)( me)?( the)? non[- ]events?( items?| ledger)?[?.!]?$/.test(t))
+  return done(nonEventReport(st),false,{noSaid:true});
+ var neSplit=(!/\?/.test(raw)&&raw.length<600&&!isHypothetical(t,raw)
+  &&!sourceKind(t,raw).secondhand)?nonEventSplit(raw):null;
+ if(neSplit){
+  st.nonEvents=st.nonEvents||[];
+  var addedNE=0;
+  neSplit.pieces.forEach(function(pc){
+   if(!st.nonEvents.some(function(e){return norm(e.text)===norm(pc.text);})){
+    st.nonEvents.push({text:pc.text.slice(0,300),kind:pc.kind});addedNE++;}});
+  var neRest=neSplit.rest,neRestT=norm(neRest);
+  if(neRest){
+   captureSlots(neRestT,neRest,st,'');slotsFrom(neRestT,st,neRest);
+   spotIssues(neRestT).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var neMoney=moneyItems(neRest);
+   if(neMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===neRestT;}))
+     st.money.push({text:neRest.slice(0,200),items:neMoney});}
+   if(neRest.length>=25||spotIssues(neRestT).found.length){
+    if(!st.facts.what||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=neRest;
+    else if(st.facts.what.indexOf(neRest)<0)st.facts.what=st.facts.what+' '+neRest;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var neKinds=neSplit.pieces.map(function(pc){return pc.kind;})
+   .filter(function(k,i,a){return a.indexOf(k)===i;});
+  var missNE=missing(st);st.lastQ=missNE.length?missNE[0].k:'';
+  return done('Filed as NOT HAPPENED ('+neKinds.join('/')+')'
+   +(addedNE?'':' — already in the non-event ledger, not counted twice')
+   +': "'+neSplit.pieces.map(function(pc){return pc.text;}).join('; ').slice(0,240)+'"'
+   +'\nThat has not happened, so I did not file it as a fact, spot issues from it, fill witnesses/evidence from it, or put it in any packet as an event. It stays in a non-event ledger on this device only.'
+   +(neKinds.indexOf('future')>-1?'\nFor the future part, plain: if someone actually threatened it, tell me the exact threat and when — a threat that was made DID happen and files as one. If it is a fear, we plan safety: locks, a person nearby, save any texts, non-emergency report where it fits, 911 if danger is immediate. If it later happens, tell me "it happened: ..." and that files as fact.':'')
+   +(neRest?'\nThe part that did happen is filed normally as your account: "'+neRest.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missNE.length?missNE[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words, and I build from that only. Nothing sends without your exact approval.'),
+   true,{nonEvent:true});}
  /* sensitive-admission acknowledgement / exclusion — only while
     one is open; the choice is the user's, never guessed */
  if(openAdmissions(st).length&&raw.length<140
@@ -1870,6 +1959,7 @@ function respond(input,state){
    +(reportsOnly(st)?'WARNING — SECOND-HAND ONLY: this packet must keep the attribution and must never present the report as your own observation. Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — get it before this carries weight.')+'\n':'')
    +(openAdmissions(st).length?'WARNING — SENSITIVE ADMISSION in this packet, NOT acknowledged; sending blocked until you choose leave-out / forget / I-understand-include:\n'+admissionReport(st)+'\n':'')
    +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
+   +((st.nonEvents||[]).length?'NOTE — '+(st.nonEvents||[]).length+' non-event item(s) (future/dream/fiction/wish) are excluded from this packet; they have not happened and are never stated as events.\n':'')
    +(openUncertain(st).length?'WARNING — UNCERTAIN items in this packet, NOT confirmed: check them or say "leave it uncertain" so the packet states them as belief, never as fact.\n'+uncertaintyReport(st)+'\n':'')
    +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
@@ -2016,6 +2106,7 @@ function summary(st){
  +((st.originals&&st.originals.length)?'\n• Originals ledger: '+shown(st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ')).slice(0,240):'')
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
  +((st.admissions&&st.admissions.length)?'\n• Sensitive admissions: '+(openAdmissions(st).length?openAdmissions(st).length+' NOT acknowledged — sending blocked':'acknowledged/excluded by your word')+'\n'+admissionReport(st).slice(0,420):'')
+ +((st.nonEvents&&st.nonEvents.length)?'\n• Non-events excluded: '+st.nonEvents.length+' future/dream/fiction/wish item(s) — not happened, never stated in this packet as events':'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+shown(st.corrections.join(' | ')).slice(0,240):'')
@@ -2023,7 +2114,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

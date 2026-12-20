@@ -1124,5 +1124,34 @@ ok('brain admission integrity: own act flagged sensitive, never spotted as other
   &&selfdef.st.admissions.length===0&&!/pushed him/.test(JSON.stringify(selfdef.st.facts))
   &&chat.includes('leave the admission')&&app.includes('leave the admission')
   &&guide.includes('Sensitive admissions are flagged');})());
+ok('brain non-event integrity: future/dream/fiction/wish never filed as happened, threat still files',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r;});return{st:st,out:out};};
+ const fut=run(['Tomorrow my roommate guest will come back to my house and break the door','packet','send it']);
+ const dream=run(['I dreamed last night that an officer hit me at my house, it was only a dream']);
+ const movie=run(['In a movie I watched, a landlord stole the deposit and locked the tenant out']);
+ const wish=run(['I wish the officer would refuse his badge so I could report him']);
+ const mixed=run(['He broke my door last night at my house, Ana saw it, I have photos, I want him charged. Tomorrow he will come back and break it again','packet','show non-events','forget the non-events','show non-events']);
+ const threat=run(['He texted me he will burn my house down tomorrow']);
+ const dup=run(['Tomorrow he will come back to my house','Tomorrow he will come back to my house']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /NOT HAPPENED \(future\)/.test(fut.out[0].text)&&fut.out[0].nonEvent===true
+  &&!fut.st.facts.what&&fut.st.issues.length===0&&fut.st.nonEvents.length===1
+  &&/Still missing: what/.test(fut.out[1].text)&&/Not sending yet/.test(fut.out[2].text)
+  &&!dream.st.facts.what&&dream.st.issues.length===0&&dream.st.nonEvents[0].kind==='dream'
+  &&!movie.st.facts.what&&movie.st.issues.length===0&&movie.st.nonEvents[0].kind==='fiction'
+  &&!wish.st.facts.what&&wish.st.issues.length===0&&wish.st.nonEvents[0].kind==='wish'
+  &&/broke my door/.test(mixed.st.facts.what)&&!/will come back/.test(mixed.st.facts.what)
+  &&mixed.st.issues.includes('damage')
+  &&/non-event item\(s\).*excluded from this packet/.test(mixed.out[1].text)
+  &&!/will come back and break it again/.test(mixed.out[1].text)
+  &&/Non-event ledger/.test(mixed.out[2].text)
+  &&mixed.st.nonEvents.length===0&&/No non-events/.test(mixed.out[4].text)
+  &&/burn my house down/.test(threat.st.facts.what)&&!(threat.st.nonEvents&&threat.st.nonEvents.length)
+  &&dup.st.nonEvents.length===1&&/not counted twice/.test(dup.out[1].text)
+  &&chat.includes('i dreamed|in my dream')&&app.includes('i dreamed|in my dream')
+  &&guide.includes('Non-events stay not-happened');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
