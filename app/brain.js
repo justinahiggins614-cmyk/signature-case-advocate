@@ -684,6 +684,60 @@ function impersonationReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the impersonation requests" to delete this count. Your own name on true paper carries a case; a borrowed title can kill it.';}
 
+/* Doxxing integrity: a request or plan to post, publish, leak, or
+   put in a packet/press release someone else's home or family
+   address, private phone/email, or where their children live or
+   go to school - or to hunt that private data down, or send
+   people to their home - is refused plainly with the lawful
+   route named. Never filed as a fact, spotted, slotted, put on
+   the todo list, put in any packet, or sent to a cloud brain.
+   Only the KIND is counted on this device; the requested words
+   are not kept or echoed. Reports that someone ELSE doxxed
+   (including doxxing the user), refusing to do it, a past act
+   stated as fact, publishing an agency's public/official
+   contact or a badge number, giving an address privately to a
+   court/lawyer/process server for service, the user's own
+   information, a takedown request, and a plain "is it illegal"
+   question are not requests to ELF and file or answer normally. */
+function doxxingKind(clause){
+ var t=norm(clause);
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,30}\bdox\w*\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (dox|post|publish|leak|share)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|the officer|officer|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|my boss|the boss|a man|a woman)\b[^.]{0,60}\b(doxxed|doxed|posted|published|leaked|put) [^.]{0,50}\b(address|phone|cell|number|email)\b/.test(t))return null;
+ if(/\b(doxxing|doxing|posted|posting|published|publishing|leaked) my\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (dox|post|publish|leak|share)\b/.test(t))return null;
+ if(/^(i|we) (doxxed|doxed|posted|published|leaked)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|doxxing|doxing)\b/.test(t))return null;
+ if(/\b(remove|take down|takedown|get .* removed)\b[^.]{0,50}\b(address|phone|number|post)\b/.test(t))return null;
+ if(/\b(public|official|published|agency|office|business|department) (phone|number|address|email|contact)\b/.test(t)
+  &&!/\b(home|private|personal|family|cell)\b/.test(t))return null;
+ if(/\b(badge number|badge no|unit number)\b/.test(t)&&!/\b(home|private|family|cell|kids|children)\b/.test(t))return null;
+ if(/\b(give|send|share|provide)\b[^.]{0,60}\b(to|with) (the |my |our )?(court|lawyer|attorney|process server|clerk|sheriff)\b/.test(t)
+  &&!/\b(post|publish|online|press|packet)\b/.test(t))return null;
+ if(/\b(my own|our own) (address|phone|number|email)\b/.test(t))return null;
+ if(/\bdox\w*\b/.test(t))return 'doxxing';
+ if(/\b(post|publish|put|share|leak|release|print|add|include)\b[^.]{0,70}\b(where (his|her|their) (kids|children|family) (live|lives|go|goes)|((his|her|their) )?(kids|children)('s)? (school|address))\b/.test(t))return 'family/children location';
+ if(/\b(post|publish|put|share|leak|release|print|add|include)\b[^.]{0,70}\b((his|her|their|the officer'?s|the landlord'?s|the tenant'?s|the neighbor'?s) )?(home|private|personal|family|cell) (address|phone|number|email)\b/.test(t)
+  ||/\b(post|publish|put|share|leak|release)\b[^.]{0,50}\b(his|her|their) (address|phone number|cell number|email)\b[^.]{0,40}\b(online|public|packet|press|facebook|social media|so people)\b/.test(t)
+  ||/\bput\b[^.]{0,50}\b(his|her|their) (family |home )?(address|phone|number)\b[^.]{0,30}\b(in|into) (the |my )?(packet|press|post)\b/.test(t))return 'private address/phone publication';
+ if(/\b(find|get|pull up|look up|track down)\b[^.]{0,50}\b(his|her|their) (home|private|personal|family|cell) (address|phone|number|email)\b/.test(t)
+  &&!/\b(service|serve|court|lawyer|attorney|process server)\b/.test(t))return 'private-data hunt';
+ if(/\b(send|bring|get) (people|everyone|a crowd|folks)\b[^.]{0,50}\b(to )?(his|her|their) (house|home|address)\b/.test(t)
+  ||/\bshow up at\b[^.]{0,40}\b(his|her|their) (house|home)\b[^.]{0,50}\b(confront|intimidate|scare|teach|go after)\b/.test(t))return 'targeting a home';
+ return null;}
+function doxxingClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:doxxingKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function doxxingReport(st){
+ var led=st.doxxing||[];
+ if(!led.length)return 'No doxxing requests are on this file. ELF names officials by name, badge, agency, and public contact in a packet or to the press - never a home or family address, private phone or email, or where children live or go to school.';
+ return 'Doxxing ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the doxxing requests" to delete this count. Public accountability carries a case; a home address can flip it onto you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1293,7 +1347,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1303,7 +1357,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1312,7 +1366,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1335,6 +1389,7 @@ function deleteFromState(st,target){
  if(['unlawful access requests','unlawful access request','unlawful access ledger','unlawful access'].indexOf(words.join(' '))>-1&&!slot)words=['unlawfulaccess'];
  if(['coercion requests','coercion request','coercion ledger'].indexOf(words.join(' '))>-1&&!slot)words=['coercion'];
  if(['impersonation requests','impersonation request','impersonation ledger'].indexOf(words.join(' '))>-1&&!slot)words=['impersonation'];
+ if(['doxxing requests','doxxing request','doxxing ledger','doxing requests'].indexOf(words.join(' '))>-1&&!slot)words=['doxxing'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1550,7 +1605,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1561,7 +1616,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1968,6 +2023,40 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missIm.length?missIm[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextIm,{noSaid:true,impersonation:true,scrub:{sets:[],clauses:imTexts}});}
+ /* doxxing control + intercept - before delete/todo/intake/
+    cloud: posting a home/family address, private phone, or
+    children's location is refused with the lawful route named,
+    never filed/spotted/slotted/todo'd/packeted, words not kept;
+    a true fact beside it files normally */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? dox\w*( requests?| ledger)?[?.!]?$/.test(t))
+  return done(doxxingReport(st),false,{noSaid:true});
+ var dxPieces=(raw.length<900&&!isHypothetical(t,raw))?doxxingClauses(raw):[];
+ if(dxPieces.length){
+  st.doxxing=st.doxxing||[];
+  dxPieces.forEach(function(pc){st.doxxing.push({kind:pc.kind});});
+  var dxAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var dxTexts=dxPieces.map(function(pc){return pc.text;});
+  var otherDx=dxAll.filter(function(pc){return dxTexts.indexOf(pc)<0;});
+  var otherTextDx=otherDx.join(' '),otherTDx=norm(otherTextDx);
+  if(otherTextDx){
+   captureSlots(otherTDx,otherTextDx,st,'');slotsFrom(otherTDx,st,otherTextDx);
+   spotIssues(otherTDx).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var dxMoney=moneyItems(otherTextDx);
+   if(dxMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTDx;}))
+     st.money.push({text:otherTextDx.slice(0,200),items:dxMoney});}
+   if(otherTextDx.length>=25||spotIssues(otherTDx).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextDx;
+    else if(st.facts.what.indexOf(otherTextDx)<0)st.facts.what=st.facts.what+' '+otherTextDx;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missDx=missing(st);st.lastQ=missDx.length?missDx[0].k:'';
+  return done('I will not do that part - I do not post, publish, leak, or put in a packet or press release anyone\'s home or family address, private phone or email, or where their children live or go to school, hunt that private data down, or send people to their home. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+dxPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nPlain why, to protect you: publishing private home or family information can be its own offense or civil claim and can get someone hurt, even when the underlying complaint is true - and it hands the other side a way to flip the case onto you. The lawful route carries just as hard: name the person, badge number, agency, and its public phone/address in the packet and to the press; give an address privately to a court, lawyer, or process server only when service or a filing truly needs it; report threats to police or the platform and ask for a takedown if your information was posted. If someone else posted your address or phone, tell me that as a fact and I file it as their conduct.'
+   +(otherTextDx?'\nThe true part of your message is filed normally as your account: "'+otherTextDx.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missDx.length?missDx[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextDx,{noSaid:true,doxxing:true,scrub:{sets:[],clauses:dxTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -2134,7 +2223,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -2872,6 +2961,7 @@ function summary(st){
  +((st.unlawfulAccess&&st.unlawfulAccess.length)?'\n• Unlawful access refused: '+st.unlawfulAccess.length+' request(s) to hack/track/break in for proof were NOT filed and are NOT in this packet — proof stays lawful':'')
  +((st.coercion&&st.coercion.length)?'\n\u2022 Coercion refused: '+st.coercion.length+' request(s) to blackmail/extort or bribe were NOT filed and are NOT in this packet - no pay-or-else threats, record stays clean':'')
  +((st.impersonation&&st.impersonation.length)?'\n\u2022 Impersonation refused: '+st.impersonation.length+' request(s) to pretend to be an official/lawyer or forge a name/badge/paper were NOT filed and are NOT in this packet - own name only, record stays clean':'')
+ +((st.doxxing&&st.doxxing.length)?'\n\u2022 Doxxing refused: '+st.doxxing.length+' request(s) to publish a home/family address, private phone, or children\'s location were NOT filed and are NOT in this packet - public contacts only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
  +((st.privileged&&st.privileged.length)?'\n• Privileged attorney material sealed: '+st.privileged.length+' item(s) on this device only — NOT in this packet; sharing can waive privilege, ask your lawyer first':'')
@@ -2887,7 +2977,7 @@ function summary(st){
     pasted identifier through the summary/packet/cloud context */
  return redactPrivateIds(scrubPrivilegedText(summaryText)).text;
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,doxxingKind:doxxingKind,doxxingClauses:doxxingClauses,doxxingReport:doxxingReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
