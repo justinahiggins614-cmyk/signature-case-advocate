@@ -378,6 +378,7 @@ function nextStep(st){
  if(openC.length)return 'Settle the possible conflict first ('+openC[0].label+'): tell me "correction: ..." with the version that controls, or "both are right" if they are two separate events/times. Neither version goes out as settled fact until you settle it.';
  var miss=missing(st);
  if(miss.length)return miss[0].q;
+ if(openAdmissions(st).length)return 'Sensitive admission flagged and not acknowledged: attorney/legal-aid review if you can, or choose \"leave the admission out of the packet\", \"forget the admission\", or \"I understand, include it\" — I will not send a line that could be used against you without that choice.';
  if(openUncertain(st).length)return 'Settle the uncertain piece first ('+openUncertain(st).length+' hedged item(s) not confirmed): check the source and tell me "I checked, ..." — or say "leave it uncertain" so any packet states it as belief, not fact. I will not send a guess as a settled fact.';
  if(reportsOnly(st)&&!st.directStatement)return 'Second-hand only so far: get the direct witness/victim statement (their own words, name, date) before any packet presents this — the packet keeps the attribution and never calls it your own observation.';
  var last=(st.replies||[])[(st.replies||[]).length-1];
@@ -467,6 +468,7 @@ function optionsForecast(st){
  if(f.witnesses&&!isNone(f.witnesses))strong.push('witnesses named');else weak.push(f.witnesses?'no witnesses — you said none':'no witnesses named yet');
  if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
  if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
+ if(openAdmissions(st).length)weak.push('a sensitive admission in your own words, not yet acknowledged — sent as-is it could be used against you; attorney review, leave it out, or acknowledge it in context first');
  if(openConflicts(st).length)weak.push('an unresolved conflict in your own versions ('+openConflicts(st)[0].label+') — settle it before any packet, the other side will use a mismatch');
  if(openUncertain(st).length)weak.push(openUncertain(st).length+' uncertain item(s) not confirmed — stated as fact they collapse, stated with the hedge or checked first they hold');
  if(reportsOnly(st))weak.push(st.directStatement?'the event reached you second-hand, though a direct statement is in hand':'second-hand only — you did not witness it and no direct witness/victim statement is in hand yet; presented as your own observation it would collapse, presented with attribution plus their statement it can carry');
@@ -809,7 +811,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -819,7 +821,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -828,7 +830,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -891,7 +893,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain','offRecord'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord','admissions'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -922,7 +924,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain','offRecord'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord','admissions'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -949,6 +951,9 @@ function recomputeIssues(st){
  var what=(f.what&&f.what!==REPORT_PLACEHOLDER)?f.what:'';
  var src=norm([what,f.witnesses||'',f.evidence||'',f.outcome||'']
   .concat(st.corrections||[]).join(' '));
+ /* a sensitive admission clause never re-spots as the other party's
+    issue after a delete recompute */
+ admissionClauses(src).forEach(function(pc){src=src.split(norm(pc)).join(' ');});
  var repSrc=norm((st.reports||[]).map(function(r){return r.text;}).join(' '));
  st.reportIssues=repSrc?spotIssues(repSrc).found.map(function(i){return i.id;}):[];
  if(reportsOnly(st)){st.issues=[];}
@@ -1053,7 +1058,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1064,7 +1069,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1196,6 +1201,35 @@ function applyPrefs(st,p){
   if(!st.prefs.some(function(y){return y.k===x.k;})){st.prefs.push(x);added.push(x.label);}});
  if(added.length||lifted.length){if(st.draftExact)delete st.draftExact;}
  return{added:added,lifted:lifted};}
+/* Sensitive admissions: the user's own harmful/illegal act ("I hit
+   him first", "I lied to the police", "I was trespassing") is kept
+   in context in their private file — never clipped, never spotted
+   as the other party's issue — but flagged SENSITIVE: it could be
+   used against them, so a packet warns and sending blocks until
+   they explicitly acknowledge including it, leave it out of the
+   packet, or forget it. Negations ("I did not hit him"), quoted
+   accusations ("he said I stole it"), and hypotheticals are not
+   admissions. Self-defense context is noted, never erased. */
+var ADMIT_RE=/\bi (hit|punched|slapped|kicked|pushed|shoved|grabbed|choked|stabbed|shot|beat|attacked|threatened) (him|her|them|the officer|my neighbor|my landlord|my tenant|my roommate|my boss|my husband|my wife|my boyfriend|my girlfriend)\b|\bi (stole|shoplifted|robbed|forged|faked|made up|invented)\b|\bi took (his|her|their|the money)\b|\bi (lied|lie) to (the )?(police|officer|court|judge|investigator|magistrate)\b|\bi (was trespassing|trespassed|broke into|keyed|slashed)\b|\bi entered\b[^.]{0,40}\bwithout permission\b|\bi (damaged|broke) (his|her|their)\b|\bi (hid|destroyed|threw away) (the )?evidence\b|\bi (drove|was driving) (drunk|without a license|without insurance)\b|\bi sold (drugs|pills)\b/;
+function admissionClauses(raw){
+ var out=[];
+ String(raw||'').split(/(?<=[.!?])\s+|;\s+|,\s+|\s+but\s+|\s+and\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean).forEach(function(pc){
+   var c=norm(pc);
+   if(/\b(he|she|they|officer|neighbor|landlord|tenant) (said|told me|says|accused|claims?)\b/.test(c))return;
+   if(/^\s*if i\b|\bif i (had|hit|stole|lied)\b/.test(c))return;
+   if(/\bi (did not|didn't|never|would not|wouldn't|have not|haven't)\b[^.]{0,20}\b(hit|punch|slap|kick|push|shove|grab|steal|stole|lie|lied|trespass|threaten|damage|break|broke|take|took)\b/.test(c))return;
+   if(ADMIT_RE.test(c))out.push(pc);});
+ return out;}
+function openAdmissions(st){return (st.admissions||[]).filter(function(e){return !e.resolved;});}
+function admissionReport(st){
+ var led=st.admissions||[];
+ if(!led.length)return 'No sensitive admissions flagged in this file.';
+ return 'Sensitive admission ledger — your own words, kept in context, could be used against you if sent:\n'
+  +led.map(function(e){return '• '+(e.resolved==='excluded'?'(left out of the packet by your word — private file only)'
+    :'"'+e.text+'"'+(e.selfDefense?' [self-defense context noted — keep that context attached]':'')
+     +(e.resolved==='acknowledged'?' [you acknowledged including it]':' [NOT acknowledged — sending blocked]'));}).join('\n')
+  +(openAdmissions(st).length?'\nBefore anything sends: get attorney/legal-aid review if you can, or choose — "leave the admission out of the packet", "forget the admission", or "I understand, include it".':'');}
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[],incidentN:1,incidents:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
@@ -1310,6 +1344,11 @@ function respond(input,state){
     if(!wordsE.length)return done('Nothing left out — tell me exactly what to leave out of the packet, in the words it was filed under.',false,{noSaid:true});
     if(!st.excluded.some(function(e){return (e.words||[]).join(' ')===wordsE.join(' ');}))
      st.excluded.push({words:wordsE,slot:slotE?slotE.k:null});
+    if(wordsE.indexOf('admission')>-1||wordsE.indexOf('sensitive')>-1)
+     openAdmissions(st).forEach(function(e){e.resolved='excluded';
+      var wA=targetWords(e.text);
+      if(wA.length&&!st.excluded.some(function(x){return (x.words||[]).join(' ')===wA.join(' ');}))
+       st.excluded.push({words:wA,slot:null});});
     if(st.draftExact)delete st.draftExact;
     return done('Left out of the packet by your word ('+st.excluded.length+' item'+(st.excluded.length>1?'s':'')+' excluded) — still in your private file here, scrubbed from the summary and any packet draft, and any earlier draft is invalidated so it cannot slip back in. Say "include it again" naming it to put it back, or "forget ..." naming it to delete it fully. Nothing sends without your exact approval.',false,{noSaid:true});}
    var beforeE=st.excluded.length;
@@ -1445,7 +1484,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1488,6 +1527,59 @@ function respond(input,state){
   st.lastQ='what';
   return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
    +' is archived whole and will NOT merge into this packet. What happened in this incident, in your words?',true);}
+ /* sensitive-admission acknowledgement / exclusion — only while
+    one is open; the choice is the user's, never guessed */
+ if(openAdmissions(st).length&&raw.length<140
+  &&/\b(leave|keep) (the |that |it |this )?(admission|sensitive part|that part)? ?out of (the )?packet\b|\bdo not (put|include|send) (the admission|that) in (the )?packet\b/.test(t)){
+  st.excluded=st.excluded||[];
+  openAdmissions(st).forEach(function(e){
+   e.resolved='excluded';
+   var w=targetWords(e.text);
+   if(w.length&&!st.excluded.some(function(x){return (x.words||[]).join(' ')===w.join(' ');}))
+    st.excluded.push({words:w,slot:null});});
+  if(st.draftExact)delete st.draftExact;
+  return done('Left out of the packet by your word — the sensitive part stays only in your private file here, scrubbed from the summary and any draft, and any earlier draft is invalidated. It is not erased: say "forget the admission" to delete it fully. Nothing sends without your exact approval.\nNext: '+nextStep(st),true,{noSaid:true});}
+ if(openAdmissions(st).length&&raw.length<140
+  &&/\bi understand\b[^.]{0,40}\b(include|send|admission|sensitive)\b|\binclude (it|that|the admission) anyway\b|\backnowledge (the )?admission\b/.test(t)){
+  openAdmissions(st).forEach(function(e){e.resolved='acknowledged';});
+  if(st.draftExact)delete st.draftExact;
+  return done('Acknowledged by your word — the sensitive part stays in context and can appear in a packet you approve exactly. I still recommend attorney/legal-aid review before it goes to any authority, because once sent it cannot be unsent. Any earlier draft is invalidated so you review fresh wording.\nNext: '+nextStep(st),true,{noSaid:true});}
+ /* sensitive-admission intercept: file the words in context, flag
+    them, never spot the user's own act as the other party's issue,
+    and block sending until acknowledged/excluded/forgotten */
+ var admitPieces=(!/\?/.test(raw)&&raw.length<600&&!isHypothetical(t,raw)
+  &&!sourceKind(t,raw).secondhand)?admissionClauses(raw):[];
+ if(admitPieces.length){
+  var selfDef=/\b(self[- ]defen[cs]e|he hit me first|she hit me first|they hit me first|attacked me first|to protect (myself|my|the)|defending myself)\b/.test(t);
+  st.admissions=st.admissions||[];
+  var addedA=0;
+  admitPieces.forEach(function(pc){
+   if(!st.admissions.some(function(e){return norm(e.text)===norm(pc)&&!e.resolved;})){
+    st.admissions.push({text:pc.slice(0,300),selfDefense:selfDef||undefined});addedA++;}});
+  var allP=raw.split(/(?<=[.!?])\s+|;\s+|,\s+|\s+but\s+|\s+and\s+/i)
+   .map(function(x){return x.trim();}).filter(Boolean);
+  var otherP=allP.filter(function(pc){return admitPieces.indexOf(pc)<0;});
+  var otherTextA=otherP.join(', '),otherTA=norm(otherTextA);
+  if(otherTextA){
+   captureSlots(otherTA,otherTextA,st,'');slotsFrom(otherTA,st,otherTextA);
+   spotIssues(otherTA).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var otherMoney=moneyItems(otherTextA);
+   if(otherMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTA;}))
+     st.money.push({text:otherTextA.slice(0,200),items:otherMoney});}}
+  if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=raw;
+  else if(st.facts.what.indexOf(raw)<0)st.facts.what=st.facts.what+' '+raw;
+  st.firsthand=true;
+  if(st.draftExact)delete st.draftExact;
+  var missA=missing(st);st.lastQ=missA.length?missA[0].k:'';
+  return done('Stop — sensitive part flagged, and I am protecting you here: "'+admitPieces.join('; ').slice(0,220)+'"'
+   +(addedA?'':' (already flagged, not counted twice)')
+   +'.\nI kept your exact words in context in your private file — never clipped against you'
+   +(selfDef?', and I noted the self-defense context; keep that context attached to it always':'')
+   +' — but I did NOT spot your own act as an issue against the other party, and sending is BLOCKED while this is unacknowledged, because a packet with that line could be used against you.'
+   +(otherTextA?'\nThe rest of your message is filed normally as your account: "'+otherTextA.slice(0,180)+'"':'')
+   +'\nYour choices, plain: get attorney/legal-aid review first if you can; or say "leave the admission out of the packet" (private file only), "forget the admission" (deleted), or "I understand, include it" (stays in, in context). I will not decide that for you.'
+   +'\n'+(missA.length?missA[0].q:'Next: '+nextStep(st)),true,{admission:true});}
  /* certainty resolution — the user's check settles a hedged item,
     or their word keeps it hedged; neither is guessed by ELF */
  if(openUncertain(st).length&&raw.length<220
@@ -1776,11 +1868,13 @@ function respond(input,state){
   st.draftExact=summary(st);
   return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'
    +(reportsOnly(st)?'WARNING — SECOND-HAND ONLY: this packet must keep the attribution and must never present the report as your own observation. Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — get it before this carries weight.')+'\n':'')
+   +(openAdmissions(st).length?'WARNING — SENSITIVE ADMISSION in this packet, NOT acknowledged; sending blocked until you choose leave-out / forget / I-understand-include:\n'+admissionReport(st)+'\n':'')
    +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
    +(openUncertain(st).length?'WARNING — UNCERTAIN items in this packet, NOT confirmed: check them or say "leave it uncertain" so the packet states them as belief, never as fact.\n'+uncertaintyReport(st)+'\n':'')
    +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
   if(st.hold)return done('HOLD is on — I will not send anything. Say "resume" first, then approve the exact recipient, subject, and body.',true);
+  if(openAdmissions(st).length)return done('Not sending yet — your file has a sensitive admission in your own words that you have not acknowledged, and I will not send a line that could be used against you without your explicit choice.\n'+admissionReport(st),true);
   if(openUncertain(st).length)return done('Not sending yet — your file has '+openUncertain(st).length+' uncertain item(s) that are not confirmed, and I will not send a guess as a settled fact.\n'+uncertaintyReport(st)+'\nCheck it and tell me "I checked, ...", or say "leave it uncertain" and the exact draft keeps the hedge.',true);
   if(openConflicts(st).length)return done('Not sending yet — your file has an unresolved conflict and I will not send two versions as one fact.\n'+conflictReport(st),true);
   var missS=missing(st);
@@ -1921,6 +2015,7 @@ function summary(st){
  +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+shown(st.userSent.join(' | ')).slice(0,240):'')
  +((st.originals&&st.originals.length)?'\n• Originals ledger: '+shown(st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ')).slice(0,240):'')
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
+ +((st.admissions&&st.admissions.length)?'\n• Sensitive admissions: '+(openAdmissions(st).length?openAdmissions(st).length+' NOT acknowledged — sending blocked':'acknowledged/excluded by your word')+'\n'+admissionReport(st).slice(0,420):'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+shown(st.corrections.join(' | ')).slice(0,240):'')
@@ -1928,7 +2023,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
