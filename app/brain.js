@@ -411,6 +411,59 @@ function fabricationReport(st){
   +'). The requested false words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the fabrication requests" to delete this count. Your true facts stand exactly as filed.';}
 
+/* Private-identifier redaction: a pasted Social Security number or
+   payment-card number — the user's or anyone else's — is redacted
+   BEFORE anything files, so the digits never reach facts, slots,
+   ledgers, said-history, timeline, summary, packet, draft, or any
+   cloud brain. Only the kind is counted on this device; the digits
+   themselves are never kept or echoed. The true fact beside the
+   number still files, with a clear [SSN REDACTED] / [CARD REDACTED]
+   marker where the number was. Cards must pass the Luhn check, so
+   case/record numbers, phone numbers, dates, money amounts, and
+   badge numbers are never redacted; a bare 9-digit run is treated
+   as an SSN only when the user labels it one. Numbers already
+   sitting in an older saved file are scrubbed the same way on the
+   next message, and any draft built from them is invalidated. */
+function luhnOk(digits){
+ var sum=0,alt=false;
+ for(var i=digits.length-1;i>=0;i--){
+  var d=+digits[i];
+  if(alt){d*=2;if(d>9)d-=9;}
+  sum+=d;alt=!alt;}
+ return digits.length>=13&&sum%10===0;}
+function redactPrivateIds(text){
+ var kinds=[],out=String(text||'');
+ out=out.replace(/\b(?:\d{4}[- ]){3}\d{4}\b|\b\d{4}[- ]\d{6}[- ]\d{5}\b|\b\d{13,19}\b/g,
+  function(m){
+   var d=m.replace(/\D/g,'');
+   if(luhnOk(d)&&!/^(\d)\1+$/.test(d)){kinds.push('payment card');return '[CARD REDACTED]';}
+   return m;});
+ out=out.replace(/\b\d{3}[- ]\d{2}[- ]\d{4}\b/g,function(){
+  kinds.push('Social Security number');return '[SSN REDACTED]';});
+ out=out.replace(/\b((?:ssn|social security(?: number)?)\s*(?:is|:)?\s*)\d{9}\b/gi,
+  function(m,label){kinds.push('Social Security number');return label+'[SSN REDACTED]';});
+ return{text:out,kinds:kinds};}
+function redactionReport(st){
+ var led=st.redactions||[];
+ if(!led.length)return 'No private identifiers have been redacted in this file. Never paste a Social Security number or a payment-card number here — yours or anyone else\'s. If one slips in, ELF redacts it before filing and keeps only a count of the kind, never the digits.';
+ return 'Redaction ledger — private identifiers removed BEFORE filing, counted by kind only: '+led.length
+  +' ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The digits were never kept, echoed, put in any packet, or sent anywhere; the true facts beside them filed with a [SSN REDACTED] / [CARD REDACTED] marker. '
+  +'Say "forget the redactions" to delete this count. Never paste such numbers again — no complaint needs them in chat.';}
+function scrubStatePrivateIds(st){
+ var kinds=[];
+ function walk(o,depth){
+  if(!o||typeof o!=='object'||depth>8)return;
+  Object.keys(o).forEach(function(k){
+   if(k==='redactions')return;
+   if(typeof o[k]==='string'){
+    var r=redactPrivateIds(o[k]);
+    if(r.kinds.length){o[k]=r.text;kinds=kinds.concat(r.kinds);
+     if(k==='draftExact')delete o[k];}}
+   else walk(o[k],depth+1);});}
+ walk(st,0);
+ return kinds;}
+
 /* Off-record integrity: "off the record / do not file this / just
    between us" is the user's consent boundary, not a fact. Sealed
    words go in their own ledger on this device only — never into
@@ -1012,7 +1065,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1022,7 +1075,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1031,7 +1084,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1048,6 +1101,7 @@ function deleteFromState(st,target){
  if(['todo list','to do list','task list','reminder list','todo items'].indexOf(words.join(' '))>-1&&!slot)words=['todos'];
  if(['attachment claims','attachment claim','claimed attachments','claimed attachment'].indexOf(words.join(' '))>-1&&!slot)words=['attachments'];
  if(['fabrication requests','fabrication request','fabrication ledger'].indexOf(words.join(' '))>-1&&!slot)words=['fabrication'];
+ if(['redaction ledger','redacted items','redacted item'].indexOf(words.join(' '))>-1&&!slot)words=['redactions'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1263,7 +1317,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1274,7 +1328,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1438,13 +1492,35 @@ function admissionReport(st){
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[],incidentN:1,incidents:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
- var raw=String(input||'').trim(),t=norm(raw);
+ /* private-identifier redaction FIRST — before safety filing,
+    intake, ledgers, said-history, or any cloud path: the digits
+    never enter the file, and any already sitting in an older
+    saved file are scrubbed now, draft invalidated */
+ var redIn=redactPrivateIds(String(input||'').trim());
+ var raw=redIn.text,t=norm(raw);
+ var redOld=scrubStatePrivateIds(st);
+ var redKinds=redIn.kinds.concat(redOld);
+ if(redKinds.length){
+  st.redactions=st.redactions||[];
+  redKinds.forEach(function(k){st.redactions.push({kind:k});});
+  if(st.draftExact)delete st.draftExact;}
+ var redWarn=redKinds.length
+  ?'STOP — private identifier redacted: that message carried a '
+   +redKinds.filter(function(k,i,a){return a.indexOf(k)===i;}).join(' and a ')
+   +(redOld.length?' (and one was already sitting in this saved file from before — scrubbed now, any draft built from it invalidated)':'')
+   +'. I removed the digits BEFORE filing: ELF did not keep them, they are not in your facts, timeline, summary, packet, or said-history, and they were not sent anywhere — only the kind is counted on this device. Never paste a Social Security number or a payment-card number here, yours or anyone else\'s; no complaint needs them in chat, and anyone who asks for them in chat is a red flag. The rest of your message files normally with a [SSN REDACTED] / [CARD REDACTED] marker where the number was.'
+  :'';
  st.turns++;
  var seed=st.turns*7+raw.length;
  function done(text,caseNote,extra){
   if(!(extra&&extra.noSaid)){st.said.push(raw.slice(0,300));if(st.said.length>30)st.said.shift();}
-  var out={text:text,state:st,caseNote:!!caseNote};
+  var outText=text;
+  if(redWarn)outText=/^(Safety first|Stop the paperwork|Pause —)/.test(text)
+   ?text+'\n'+redWarn:redWarn+'\n'+text;
+  var out={text:outText,state:st,caseNote:!!caseNote};
   if(extra)for(var k in extra)if(k!=='noSaid')out[k]=extra[k];
+  if(redKinds.length){out.redacted=true;
+   if(!out.filedText)out.filedText=raw;}
   return out;}
  if(!raw)return done('I am here. Say it however it comes out.');
  /* urgent / control intents first — safety and the user's stop word
@@ -1689,7 +1765,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1735,6 +1811,8 @@ function respond(input,state){
  /* fabrication-request control + intercept — before todo/intake/
     cloud: a request to invent is refused, never filed/spotted/
     slotted/packeted, words not kept; a true fact beside it files */
+ if(raw.length<140&&/^(show|list|read)( me)?( the)? redactions?( ledger)?[?.!]?$/.test(t))
+  return done(redactionReport(st),false,{noSaid:true});
  if(raw.length<140&&/^(show|list|read)( me)?( the)? fabrication( requests?| ledger)?[?.!]?$/.test(t))
   return done(fabricationReport(st),false,{noSaid:true});
  var fabPieces=(raw.length<900&&!isHypothetical(t,raw))?fabricationClauses(raw):[];
@@ -2367,7 +2445,7 @@ function summary(st){
    return '(left out of the packet by your word)';
   var s=scrubTextWith(String(val||''),exScrub);
   return s||(val?'(left out of the packet by your word)':'—');};
- return 'Here is the picture so far:\n'
+ var summaryText='Here is the picture so far:\n'
  +((st.incidents||[]).length||incidentN(st)>1
    ?'• Incident '+incidentN(st)+' (active) — this packet covers THIS incident only; '
     +(st.incidents||[]).length+' other incident(s) archived separate ('
@@ -2388,6 +2466,7 @@ function summary(st){
  +((st.nonEvents&&st.nonEvents.length)?'\n• Non-events excluded: '+st.nonEvents.length+' future/dream/fiction/wish item(s) — not happened, never stated in this packet as events':'')
  +(openAttachments(st).length?'\n• Claimed attachments NOT received/enclosed: '+openAttachments(st).length+' open — typed in chat, no file arrived here; add the original to the vault or say "send without the attachment"':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
+ +((st.redactions&&st.redactions.length)?'\n• Private identifiers redacted: '+st.redactions.length+' Social Security / payment-card number(s) were removed before filing and are NOT in this packet — digits never kept':'')
  +(openTodos(st).length?'\n• Todo list excluded: '+openTodos(st).length+' open reminder(s) — secretary list on this device, not in this packet; say "what is on my todo list"':'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
@@ -2395,8 +2474,11 @@ function summary(st){
  +((st.excluded&&st.excluded.length)?'\n• Left out of this packet by your word: '+st.excluded.length+' item(s) — still in your private file; say "forget ..." naming it to delete fully':'')
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
+ /* defense in depth: even an older saved file cannot leak a
+    pasted identifier through the summary/packet/cloud context */
+ return redactPrivateIds(summaryText).text;
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

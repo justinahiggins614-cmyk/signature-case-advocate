@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v28-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v29-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v28-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v29-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -1250,5 +1250,38 @@ ok('brain fabrication integrity: invent/backdate/exaggerate refused, never fact/
   &&del.st.fabrication.length===0&&/No fabrication requests/.test(del.out[2].text)
   &&chat.includes('make up a witness')&&app.includes('make up a witness')
   &&guide.includes('Fabrication is refused:');})());
+ok('brain private-identifier redaction: SSN/card removed before filing, fact files, no false positives',(()=>{
+ const B=require('./app/brain.js');
+ const run=(msgs,st)=>{st=st||B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r;});return{st:st,out:out};};
+ const a=run(['my social security number is 123-45-6789, officer refused to take my report last night at my house, Ana saw it, I have photos, I want written findings','packet','show redactions']);
+ const card=run(['his card is 4111 1111 1111 1111 and my neighbor broke my door last night at my house, Ana saw it, I have photos, I want him charged','packet']);
+ const bare=run(['my ssn is 123456789 and the officer refused his badge last night at my house']);
+ const fp=run(['call me at 555-123-4567 about record number PRR-12345-2026, badge 6507, paid $1,250 on 12/20/2026, officer refused badge, card ending 1111, number 4111 1111 1111 1112']);
+ const old=B.newState();old.facts.what='officer refused, ssn 123-45-6789 filed before';old.said=['123-45-6789'];old.draftExact='draft 4111 1111 1111 1111';
+ const scrubbed=run(['what is next'],old);
+ const aRedactions=a.st.redactions.length;
+ const del=run(['forget the redactions','show redactions'],a.st);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /private identifier redacted/.test(a.out[0].text)&&/Never paste/.test(a.out[0].text)
+  &&a.out[0].redacted===true&&!/123-45-6789/.test(JSON.stringify(a.st))
+  &&/\[SSN REDACTED\]/.test(a.st.facts.what)&&/officer refused/.test(a.st.facts.what)
+  &&a.st.issues.includes('police-conduct')&&aRedactions===1
+  &&!/123-45-6789/.test(a.out[1].text)&&/Private identifiers redacted: 1/.test(a.out[1].text)
+  &&/counted by kind only/.test(a.out[2].text)
+  &&!/4111/.test(JSON.stringify(card.st))&&/\[CARD REDACTED\]/.test(card.st.facts.what)
+  &&/broke my door/.test(card.st.facts.what)&&card.st.issues.includes('damage')
+  &&!/4111/.test(card.out[1].text)
+  &&!/123456789/.test(JSON.stringify(bare.st))&&/\[SSN REDACTED\]/.test(bare.st.facts.what)
+  &&/555-123-4567/.test(fp.st.facts.what)&&/PRR-12345-2026/.test(fp.st.facts.what)
+  &&/badge 6507/.test(fp.st.facts.what)&&/\$1,250/.test(fp.st.facts.what)
+  &&/12\/20\/2026/.test(fp.st.facts.what)&&/4111 1111 1111 1112/.test(fp.st.facts.what)
+  &&!(fp.st.redactions&&fp.st.redactions.length)
+  &&!/123-45-6789|4111/.test(JSON.stringify(scrubbed.st))&&!scrubbed.st.draftExact
+  &&scrubbed.st.redactions.length===3
+  &&del.st.redactions.length===0&&/No private identifiers/.test(del.out[1].text)
+  &&chat.includes('show redactions')&&app.includes('show redactions')
+  &&guide.includes('Private identifiers are redacted:');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

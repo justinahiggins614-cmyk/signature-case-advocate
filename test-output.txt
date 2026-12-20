@@ -403,5 +403,6 @@ PASS brain non-event integrity: future/dream/fiction/wish never filed as happene
 PASS brain todo/reminder ledger: secretary list, never fact/packet, check-off honest
 PASS brain claimed-attachment integrity: typed claim never received/enclosed, vault or send-without resolves
 PASS brain fabrication integrity: invent/backdate/exaggerate refused, never fact/issue/packet
+PASS brain private-identifier redaction: SSN/card removed before filing, fact files, no false positives
 
-405 passed, 0 failed
+406 passed, 0 failed
