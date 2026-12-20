@@ -1,0 +1,30 @@
+ELF 2.0 — LEGAL AIDS, EMPIRE (PRE) LAW FIRM
+Record event or vent, it does paper work.
+The Legal AIDS AI — your elf on shoulder, your elf on shelf, your elf in pool.
+A Jarvis of legal help. Free forever. By Anonymous of Peace.
+
+Full interactive site: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/
+Classic ELF (unchanged): https://justinahiggins614-cmyk.github.io/signature-case-advocate/
+
+WHAT ELF 2.0 DOES
+- Chat first: vent or record an event in your own words; ELF organizes facts,
+  timeline, issues, evidence and to-dos behind the chat.
+- Unbiased intake: ELF does not steer you toward reporting anyone. Options
+  come from your facts; you choose.
+- Evidence vault: originals logged with SHA-256 fingerprints on your device.
+  Nothing uploads.
+- Packet page: exact draft shown word for word; per-send consent; handoff to
+  your own mail app only. ELF never sends anything.
+- Hierarchical Law: law organized by level so lower law never outranks
+  higher. Father's / biblical law is a closing layer only, never a faith debate.
+
+BOUNDARIES, PLAIN
+- Attorney-style help, not a licensed lawyer, not legal advice. You are the
+  filer of record.
+- Case data stays on your device in ELF 2.0's own storage (elf2:), separate
+  from classic ELF, unless you export it. Import-from-classic copies notes in
+  and never changes classic ELF.
+- The on-device brain is shared with classic ELF, including its guards:
+  fabrication, impersonation, doxxing, harassment and self-help eviction
+  requests are refused with the lawful route.
+- A cloud brain is not connected in 2.0 yet. ELF says so rather than faking it.

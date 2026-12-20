@@ -1,0 +1,35 @@
+/* ELF 2.0 — base + glassmorphism layers. Requires design-tokens.css first. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:calc(16px*var(--text-scale));color:var(--text);line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;
+  background:
+   radial-gradient(900px 520px at 12% -10%,rgba(232,185,74,.26),transparent 60%),
+   radial-gradient(820px 460px at 92% 0%,rgba(45,212,191,.22),transparent 60%),
+   radial-gradient(760px 520px at 50% 112%,rgba(124,108,255,.20),transparent 60%),
+   linear-gradient(var(--bg),var(--bg2));background-attachment:fixed}
+a{color:inherit}img,svg,canvas{max-width:100%}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.04;letter-spacing:-.035em;margin:var(--s4) 0}
+h2{font-size:clamp(24px,3.4vw,36px);letter-spacing:-.025em;margin:0 0 var(--s3)}
+h3{letter-spacing:-.015em;margin:0 0 var(--s2)}
+p{margin:0 0 var(--s4)}
+.muted{color:var(--muted)}.small{font-size:.875em}.mono{font-family:var(--font-mono)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--s5)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r-lg);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow-sm)}
+.glass-strong{background:var(--glass-strong);border:1px solid var(--line);border-radius:var(--r-lg);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border:1px solid var(--line);
+  border-radius:var(--r-pill);background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent2);border:1px solid var(--line);padding:4px 10px;border-radius:var(--r-pill)}
+.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.ok{color:var(--ok)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:var(--s5) 0}
+::selection{background:rgba(232,185,74,.4)}
+@media print{
+  body{background:#fff;color:#000}.nav,.bottom-nav,.no-print{display:none!important}
+  .glass,.glass-strong{background:#fff;box-shadow:none;border-color:#bbb;backdrop-filter:none}
+  a{text-decoration:none}main{padding:0!important}
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAH 2.0 Design System — ELF preview</title>
+<meta name="description" content="Shared 2.0 design system preview as used by ELF 2.0: tokens, glass, cards, buttons, chat, states.">
+<meta name="theme-color" content="#060b18">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design-tokens.css">
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="accessibility.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="./"><span class="logo-mark">E</span><span>ELF 2.0<small>DESIGN SYSTEM PREVIEW</small></span></a>
+  <nav class="nav-links" aria-label="Main"><a href="./">Chat</a><a href="accessible.html">Accessible</a><a href="../">Classic ELF</a></nav>
+  <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">◐</button>
+</div></header>
+<main id="main" class="wrap">
+  <div style="text-align:center;padding:var(--s7) 0 var(--s5)">
+    <span class="eyebrow">One master design system · own personality each</span>
+    <h1>Glass, depth, <span class="grad-text">motion</span></h1>
+    <p class="muted" style="max-width:640px;margin:0 auto">ELF personality: deep navy, gold, teal. Files: design-tokens.css, design-system.css, components.css, animations.css, responsive.css, accessibility.css, theme.js, navigation.js, site-config.json.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:var(--s5)">
+      <button type="button" class="btn btn-primary" id="pv-toast">Primary button</button>
+      <button type="button" class="btn btn-ghost" data-theme-toggle>Toggle theme</button>
+      <a class="btn btn-ghost" href="./">Open ELF 2.0</a>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="glass stat"><b>48px</b><span>Touch target target</span></div>
+    <div class="glass stat"><b>2</b><span>Themes, remembered</span></div>
+    <div class="glass stat"><b>0</b><span>External assets</span></div>
+    <div class="glass stat"><b>2030</b><span>Standard aimed at (target)</span></div>
+  </div>
+  <div class="grid">
+    <div class="glass card"><span class="tag">Glass</span><h3>Translucent layers</h3><p>Backdrop blur, layered gradients, soft shadows. Content floats; hierarchy stays clear.</p></div>
+    <div class="glass card"><span class="tag">Motion</span><h3>Alive, not noisy</h3><p>Rise-in reveals, typing dots, hover lift — all off under reduced-motion.</p></div>
+    <div class="glass card"><span class="tag warn">Honest</span><h3>Targets labeled</h3><p>Quality scores are targets until measured on a real phone. No fabricated stats.</p></div>
+  </div>
+  <div class="glass-strong panel" style="margin-bottom:var(--s6)">
+    <h2>Chat components</h2>
+    <div class="msg elf" style="margin-bottom:12px"><span class="who">ELF</span>Tell me what happened, in your own words.</div>
+    <div class="msg you" style="margin-left:auto"><span class="who">You</span>An officer refused his badge number.</div>
+    <hr class="sep">
+    <h3>States</h3>
+    <div class="empty" style="margin-bottom:12px">Empty state — nothing here yet, and it says what to do next.</div>
+    <div class="skeleton" style="height:20px;margin-bottom:8px" aria-hidden="true"></div>
+    <div class="skeleton" style="height:20px;width:65%" aria-hidden="true"></div>
+  </div>
+</main>
+<footer><div class="wrap"><p>ELF 2.0 design preview · Free forever · By Anonymous of Peace · <a href="./">Back to ELF 2.0</a></p></div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+document.getElementById('pv-toast').addEventListener('click',function(){
+  var t=document.getElementById('toast');t.textContent='Buttons work — this is a live component, not a picture.';
+  t.className='toast show';setTimeout(function(){t.className='toast';},3200);
+});
+</script>
+</body>
+</html>
