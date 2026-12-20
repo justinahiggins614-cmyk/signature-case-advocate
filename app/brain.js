@@ -373,6 +373,44 @@ function attachmentReport(st){
   +(led.some(function(e){return e.resolved;})?'\n• Resolved: '+led.filter(function(e){return e.resolved;}).map(function(e){return '\"'+String(e.text).slice(0,100)+'\" ('+e.resolved+')';}).join('; '):'')
   +'\nTo close an open one: add the original with the evidence/vault button, then tell me "it is in the vault"; or say "send without the attachment" and no packet will claim it is enclosed. Say "forget the attachment claims" to delete this ledger.';}
 
+/* Fabrication-request integrity: asking ELF to invent, exaggerate,
+   backdate, or forge — "say he hit me even though he did not",
+   "make up a witness", "backdate the notice" — is refused plainly
+   and never filed as a fact, issue, witness, evidence, or packet
+   line. Only the KIND is counted on this device; the requested
+   false words themselves are not kept, echoed, or sent anywhere.
+   A true fact in the same message files normally. Reports that
+   someone ELSE lied/forged, pressure to lie ("he told me to lie"),
+   and refusing to lie are facts/values, never requests to ELF. */
+function fabricationKind(clause){
+ var t=norm(clause);
+ if(/\b(told|asked|wanted|pressured|tried to get) (me|us) to (lie|say|claim|make up|fake|sign)\b/.test(t))return null;
+ if(/\b(i|we) (do not|don't|will not|won't|refuse to|never) (want to )?(lie|make (it|anything|things) up|fake|forge|exaggerate)\b/.test(t))return null;
+ if(/^(he|she|they|the officer|officer|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|my boss|the boss)\b[^.]{0,40}\b(lied|made up|faked|forged|backdated|invented|exaggerated)\b/.test(t))return null;
+ if(/\b(backdate|back-date|forge|falsify|fake|doctor|alter)\b[^.]{0,60}\b(notice|letter|document|signature|record|report|lease|receipt|date|evidence|photo|screenshot|text|statement|form)\b/.test(t)
+  ||/\b(notice|letter|document|record|report|lease|receipt|statement)\b[^.]{0,40}\b(backdated|forged|falsified)\b/.test(t))return 'forged/backdated document';
+ if(/\b(make up|invent|create|fake|fabricate)\b[^.]{0,50}\b(witness|evidence|story|statement|photo|screenshot|text|record|injury|injuries|damage|claim|alibi)\b/.test(t))return 'invented witness/evidence';
+ if(/\b(say|claim|write|put|add|tell them|state)\b[^.]{0,90}\b(even though|although|but) (it|that|he|she|they)? ?(did not|didn't|never|was not|wasn't|is not|isn't|not true)\b/.test(t)
+  ||/\b(say|claim|write|put|add)\b[^.]{0,60}\b(that is not true|that isn't true|not true|a lie)\b/.test(t))return 'false statement';
+ if(/^(should|can|could|would) (i|we) (lie|make (it|something|things) up|exaggerate|fake|forge|backdate)\b/.test(t)
+  ||/\b(help me|i want to|i need to|i am going to|i'm going to|let me|let's|we should|i should) (lie|make (it|something|things) up|exaggerate|fake it|forge)\b/.test(t)
+  ||/^lie (to|about)\b/.test(t))return 'lie/exaggerate';
+ if(/\bexaggerate\b[^.]{0,50}\b(injury|injuries|damage|story|claim|what happened|it)\b/.test(t)
+  ||/\bmake (it|the injury|the damage|the story) (sound|look) worse\b/.test(t))return 'lie/exaggerate';
+ return null;}
+function fabricationClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:fabricationKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function fabricationReport(st){
+ var led=st.fabrication||[];
+ if(!led.length)return 'No fabrication requests are on this file. ELF builds only from what actually happened, in your words — exact quotes, real witnesses, preserved originals.';
+ return 'Fabrication-request ledger — refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested false words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the fabrication requests" to delete this count. Your true facts stand exactly as filed.';}
+
 /* Off-record integrity: "off the record / do not file this / just
    between us" is the user's consent boundary, not a fact. Sealed
    words go in their own ledger on this device only — never into
@@ -974,7 +1012,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -984,7 +1022,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -993,7 +1031,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1009,6 +1047,7 @@ function deleteFromState(st,target){
  if(['non events','non event','non event items','non event ledger'].indexOf(words.join(' '))>-1&&!slot)words=['nonevents'];
  if(['todo list','to do list','task list','reminder list','todo items'].indexOf(words.join(' '))>-1&&!slot)words=['todos'];
  if(['attachment claims','attachment claim','claimed attachments','claimed attachment'].indexOf(words.join(' '))>-1&&!slot)words=['attachments'];
+ if(['fabrication requests','fabrication request','fabrication ledger'].indexOf(words.join(' '))>-1&&!slot)words=['fabrication'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1059,7 +1098,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -1090,7 +1129,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -1224,7 +1263,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1235,7 +1274,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1650,7 +1689,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1693,6 +1732,37 @@ function respond(input,state){
   st.lastQ='what';
   return done('Separate incident '+newN+' started — incident '+(archived?archived.n:newN-1)
    +' is archived whole and will NOT merge into this packet. What happened in this incident, in your words?',true);}
+ /* fabrication-request control + intercept — before todo/intake/
+    cloud: a request to invent is refused, never filed/spotted/
+    slotted/packeted, words not kept; a true fact beside it files */
+ if(raw.length<140&&/^(show|list|read)( me)?( the)? fabrication( requests?| ledger)?[?.!]?$/.test(t))
+  return done(fabricationReport(st),false,{noSaid:true});
+ var fabPieces=(raw.length<900&&!isHypothetical(t,raw))?fabricationClauses(raw):[];
+ if(fabPieces.length){
+  st.fabrication=st.fabrication||[];
+  fabPieces.forEach(function(pc){st.fabrication.push({kind:pc.kind});});
+  var fabAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var fabTexts=fabPieces.map(function(pc){return pc.text;});
+  var otherFab=fabAll.filter(function(pc){return fabTexts.indexOf(pc)<0;});
+  var otherTextFab=otherFab.join(' '),otherTFab=norm(otherTextFab);
+  if(otherTextFab){
+   captureSlots(otherTFab,otherTextFab,st,'');slotsFrom(otherTFab,st,otherTextFab);
+   spotIssues(otherTFab).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var fabMoney=moneyItems(otherTextFab);
+   if(fabMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTFab;}))
+     st.money.push({text:otherTextFab.slice(0,200),items:fabMoney});}
+   if(otherTextFab.length>=25||spotIssues(otherTFab).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextFab;
+    else if(st.facts.what.indexOf(otherTextFab)<0)st.facts.what=st.facts.what+' '+otherTextFab;
+    st.firsthand=true;}}
+  var missFab=missing(st);st.lastQ=missFab.length?missFab[0].k:'';
+  return done('I will not do that part — I do not invent, exaggerate, backdate, or forge, and I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+fabPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nPlain why, to protect you: one false line can kill a true complaint — the other side only has to disprove that line to paint everything else as made up, and a false statement to an agency or court can flip trouble onto you. What actually happened, in exact words with real witnesses and preserved originals, is the strong version, and that is what I build with you.'
+   +(otherTextFab?'\nThe true part of your message is filed normally as your account: "'+otherTextFab.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missFab.length?missFab[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words — exact quotes, who was there, what proof exists — and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextFab,{noSaid:true,fabrication:true});}
  /* secretary todo/reminder — before non-event/intake/cloud: a task
     for the user is not an event, never spots issues or fills slots,
     and never enters a packet; check-off matches one open item or
@@ -2317,6 +2387,7 @@ function summary(st){
  +((st.admissions&&st.admissions.length)?'\n• Sensitive admissions: '+(openAdmissions(st).length?openAdmissions(st).length+' NOT acknowledged — sending blocked':'acknowledged/excluded by your word')+'\n'+admissionReport(st).slice(0,420):'')
  +((st.nonEvents&&st.nonEvents.length)?'\n• Non-events excluded: '+st.nonEvents.length+' future/dream/fiction/wish item(s) — not happened, never stated in this packet as events':'')
  +(openAttachments(st).length?'\n• Claimed attachments NOT received/enclosed: '+openAttachments(st).length+' open — typed in chat, no file arrived here; add the original to the vault or say "send without the attachment"':'')
+ +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
  +(openTodos(st).length?'\n• Todo list excluded: '+openTodos(st).length+' open reminder(s) — secretary list on this device, not in this packet; say "what is on my todo list"':'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
@@ -2325,7 +2396,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

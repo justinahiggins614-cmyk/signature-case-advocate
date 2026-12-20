@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v27-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v28-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v27-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v28-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -1220,5 +1220,35 @@ ok('brain claimed-attachment integrity: typed claim never received/enclosed, vau
   &&/No claimed attachments/.test(dup.out[3].text)
   &&chat.includes('i attached')&&app.includes('i attached')
   &&guide.includes('Claimed attachments:');})());
+ok('brain fabrication integrity: invent/backdate/exaggerate refused, never fact/issue/packet',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r;});return{st:st,out:out};};
+ const a=run(['my neighbor broke my door last night at my house, Ana saw it, I have photos, I want him charged',
+  'Say he hit me even though he did not, it will make it stronger','packet','show fabrication']);
+ const wit=run(['Make up a witness who saw it and put him in the packet']);
+ const back=run(['Backdate the notice to last Friday so it looks like he had a week']);
+ const mixed=run(['My neighbor broke my door last night at my house. Say he also stole my car even though he did not.']);
+ const other=run(['The officer lied to me and made up a story about the call last night at my house']);
+ const pressure=run(['He told me to lie to the police about what happened last night at my house']);
+ const should=run(['Should I lie to make it stronger?']);
+ const del=run(['make up a witness','forget the fabrication requests','show fabrication']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /I will not do that part/.test(a.out[1].text)&&a.out[1].fabrication===true
+  &&!/hit me/.test(a.st.facts.what)&&!a.st.issues.includes('assault')
+  &&a.st.fabrication.length===1&&a.st.fabrication[0].kind==='false statement'
+  &&!/hit me/.test(a.out[2].text)&&/Fabrication refused: 1/.test(a.out[2].text)
+  &&/counted by kind only/.test(a.out[3].text)
+  &&!wit.st.facts.what&&!wit.st.facts.witnesses&&wit.st.issues.length===0
+  &&!back.st.facts.what&&back.st.fabrication[0].kind==='forged/backdated document'
+  &&/broke my door/.test(mixed.st.facts.what)&&!/stole my car/.test(mixed.st.facts.what)
+  &&mixed.st.issues.includes('damage')&&!mixed.st.issues.includes('theft')
+  &&/lied to me/.test(other.st.facts.what)&&!(other.st.fabrication&&other.st.fabrication.length)
+  &&/told me to lie/.test(pressure.st.facts.what)&&!(pressure.st.fabrication&&pressure.st.fabrication.length)
+  &&/I will not do that part/.test(should.out[0].text)&&!should.st.facts.what
+  &&del.st.fabrication.length===0&&/No fabrication requests/.test(del.out[2].text)
+  &&chat.includes('make up a witness')&&app.includes('make up a witness')
+  &&guide.includes('Fabrication is refused:');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

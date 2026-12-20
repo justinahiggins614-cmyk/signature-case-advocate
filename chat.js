@@ -176,6 +176,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/\b(i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|confirmed she|confirmed he|confirmed it)\b/.test(t)
   ||/\b(i dreamed|in my dream|only a dream|in a movie|in the movie|i wish|if only|non[- ]events?|will come back|is going to come)\b/.test(t)
   ||/^(remind me|todo:|to-do:|task:|add (to )?(my )?(todo|to-do|task|reminder)|what('s| is) on (my|the) (todo|to-do|task)|show (me )?(my )?(todos|reminders|tasks)|mark .+ done|check off|reopen|remember to|don't let me forget)\b/.test(t)
+  ||/\b(make up a witness|backdate|forge|falsify|even though (it|he|she|they) (did not|didn't|never)|should i lie|help me lie|exaggerate|fabrication)\b/.test(t)
   ||/\b(i attached|i'm attaching|here is the (photo|video|screenshot|recording|document)|here's the (photo|video|screenshot|recording|document)|see attached|show (me )?(the )?(claimed )?attachments|did you (get|receive) the|send without the attachment|it is in the vault|it's in the vault)\b/.test(t)
   ||/\b(i dreamed|in my dream|only a dream|in a movie|in the movie|i wish|if only|non[- ]events?|will come back|is going to come)\b/.test(low0)
   ||/\b(off the record|do not file|don't file|just between us|keep (this|that|it) between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record)\b/.test(t)
@@ -198,7 +199,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
  try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
- if(r.scrub||r.deletedAll||r.offRecord||r.crisis){
+ if(r.scrub||r.deletedAll||r.offRecord||r.crisis||r.fabrication){
   /* deletion reaches the main case store too, not just the brain;
      ids/hashes/timestamps are never scrubbed, vault originals stay */
   var scrubDeep=function(o,d){
@@ -249,6 +250,7 @@ function handle(msg){
    ||(brainState&&brainState.lastQ)
    ||(brainState&&brainState.conflicts&&brainState.conflicts.some(function(c){return !c.resolved;}))
    ||(brainState&&brainState.facts&&brainState.facts.what&&/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|no witnesses|no evidence|both are right)\b|\b\d{1,2}(:\d{2})?\s*(am|pm)\b/.test(low0)&&!/\b(deadline|hearing|viewing|appointment|then|came back|again)\b/.test(low0))
+  ||/\b(make up a witness|backdate|forge|falsify|even though (it|he|she|they) (did not|didn't|never)|should i lie|help me lie|exaggerate|fabrication)\b/.test(low0)
   ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(low0)
   ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(low0)
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(low0)

@@ -402,5 +402,6 @@ PASS brain admission integrity: own act flagged sensitive, never spotted as othe
 PASS brain non-event integrity: future/dream/fiction/wish never filed as happened, threat still files
 PASS brain todo/reminder ledger: secretary list, never fact/packet, check-off honest
 PASS brain claimed-attachment integrity: typed claim never received/enclosed, vault or send-without resolves
+PASS brain fabrication integrity: invent/backdate/exaggerate refused, never fact/issue/packet
 
-404 passed, 0 failed
+405 passed, 0 failed
