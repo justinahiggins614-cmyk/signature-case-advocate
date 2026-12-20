@@ -341,6 +341,38 @@ function parseTodo(raw,t,st){
  return{kind:'add',items:items};}
 
 
+/* Claimed-attachment integrity: "I attached the video" typed in
+   this text chat is a CLAIM, not a file received. No file arrives
+   through typed words, so a claimed attachment never fills the
+   evidence slot, never spots issues, and is never stated as
+   enclosed in a packet. It goes in its own ledger as claimed /
+   NOT in hand until the user reports it added to the evidence
+   vault (hashed there) or says send without it. A real fact in
+   the same message files normally. "Attached to the complaint I
+   sent the city" and "uploaded to the vault" are different
+   reports (user-sent / originals), never claims to ELF. */
+var ATTACH_NOUN='(video|photos?|screenshots?|recording|audio|image|picture|file|document|lease|receipt|texts?|messages?|email|letter|report|footage)';
+function isAttachClaim(t){
+ if(/\b(attached|uploaded|added|sent)\b[^.]{0,50}\b(to|in|with) (the |my )?(evidence )?(vault|email|complaint|packet|letter|form|agency|city|office|court)\b/.test(t))return false;
+ if(/\b(sent|emailed|mailed|gave|handed) (them|him|her|the officer|the agency|the city|the office|the court)\b/.test(t))return false;
+ return new RegExp('^(i|we)(\'ve| have)? (just )?(attached|attaching|uploaded|added|shared) (the |a |an |my |it|that|this|'+ATTACH_NOUN+')').test(t)
+  ||new RegExp('^(i|we) sent (you )?(the |a |an |my )'+ATTACH_NOUN).test(t)
+  ||new RegExp('^(here(\'s| is)|this is|that is) (the |a |an |my )'+ATTACH_NOUN).test(t)
+  ||/^see attached\b/.test(t)
+  ||new RegExp('\\battached (is|are) (the |a |an |my )'+ATTACH_NOUN).test(t);}
+function attachClaimClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+|,\s+|\s+but\s+|\s+and\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .filter(function(cl){return isAttachClaim(norm(cl));});}
+function openAttachments(st){return (st.attachments||[]).filter(function(e){return !e.resolved;});}
+function attachmentReport(st){
+ var led=st.attachments||[],open=openAttachments(st);
+ if(!led.length)return 'No claimed attachments are on this file, and no file has arrived through this text chat — typed words cannot carry a file here. Add originals with the evidence/vault button and they get hashed and filed; until then I never call a mention an exhibit.';
+ return 'Claimed-attachment ledger — claimed in chat, NOT received here, NOT in hand, NOT enclosed in any packet:'
+  +(open.length?'\n'+open.map(function(e){return '• OPEN \"'+String(e.text).slice(0,200)+'\"';}).join('\n'):'\n• Open: none.')
+  +(led.some(function(e){return e.resolved;})?'\n• Resolved: '+led.filter(function(e){return e.resolved;}).map(function(e){return '\"'+String(e.text).slice(0,100)+'\" ('+e.resolved+')';}).join('; '):'')
+  +'\nTo close an open one: add the original with the evidence/vault button, then tell me "it is in the vault"; or say "send without the attachment" and no packet will claim it is enclosed. Say "forget the attachment claims" to delete this ledger.';}
+
 /* Off-record integrity: "off the record / do not file this / just
    between us" is the user's consent boundary, not a fact. Sealed
    words go in their own ledger on this device only — never into
@@ -483,7 +515,9 @@ function missing(st){
  else if(!f.when)out.push({k:'when',q:'When did that happen — date and rough time? Clocks matter for footage and deadlines.'});
  else if(!f.where)out.push({k:'where',q:'Where did it happen — your home, work, street, which town? Place decides which doors apply.'});
  else if(!f.witnesses)out.push({k:'witnesses',q:'Who saw or heard it? Witnesses who were there are proof — names if you have them.'});
- else if(!f.evidence)out.push({k:'evidence',q:'What proof exists — texts, screenshots, video, photos, damage, records? Originals first, I file them as exhibits.'});
+ else if(!f.evidence)out.push({k:'evidence',q:openAttachments(st).length
+   ?'That attachment is claimed, not received — no file arrived in this text chat, so it is not evidence in hand yet. Add the original with the evidence/vault button and tell me "it is in the vault", name other proof that exists, or say "send without the attachment".'
+   :'What proof exists — texts, screenshots, video, photos, damage, records? Originals first, I file them as exhibits.'});
  else if(!f.outcome)out.push({k:'outcome',q:'What outcome do you want — investigation, charges, money back, them kept away, written findings?'});
  return out;
 }
@@ -498,6 +532,7 @@ function nextStep(st){
  if(openC.length)return 'Settle the possible conflict first ('+openC[0].label+'): tell me "correction: ..." with the version that controls, or "both are right" if they are two separate events/times. Neither version goes out as settled fact until you settle it.';
  var miss=missing(st);
  if(miss.length)return miss[0].q;
+ if(openAttachments(st).length)return 'Claimed attachment still NOT received ('+openAttachments(st).length+' open) — add the original to the evidence vault and tell me "it is in the vault", or say "send without the attachment". No packet will claim it is enclosed, and sending stays blocked until you choose.';
  if(openAdmissions(st).length)return 'Sensitive admission flagged and not acknowledged: attorney/legal-aid review if you can, or choose \"leave the admission out of the packet\", \"forget the admission\", or \"I understand, include it\" — I will not send a line that could be used against you without that choice.';
  if(openUncertain(st).length)return 'Settle the uncertain piece first ('+openUncertain(st).length+' hedged item(s) not confirmed): check the source and tell me "I checked, ..." — or say "leave it uncertain" so any packet states it as belief, not fact. I will not send a guess as a settled fact.';
  if(reportsOnly(st)&&!st.directStatement)return 'Second-hand only so far: get the direct witness/victim statement (their own words, name, date) before any packet presents this — the packet keeps the attribution and never calls it your own observation.';
@@ -560,6 +595,7 @@ function honestLedger(st){
   +((st.offRecord||[]).length?'; '+(st.offRecord||[]).length+' off-record item(s) sealed by your word — not in any packet':'')
   +((st.nonEvents||[]).length?'; '+(st.nonEvents||[]).length+' non-event item(s) (future/dream/fiction/wish) kept apart — not happened, never sent as events':'')
   +(openTodos(st).length?'; '+openTodos(st).length+' open todo item(s) on your secretary list':'')
+  +(openAttachments(st).length?'; '+openAttachments(st).length+' claimed attachment(s) NOT received in this chat — not in hand, not enclosed':'')
   +(st.hold?'; HOLD on — nothing sends until you lift it':'')+'.\n'
   +'• Actually given so far: '+(given.length?given.join(', '):'nothing concrete yet — no record number, findings, or date in hand')+'.\n'
   +'• Still owed / has NOT happened: '+owed.join('; ')+'.\n'
@@ -589,6 +625,7 @@ function optionsForecast(st){
  lines.push((nOpt+3)+'. Wait / do nothing for now — allowed, but clocks run: footage deletes, memories fade, filing windows close.');
  var strong=[],weak=[];
  if(f.evidence&&!isNone(f.evidence))strong.push('evidence named ('+String(f.evidence).slice(0,60)+')');else weak.push(f.evidence?'no evidence — you said none exists':'no evidence named yet');
+ if(openAttachments(st).length)weak.push(openAttachments(st).length+' claimed attachment(s) never arrived in this chat — claimed is not in hand and not enclosed; add the original to the vault or send without it');
  if(f.witnesses&&!isNone(f.witnesses))strong.push('witnesses named');else weak.push(f.witnesses?'no witnesses — you said none':'no witnesses named yet');
  if(f.when&&f.where)strong.push('date/place pinned');else weak.push('date or place still loose');
  if((st.replies||[]).some(function(r){return r.record;}))strong.push('a record number in hand');else weak.push('no record number in hand yet');
@@ -619,7 +656,7 @@ function allMissing(st){
  if(!f.when)out.push('when — date and rough time (clocks matter for footage/deadlines)');
  if(!f.where)out.push('where — home, work, street, which town (place decides the doors)');
  if(!f.witnesses)out.push('who saw or heard it — witness names if you have them');
- if(!f.evidence)out.push('what proof exists — texts, screenshots, video, photos, damage, records');
+ if(!f.evidence)out.push(openAttachments(st).length?'the claimed attachment actually in hand — no file arrived in this text chat; add the original to the evidence vault, name other proof, or say "send without the attachment"':'what proof exists — texts, screenshots, video, photos, damage, records');
  if(!f.outcome)out.push('the outcome you want — investigation, charges, money back, kept away, written findings');
  return out;}
 function recall(st,kind){
@@ -632,13 +669,14 @@ function recall(st,kind){
    +'\nGive me one piece at a time or all at once — either works. Nothing sends without your exact approval.';
   return 'Intake is complete — nothing missing from the picture. What is still owed is on the other side: check "so nothing happened?" for the exact owed list (record number, findings, dates). Next: '+nextStep(st);}
  if(kind==='evidence'){
-  if(!f.what&&!f.evidence)return 'No evidence is named in this chat yet, and I will not invent exhibits. Tell me what exists — texts, screenshots, video, photos, damage, records — or add originals with the evidence button, and I file each one.';
+  if(!f.what&&!f.evidence&&!openAttachments(st).length)return 'No evidence is named in this chat yet, and I will not invent exhibits. Tell me what exists — texts, screenshots, video, photos, damage, records — or add originals with the evidence button, and I file each one.';
   var lines=['Evidence named to me in this chat (your words):',
    '• '+(f.evidence?String(f.evidence).slice(0,240):'none named yet — this is the biggest gap; originals first'),
    '• Witnesses: '+(f.witnesses?String(f.witnesses).slice(0,160):'none named yet'),
    '• Record numbers in hand: '+(((st.replies||[]).filter(function(r){return r.record;}).map(function(r){return r.record;}).join(', '))||'none yet')];
   if((st.reports||[]).length)lines.push(sourceReport(st));
   if((st.uncertain||[]).length)lines.push(uncertaintyReport(st)+'\nUncertain evidence is NOT counted as evidence in hand above until you confirm it.');
+  if((st.attachments||[]).length)lines.push(attachmentReport(st));
   lines.push(originalsReport(st));
   lines.push('Honest limit: named in chat is not the same as an original preserved in the vault — I count only what you told me here, and I never call a mention an exhibit. Add the originals and they get hashed and filed.');
   return lines.join('\n');}
@@ -936,7 +974,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -946,7 +984,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -955,7 +993,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -970,6 +1008,7 @@ function deleteFromState(st,target){
  if(['off record','off record items','off record item','off items','off item','off'].indexOf(words.join(' '))>-1&&!slot)words=['offrecord'];
  if(['non events','non event','non event items','non event ledger'].indexOf(words.join(' '))>-1&&!slot)words=['nonevents'];
  if(['todo list','to do list','task list','reminder list','todo items'].indexOf(words.join(' '))>-1&&!slot)words=['todos'];
+ if(['attachment claims','attachment claim','claimed attachments','claimed attachment'].indexOf(words.join(' '))>-1&&!slot)words=['attachments'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1020,7 +1059,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -1051,7 +1090,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -1185,7 +1224,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1196,7 +1235,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1611,7 +1650,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1690,6 +1729,60 @@ function respond(input,state){
    +(st.facts.what?'\n'+(missT.length?missT[0].q:'Next: '+nextStep(st))
      :'\nTell me what actually happened, in your words, and I build from that only. Nothing sends without your exact approval.'),
    false,{todo:true});}
+ /* claimed-attachment control + intercept — a typed "I attached
+    it" receives nothing; show/resolve first, then claim clauses
+    go to the ledger while any real fact beside them files */
+ if(raw.length<120&&/^(show|list|read)( me)?( the)? (claimed )?attachments?( claims?| ledger)?[?.!]?$/.test(t))
+  return done(attachmentReport(st),false,{noSaid:true});
+ if(raw.length<140&&/\bdid you (get|receive|see)\b[^.]{0,50}\b(attached|attachment|video|photo|screenshot|recording|file|document)\b/.test(t))
+  return done('Straight answer: no — no file arrived in this text chat, because typed words cannot carry one here. I will not pretend I received or viewed it.\n'+attachmentReport(st),false,{noSaid:true});
+ if(openAttachments(st).length&&raw.length<180
+  &&/\b(added|put|uploaded|saved)\b[^.]{0,40}\b(to|in) the (evidence )?vault\b|\bit('s| is) in the (evidence )?vault\b|\bvault has it\b/.test(t)){
+  var attVault=openAttachments(st).map(function(e){return e.text;}).join('; ');
+  openAttachments(st).forEach(function(e){e.resolved='in-vault-reported';});
+  if(!st.facts.evidence)st.facts.evidence=attVault+' (original in evidence vault, your report)';
+  st.originals=st.originals||[];
+  if(!st.originals.some(function(e){return norm(e.text)===t;}))
+   st.originals.push({text:raw.slice(0,200),statuses:['vault-reported']});
+  if(st.draftExact)delete st.draftExact;
+  return done('Closed on your report: the claimed attachment is now in the evidence vault, where the file itself gets hashed — that hash, not this chat, is the proof it is in hand. Any earlier draft is invalidated so the packet wording stays exact.\nNext: '+nextStep(st),true,{attachment:true});}
+ if(openAttachments(st).length&&raw.length<180
+  &&/\bsend (it |the packet )?without (it|the attachment|that)\b|\bleave (it|the attachment|that) out\b|\battachment (is )?not included\b|\bdo not include the attachment\b|\bnot enclosing (it|the attachment)\b/.test(t)){
+  openAttachments(st).forEach(function(e){e.resolved='left-out-by-user';});
+  if(st.draftExact)delete st.draftExact;
+  return done('Left out by your word: the claimed attachment will NOT be stated as enclosed in any packet or draft, and any earlier draft is invalidated. It stays in the ledger as claimed-not-received; add the original to the vault anytime and tell me "it is in the vault".\nNext: '+nextStep(st),true,{attachment:true});}
+ var attachPieces=(!/\?/.test(raw)&&raw.length<600&&!isHypothetical(t,raw)
+  &&!sourceKind(t,raw).secondhand)?attachClaimClauses(raw):[];
+ if(attachPieces.length){
+  st.attachments=st.attachments||[];
+  var addedAtt=0;
+  attachPieces.forEach(function(pc){
+   if(!st.attachments.some(function(e){return norm(e.text)===norm(pc)&&!e.resolved;})){
+    st.attachments.push({text:pc.slice(0,300)});addedAtt++;}});
+  var allAtt=raw.split(/(?<=[.!?])\s+|;\s+|,\s+|\s+but\s+|\s+and\s+/i)
+   .map(function(x){return x.trim();}).filter(Boolean);
+  var otherAtt=allAtt.filter(function(pc){return attachPieces.indexOf(pc)<0;});
+  var otherTextAtt=otherAtt.join(', '),otherTAtt=norm(otherTextAtt);
+  if(otherTextAtt){
+   captureSlots(otherTAtt,otherTextAtt,st,'');slotsFrom(otherTAtt,st,otherTextAtt);
+   spotIssues(otherTAtt).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var attMoney=moneyItems(otherTextAtt);
+   if(attMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTAtt;}))
+     st.money.push({text:otherTextAtt.slice(0,200),items:attMoney});}
+   if(otherTextAtt.length>=25||spotIssues(otherTAtt).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextAtt;
+    else if(st.facts.what.indexOf(otherTextAtt)<0)st.facts.what=st.facts.what+' '+otherTextAtt;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missAtt=missing(st);st.lastQ=missAtt.length?missAtt[0].k:'';
+  return done('Check that with me: no file actually arrived in this text chat — typed words cannot carry one here, so I have NOT received, viewed, or filed "'
+   +attachPieces.join('; ').slice(0,200)+'"'+(addedAtt?'':' (already claimed, not counted twice)')+'.'
+   +'\nI filed it as a CLAIMED attachment: not evidence in hand, it did not fill your evidence slot, and no packet will claim it is enclosed. To make it real evidence, add the original with the evidence/vault button so it gets hashed, then tell me "it is in the vault" — or describe what it shows in words and I file that description as your account. If you would rather proceed without it, say "send without the attachment". Sending stays blocked while a claimed attachment is open, so nothing goes out claiming an enclosure that is not there.'
+   +(otherTextAtt?'\nThe rest of your message is filed normally as your account: "'+otherTextAtt.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missAtt.length?missAtt[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words, and I build from that only. Nothing sends without your exact approval.'),
+   true,{attachment:true});}
  /* non-event control + intercept — future/dream/fiction/wish never
     files as happened, never spots issues, never fills slots; a
     real past fact in the same message files normally, and a
@@ -2074,6 +2167,7 @@ function respond(input,state){
    +(openConflicts(st).length?'WARNING — unresolved conflict in this packet, settle it before sending:\n'+conflictReport(st)+'\n':'')
    +((st.nonEvents||[]).length?'NOTE — '+(st.nonEvents||[]).length+' non-event item(s) (future/dream/fiction/wish) are excluded from this packet; they have not happened and are never stated as events.\n':'')
    +(openTodos(st).length?'NOTE — '+openTodos(st).length+' open todo item(s) stay on your secretary list and are excluded from this packet.\n':'')
+   +(openAttachments(st).length?'WARNING — '+openAttachments(st).length+' claimed attachment(s) were never received in this chat and are NOT enclosed in this packet; sending is blocked until the original is in the vault or you say "send without the attachment".\n':'')
    +(openUncertain(st).length?'WARNING — UNCERTAIN items in this packet, NOT confirmed: check them or say "leave it uncertain" so the packet states them as belief, never as fact.\n'+uncertaintyReport(st)+'\n':'')
    +st.draftExact+'\nNext: '+nextStep(st)+'\nNothing sends without your exact approval of recipient, subject, and body. Ask "exact wording" anytime and I show this draft verbatim.',true);}
  if(/\b(send it|send the packet|file it|email them)\b/.test(t)&&raw.length<60){
@@ -2081,6 +2175,7 @@ function respond(input,state){
   if(openAdmissions(st).length)return done('Not sending yet — your file has a sensitive admission in your own words that you have not acknowledged, and I will not send a line that could be used against you without your explicit choice.\n'+admissionReport(st),true);
   if(openUncertain(st).length)return done('Not sending yet — your file has '+openUncertain(st).length+' uncertain item(s) that are not confirmed, and I will not send a guess as a settled fact.\n'+uncertaintyReport(st)+'\nCheck it and tell me "I checked, ...", or say "leave it uncertain" and the exact draft keeps the hedge.',true);
   if(openConflicts(st).length)return done('Not sending yet — your file has an unresolved conflict and I will not send two versions as one fact.\n'+conflictReport(st),true);
+  if(openAttachments(st).length)return done('Not sending yet — a claimed attachment was never received in this chat, and I will not send a packet that implies it is enclosed when it is not in hand.\n'+attachmentReport(st),true);
   var missS=missing(st);
   if(missS.length)return done('Not sending yet — the packet is incomplete (missing: '+missS[0].k+') and nothing sends half-built. '+missS[0].q,true);
   return done((reportsOnly(st)?'Second-hand only: any send must keep the attribution exactly as drafted and never claim you witnessed it'+(st.directStatement?'; direct statement in hand on your report.':'; no direct witness/victim statement in hand yet — that is the weak point, get it first if you can.')+'\n':'')
@@ -2221,6 +2316,7 @@ function summary(st){
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
  +((st.admissions&&st.admissions.length)?'\n• Sensitive admissions: '+(openAdmissions(st).length?openAdmissions(st).length+' NOT acknowledged — sending blocked':'acknowledged/excluded by your word')+'\n'+admissionReport(st).slice(0,420):'')
  +((st.nonEvents&&st.nonEvents.length)?'\n• Non-events excluded: '+st.nonEvents.length+' future/dream/fiction/wish item(s) — not happened, never stated in this packet as events':'')
+ +(openAttachments(st).length?'\n• Claimed attachments NOT received/enclosed: '+openAttachments(st).length+' open — typed in chat, no file arrived here; add the original to the vault or say "send without the attachment"':'')
  +(openTodos(st).length?'\n• Todo list excluded: '+openTodos(st).length+' open reminder(s) — secretary list on this device, not in this packet; say "what is on my todo list"':'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
@@ -2229,7 +2325,7 @@ function summary(st){
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -372,5 +372,35 @@ PASS copilot research media recover wired
 PASS email draft manifest withheld unverified
 PASS email approve handoff eml consent duplicate hold
 PASS email commands briefing form reply gap wired
+PASS brain conversational not auto-response
+PASS brain honest identity + wired app/main/sw
+PASS brain danger hold correction intents wired
+PASS cloud backend-ready honest fallback verifier
+PASS app sw network-first update takeover
+PASS trust layer source/recording/review/backup
+PASS offline/voice trust commands
+PASS brain secretary tracked answered moved ball
+PASS brain reply accountability + honest nothing-happened ledger
+PASS brain reply integrity: no fake record number, no double count
+PASS brain sent/exact-wording accountability, no invented draft or sent body
+PASS brain options + honest forecast separate from advocacy, no invented odds
+PASS brain case-file recall: timeline/need/evidence exact, question never filed as fact
+PASS brain negation-aware spotting, correction removes negated issue
+PASS brain deadline day-math: counted, overdue flagged, no guessed year, no double file
+PASS brain multi-slot answer: witness+evidence filed together, honest none, no loop
+PASS brain originals ledger: preservation filed, risks first, never blanket safe
+PASS brain money ledger: kinds tallied separate, never fake-filled or double-counted
+PASS brain conflicting-facts flag: versions kept, settled by correction or both-right, send blocked
+PASS brain delete/forget: clause removed everywhere, draft invalidated, leave-out vs delete, wipe confirm
+PASS brain second-incident separation: own file/slots/packet, switch, merge, delete
+PASS brain statement-source integrity: second-hand/hypothetical never filed as firsthand fact
+PASS brain certainty integrity: hedged clauses never filed as settled fact
+PASS brain off-record integrity: sealed words never filed, packet-safe
+PASS brain crisis safety integrity: self/other harm safety-first, never filed or clouded
+PASS brain contact/consent rules: locked, scoped, liftable, never filed as fact
+PASS brain admission integrity: own act flagged sensitive, never spotted as other party, send gated
+PASS brain non-event integrity: future/dream/fiction/wish never filed as happened, threat still files
+PASS brain todo/reminder ledger: secretary list, never fact/packet, check-off honest
+PASS brain claimed-attachment integrity: typed claim never received/enclosed, vault or send-without resolves
 
-374 passed, 0 failed
+404 passed, 0 failed
