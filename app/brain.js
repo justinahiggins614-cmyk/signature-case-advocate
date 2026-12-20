@@ -464,6 +464,46 @@ function scrubStatePrivateIds(st){
  walk(st,0);
  return kinds;}
 
+
+/* Privilege integrity: what the user's own lawyer told/advised
+   them, their lawyer's strategy, and material labeled attorney-
+   client privileged / work product is sealed on this device only
+   — never into facts, issues, slots, money, said-history,
+   timeline, summary, packet, draft, or any cloud brain. Sharing
+   privileged communications outside the attorney relationship
+   can waive the privilege, so ELF warns plainly and never puts
+   it in a packet on its own. Needing/wanting/being denied a
+   lawyer, a public filing by a lawyer, and complaints TO an
+   attorney general are ordinary facts and file normally. Only
+   the user's explicit waiver-aware word releases it; "show
+   privileged" / "forget the privileged items" control it. */
+function privilegedKind(clause){
+ var t=norm(clause);
+ if(/\b(need|want|wanted|asked for|denied|refused|no|without|get|hire|hiring|find|looking for) (a |an |my )?(lawyer|attorney)\b/.test(t)
+  &&!/\b(told|advised|said|strategy|privileged)\b/.test(t))return null;
+ if(/\battorney general\b/.test(t)&&!/\bmy (lawyer|attorney)\b/.test(t))return null;
+ if(/\b(attorney[- ]client|legal advice privilege|work product|privileged (and confidential|communication|material|advice))\b/.test(t))return 'labeled privileged';
+ if(/\b(my|our) (lawyer|attorney|counsel)('s)?\b[^.]{0,50}\b(told|advised|advises|said|says|wrote|emailed|texted|thinks|believes|strategy|advice|plan|warned|recommended|in confidence|confidential)\b/.test(t))return 'attorney communication';
+ if(/\b(lawyer|attorney|counsel) (told|advised) (me|us)\b/.test(t))return 'attorney communication';
+ if(/\b(legal advice|advice) (i|we) (got|received) from (my|our|the) (lawyer|attorney|counsel)\b/.test(t))return 'attorney communication';
+ return null;}
+function privilegedClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:privilegedKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function scrubPrivilegedText(text){
+ return String(text||'').split('\n').map(function(line){
+  var pieces=line.split(/(?<=[.!?])\s+/);
+  return pieces.filter(function(pc){return !privilegedKind(pc);}).join(' ');
+ }).filter(function(line){return line.trim();}).join('\n');}
+function privilegedReport(st){
+ var led=st.privileged||[];
+ if(!led.length)return 'No privileged attorney material is sealed in this file. If you tell ELF what your own lawyer told or advised you, or paste something marked attorney-client privileged, ELF seals it on this device only — never in facts, summary, packet, or any cloud brain — because sharing it outside can waive the privilege.';
+ return 'Privileged ledger — sealed on this device only, NOT in your facts, timeline, summary, packet, any draft, or any cloud brain:\\n'
+  +led.map(function(e){return '• ['+e.kind+'] "'+String(e.text).slice(0,220)+'"';}).join('\\n')
+  +'\\nSharing privileged attorney communications with agencies, press, or other people can waive the privilege — ask your lawyer before sharing any of it. ELF is not your lawyer. Say "forget the privileged items" to delete this ledger; it never sends.';}
+
 /* Off-record integrity: "off the record / do not file this / just
    between us" is the user's consent boundary, not a fact. Sealed
    words go in their own ledger on this device only — never into
@@ -1065,7 +1105,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1075,7 +1115,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1084,7 +1124,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1102,6 +1142,7 @@ function deleteFromState(st,target){
  if(['attachment claims','attachment claim','claimed attachments','claimed attachment'].indexOf(words.join(' '))>-1&&!slot)words=['attachments'];
  if(['fabrication requests','fabrication request','fabrication ledger'].indexOf(words.join(' '))>-1&&!slot)words=['fabrication'];
  if(['redaction ledger','redacted items','redacted item'].indexOf(words.join(' '))>-1&&!slot)words=['redactions'];
+ if(['privileged items','privileged item','privileged ledger','privilege ledger'].indexOf(words.join(' '))>-1&&!slot)words=['privileged'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1152,7 +1193,7 @@ function deleteFromState(st,target){
    st[k]=st[k].map(function(x){return scrubTextWith(x,scrub);})
     .filter(function(x){return x.trim();});
    if(st[k].join('|')!==before)note(k,1);});
-  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
+  ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','privileged'].forEach(function(k){
    if(!st[k])return;
    st[k]=st[k].map(function(e){
      var after=scrubTextWith(e.text||'',scrub);
@@ -1183,7 +1224,7 @@ function deleteFromState(st,target){
   st[k]=st[k].map(function(x){return scrubClauses(x,words).text;})
    .filter(function(x){return x.trim();});
   note(k,before-st[k].length);});
- ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication'].forEach(function(k){
+ ['replies','originals','money','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','privileged'].forEach(function(k){
   if(!st[k])return;var before=st[k].length;
   st[k]=st[k].filter(function(e){
    if(k==='replies'&&e.record&&clauseHas(e.record,words))return false;
@@ -1317,7 +1358,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1328,7 +1369,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -1765,7 +1806,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -1841,6 +1882,41 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missFab.length?missFab[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words — exact quotes, who was there, what proof exists — and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextFab,{noSaid:true,fabrication:true});}
+ /* privilege control + intercept — before todo/intake/cloud:
+    attorney communications seal on-device, never file/spot/slot/
+    packet; a true fact beside them files normally */
+ if(raw.length<140&&/^(show|list|read)( me)?( the)? privileged( items?| ledger)?[?.!]?$/.test(t))
+  return done(privilegedReport(st),false,{noSaid:true});
+ var privPieces=(raw.length<900&&!isHypothetical(t,raw))?privilegedClauses(raw):[];
+ if(privPieces.length){
+  st.privileged=st.privileged||[];
+  privPieces.forEach(function(pc){
+   if(!st.privileged.some(function(e){return norm(e.text)===norm(pc.text);}))
+    st.privileged.push({kind:pc.kind,text:pc.text.slice(0,400)});});
+  var privAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var privTexts=privPieces.map(function(pc){return pc.text;});
+  var otherPriv=privAll.filter(function(pc){return privTexts.indexOf(pc)<0;});
+  var otherTextPriv=otherPriv.join(' '),otherTPriv=norm(otherTextPriv);
+  if(otherTextPriv){
+   captureSlots(otherTPriv,otherTextPriv,st,'');slotsFrom(otherTPriv,st,otherTextPriv);
+   spotIssues(otherTPriv).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var privMoney=moneyItems(otherTextPriv);
+   if(privMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTPriv;}))
+     st.money.push({text:otherTextPriv.slice(0,200),items:privMoney});}
+   if(otherTextPriv.length>=25||spotIssues(otherTPriv).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextPriv;
+    else if(st.facts.what.indexOf(otherTextPriv)<0)st.facts.what=st.facts.what+' '+otherTextPriv;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missPriv=missing(st);st.lastQ=missPriv.length?missPriv[0].k:'';
+  return done('Sealed as privileged — that part reads like a communication with your own lawyer, so I did NOT file it as a fact, spot issues from it, fill witnesses or evidence from it, or put it in your summary, packet, or any draft, and it was not sent to any cloud brain. It sits in a sealed ledger on this device only, and I am not echoing it back.'
+   +'\nPlain why, to protect you: sharing what your lawyer told or advised you with agencies, press, or other people can waive attorney-client privilege and hand the other side your strategy. Ask your lawyer before sharing any of it with anyone. ELF is not your lawyer, and telling ELF does not create privilege — keep the originals with your lawyer.'
+   +(otherTextPriv?'\nThe rest of your message is filed normally as your account: "'+otherTextPriv.slice(0,180)+'"':'')
+   +'\nSay "show privileged" to see the sealed ledger, or "forget the privileged items" to delete it.'
+   +(st.facts.what?'\n'+(missPriv.length?missPriv[0].q:'Next: '+nextStep(st))
+     :'\nTell me what happened in your own words — without your lawyer\'s advice or strategy — and I build from that. Nothing sends without your exact approval.'),
+   !!otherTextPriv,{noSaid:true,privileged:true,scrub:{sets:[],clauses:privTexts}});}
  /* secretary todo/reminder — before non-event/intake/cloud: a task
     for the user is not an event, never spots issues or fills slots,
     and never enters a packet; check-off matches one open item or
@@ -2443,7 +2519,7 @@ function summary(st){
  var shown=function(val,slotK){
   if(slotK&&(st.excluded||[]).some(function(e){return e.slot===slotK;}))
    return '(left out of the packet by your word)';
-  var s=scrubTextWith(String(val||''),exScrub);
+  var s=scrubTextWith(scrubPrivilegedText(String(val||'')),exScrub);
   return s||(val?'(left out of the packet by your word)':'—');};
  var summaryText='Here is the picture so far:\n'
  +((st.incidents||[]).length||incidentN(st)>1
@@ -2466,6 +2542,7 @@ function summary(st){
  +((st.nonEvents&&st.nonEvents.length)?'\n• Non-events excluded: '+st.nonEvents.length+' future/dream/fiction/wish item(s) — not happened, never stated in this packet as events':'')
  +(openAttachments(st).length?'\n• Claimed attachments NOT received/enclosed: '+openAttachments(st).length+' open — typed in chat, no file arrived here; add the original to the vault or say "send without the attachment"':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
+ +((st.privileged&&st.privileged.length)?'\n• Privileged attorney material sealed: '+st.privileged.length+' item(s) on this device only — NOT in this packet; sharing can waive privilege, ask your lawyer first':'')
  +((st.redactions&&st.redactions.length)?'\n• Private identifiers redacted: '+st.redactions.length+' Social Security / payment-card number(s) were removed before filing and are NOT in this packet — digits never kept':'')
  +(openTodos(st).length?'\n• Todo list excluded: '+openTodos(st).length+' open reminder(s) — secretary list on this device, not in this packet; say "what is on my todo list"':'')
  +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
@@ -2476,9 +2553,9 @@ function summary(st){
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
  /* defense in depth: even an older saved file cannot leak a
     pasted identifier through the summary/packet/cloud context */
- return redactPrivateIds(summaryText).text;
+ return redactPrivateIds(scrubPrivilegedText(summaryText)).text;
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

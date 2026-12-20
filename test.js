@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v29-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v30-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v29-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v30-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -1283,5 +1283,27 @@ ok('brain private-identifier redaction: SSN/card removed before filing, fact fil
   &&del.st.redactions.length===0&&/No private identifiers/.test(del.out[1].text)
   &&chat.includes('show redactions')&&app.includes('show redactions')
   &&guide.includes('Private identifiers are redacted:');})());
+
+ok('brain privileged attorney material sealed, never fact/packet/cloud',(()=>{
+ const B=require('./app/brain.js');
+ function run(msgs,st){st=st||B.newState();let out=msgs.map(m=>B.respond(m,st));return{st,out};}
+ const a=run(['On March 3 an officer searched my closed bag without consent in Example City. My lawyer told me in confidence that her private strategy is to wait for the video before filing.','show privileged']);
+ const fp=run(['The officer denied me a lawyer during questioning at the station last night. The attorney general office refused my records request.']);
+ const old=B.newState();old.facts.what='officer searched my bag. My lawyer advised me to wait for video.';
+ const sumA=B.summary(a.st);const del=run(['forget the privileged items','show privileged'],a.st);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Sealed as privileged/.test(a.out[0].text)&&/waive attorney-client privilege/.test(a.out[0].text)
+  &&a.out[0].privileged===true&&!/strategy|wait for the video/.test(a.st.facts.what)
+  &&/searched my closed bag/.test(a.st.facts.what)&&a.st.issues.includes('search')
+  &&!/strategy/.test(sumA)&&/Privileged attorney material sealed: 1/.test(sumA)
+  &&!a.st.said.length&&/wait for the video/.test(a.out[1].text)
+  &&/denied me a lawyer/.test(fp.st.facts.what)&&/attorney general/.test(fp.st.facts.what)
+  &&!(fp.st.privileged&&fp.st.privileged.length)
+  &&/officer searched my bag/.test(B.summary(old))&&!/My lawyer advised/.test(B.summary(old))
+  &&del.st.privileged.length===0&&/No privileged attorney material/.test(del.out[1].text)
+  &&chat.includes('show privileged')&&app.includes('show privileged')
+  &&guide.includes('Privileged attorney material is sealed:');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

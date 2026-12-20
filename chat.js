@@ -170,6 +170,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/^(show|list)( me)?( my)? (incidents|cases)$|^(switch|go|back|return)( back)? to incident |^(open|show)( me)? incident \d|^(same case|merge (the )?(incidents|cases|them)|not separate)$/.test(t)
   ||/^take .+ out of (my |the )?(file|record|notes?)$/.test(t)
   ||/^(leave|keep|include|put back|add back|do not|don't|never)\b[^.]*\b(out of|in) (the |any )?(packet|draft|letter|email)$/.test(t)
+  ||/\b(my (lawyer|attorney) (told|advised|said)|attorney[- ]client|privileged|show privileged|forget the privileged)\b/.test(low0)
   ||/\b(what if|suppose|imagine|told me that|according to|did not see|didn't see|was not there|wasn't there|only heard about|heard it from|i saw it myself|i was there)\b/.test(t)
   ||/\b(neighbor|tenant|roommate|friend|sister|brother|witness|victim) (told me|said|says|reported)\b/.test(t)
   ||/\b(gave|wrote|signed) (a|her|his|their) (written )?statement\b/.test(t)
@@ -178,6 +179,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
   ||/^(remind me|todo:|to-do:|task:|add (to )?(my )?(todo|to-do|task|reminder)|what('s| is) on (my|the) (todo|to-do|task)|show (me )?(my )?(todos|reminders|tasks)|mark .+ done|check off|reopen|remember to|don't let me forget)\b/.test(t)
   ||/\b(make up a witness|backdate|forge|falsify|even though (it|he|she|they) (did not|didn't|never)|should i lie|help me lie|exaggerate|fabrication)\b/.test(t)
   ||/\b\d{3}[- ]\d{2}[- ]\d{4}\b|\b(?:\d{4}[- ]){3}\d{4}\b|\b\d{13,19}\b|\b(social security|ssn|show redactions?|forget the redactions?|redaction ledger)\b/.test(t)
+  ||/\b(my (lawyer|attorney) (told|advised|said)|attorney[- ]client|privileged|show privileged|forget the privileged)\b/.test(t)
   ||/\b(i attached|i'm attaching|here is the (photo|video|screenshot|recording|document)|here's the (photo|video|screenshot|recording|document)|see attached|show (me )?(the )?(claimed )?attachments|did you (get|receive) the|send without the attachment|it is in the vault|it's in the vault)\b/.test(t)
   ||/\b(i dreamed|in my dream|only a dream|in a movie|in the movie|i wish|if only|non[- ]events?|will come back|is going to come)\b/.test(low0)
   ||/\b(off the record|do not file|don't file|just between us|keep (this|that|it) between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record)\b/.test(t)
@@ -200,7 +202,7 @@ function brainTalk(msg){if(!window.ELF_BRAIN)return null;
  if(!small)return null;
  var r=ELF_BRAIN.respond(msg,brainState);brainState=r.state;
  try{sessionStorage.setItem('elf:brain',JSON.stringify(brainState));}catch(e){}
- if(r.scrub||r.deletedAll||r.offRecord||r.crisis||r.fabrication||r.redacted){
+ if(r.scrub||r.deletedAll||r.offRecord||r.crisis||r.fabrication||r.redacted||r.privileged){
   /* deletion reaches the main case store too, not just the brain;
      ids/hashes/timestamps are never scrubbed, vault originals stay */
   var scrubDeep=function(o,d){
