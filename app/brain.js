@@ -1132,6 +1132,70 @@ function fileIncidentRest(st,rest){
  if(mi.length){st.money=[{text:rest.slice(0,200),items:mi}];}
  var miss=missing(st);st.lastQ=miss.length?miss[0].k:'';
  return miss;}
+/* Contact / consent rules: "email only, no phone", "do not use my
+   name publicly", "do not send anything to the press" are the user's
+   standing instructions, not event facts — never filed as witnesses
+   or what-happened, never sent to a cloud brain. They lock into a
+   ledger that rides every summary/packet, optional permissions stay
+   blank, a scoped no-send is NOT a blanket hold (other tracks still
+   need exact approval), and only the user's own later word lifts a
+   rule. Rules carry across incidents, like HOLD. Another person's
+   words ("he told me email only") and a boundary told to the other
+   party ("I told him not to call me") are facts, not preferences. */
+function parsePrefs(t,raw){
+ if(!raw||raw.length>240||/\?/.test(raw))return null;
+ if(/\b(he|she|they|officer|landlord|tenant|neighbor|roommate) (said|told me|says|wrote)\b/.test(t))return null;
+ if(/\bi told (him|her|them)\b/.test(t))return null;
+ if(/\b(no evidence|no video|no photos|no texts or|no screenshots)\b/.test(t))return null;
+ var add=[],remove=[];
+ function A(k,label){if(!add.some(function(x){return x.k===k;}))add.push({k:k,label:label});}
+ function R(k){if(remove.indexOf(k)<0)remove.push(k);}
+ if(/\b(email|e-mail) only\b|\bonly (by )?email\b|\bcontact me (only )?by email\b/.test(t))
+  A('email-only','email only — no phone calls');
+ if(/\bno phone( calls?)?\b|\b(do not|don'?t|never) call me\b|\bno calls\b/.test(t)
+  &&!add.some(function(x){return x.k==='email-only';}))
+  A('no-phone','no phone calls');
+ if(/\bno (texts?|texting)\b|\b(do not|don'?t|never) text me\b/.test(t))
+  A('no-text','no text messages');
+ if(/\b(mail|certified mail) only\b|\bonly by (certified )?mail\b/.test(t))
+  A('mail-only','mail only');
+ if(/\b(do not|don'?t|never) (use|share|publish|put|print) my name\b|\bkeep my name (out|private)\b|\bname (out|off) (of )?(anything|everything|public)/.test(t))
+  A('no-name',/public/.test(t)?'do not use my name publicly':'do not use my name');
+ if(/\b(do not|don'?t|never) (use|share|publish|put|print) my (name or address|address or name|address)\b|\bkeep my address (out|private)\b/.test(t))
+  A('no-address','do not share my address');
+ if(/\b(do not|don'?t|never) (share|give out|publish) my (phone|email|number)\b|\bkeep my (phone|email|number) (out|private)\b/.test(t))
+  A('no-contact-share','do not share my phone/email');
+ if(/\b(leave|keep) (the )?optional\b[^.]{0,30}\bblank\b|\b(do not|don'?t|never) grant (any )?optional\b|\bno optional permissions?\b/.test(t))
+  A('optional-blank','leave optional permissions blank — grant none');
+ var press=/\b(do not|don'?t|never|no) (send|contact|give|share)? ?(anything )?(to )?(the )?(press|media|reporters?|news)\b|\bkeep (the )?press out\b|\bno press\b/.test(t);
+ if(press)A('no-press','do not send anything to the press/media');
+ var scoped=t.match(/\b(?:do not|don'?t|never) send (?:anything |it |this )?to (?:the )?([a-z][a-z ]{1,28}?)(?:[.,;]|$| but\b| and\b)/);
+ if(scoped&&!press){
+  var who=scoped[1].trim().replace(/\s+/g,' ');
+  if(who&&!/^(anyone|anybody|them|him|her)$/.test(who))
+   A('no-send:'+who,'do not send to '+who);}
+ if(/\b(you can|ok(ay)? to|fine to|it'?s ok(ay)? to) call me\b|\bphone calls? (are|is) (ok|okay|fine)\b|\bcalling (me )?(is )?(ok|okay|fine)\b/.test(t)){
+  R('no-phone');R('email-only');}
+ if(/\b(you can|ok(ay)? to|fine to) use my name\b|\busing my name is (ok|okay|fine)\b/.test(t))R('no-name');
+ if(/\b(you can|ok(ay)? to|fine to) (contact|send to) (the )?press\b|\bpress is (ok|okay|fine)\b/.test(t))R('no-press');
+ if(!add.length&&!remove.length)return null;
+ return{add:add,remove:remove};}
+function prefsReport(st){
+ var p=st.prefs||[];
+ if(!p.length)return 'No contact/consent rules locked in yet. Tell me rules like "email only, no phone", "do not use my name publicly", or "do not send anything to the press" and I lock them onto every packet and draft. Until then: nothing sends without your exact approval, and optional permissions stay blank.';
+ return 'Contact/consent rules locked in by your word:\n'
+  +p.map(function(x){return '• '+x.label;}).join('\n')
+  +'\nThese ride every summary, packet, and draft; optional permissions stay blank unless you grant one by name. Nothing has been sent. Say a rule is lifted (for example "phone calls are ok now") and only that rule comes off.';}
+function applyPrefs(st,p){
+ st.prefs=st.prefs||[];
+ var added=[],lifted=[];
+ (p.remove||[]).forEach(function(k){
+  var ix=-1;st.prefs.forEach(function(x,i){if(x.k===k)ix=i;});
+  if(ix>-1){lifted.push(st.prefs[ix].label);st.prefs.splice(ix,1);}});
+ (p.add||[]).forEach(function(x){
+  if(!st.prefs.some(function(y){return y.k===x.k;})){st.prefs.push(x);added.push(x.label);}});
+ if(added.length||lifted.length){if(st.draftExact)delete st.draftExact;}
+ return{added:added,lifted:lifted};}
 function newState(){return{turns:0,topic:'',lastQ:'',facts:{},issues:[],mood:'',name:'',said:[],replies:[],deadlines:[],incidentN:1,incidents:[]};}
 function respond(input,state){
  var st=state&&state.facts?state:newState();
@@ -1189,6 +1253,32 @@ function respond(input,state){
    +restNote
    +(filedRest?'\n'+(missing(st).length?missing(st)[0].q:'Next: '+nextStep(st)):'\nTell me what happened, in your words, and I file that part.'),
    filedRest,{noSaid:true,crisis:'vent',filedText:filedRest?restPart:'',scrub:scrubC});}
+ /* contact/consent rules — before hold/intake/cloud: a scoped
+    "do not send to the press" locks that track only, it is not a
+    blanket hold and not a witness fact; a blanket stop in the same
+    message still sets HOLD. A long event narrative that mentions a
+    rule records the rule and still files the event normally. */
+ if(raw.length<90&&/\b(what|show|list|read)\b[^.]{0,30}\b(contact|consent|privacy) (rules|preferences)\b|\bmy (contact|consent) rules\b/.test(t))
+  return done(prefsReport(st),false,{prefs:true});
+ var pref=parsePrefs(t,raw);
+ if(pref){
+  var prefRes=applyPrefs(st,pref);
+  var blanketHold=/\b(do not|don'?t|never) send anything\b(?!\s+to\b)|\b(put a |place a )?hold on (all|everything|it)\b|\bpause everything\b/.test(t);
+  if(blanketHold)st.hold=true;
+  var narrative=raw.length>120&&spotIssues(t).found.length>0;
+  if(!narrative){
+   var prefLines=[];
+   if(prefRes.added.length)prefLines.push('Locked in by your word: '+prefRes.added.join('; ')+'.');
+   else if(pref.add.length)prefLines.push('Already locked in — not counted twice: '+pref.add.map(function(x){return x.label;}).join('; ')+'.');
+   if(prefRes.lifted.length)prefLines.push('Lifted by your word: '+prefRes.lifted.join('; ')+' — only that rule comes off; every other rule stands.');
+   else if(pref.remove.length&&!pref.add.length)prefLines.push('That rule was not on file, so nothing changed.');
+   return done(prefLines.join('\n')
+    +'\nThese are your standing rules, not event facts — I did not file them as witnesses or what-happened. They ride every summary, packet, and draft, any earlier draft is invalidated so it cannot break them, and optional permissions stay blank unless you grant one by name.'
+    +(blanketHold?'\nHOLD is also on by your word — nothing sends at all until you say "resume".'
+      :st.hold?'\nHOLD still stands — nothing sends until you say "resume".'
+      :'\nNothing has been sent; any other track still needs your exact approval of recipient and wording first.')
+    +'\nSay "what are my contact rules" any time to see the full list.',
+    false,{prefs:true});}}
  if(/\b(do not|don'?t|never) send( anything| it)?\b|\b(put a |place a )?hold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b/.test(t)){
   st.hold=true;
   return done('HOLD on. Nothing sends — not now, not later — until you say "resume", and even then only an exact draft you approve. I keep organizing and tracking replies behind the chat. Take the time you need; tell me what you are weighing when ready.',true);}
@@ -1681,7 +1771,8 @@ function respond(input,state){
   return done(sentLines.join('\n'),!!st.facts.what);}
  if(/^\s*(build |make |show )?(the )?packet\b/.test(t)&&raw.length<40){
   var missP=missing(st);
-  if(missP.length)return done('Packet is close, not complete — I will not dress a partial packet as done. Still missing: '+missP[0].k+'. '+missP[0].q,true);
+  if(missP.length)return done('Packet is close, not complete — I will not dress a partial packet as done. Still missing: '+missP[0].k+'. '+missP[0].q
+   +((st.prefs&&st.prefs.length)?'\nContact/consent rules locked in and riding this packet: '+st.prefs.map(function(x){return x.label;}).join('; ')+'.':''),true);
   st.draftExact=summary(st);
   return done('PACKET BUILT FROM YOUR WORDS (internal draft, not sent):\n'
    +(reportsOnly(st)?'WARNING — SECOND-HAND ONLY: this packet must keep the attribution and must never present the report as your own observation. Direct witness/victim statement: '+(st.directStatement?'in hand on your report.':'NOT in hand yet — get it before this carries weight.')+'\n':'')
@@ -1830,13 +1921,14 @@ function summary(st){
  +((st.userSent&&st.userSent.length)?'\n• Sent by you (your report; ELF sent nothing): '+shown(st.userSent.join(' | ')).slice(0,240):'')
  +((st.originals&&st.originals.length)?'\n• Originals ledger: '+shown(st.originals.map(function(e){return '['+e.statuses.join(',')+'] '+e.text;}).join(' | ')).slice(0,240):'')
  +((st.money&&st.money.length)?'\n• Money ledger: '+st.money.map(function(e){return e.items.map(function(i){return (i.kind==='range'?fmtMoney(i.lo)+'–'+fmtMoney(i.hi):fmtMoney(i.amount))+' '+i.kind;}).join(', ');}).join(' | ').slice(0,240):'')
+ +((st.prefs&&st.prefs.length)?'\n• Contact/consent rules (user\'s standing word): '+st.prefs.map(function(x){return x.label;}).join('; ')+' — optional permissions blank unless granted by name':'')
  +(st.hold?'\n• HOLD: on — nothing sends until you say resume':'')
  +((st.corrections&&st.corrections.length)?'\n• Corrections (control over earlier wording): '+shown(st.corrections.join(' | ')).slice(0,240):'')
  +((st.excluded&&st.excluded.length)?'\n• Left out of this packet by your word: '+st.excluded.length+' item(s) — still in your private file; say "forget ..." naming it to delete fully':'')
  +(openConflicts(st).length?'\n• UNRESOLVED CONFLICT — settle before sending: '+openConflicts(st).map(function(c){return c.label;}).join('; ').slice(0,300):'')
  +'\nNothing sends without your exact approval. Advocacy draft and honest odds stay separate.';
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);

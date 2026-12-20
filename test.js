@@ -1070,5 +1070,32 @@ ok('brain crisis safety integrity: self/other harm safety-first, never filed or 
   &&!quoted.out[0].crisis&&quoted.st.issues.includes('harassment')
   &&chat.includes('hurt myself|kill myself')&&app.includes('hurt myself|kill myself')
   &&app.includes('r.filedText')&&guide.includes('Safety first, always');})());
+ok('brain contact/consent rules: locked, scoped, liftable, never filed as fact',(()=>{
+ const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r;});return{st:st,out:out};};
+ const a=run(['my neighbor broke my door last night at my house',
+  'Do not use my name or address in anything public, email only no phone calls',
+  'email only no phone','what are my contact rules','phone calls are ok now','packet']);
+ const scoped=run(['my neighbor broke my door last night at my house',
+  'You can send the packet to the city office but do NOT send anything to the press']);
+ const blanket=run(['email only, and do not send anything']);
+ const fact=run(['I told him not to call me and he kept calling last night at my house','he told me email only']);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /Locked in by your word/.test(a.out[1].text)&&/email only/.test(a.out[1].text)
+  &&/do not use my name publicly/.test(a.out[1].text)&&/do not share my address/.test(a.out[1].text)
+  &&!/email only/.test(a.st.facts.what)&&!a.st.facts.witnesses
+  &&/Already locked in/.test(a.out[2].text)&&a.st.prefs.length===2
+  &&/Contact\/consent rules locked in/.test(a.out[3].text)
+  &&/Lifted by your word/.test(a.out[4].text)
+  &&a.st.prefs.length===2&&a.st.prefs.every(x=>x.k!=='email-only'&&x.k!=='no-phone')
+  &&/Contact\/consent rules/.test(a.out[5].text)&&/do not use my name publicly/.test(a.out[5].text)
+  &&/do not send anything to the press/.test(scoped.out[1].text)&&!scoped.st.hold
+  &&scoped.st.prefs.length===1&&scoped.st.prefs[0].k==='no-press'
+  &&blanket.st.hold===true&&blanket.st.prefs.length===1
+  &&!(fact.st.prefs&&fact.st.prefs.length)&&/not to call me/.test(fact.st.facts.what)
+  &&chat.includes('email only|no phone')&&app.includes('email only|no phone')
+  &&guide.includes('Contact/consent rules lock in');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
