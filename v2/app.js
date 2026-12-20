@@ -102,6 +102,11 @@ function sendMessage(raw){
     try{
       var r=window.ELF_BRAIN.respond(text,brainState);
       brainState=r.state;reply=r.text;
+      if(r.scrub&&window.ELF_BRAIN.scrubTextWith){
+        chat=chat.map(function(m){return m.who==='you'?{who:m.who,text:window.ELF_BRAIN.scrubTextWith(m.text,r.scrub),ts:m.ts}:m;})
+          .filter(function(m){return m.text&&m.text.trim();});
+        recent=recent.map(function(x){return window.ELF_BRAIN.scrubTextWith(x,r.scrub);})
+          .filter(function(x){return x&&x.trim();});}
     }catch(e){
       reply='Something in my on-device brain stumbled on that. Your words are saved in this chat — try saying it a shorter way, or type "summary" to see what I have.';
     }

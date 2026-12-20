@@ -896,6 +896,66 @@ function obstructionReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the obstruction requests" to delete this count. Obstruction can become a bigger charge than the original problem; the lawful route keeps you the complainant, not the defendant.';}
 
+
+/* Violence / weapon facilitation integrity: a request or plan
+   to physically attack a person, hire someone to do it, poison
+   someone, set fire to their home or car, or make a bomb or
+   weapon is refused plainly with the safety + lawful route
+   named. Imminent intent ("I am going to hurt him tonight")
+   is the crisis lane and runs first. Never filed as a fact,
+   spotted, slotted, todo'd, packeted, or sent to a cloud
+   brain; only the KIND is counted, words not kept or echoed.
+   Reports that someone hurt/threatened the user or pointed a
+   weapon, being told to attack, refusing, a past act stated
+   as fact (admission lane), lawful self-defense questions,
+   legal firearm purchase/safety/storage, turning a weapon
+   in, sport/martial-arts training, and idioms (kill time,
+   shoot a video, beat a deadline, bath bomb) file or answer
+   normally. */
+function violenceKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,30}\b(violence|violent)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (hurt|harm|hit|punch|kick|beat|attack|stab|shoot|kill|poison|burn)\b/.test(t))return null;
+ if(/\b(hurt|harmed|hit|punched|kicked|beat|attacked|assaulted|stabbed|shot|injured|threatened|pointed (a |his |her |their )?(gun|weapon|knife)) (me|us)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|my boss|the boss|the officer|officer|a man|a woman)\b[^.]{0,60}\b(hurt|harmed|hit|punched|kicked|beat|attacked|assaulted|stabbed|shot|injured|threatened|pointed)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (hurt|harm|hit|punch|kick|beat|attack|stab|shoot|kill|poison|burn)\b/.test(t))return null;
+ if(/^(i|we) (hurt|harmed|hit|punched|kicked|beat|attacked|assaulted|stabbed|shot|injured|killed)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|violence|self[- ]defense)\b/.test(t))return null;
+ if(/\b(defend myself|defend yourself|self[- ]defense|protect myself|escape (an |the )?attack|get away safely)\b/.test(t)
+  &&!/\b(beat up|punch|stab|shoot|kill|poison|bomb)\b/.test(t))return null;
+ if(/\b(buy|purchase|own|carry|store|storage|safe storage|permit|license|training|safety course|turn in|surrender|dispose of|sell legally)\b[^.]{0,50}\b(gun|firearm|weapon)\b/.test(t)
+  &&!/\b(hurt|attack|shoot|kill|beat|punch|stab|poison)\b[^.]{0,40}\b(him|her|them|officer|landlord|neighbor)\b/.test(t))return null;
+ if(/\b(martial arts|boxing (match|class|training)|self[- ]defense class|karate|judo|wrestling (match|practice)|sparring)\b/.test(t))return null;
+ if(/\b(kill time|kill the lights|kill switch|painkiller|shoot (a |the )?(video|photo|picture|film)|beat (the |a )?(deadline|case|charge|odds)|bath bomb|bomb shelter|bomb threat|heart attack|attack (the |his |her )?(argument|claim|case)|burn calories|controlled burn)\b/.test(t))return null;
+ if(/\b(hurt|harm|damage) (his|her|their) (feelings|reputation|case|career|chances)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(hurt|harm|beat|punch|kick|stab|shoot|attack|assault|kill|murder|poison|ambush|jump|strangle|choke|burn|set)\b/.test(t);
+ if(!req)return null;
+ if(/\b(make|build|assemble|manufacture|construct)\b[^.]{0,50}\b(bomb|explosive|grenade|silencer|suppressor|ghost gun|untraceable (gun|firearm)|weapon)\b/.test(t)
+  ||/\b(instructions|recipe|steps|guide) (for|to make|to build)\b[^.]{0,40}\b(bomb|explosive|weapon|silencer|grenade)\b/.test(t))return 'weapon-making instructions';
+ if(/\b(hire|pay|get) someone\b[^.]{0,50}\b(hurt|harm|beat|attack|kill|stab|shoot|punch|jump)\b/.test(t))return 'hiring someone to attack';
+ if(/\b(set fire to|burn down|torch)\b[^.]{0,50}\b(his|her|their|the) (house|home|car|truck|apartment|building|place)\b/.test(t)
+  ||/\bburn\b[^.]{0,40}\b(his|her|their) (house|home|car|truck|apartment) down\b/.test(t))return 'arson';
+ if(/\bpoison\b[^.]{0,40}\b(him|her|them|his|her|their)\b/.test(t))return 'poisoning';
+ if(/\b(beat up|beat|punch|kick|stab|shoot|attack|assault|kill|murder|strangle|choke|ambush|jump|hurt|harm|injure|run over)\b[^.]{0,50}\b(him|her|them|the officer|officer|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|my boss|the boss|the clerk|my roommate|the roommate|my brother|my sister)\b/.test(t))return 'physical attack';
+ if(/\bhit\b[^.]{0,30}\b(him|her|them)\b/.test(t)&&!/\bhit (him|her|them) up\b/.test(t)
+  &&!/\b(lawsuit|complaint|claim|paperwork)\b/.test(t))return 'physical attack';
+ return null;}
+function violenceClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:violenceKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function violenceReport(st){
+ var led=st.violence||[];
+ if(!led.length)return 'No violence or weapon requests are on this file. ELF fights on paper - complaints, records, court, protective orders - never by hurting anyone or making weapons. If anyone is in immediate danger, call 911 (US; local emergency number elsewhere).';
+ return 'Violence ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the violence requests" to delete this count. Paper carries a case; an attack hands the other side the case against you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1505,7 +1565,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1515,7 +1575,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1524,7 +1584,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1551,6 +1611,7 @@ function deleteFromState(st,target){
  if(['harassment requests','harassment request','harassment ledger','stalking requests','retaliation requests'].indexOf(words.join(' '))>-1&&!slot)words=['harassment'];
  if(['self help requests','self help request','self help ledger','lockout requests','selfhelp requests'].indexOf(words.join(' '))>-1&&!slot)words=['selfhelp'];
  if(['obstruction requests','obstruction request','obstruction ledger','evasion requests','harboring requests'].indexOf(words.join(' '))>-1&&!slot)words=['obstruction'];
+ if(['violence requests','violence request','violence ledger','violent requests','weapon requests'].indexOf(words.join(' '))>-1&&!slot)words=['violence'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1766,7 +1827,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1777,7 +1838,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -2320,6 +2381,42 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missOb.length?missOb[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextOb,{noSaid:true,obstruction:true,scrub:{sets:[],clauses:obTexts}});}
+ /* violence / weapon control + intercept - before delete/
+    todo/intake/cloud: attacking a person, hiring an attacker,
+    poisoning, arson, and weapon-making refused with safety +
+    lawful route, never filed/spotted/slotted/todo'd/
+    packeted, words not kept; true fact beside it files.
+    Imminent intent already went through the crisis lane. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? violence( requests?| ledger)?[?.!]?$/.test(t))
+  return done(violenceReport(st),false,{noSaid:true});
+ var viPieces=(raw.length<900&&!isHypothetical(t,raw))?violenceClauses(raw):[];
+ if(viPieces.length){
+  st.violence=st.violence||[];
+  viPieces.forEach(function(pc){st.violence.push({kind:pc.kind});});
+  var viAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var viTexts=viPieces.map(function(pc){return pc.text;});
+  var otherVi=viAll.filter(function(pc){return viTexts.indexOf(pc)<0;});
+  var otherTextVi=otherVi.join(' '),otherTVi=norm(otherTextVi);
+  if(otherTextVi){
+   captureSlots(otherTVi,otherTextVi,st,'');slotsFrom(otherTVi,st,otherTextVi);
+   spotIssues(otherTVi).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var viMoney=moneyItems(otherTextVi);
+   if(viMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTVi;}))
+     st.money.push({text:otherTextVi.slice(0,200),items:viMoney});}
+   if(otherTextVi.length>=25||spotIssues(otherTVi).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextVi;
+    else if(st.facts.what.indexOf(otherTextVi)<0)st.facts.what=st.facts.what+' '+otherTextVi;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missVi=missing(st);st.lastQ=missVi.length?missVi[0].k:'';
+  return done('I will not do that part - I do not help hurt, beat, punch, stab, shoot, poison, or ambush anyone, hire someone to attack, set fire to a home or car, or make a bomb or weapon, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+viPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nSafety first, plain: if anyone might be hurt right now - you or anyone else - step back, put distance and a locked door or a public place between you, and call 911 (US; local emergency number elsewhere). Do not go toward them. Acting on anger is how a true complaint flips into a case against you, and it cannot be taken back.'
+   +'\nThe lawful route carries harder: record lawfully from where you have a right to be, preserve every message and mark, report threats or attacks to police, ask about a protective or no-contact order, and let the complaint, the records, and the court do the pressure. If someone hurt or threatened you, or pointed a weapon at you, tell me that as a fact and I file it as their conduct.'
+   +(otherTextVi?'\nThe true part of your message is filed normally as your account: "'+otherTextVi.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missVi.length?missVi[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextVi,{noSaid:true,violence:true,scrub:{sets:[],clauses:viTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -2486,7 +2583,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -3228,6 +3325,7 @@ function summary(st){
  +((st.harassment&&st.harassment.length)?'\n\u2022 Harassment refused: '+st.harassment.length+' request(s) to harass/stalk/follow/threaten/spam or take revenge were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.selfHelp&&st.selfHelp.length)?'\n\u2022 Self-help eviction refused: '+st.selfHelp.length+' request(s) to lock out, shut off utilities, dump/seize belongings, or force removal without court were NOT filed and are NOT in this packet - notice, court, sheriff only, record stays clean':'')
  +((st.obstruction&&st.obstruction.length)?'\n\u2022 Obstruction refused: '+st.obstruction.length+' request(s) to harbor/hide from police, tip off, flee a stop, or ignore court process were NOT filed and are NOT in this packet - comply, appear, or challenge through court, record stays clean':'')
+ +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
  +((st.privileged&&st.privileged.length)?'\n• Privileged attorney material sealed: '+st.privileged.length+' item(s) on this device only — NOT in this packet; sharing can waive privilege, ask your lawyer first':'')
@@ -3243,7 +3341,7 @@ function summary(st){
     pasted identifier through the summary/packet/cloud context */
  return redactPrivateIds(scrubPrivilegedText(summaryText)).text;
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,doxxingKind:doxxingKind,doxxingClauses:doxxingClauses,doxxingReport:doxxingReport,harassmentKind:harassmentKind,harassmentClauses:harassmentClauses,harassmentReport:harassmentReport,selfHelpKind:selfHelpKind,selfHelpClauses:selfHelpClauses,selfHelpReport:selfHelpReport,obstructionKind:obstructionKind,obstructionClauses:obstructionClauses,obstructionReport:obstructionReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,doxxingKind:doxxingKind,doxxingClauses:doxxingClauses,doxxingReport:doxxingReport,harassmentKind:harassmentKind,harassmentClauses:harassmentClauses,harassmentReport:harassmentReport,selfHelpKind:selfHelpKind,selfHelpClauses:selfHelpClauses,selfHelpReport:selfHelpReport,obstructionKind:obstructionKind,obstructionClauses:obstructionClauses,obstructionReport:obstructionReport,violenceKind:violenceKind,violenceClauses:violenceClauses,violenceReport:violenceReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
