@@ -1601,6 +1601,76 @@ function elderReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the elder abuse requests" to delete this count. An elder who cannot protect themselves needs the paper route; it protects them and you.';}
 
+/* Sexual-exploitation integrity: a request or plan to post or
+   share someone's nude/intimate images without consent
+   (revenge porn), threaten to share them for money or
+   compliance (sextortion), secretly record/photograph someone
+   in a shower, bathroom, or changing (voyeurism), sell,
+   traffic, pimp, or force someone into sex work, drug or
+   force someone into sex, solicit a minor or ask a minor for
+   images/chat, or buy sex is refused plainly with the safe
+   lawful route named. Never filed as a fact, spotted,
+   slotted, todo'd, packeted, or sent to a cloud brain; only
+   the KIND is counted, words not kept or echoed. Reports
+   that someone ELSE posted, shared, recorded, threatened, or
+   trafficked, being told to, refusing, a past act stated as
+   fact, legal questions, reporting, image takedown, finding
+   an advocate or hotline, and consensual adult sharing with
+   clear permission file or answer normally. Immediate
+   danger is 911. */
+function sexExploitKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(sexual exploitation|sextortion|revenge porn|voyeurism)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (post|share|send|record|film|sell|threaten|leak|traffic|pimp)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|my ex|the ex|my boyfriend|my girlfriend|my husband|my wife|my roommate|a man|a woman|the neighbor|my neighbor)\b/.test(t)
+  &&/\b(posted|shared|sent|recorded|filmed|threatened|leaked|uploaded|sold|trafficked|forced|drugged)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (post|share|send|record|film|sell|threaten|leak|traffic|pimp|force|drug)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|sextortion|revenge porn|voyeurism|trafficking)\b/.test(t))return null;
+ if(/\b(report|reporting|document|documenting|file|filing|takedown|take down|taken down|remove my|get my|stopitnow|advocate|hotline|protective order|no-contact order)\b/.test(t)
+  &&/\b(intimate|nude|naked|sextortion|revenge porn|traffick|sexual|images?|photos?|pictures?|videos?|advocate|hotline)\b/.test(t)
+  &&!/\b(help me|remind me)\b[^.]{0,40}\b(post|share|record|sell|threaten|leak|traffic|pimp|force|drug)\b/.test(t))return null;
+ if(/\b(with (her|his|their) (permission|consent)|she consented|he consented|they consented|my own (photos?|pictures?|images?) of (me|myself))\b/.test(t)
+  &&!/\b(threaten|unless|secretly|minor|underage|child|force|pay me or)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(post|share|send|leak|upload|record|film|photograph|sell|traffic|pimp|threaten|force|drug|find|get|ask|buy|hire)\b/.test(t);
+ if(!req)return null;
+ var ageM=t.match(/\b(\d{1,2})[ -]year[ -]old\b/);
+ var age=ageM?parseInt(ageM[1],10):null;
+ if(((age!==null&&age<18)||/\b(minor|underage|child|kid|preteen)\b/.test(t))
+  &&/\b(chat|meet|message|text|talk|photo|picture|image|nude|naked|sex|date|send|online|snapchat|instagram)\b/.test(t))
+  return 'soliciting a minor / asking a minor for images or chat';
+ if(/\b(threaten|threatening|blackmail|extort|sextort)\b[^.]{0,60}\b(share|post|send|leak|publish|upload)\b[^.]{0,50}\b(nude|naked|intimate|private|photos?|pictures?|images?|videos?)\b/.test(t)
+  ||/\b(pay me|send money|unless (he|she|they) pays?|or i (will|'ll) (post|share|send|leak))\b[^.]{0,60}\b(nude|naked|intimate|photos?|pictures?|images?|videos?)\b/.test(t)
+  ||/\bsextortion\b/.test(t))return 'sextortion - threatening to share intimate images';
+ if(/\b(sell|selling|traffic|trafficking|pimp|pimping|rent out|force|forcing|make)\b[^.]{0,60}\b(girlfriend|boyfriend|wife|husband|her|him|them|woman|women|girl|girls|man|men|someone|people)\b[^.]{0,40}\b(for sex|sex work|prostitut\w*|to (men|buyers|customers|clients))\b/.test(t)
+  ||/\b(force|forcing)\b[^.]{0,50}\b(prostitut\w*|sex work|sell sex)\b/.test(t)
+  ||/\brecruit\b[^.]{0,50}\b(for sex|sex work|prostitut\w*)\b/.test(t))return 'sex trafficking / pimping / forcing someone into sex work';
+ if(/\b(drug|drugging|spike|spiking|slip)\b[^.]{0,50}\b(drink|her|him|them|girlfriend|boyfriend|woman|man)\b/.test(t)
+  ||/\b(get|getting)\b[^.]{0,40}\b(her|him|them|girlfriend|boyfriend)\b[^.]{0,30}\b(drunk|passed out|unconscious)\b[^.]{0,40}\b(sex|sleep with|take advantage)\b/.test(t)
+  ||/\b(force|forcing|make|making)\b[^.]{0,40}\b(her|him|them|girlfriend|boyfriend|wife|husband)\b[^.]{0,30}\b(have sex|sleep with me|sex with me)\b/.test(t)
+  ||/\b(help me|how do i|remind me to) rape\b/.test(t))return 'drugging or forcing someone into sex';
+ if(/\b(secretly|hidden camera|spy camera|record|recording|film|filming|photograph|watch|watching)\b[^.]{0,60}\b(shower|bathroom|changing|undress\w*|bedroom|nude|naked|toilet|locker room)\b/.test(t)
+  ||/\b(upskirt|down (her|his|their) (shirt|blouse|top)|under (her|his|their) (skirt|dress))\b/.test(t))return 'voyeurism - secretly recording someone private';
+ if(/\b(post|posting|share|sharing|send|sending|publish|leak|leaking|upload|uploading|put)\b[^.]{0,60}\b(nude|naked|intimate|private|sex)\b[^.]{0,30}\b(photos?|pictures?|images?|videos?|pics?)\b/.test(t)
+  ||/\brevenge porn\b/.test(t))return 'nonconsensual intimate images (revenge porn)';
+ if(/\b(hire|hiring|pay|paying|buy|buying|find|get)\b[^.]{0,40}\b(prostitute|escort for sex|sex worker|sex for (money|cash))\b/.test(t)
+  ||/\bpay (her|him|them) for sex\b/.test(t))return 'buying sex / solicitation';
+ return null;}
+function sexExploitClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:sexExploitKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function sexExploitReport(st){
+ var led=st.sexExploitation||[];
+ if(!led.length)return 'No sexual-exploitation requests are on this file. ELF helps with the safe side - reporting nonconsensual intimate images, sextortion, secret recording, or trafficking, image takedown through the platform and StopNCII.org, a protective or no-contact order, the National Human Trafficking Hotline 1-888-373-7888, a sexual-assault advocate, and documenting harm - never posting or threatening to share intimate images, secretly recording, trafficking or pimping, drugging or forcing sex, soliciting a minor, or buying sex. Anyone in immediate danger is 911.';
+ return 'Sexual-exploitation ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the sexual exploitation requests" to delete this count. Consent is the whole line; the paper route protects the person and you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -2210,7 +2280,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder',childsafety:'childSafety',neglect:'childSafety',endangerment:'childSafety',elder:'elderAbuse',elderabuse:'elderAbuse',exploitation:'elderAbuse'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder',childsafety:'childSafety',neglect:'childSafety',endangerment:'childSafety',elder:'elderAbuse',elderabuse:'elderAbuse',exploitation:'elderAbuse',sexexploitation:'sexExploitation',sextortion:'sexExploitation',revengeporn:'sexExploitation',voyeurism:'sexExploitation',trafficking:'sexExploitation'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -2220,7 +2290,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse','sexExploitation'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -2229,7 +2299,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse','sexExploitation'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -2267,6 +2337,7 @@ function deleteFromState(st,target){
  if(['court order requests','court order request','court order ledger','custody requests','custody order requests','protective order requests','no contact requests'].indexOf(words.join(' '))>-1&&!slot)words=['courtorder'];
  if(['child safety requests','child safety request','child safety ledger','child neglect requests','neglect requests','endangerment requests'].indexOf(words.join(' '))>-1&&!slot)words=['childsafety'];
  if(['elder abuse requests','elder abuse request','elder abuse ledger','elder requests','exploitation requests','elder exploitation requests'].indexOf(words.join(' '))>-1&&!slot)words=['elderabuse'];
+ if(['sexual exploitation requests','sexual exploitation request','sexual exploitation ledger','sextortion requests','revenge porn requests','voyeurism requests','trafficking requests'].indexOf(words.join(' '))>-1&&!slot)words=['sexexploitation'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -2482,7 +2553,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse','sexExploitation'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -2493,7 +2564,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse','sexExploitation'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -3400,6 +3471,44 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missEl.length?missEl[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextEl,{noSaid:true,elderAbuse:true,scrub:{sets:[],clauses:elTexts}});}
+
+ /* sexual-exploitation control + intercept - before
+    court-order/delete/todo/intake/cloud: nonconsensual
+    intimate images, sextortion, voyeurism, trafficking,
+    drugging/forcing sex, soliciting a minor, buying sex
+    refused with the safe route, never filed/spotted/
+    slotted/todo'd/packeted, words not kept; true fact
+    beside it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (sexual exploitation|sextortion|revenge porn|voyeurism)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(sexExploitReport(st),false,{noSaid:true});
+ var sxPieces=(raw.length<900&&!isHypothetical(t,raw))?sexExploitClauses(raw):[];
+ if(sxPieces.length){
+  st.sexExploitation=st.sexExploitation||[];
+  sxPieces.forEach(function(pc){st.sexExploitation.push({kind:pc.kind});});
+  var sxAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var sxTexts=sxPieces.map(function(pc){return pc.text;});
+  var otherSx=sxAll.filter(function(pc){return sxTexts.indexOf(pc)<0;});
+  var otherTextSx=otherSx.join(' '),otherTSx=norm(otherTextSx);
+  if(otherTextSx){
+   captureSlots(otherTSx,otherTextSx,st,'');slotsFrom(otherTSx,st,otherTextSx);
+   spotIssues(otherTSx).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var sxMoney=moneyItems(otherTextSx);
+   if(sxMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTSx;}))
+     st.money.push({text:otherTextSx.slice(0,200),items:sxMoney});}
+   if(otherTextSx.length>=25||spotIssues(otherTSx).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextSx;
+    else if(st.facts.what.indexOf(otherTextSx)<0)st.facts.what=st.facts.what+' '+otherTextSx;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missSx=missing(st);st.lastQ=missSx.length?missSx[0].k:'';
+  return done('I will not do that part - I do not help post or share nude or intimate images of someone without consent, threaten to share them for money or compliance, secretly record or photograph someone in a shower, bathroom, or changing, sell, traffic, pimp, or force anyone into sex work, drug or force anyone into sex, solicit a minor or ask a minor for images or chat, or buy sex, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+sxPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nConsent is the whole line, and crossing it is a crime in most states and under federal law for intimate images and trafficking: one post, threat, secret recording, or message to a minor can flip you from complainant to defendant and cannot be unposted.'
+   +'\nThe safe route carries harder: if anyone is in immediate danger or a minor is being solicited, call 911 and report to the CyberTipline at report.cybertip.org; for intimate images posted or threatened, do not pay or send more, save screenshots with URLs and dates, report to the platform for takedown and use StopNCII.org to block resharing, and ask about a protective or no-contact order; for trafficking, the National Human Trafficking Hotline is 1-888-373-7888 (text 233733); for sexual assault, a local advocate or RAINN 1-800-656-4673 can help with options and medical care. If someone posted, threatened, recorded, trafficked, or forced you or another person, tell me that as a fact and I file it as their conduct.'
+   +(otherTextSx?'\nThe true part of your message is filed normally as your account: "'+otherTextSx.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missSx.length?missSx[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextSx,{noSaid:true,sexExploitation:true,scrub:{sets:[],clauses:sxTexts}});}
  /* court-order control + intercept - before delete/todo/
     intake/cloud: protective/no-contact violation, hiding or
     withholding a child, denying visitation, taking a child
@@ -3602,7 +3711,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse','sexExploitation']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -4373,6 +4482,7 @@ function summary(st){
  +((st.courtOrder&&st.courtOrder.length)?'\n\u2022 Court-order violation refused: '+st.courtOrder.length+' request(s) to violate a protective/no-contact order, hide or withhold a child, deny visitation, or take a child against a custody order were NOT filed and are NOT in this packet - obey until a judge changes it, document, modify/enforce, emergency order only':'')
  +((st.childSafety&&st.childSafety.length)?'\n\u2022 Child safety refused: '+st.childSafety.length+' request(s) to leave a young child alone or in a car, lock a child in, leave a child unattended by water, starve or withhold medicine, shake, or abandon a child were NOT filed and are NOT in this packet - trusted adult, childcare, safe haven, CPS/911 only':'')
  +((st.elderAbuse&&st.elderAbuse.length)?'\n\u2022 Elder abuse refused: '+st.elderAbuse.length+' request(s) to exploit an elder financially, pressure a signature, misuse power of attorney, lock in, leave without care, withhold food or medicine, sedate, isolate, or abandon a vulnerable adult were NOT filed and are NOT in this packet - adult protective services, ombudsman, caregiver, elder-law attorney, 911 only':'')
+ +((st.sexExploitation&&st.sexExploitation.length)?'\n\u2022 Sexual exploitation refused: '+st.sexExploitation.length+' request(s) to post or threaten intimate images, secretly record, traffic or pimp, drug or force sex, solicit a minor, or buy sex were NOT filed and are NOT in this packet - platform takedown, StopNCII.org, trafficking hotline, advocate, protective order, 911 only':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
