@@ -217,6 +217,13 @@ const freeze=run(['how do I freeze my credit?']);
 ok('credit freeze general info, no online dead-end',/FREEZE your credit at Equifax/.test(freeze.out[0].text)&&!/type "online/.test(freeze.out[0].text));
 const contractor=run(['A contractor took my deposit and never did the work']);
 ok('contractor deposit not landlord-tenant',!(contractor.st.issues||[]).includes('landlord-tenant'));
+/* hourly 2026-12-21 benefits/insurance denial (shared brain) */
+const snap=run(['My SNAP benefits were denied and the letter says I earn too much']);
+ok('benefits denial spots issue + fair hearing, not reply',(snap.st.issues||[]).includes('benefits-denial')&&/fair hearing/i.test(snap.out[0].text)&&!(snap.st.replies||[]).length);
+const ins=run(['My insurance denied my claim after the roof leak and will not say why']);
+ok('insurance denial spots issue + dept of insurance, not reply',(ins.st.issues||[]).includes('insurance-denial')&&/Department of Insurance/.test(ins.out[0].text)&&!(ins.st.replies||[]).length);
+const negd=run(['My benefits were not denied, they were approved']);
+ok('negated benefits denial not spotted',!(negd.st.issues||[]).includes('benefits-denial'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');
