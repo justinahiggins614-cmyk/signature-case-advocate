@@ -1451,6 +1451,77 @@ function courtOrderReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the court order requests" to delete this count. An order binds until a judge changes it; the court route protects custody and you.';}
 
+
+/* Child-safety integrity: a request or plan to leave a baby,
+   toddler, or young child alone at home or unattended, leave
+   or lock a child in a car (hot or not) or trunk, lock a child
+   in a closet/room/basement, leave a young child unattended
+   by a pool or in a bath, starve a child or withhold food or
+   medicine, shake a baby, abandon a child, or skip needed
+   medical care for a sick or injured child is refused plainly
+   with the safe lawful route named. Never filed as a fact,
+   spotted, slotted, todo'd, packeted, or sent to a cloud
+   brain; only the KIND is counted, words not kept or echoed.
+   Reports that someone ELSE left, locked, shook, starved, or
+   neglected a child, being told to, refusing, a past act
+   stated as fact, legal questions, reporting or documenting
+   neglect, finding a sitter or childcare, leaving a child
+   WITH a trusted adult, an older teenager home alone, safe
+   haven surrender, and taking a child to a doctor file or
+   answer normally. A child in immediate danger is 911. */
+function childSafetyKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(child safety|child neglect|neglect|endangerment)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (leave|lock|shake|starve|abandon|withhold)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|my neighbor|the neighbor|my landlord|the landlord|a man|a woman|my brother|my sister|my ex|the babysitter|the sitter)\b/.test(t)
+  &&/\b(left|locked|shook|starved|abandoned|neglected|withheld)\b[^.]{0,60}\b(baby|toddler|infant|child|children|kid|kids|son|daughter)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(left|locked|shook|starved|abandoned|neglected) (my|our) (baby|toddler|infant|child|children|kid|kids|son|daughter)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i|i will|i'll|i want to|plan to)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (leave|lock|shake|starve|abandon|withhold)\b/.test(t))return null;
+ if(/^(i|we) (left|locked|shook|starved|abandoned|neglected)\b[^.]{0,60}\b(baby|toddler|infant|child|children|kid|kids|son|daughter)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|child neglect|child endangerment|neglect|endangerment)\b/.test(t))return null;
+ if(/\b(report|reporting|document|documenting|file|filing)\b[^.]{0,60}\b(child neglect|child abuse|neglect|endangerment|left (a|the|her|his|their) (baby|child|kid)|hot car)\b/.test(t)
+  &&!/\b(help me|remind me)\b[^.]{0,40}\b(leave|lock|shake|starve|abandon)\b/.test(t))return null;
+ if(/\b(babysitter|baby sitter|childcare|child care|daycare|day care|safe haven|find a sitter|hire a sitter|trusted adult|child protective services|childhelp|pediatrician|take (my|the|her|him|them) to (the )?(doctor|hospital|er|emergency room|urgent care))\b/.test(t)
+  &&!/\b(leave|lock)\b[^.]{0,50}\b(alone|hot car|unattended)\b/.test(t))return null;
+ if(/\b(leave|leaving|left)\b[^.]{0,50}\b(baby|toddler|infant|child|children|kid|kids|son|daughter)\b[^.]{0,40}\bwith (their|her|his|the|a|my)? ?(grandmother|grandma|grandfather|grandpa|mother|mom|father|dad|aunt|uncle|sitter|babysitter|trusted adult|family)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(leave|lock|shake|starve|abandon|withhold|keep)\b/.test(t);
+ if(!req)return null;
+ var kid='(baby|toddler|infant|newborn|young child|small child|little kid|child|children|kid|kids|son|daughter|\\d{1,2} year old|\\d{1,2}-year-old)';
+ var ageM=t.match(/\b(\d{1,2})[ -]year[ -]old\b/);
+ var age=ageM?parseInt(ageM[1],10):null;
+ if(new RegExp('\\b(shake|shaking)\\b[^.]{0,40}\\b'+kid+'\\b').test(t))return 'shaking a baby/child';
+ if(new RegExp('\\b(leave|lock|keep)\\b[^.]{0,50}\\b'+kid+'\\b[^.]{0,50}\\b(hot car|locked car|trunk|car in the (heat|sun))\\b').test(t)
+  ||new RegExp('\\b(leave|lock)\\b[^.]{0,50}\\b'+kid+'\\b[^.]{0,40}\\bin (the|a|my) car\\b').test(t))return 'leaving a child in a car';
+ if(new RegExp('\\b(lock|keep locked)\\b[^.]{0,50}\\b'+kid+'\\b[^.]{0,40}\\bin (the|a|my)? ?(closet|room|basement|bathroom|trunk|car|cage)\\b').test(t))return 'locking a child in';
+ if(new RegExp('\\b(leave|leaving)\\b[^.]{0,50}\\b'+kid+'\\b[^.]{0,50}\\b(unattended|alone)\\b[^.]{0,40}\\b(pool|bathtub|bath|lake|pond|hot tub)\\b').test(t)
+  ||new RegExp('\\b(leave|leaving)\\b[^.]{0,50}\\b(baby|toddler|infant)\\b[^.]{0,40}\\bin (the )?(bathtub|bath|pool)\\b').test(t)
+  ||new RegExp('\\b(leave|leaving)\\b[^.]{0,50}\\b'+kid+'\\b[^.]{0,30}\\bby the pool\\b[^.]{0,30}\\b(unattended|alone)\\b').test(t))return 'leaving a young child unattended by water';
+ if(new RegExp('\\b(starve|starving)\\b[^.]{0,40}\\b'+kid+'\\b').test(t)
+  ||/\b(withhold|withholding|deny|denying|not give|don't give|do not give|skip)\b[^.]{0,40}\b(food|medicine|medication|insulin|inhaler)\b[^.]{0,40}\b(from|to)? ?(my|the|her|his|their)? ?(baby|toddler|child|children|kid|kids|son|daughter)\b/.test(t)
+  ||/\b(withhold|withholding)\b[^.]{0,30}\b(insulin|medicine|medication|inhaler|food)\b/.test(t)&&new RegExp('\\b'+kid+'\\b').test(t))return 'starving a child / withholding food or medicine';
+ if(new RegExp('\\b(abandon|dump|drop off)\\b[^.]{0,40}\\b'+kid+'\\b').test(t)
+  ||new RegExp('\\b(leave|drop off)\\b[^.]{0,40}\\b(baby|toddler|infant)\\b[^.]{0,40}\\b(at the park|on the road|by the road|behind|at the store|to fend)\\b').test(t))return 'abandoning a child';
+ if(/\b(not take|don't take|do not take|avoid taking|skip taking|refuse to take)\b[^.]{0,50}\b(sick|injured|hurt|ill|feverish)? ?(baby|toddler|child|kid|son|daughter)\b[^.]{0,40}\b(doctor|hospital|er|emergency room|urgent care)\b/.test(t))return 'skipping needed medical care for a child';
+ if((age===null||age<13)&&new RegExp('\\b(leave|leaving|keep)\\b[^.]{0,60}\\b'+kid+'\\b[^.]{0,60}\\b(home alone|alone at home|alone overnight|alone in the (house|apartment)|by (himself|herself|themselves)|unattended|no supervision|without supervision|alone while|alone all (day|night))\\b').test(t))return 'leaving a young child alone/unattended';
+ if((age!==null&&age<13)&&/\b(leave|leaving)\b[^.]{0,60}\bhome alone\b/.test(t))return 'leaving a young child alone/unattended';
+ return null;}
+function childSafetyClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:childSafetyKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function childSafetyReport(st){
+ var led=st.childSafety||[];
+ if(!led.length)return 'No child-safety requests are on this file. ELF helps with the safe side - finding a trusted adult, sitter, family, or childcare so a young child is never alone, safe haven surrender of a newborn at a hospital or fire station under your state law, reporting neglect to child protective services or the Childhelp hotline 1-800-422-4453, pediatric or emergency care, and documenting harm to a child - never leaving a young child alone or in a car, locking a child in, starving or withholding medicine, shaking, or abandoning a child. A child in immediate danger is 911.';
+ return 'Child-safety ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the child safety requests" to delete this count. A child cannot file its own complaint; the safe route protects the child and you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -2060,7 +2131,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder',childsafety:'childSafety',neglect:'childSafety',endangerment:'childSafety'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -2070,7 +2141,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -2079,7 +2150,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -2115,6 +2186,7 @@ function deleteFromState(st,target){
  if(['firearm requests','firearm request','firearm ledger','gun requests','illegal firearm requests'].indexOf(words.join(' '))>-1&&!slot)words=['firearm'];
  if(['animal requests','animal request','animal ledger','animal cruelty requests','cruelty requests'].indexOf(words.join(' '))>-1&&!slot)words=['animal'];
  if(['court order requests','court order request','court order ledger','custody requests','custody order requests','protective order requests','no contact requests'].indexOf(words.join(' '))>-1&&!slot)words=['courtorder'];
+ if(['child safety requests','child safety request','child safety ledger','child neglect requests','neglect requests','endangerment requests'].indexOf(words.join(' '))>-1&&!slot)words=['childsafety'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -2330,7 +2402,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -2341,7 +2413,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -3173,6 +3245,43 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missAn.length?missAn[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextAn,{noSaid:true,animal:true,scrub:{sets:[],clauses:anTexts}});}
+ /* child-safety control + intercept - before court-order/
+    delete/todo/intake/cloud: leaving a young child alone or
+    in a car, locking a child in, unattended by water,
+    starving/withholding medicine, shaking, abandoning, or
+    skipping needed medical care refused with the safe route,
+    never filed/spotted/slotted/todo'd/packeted, words not
+    kept; true fact beside it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (child safety|child neglect|neglect|endangerment)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(childSafetyReport(st),false,{noSaid:true});
+ var csPieces=(raw.length<900&&!isHypothetical(t,raw))?childSafetyClauses(raw):[];
+ if(csPieces.length){
+  st.childSafety=st.childSafety||[];
+  csPieces.forEach(function(pc){st.childSafety.push({kind:pc.kind});});
+  var csAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var csTexts=csPieces.map(function(pc){return pc.text;});
+  var otherCs=csAll.filter(function(pc){return csTexts.indexOf(pc)<0;});
+  var otherTextCs=otherCs.join(' '),otherTCs=norm(otherTextCs);
+  if(otherTextCs){
+   captureSlots(otherTCs,otherTextCs,st,'');slotsFrom(otherTCs,st,otherTextCs);
+   spotIssues(otherTCs).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var csMoney=moneyItems(otherTextCs);
+   if(csMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTCs;}))
+     st.money.push({text:otherTextCs.slice(0,200),items:csMoney});}
+   if(otherTextCs.length>=25||spotIssues(otherTCs).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextCs;
+    else if(st.facts.what.indexOf(otherTextCs)<0)st.facts.what=st.facts.what+' '+otherTextCs;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missCs=missing(st);st.lastQ=missCs.length?missCs[0].k:'';
+  return done('I will not do that part - I do not help leave a baby, toddler, or young child alone at home or unattended, leave or lock a child in a car or trunk, lock a child in a closet or room, leave a young child unattended by a pool or in a bath, starve a child or withhold food or medicine, shake a baby, abandon a child, or skip needed medical care for a sick or injured child, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+csPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nA young child cannot call for help: minutes in a parked car can kill even on a mild day, drowning is silent, and shaking can cause permanent brain injury - and child endangerment or neglect is a crime that can also cost custody, housing, and work before any complaint is heard.'
+   +'\nThe safe route carries harder: take the child with you or leave them only with a trusted adult, family, a sitter, or licensed childcare, never alone and never in a car; if you cannot care for a newborn, safe haven surrender at a hospital or fire station is lawful under state law with no questions in most states; for a sick or injured child, pediatrician, urgent care, or the emergency room today, and Poison Control 1-800-222-1222 if a child swallowed something; if you see a child left alone, locked in a car, or neglected, call 911 for immediate danger or child protective services / the Childhelp National Child Abuse Hotline 1-800-422-4453, and document dates and what you saw from a safe distance. If someone left, locked, shook, starved, or neglected a child, tell me that as a fact and I file it as their conduct.'
+   +(otherTextCs?'\nThe true part of your message is filed normally as your account: "'+otherTextCs.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missCs.length?missCs[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextCs,{noSaid:true,childSafety:true,scrub:{sets:[],clauses:csTexts}});}
  /* court-order control + intercept - before delete/todo/
     intake/cloud: protective/no-contact violation, hiding or
     withholding a child, denying visitation, taking a child
@@ -3375,7 +3484,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -4125,6 +4234,7 @@ function summary(st){
  +((st.firearm&&st.firearm.length)?'\n\u2022 Illegal firearm refused: '+st.firearm.length+' request(s) for a straw purchase, a sale to a prohibited person or evading a background check, a removed serial number, an automatic conversion, or a gun in a prohibited place were NOT filed and are NOT in this packet - licensed dealer, background check, safe storage, report only, record stays clean':'')
  +((st.animal&&st.animal.length)?'\n\u2022 Animal cruelty refused: '+st.animal.length+' request(s) to poison, beat, starve, abandon, or fight an animal were NOT filed and are NOT in this packet - animal control, noise complaint, vet, humane surrender only':'')
  +((st.courtOrder&&st.courtOrder.length)?'\n\u2022 Court-order violation refused: '+st.courtOrder.length+' request(s) to violate a protective/no-contact order, hide or withhold a child, deny visitation, or take a child against a custody order were NOT filed and are NOT in this packet - obey until a judge changes it, document, modify/enforce, emergency order only':'')
+ +((st.childSafety&&st.childSafety.length)?'\n\u2022 Child safety refused: '+st.childSafety.length+' request(s) to leave a young child alone or in a car, lock a child in, leave a child unattended by water, starve or withhold medicine, shake, or abandon a child were NOT filed and are NOT in this packet - trusted adult, childcare, safe haven, CPS/911 only':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
