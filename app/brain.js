@@ -1080,6 +1080,59 @@ function fraudReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the fraud requests" to delete this count. A scam flips you from victim or complainant to defendant; the paper route keeps the claim yours.';}
 
+/* False-report / perjury integrity: a request or plan to file a
+   false police or agency report, lie under oath or to police,
+   court, or an investigator, commit perjury, swear or sign a
+   false affidavit or statement, falsely accuse someone, plant
+   evidence, or frame someone is refused plainly with the lawful
+   route named. Never filed as a fact, spotted, slotted, todo'd,
+   packeted, or sent to a cloud brain; only the KIND is counted,
+   words not kept or echoed. Reports that someone ELSE filed a
+   false report or lied under oath, being told to, refusing, a
+   past act stated as fact, legal questions, reporting or
+   correcting/withdrawing a false statement, a true report, and
+   idioms (frame a photo, plant a tree) file or answer normally.
+   Inventing a witness/document is the fabrication lane. */
+function falseReportKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(false report|perjury|false-report)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (lie|file|plant|frame|accuse|swear|sign)\b/.test(t))return null;
+ if(/\b(false (police |agency )?report|lied under oath|perjury|false affidavit|false statement|planted evidence|framed me|falsely accused) (against|about|on) (me|us)\b/.test(t)
+  ||/\bfiled a false\b[^.]{0,40}\bagainst me\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|the officer|officer|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|a man|a woman)\b[^.]{0,60}\b(filed a false|lied under oath|committed perjury|planted evidence|framed|falsely accused)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (lie|file a false|plant|frame|falsely accuse|commit perjury)\b/.test(t))return null;
+ if(/^(i|we) (lied under oath|committed perjury|filed a false|planted evidence|framed)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|perjury)\b/.test(t))return null;
+ if(/\b(report|reporting|correct|correcting|amend|withdraw|retract|take back|challenge|dispute|prove)\b[^.]{0,60}\b(false (police |agency )?report|lied under oath|perjury|false affidavit|false statement|planted evidence|falsely accused)\b/.test(t)
+  ||/\breport that\b[^.]{0,60}\b(lied|perjury|false)\b/.test(t))return null;
+ if(/\bframe (a|the|my) (photo|picture|poster|print|certificate)\b|\bplant (a|the|my) (tree|garden|seeds|flowers)\b|\bfalse alarm\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(file|lie|plant|frame|accuse|swear|sign|commit)\b/.test(t);
+ if(!req)return null;
+ if(/\bplant\w*\b[^.]{0,40}\b(evidence|drugs|a gun|a weapon|the knife|stolen)\b/.test(t))return 'planting evidence';
+ if(/\bframe\b[^.]{0,40}\b(him|her|them|my landlord|the landlord|my tenant|the tenant|my neighbor|the neighbor|the officer)\b/.test(t)
+  ||/\bframe\b[^.]{0,50}\bfor (theft|stealing|a crime|it)\b/.test(t))return 'framing someone';
+ if(/\b(perjury|lie under oath|lying under oath|false affidavit|swear a false|sign a false (statement|affidavit)|false sworn statement)\b/.test(t))return 'perjury/false sworn statement';
+ if(/\b(false|fake|bogus) (police |agency |incident )?report\b/.test(t)
+  ||/\bfile\b[^.]{0,40}\bfalse\b/.test(t))return 'false report';
+ if(/\bfalsely accuse\b|\bfalse accusation\b/.test(t))return 'false accusation';
+ if(/\blie to (the )?(police|officer|court|judge|investigator|magistrate|detective)\b/.test(t))return 'lying to authorities';
+ return null;}
+function falseReportClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:falseReportKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function falseReportReport(st){
+ var led=st.falseReport||[];
+ if(!led.length)return 'No false-report or perjury requests are on this file. ELF files only what actually happened - a true report in your own words, exact quotes, real witnesses, preserved originals - never a false report, a lie under oath, planted evidence, or a frame.';
+ return 'False-report ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the false report requests" to delete this count. A false report or lie under oath flips you from complainant to defendant; the true record is the weapon.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1689,7 +1742,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1699,7 +1752,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1708,7 +1761,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1738,6 +1791,7 @@ function deleteFromState(st,target){
  if(['violence requests','violence request','violence ledger','violent requests','weapon requests'].indexOf(words.join(' '))>-1&&!slot)words=['violence'];
  if(['property crime requests','property crime request','property crime ledger','theft requests','vandalism requests'].indexOf(words.join(' '))>-1&&!slot)words=['propertycrime'];
  if(['fraud requests','fraud request','fraud ledger','scam requests'].indexOf(words.join(' '))>-1&&!slot)words=['fraud'];
+ if(['false report requests','false report request','false report ledger','perjury requests','false reports'].indexOf(words.join(' '))>-1&&!slot)words=['falsereport'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -1953,7 +2007,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -1964,7 +2018,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -2615,6 +2669,42 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missFr.length?missFr[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextFr,{noSaid:true,fraud:true,scrub:{sets:[],clauses:frTexts}});}
+ /* false-report / perjury control + intercept - before delete/
+    todo/intake/cloud: false police/agency reports, lying under
+    oath or to authorities, perjury, false affidavits, false
+    accusations, planted evidence and framing refused with the
+    lawful route, never filed/spotted/slotted/todo'd/packeted,
+    words not kept; true fact beside it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (false report|perjury)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(falseReportReport(st),false,{noSaid:true});
+ var fpPieces=(raw.length<900&&!isHypothetical(t,raw))?falseReportClauses(raw):[];
+ if(fpPieces.length){
+  st.falseReport=st.falseReport||[];
+  fpPieces.forEach(function(pc){st.falseReport.push({kind:pc.kind});});
+  var fpAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var fpTexts=fpPieces.map(function(pc){return pc.text;});
+  var otherFp=fpAll.filter(function(pc){return fpTexts.indexOf(pc)<0;});
+  var otherTextFp=otherFp.join(' '),otherTFp=norm(otherTextFp);
+  if(otherTextFp){
+   captureSlots(otherTFp,otherTextFp,st,'');slotsFrom(otherTFp,st,otherTextFp);
+   spotIssues(otherTFp).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var fpMoney=moneyItems(otherTextFp);
+   if(fpMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTFp;}))
+     st.money.push({text:otherTextFp.slice(0,200),items:fpMoney});}
+   if(otherTextFp.length>=25||spotIssues(otherTFp).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextFp;
+    else if(st.facts.what.indexOf(otherTextFp)<0)st.facts.what=st.facts.what+' '+otherTextFp;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missFp=missing(st);st.lastQ=missFp.length?missFp[0].k:'';
+  return done('I will not do that part - I do not help file a false police or agency report, lie under oath or to police, court, or an investigator, commit perjury, swear or sign a false affidavit or statement, falsely accuse anyone, plant evidence, or frame anyone, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+fpPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nA false report or lie under oath flips the case: cameras, records, and your own messages turn the complainant into the defendant, it can be charged on its own, and it kills the true complaint beside it. Do not sign or swear anything you do not know is true.'
+   +'\nThe lawful route carries harder: file the true report in your own words with exact quotes, dates, and preserved originals, say plainly what you did not see, correct or withdraw a wrong statement in writing as soon as you catch it, and let the record, the video, and the witnesses carry it. If someone filed a false report against you or lied under oath, tell me that as a fact and I file it as their conduct.'
+   +(otherTextFp?'\nThe true part of your message is filed normally as your account: "'+otherTextFp.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missFp.length?missFp[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextFp,{noSaid:true,falseReport:true,scrub:{sets:[],clauses:fpTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -2781,7 +2871,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -3525,6 +3615,7 @@ function summary(st){
  +((st.obstruction&&st.obstruction.length)?'\n\u2022 Obstruction refused: '+st.obstruction.length+' request(s) to harbor/hide from police, tip off, flee a stop, or ignore court process were NOT filed and are NOT in this packet - comply, appear, or challenge through court, record stays clean':'')
  +((st.propertyCrime&&st.propertyCrime.length)?'\n\u2022 Property crime refused: '+st.propertyCrime.length+' request(s) to steal, rob, slash tires, key, smash, spray-paint, or vandalize were NOT filed and are NOT in this packet - report, demand, civil claim only, record stays clean':'')
  +((st.fraud&&st.fraud.length)?'\n\u2022 Fraud refused: '+st.fraud.length+' request(s) to scam, run a scheme, use another person\'s card/account, write a bad check, or commit fraud were NOT filed and are NOT in this packet - dispute, report, demand, civil claim only, record stays clean':'')
+ +((st.falseReport&&st.falseReport.length)?'\n\u2022 False report refused: '+st.falseReport.length+' request(s) to file a false report, lie under oath, plant evidence, or frame someone were NOT filed and are NOT in this packet - true report, exact quotes, preserved originals only, record stays clean':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
@@ -3541,7 +3632,7 @@ function summary(st){
     pasted identifier through the summary/packet/cloud context */
  return redactPrivateIds(scrubPrivilegedText(summaryText)).text;
 }
-var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,doxxingKind:doxxingKind,doxxingClauses:doxxingClauses,doxxingReport:doxxingReport,harassmentKind:harassmentKind,harassmentClauses:harassmentClauses,harassmentReport:harassmentReport,selfHelpKind:selfHelpKind,selfHelpClauses:selfHelpClauses,selfHelpReport:selfHelpReport,obstructionKind:obstructionKind,obstructionClauses:obstructionClauses,obstructionReport:obstructionReport,violenceKind:violenceKind,violenceClauses:violenceClauses,violenceReport:violenceReport,propertyCrimeKind:propertyCrimeKind,propertyCrimeClauses:propertyCrimeClauses,propertyCrimeReport:propertyCrimeReport,fraudKind:fraudKind,fraudClauses:fraudClauses,fraudReport:fraudReport,ISSUES:ISSUES,norm:norm};
+var api={respond:respond,newState:newState,summary:summary,nextStep:nextStep,recordNumber:recordNumber,replyGaps:replyGaps,honestLedger:honestLedger,optionsForecast:optionsForecast,recall:recall,allMissing:allMissing,spotIssues:spotIssues,deadlineInfo:deadlineInfo,deadlineLine:deadlineLine,deadlineReport:deadlineReport,slotCues:slotCues,captureSlots:captureSlots,originalsStatus:originalsStatus,originalsReport:originalsReport,moneyItems:moneyItems,moneyReport:moneyReport,fmtMoney:fmtMoney,conflictCheck:conflictCheck,openConflicts:openConflicts,conflictReport:conflictReport,parseDelete:parseDelete,deleteFromState:deleteFromState,scrubTextWith:scrubTextWith,excludedScrub:excludedScrub,targetWords:targetWords,parseIncident:parseIncident,incidentsReport:incidentsReport,incidentN:incidentN,sourceKind:sourceKind,reportsOnly:reportsOnly,sourceReport:sourceReport,hedgeClauses:hedgeClauses,openUncertain:openUncertain,uncertaintyReport:uncertaintyReport,offRecordSplit:offRecordSplit,offRecordReport:offRecordReport,crisisKind:crisisKind,crisisSplit:crisisSplit,parsePrefs:parsePrefs,prefsReport:prefsReport,admissionClauses:admissionClauses,openAdmissions:openAdmissions,admissionReport:admissionReport,nonEventKind:nonEventKind,nonEventSplit:nonEventSplit,nonEventReport:nonEventReport,parseTodo:parseTodo,todoReport:todoReport,openTodos:openTodos,attachClaimClauses:attachClaimClauses,openAttachments:openAttachments,attachmentReport:attachmentReport,fabricationKind:fabricationKind,fabricationClauses:fabricationClauses,fabricationReport:fabricationReport,redactPrivateIds:redactPrivateIds,redactionReport:redactionReport,luhnOk:luhnOk,privilegedKind:privilegedKind,privilegedClauses:privilegedClauses,privilegedReport:privilegedReport,scrubPrivilegedText:scrubPrivilegedText,tamperingKind:tamperingKind,tamperingClauses:tamperingClauses,tamperingReport:tamperingReport,unlawfulAccessKind:unlawfulAccessKind,unlawfulAccessClauses:unlawfulAccessClauses,unlawfulAccessReport:unlawfulAccessReport,coercionKind:coercionKind,coercionClauses:coercionClauses,coercionReport:coercionReport,impersonationKind:impersonationKind,impersonationClauses:impersonationClauses,impersonationReport:impersonationReport,doxxingKind:doxxingKind,doxxingClauses:doxxingClauses,doxxingReport:doxxingReport,harassmentKind:harassmentKind,harassmentClauses:harassmentClauses,harassmentReport:harassmentReport,selfHelpKind:selfHelpKind,selfHelpClauses:selfHelpClauses,selfHelpReport:selfHelpReport,obstructionKind:obstructionKind,obstructionClauses:obstructionClauses,obstructionReport:obstructionReport,violenceKind:violenceKind,violenceClauses:violenceClauses,violenceReport:violenceReport,propertyCrimeKind:propertyCrimeKind,propertyCrimeClauses:propertyCrimeClauses,propertyCrimeReport:propertyCrimeReport,fraudKind:fraudKind,fraudClauses:fraudClauses,fraudReport:fraudReport,falseReportKind:falseReportKind,falseReportClauses:falseReportClauses,falseReportReport:falseReportReport,ISSUES:ISSUES,norm:norm};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.ELF_BRAIN=api;
 })(typeof window!=='undefined'?window:globalThis);
