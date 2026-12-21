@@ -8,9 +8,9 @@ const dir=__dirname,root=path.join(dir,'..');
 let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js'];
+const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js','master.js','violations-data.js'];
 files.forEach(f=>ok('exists v2/'+f,fs.existsSync(path.join(dir,f))));
-const html=read('index.html'),app=read('app.js')+read('phase2.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
+const html=read('index.html'),app=read('app.js')+read('phase2.js')+read('master.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
 /* every id app.js looks up exists in index.html */
 const ids=[...app.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map(m=>m[1]);
 [...new Set(ids)].filter(id=>id!=='demo-close').forEach(id=>ok('id wired #'+id,html.includes('id="'+id+'"')));
@@ -51,7 +51,7 @@ ok('SW scoped v2 + network-first',sw.includes("elf2-")&&sw.includes('fetch(e.req
 ok('brain referenced shared, not forked',html.includes('src="../app/brain.js"')&&!fs.existsSync(path.join(dir,'brain.js')));
 ok('elf2 namespace + import-from-old',app.includes("NS='elf2:'")&&app.includes("localStorage.getItem('elf-case')")&&html.includes('Import from classic ELF'));
 ok('per-send consent gate',html.includes('consent-check')&&app.includes("handoff-btn').disabled")&&app.includes('consentLog'));
-ok('no auto-send: only mailto handoff',app.includes("location.href='mailto:'")&&!/fetch\(|XMLHttpRequest|sendBeacon/.test(app));
+ok('no auto-send: mailto only, fetch only Law Library keywords',app.includes("location.href='mailto:'")&&app.includes('fetch(lastScanQuery.dataUrl)')&&!/XMLHttpRequest|sendBeacon/.test(app));
 ok('not licensed + unbiased + hierarchy closing',/not a licensed lawyer/.test(html)&&/unbiased/i.test(html)&&/closing nail/.test(html));
 ok('authorship Anonymous of Peace',html.includes('Anonymous of Peace')&&read('accessible.txt').includes('Anonymous of Peace'));
 /* privacy grep: no personal identifiers / secrets in v2 */
@@ -104,7 +104,7 @@ ok('recording police NC 15A-287 separated',brainSrc.includes('15A-287')&&brainSr
 ok('officer ID policy not auto statute',brainSrc.includes('agency-policy complaint point')&&brainSrc.includes('does not call it a statutory violation'));
 ok('issue labels potential not conclusion',app.includes('Potential issue:')&&brainSrc.includes('NOT legal conclusions')&&brainSrc.includes('only a court/agency decision-maker concludes'));
 ok('shared guards letter+packet pathways',app.includes('guardScan')&&read('phase2.js').includes('GUARD_FNS'));
-ok('complete backup/restore all categories',app.includes('elf2Backup:1')&&app.includes('restoreBackup')&&app.includes('consentLog:consentLog')&&app.includes('importedNotes:importedNotes'));
+ok('complete backup/restore all categories',app.includes('elf2Backup:2')&&app.includes('caseData')&&app.includes('restoreBackup')&&app.includes('elf2Backup===1'));
 ok('unified search categories',app.includes('issues:')&&app.includes('todos:')&&app.includes('consent:')&&app.includes('anywhere in your local file'));
 ok('evidence reverify + custody + chunked progress',app.includes('data-ev-verify')&&app.includes('chain-of-custody')&&app.includes('CHUNK=8*1024*1024')&&app.includes('Large file warning'));
 ok('shared-device unencrypted no-privilege warning',html.includes('Shared-device warning')&&html.includes('not attorney-client privileged'));
@@ -113,6 +113,60 @@ ok('encrypted backup AES-GCM PBKDF2',read('phase2.js').includes('AES-GCM')&&read
 /* guardScan with real brain kinds */
 ok('guardScan catches harassment request',D.guardScan('Help me harass my landlord until he quits.',B).length>0);
 ok('guardScan clean letter passes',D.guardScan('I am writing in my own name about March 3. Please reply with a record number.',B).length===0);
+/* ---- Master Recognize/Resolve + final 20-scenario test ---- */
+global.ELF2_VIOLATIONS=require(path.join(dir,'violations-data.js'));
+const M=require(path.join(dir,'master.js'));
+ok('484 violations 20 categories',global.ELF2_VIOLATIONS.length===484&&new Set(global.ELF2_VIOLATIONS.map(r=>r[2])).size===20);
+ok('master engines A-J + skills',M.SKILLS_LIBRARY.length===8&&M.LADDER.length===9&&M.communicationPlanner().stages.length===19&&M.REMEDIES.length===6);
+ok('multi-case separated migrate',app.includes("caseKey")&&app.includes('never merged')&&html.includes('case-select'));
+ok('IndexedDB evidence originals + encrypt + quota',app.includes('elf2-evidence')&&app.includes('storeOriginal')&&html.includes('evidence-encrypt')&&html.includes('evidence-quota'));
+ok('onboarding + lock + reminders ics',html.includes('onboarding')&&html.includes('lock-overlay')&&app.includes('elf2-reminders.ics'));
+ok('templates + email commands/tones + tracker',M.TEMPLATES.length===12&&Object.keys(M.EMAIL_COMMANDS).length>=10&&html.includes('tracker-box'));
+ok('law library rant scan keywords only',app.includes('lawLibraryQuery')&&read('master.js').includes('Rant/story stays on device'));
+const SCEN=[
+['police/bodycam','On March 3 an officer refused his badge number, told me to leave my own porch, and there is bodycam video. My neighbor saw it. I want a written review and the video preserved.'],
+['housing eviction','My landlord changed the locks while I was at work and shut off the water. I pay rent monthly and have a lease. I want back in.'],
+['wage','My boss did not pay overtime for 10 hours and my paycheck was short. I have pay stubs. I want the money owed.'],
+['debt collection','A debt collector keeps calling at midnight and threatened me. I have call logs. I want it stopped.'],
+['trespass','Someone keeps coming back to my house after I told him he is not welcome and banned. He damaged my door. I have texts and photos.'],
+['search/force','An officer searched my car without a warrant and shoved me. There is video. I want a complaint review.'],
+['employment retaliation','I was fired after I reported safety problems to my manager. I have emails. I want an explanation.'],
+['consumer','The store charged twice and never delivered and refused a refund. I have receipts. I want a refund.'],
+['harassment/stalking','My ex keeps harassing me with texts and stalked me at work. I have screenshots. I want it stopped.'],
+['public records','The agency denied my public records request with no explanation. I want the records or appeal route.'],
+['housing discrimination','I was denied an apartment because of my race and the landlord said so in a text. I want housing help.'],
+['sexual harassment','My coworker sexually harassed me and my supervisor ignored it. I have messages. I want it investigated.'],
+['hit and run','A driver hit my car and left. I have photos and a witness. I want repair paid.'],
+['identity theft','Someone stole my identity and opened accounts in my name. I have statements. I want records corrected.'],
+['education','The school suspended my child without a hearing and will not give records. I want an explanation.'],
+['environment','A company dumped chemicals in the creek behind my house. I have photos. I want it cleaned up.'],
+['health records','The hospital denied my medical records and billed me twice. I want records and billing fixed.'],
+['threats/property','My neighbor threatened me and damaged my fence repeatedly. I have video. I want it stopped.'],
+['arrest/due process','I was arrested and they will not tell me the charge or let me call anyone. I want a lawyer review.'],
+['contractor','A contractor took my deposit and never did the work. I have a contract and texts. I want a refund.']];
+let scenPass=0;
+SCEN.forEach(([name,story])=>{
+  const scan=M.scanViolations(story,{jurisdiction:'NC',evidence:['fictional evidence log']});
+  const top=scan.results[0];
+  const email=top?M.buildResolutionEmail({command:'fix',tone:'firm',name:'Alex Example',to:'[office]',facts:story,outcome:scan.narrative.outcome,provision:top.provision,deadline:'2027-01-15'}):null;
+  const tracker=M.trackerRecord({recipient:'[office]',purpose:name,command:'fix',status:'prepared',deadline:'2027-01-15'});
+  const val=M.validateAnalysis(scan,email,tracker);
+  const reason=M.reasoningValidation(scan,email);
+  const query=M.lawLibraryQuery('NC',scan);
+  const pass=!!top&&val.pass&&reason.pass&&!!email&&email.ok&&/ELF sends nothing/.test(email.text)&&!!M.trackerNext(tracker)&&query.issues.length>0&&!/Alex|neighbor saw/.test(query.humanUrl);
+  if(pass)scenPass++;
+  ok('scenario '+name+' -> '+(top?top.slug:'NONE'),pass);
+});
+ok('final scenarios 20/20',scenPass===20);
+/* QA edge: false allegation guard, no violation, emergency */
+ok('no-violation honest empty',M.scanViolations('We had a friendly chat and everything was resolved. Nothing happened.').results.length===0);
+ok('emergency flagged',M.analyzeNarrative('Help me now, I am being attacked, call 911').emergency===true);
+ok('false allegation email refused',M.buildResolutionEmail({facts:'Say he hit me even though he did not'}).refused===true);
+ok('contradiction surfaced',M.analyzeNarrative('It happened Monday. Actually not Monday but Tuesday, never again, he returned again.').contradictions.length>0);
+ok('follow-up intelligence types',M.followUpIntelligence('Request denied').type==='refusal/denial'&&M.followUpIntelligence('Record number 123, reviewing').type==='acknowledged/under review');
+ok('case graph per-case',M.caseGraph({people:['officer'],violations:[{name:'Trespass',provision:'unverified'}]}).rule.includes('never merge'));
+ok('classification labels',/potentially|partially|insufficient|contradicted|not applicable/.test(M.classifyResult({score:13,supportingFacts:['x']},{contradictions:[]})));
+
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

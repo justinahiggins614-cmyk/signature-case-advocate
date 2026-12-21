@@ -71,7 +71,12 @@
       <h1 id="chat-h">Talk to <span class="grad-text">ELF</span>. The file builds itself.</h1>
       <p class="muted" style="max-width:680px;margin:0 auto">AI-powered legal documentation and case preparation assistant. Tell your story. Preserve your evidence. Understand your options. You remain in control. Your elf on shoulder, your elf on shelf, your elf in pool — a Jarvis of legal help.
       Say what happened in your own words. ELF organizes facts, issues, evidence and next steps behind the chat, on this device.
-      Nothing is ever sent without your exact approval.</p>
+      Nothing is ever sent without your exact approval. ELF doesn't just identify what may be wrong — ELF helps you do something about it: Recognize · Verify · Document · Communicate · Resolve.</p>
+    </div>
+    <div class="glass panel" id="onboarding" hidden style="margin-bottom:var(--s4)">
+      <h2>Tell your story</h2>
+      <p class="muted">ELF is a legal documentation and case-preparation assistant — not a law firm, no attorney-client privilege, not legal advice. It scans your story on this device for potential violations and applicable state/federal law, organizes evidence, and drafts resolution communications you approve exactly before any handoff. Data stays on this device (unencrypted localStorage; optional encrypted backup and app lock in Help). Free forever.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-primary btn-sm" id="onboarding-done">Start — tell my story</button><button type="button" class="btn btn-ghost btn-sm" id="onboarding-skip">Skip</button></div>
     </div>
     <div class="glass-strong chat-shell reveal-2">
       <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation with ELF">
@@ -116,6 +121,30 @@
     <p id="search-result" class="small muted" aria-live="polite"></p>
     <div class="stats" id="case-stats"></div>
     <div class="glass panel" style="margin-bottom:var(--s4)">
+      <h3>Cases <span class="tag">separated — never merged</span></h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div class="field" style="flex:1;min-width:180px"><label for="case-select">Active case</label><select id="case-select"></select></div>
+        <div class="field" style="flex:1;min-width:180px"><label for="case-title">Case title</label><input id="case-title" type="text"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="case-new">New case</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="case-rename">Rename</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="case-archive">Archive/restore</button>
+        <button type="button" class="btn btn-danger btn-sm" id="case-delete">Delete case</button>
+      </div>
+      <p class="small muted" id="case-note" aria-live="polite"></p>
+    </div>
+    <div class="glass panel" style="margin-bottom:var(--s4)">
+      <h3>Recognize &amp; Resolve <span class="tag">484 violation types + alike</span></h3>
+      <p class="muted small">Scans your chat/story <strong>on this device</strong> for potential violations, elements, evidence for/against/missing, responsible party vs who can fix it, and a proportionate resolution pathway. Only jurisdiction + extracted issue slugs query the Signature Law Library — your rant never leaves the phone. Potential only; ELF never declares guilt.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div class="field"><label for="jurisdiction">Jurisdiction</label><select id="jurisdiction"></select></div>
+        <button type="button" class="btn btn-primary btn-sm" id="scan-btn">Scan my story for applicable law</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="scan-copy">Copy structured report</button>
+        <a class="btn btn-ghost btn-sm" id="law-library-link" href="https://justinahiggins614-cmyk.github.io/signature-law-library/" target="_blank" rel="noopener">Signature Law Library</a>
+      </div>
+      <div id="scan-box" aria-live="polite" style="margin-top:var(--s4)"></div>
+      <div id="graph-box" class="small muted"></div>
+    </div>
+    <div class="glass panel" style="margin-bottom:var(--s4)">
       <h3>File activity</h3>
       <canvas id="chart" width="900" height="240" role="img" aria-label="Bar chart of items in your local case file"></canvas>
       <p class="small muted" id="chart-note"></p>
@@ -135,10 +164,12 @@
         <h3>To-do / reminders</h3>
         <form id="todo-form" style="display:flex;gap:8px;margin-bottom:var(--s4)">
           <label class="sr-only" for="todo-input">Add a to-do</label>
-          <input id="todo-input" type="text" placeholder="Add a to-do…" style="flex:1;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 16px var(--font);min-width:0">
+          <input id="todo-input" type="text" placeholder="Add a to-do / reminder…" style="flex:1;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 16px var(--font);min-width:0">
+          <label class="sr-only" for="todo-due">Due date</label><input id="todo-due" type="date">
+          <label class="sr-only" for="todo-priority">Priority</label><select id="todo-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select>
           <button type="submit" class="btn btn-primary btn-sm">Add</button>
         </form>
-        <div id="todo-box"></div>
+        <div id="todo-box"></div><button type="button" class="btn btn-ghost btn-sm" id="todo-ics" style="margin-top:10px">Export reminders (.ics calendar)</button><p class="small muted">Deadlines you enter are yours; ELF-suggested deadlines are labeled and must be verified on official sources.</p>
       </div>
       <div class="glass panel">
         <h3>Favorites &amp; recent</h3>
@@ -163,7 +194,7 @@
   <!-- EVIDENCE -->
   <section id="view-evidence" hidden aria-labelledby="evidence-h">
     <h2 id="evidence-h" style="margin-top:var(--s6)">Evidence vault</h2>
-    <p class="muted">This is an evidence <strong>inventory</strong>, not file storage: add originals here to log them with a SHA-256 fingerprint. Files are <strong>not uploaded and not preserved by ELF</strong> — ELF 2.0 records name, size, type, hash, acquisition time and re-verification history on this device only. Keep your originals safe, backed up, and unedited; re-select an original any time to hash-compare it.</p>
+    <p class="muted">Evidence originals can be preserved <strong>on this device</strong> in IndexedDB with SHA-256 fingerprint, download, duplicate detection, tags/links, and optional passphrase encryption. Nothing uploads. Browser storage can be cleared by the browser/OS — keep an exported backup and your own originals too. Original vs extracted vs user note vs AI interpretation stay labeled separate; ELF never alters originals.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:var(--s4)"><button type="button" class="btn btn-ghost btn-sm" id="export-custody">Export chain-of-custody metadata</button></div>
     <div class="glass panel">
       <div class="field">
@@ -174,6 +205,9 @@
         <label for="evidence-note">Note for the next file(s) — what it shows, when, who</label>
         <input id="evidence-note" type="text" placeholder="e.g. Door damage, night of the incident, taken by me">
       </div>
+      <label class="check" for="evidence-store"><input type="checkbox" id="evidence-store" checked><span>Preserve original file on this device (IndexedDB)</span></label>
+      <label class="check" for="evidence-encrypt"><input type="checkbox" id="evidence-encrypt"><span>Encrypt preserved originals with a passphrase (AES-GCM; ELF cannot recover it)</span></label>
+      <p class="small muted" id="evidence-quota"></p>
       <div id="evidence-box"></div>
     </div>
   </section>
@@ -209,6 +243,24 @@
       </div>
       <p class="small muted" id="consent-note">Consent is bound to a SHA-256 fingerprint of the exact recipient + subject + draft. Changing any of them invalidates approval. Log statuses stay separate: approved, handoff attempted, and you confirmed sent. Long drafts download as exact .txt instead of risking mail-app truncation.</p>
       <div id="consent-log-box"></div>
+    </div>
+    <div class="glass panel" style="margin-top:var(--s4)">
+      <h3>Resolution email &amp; templates</h3>
+      <p class="muted small">Commands: fix it, explain, preserve evidence, refund, correct the record, supervisor, opportunity to resolve, follow up, complaint, records. Tone and template are yours; facts stay yours; placeholders stay [bracketed].</p>
+      <div class="draft-grid">
+        <div class="field"><label for="email-command">Email command</label><select id="email-command"></select></div>
+        <div class="field"><label for="email-tone">Tone</label><select id="email-tone"><option>polite</option><option selected>neutral</option><option>firm</option><option>formal</option><option>urgent</option></select></div>
+        <div class="field"><label for="template-kind">Template</label><select id="template-kind"></select></div>
+        <div class="field"><label for="email-deadline">Reply deadline</label><input id="email-deadline" type="date"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary btn-sm" id="email-build">Build resolution email into draft above</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="template-build">Build template into draft above</button>
+      </div>
+      <hr class="sep">
+      <h3>Communication tracker</h3>
+      <p class="muted small">Recipient, purpose, prepared/approved/handoff/user-confirmed, response, deadline, follow-up, next action. Never “delivered” because a mail app opened.</p>
+      <div id="tracker-box"></div>
     </div>
     <div class="glass panel" style="margin-top:var(--s4)">
       <h3><svg width="20" height="20" aria-hidden="true" style="vertical-align:-3px"><use href="#i-scale"/></svg> Hierarchical Law</h3>
@@ -283,6 +335,13 @@
           <button type="button" class="btn btn-danger btn-sm" id="erase-all">Erase ELF 2.0 data</button>
         </div>
         <p class="small muted" id="import-note" aria-live="polite"></p>
+        <h3>App lock (optional)</h3>
+        <p class="muted small">Passphrase lock hides ELF 2.0 on this device until unlocked. It does not encrypt localStorage — use encrypted backup for files. ELF cannot recover a lost passphrase.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+          <div class="field"><label for="lock-minutes">Inactivity lock</label><select id="lock-minutes"><option value="0">Off</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="lock-set">Set lock passphrase</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="lock-now">Lock now</button>
+        </div>
       </div>
     </div>
     <div class="glass panel" style="margin-bottom:var(--s4)">
@@ -318,6 +377,13 @@
   <button type="button" data-nav="packet"><svg width="20" height="20" aria-hidden="true"><use href="#i-send"/></svg>Packet</button>
   <button type="button" data-nav="help"><svg width="20" height="20" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
 </nav>
+<div id="lock-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lock-h" style="position:fixed;inset:0;background:rgba(3,6,18,.96);z-index:99;display:grid;place-items:center;padding:20px">
+  <div class="glass panel" style="max-width:420px;width:100%"><h2 id="lock-h">ELF 2.0 locked</h2>
+  <p class="muted">Enter your lock passphrase. Case data stays on this device.</p>
+  <div class="field"><label for="lock-pass">Passphrase</label><input id="lock-pass" type="password" autocomplete="current-password"></div>
+  <button type="button" class="btn btn-primary" id="lock-unlock">Unlock</button>
+  <p class="small muted" id="lock-note" aria-live="polite"></p></div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title">
   <h3 id="confirm-title">Are you sure?</h3>
@@ -329,6 +395,8 @@
 </dialog>
 
 <script src="../app/brain.js"></script>
+<script src="violations-data.js"></script>
+<script src="master.js"></script>
 <script src="navigation.js"></script>
 <script src="app.js"></script>
 <script src="phase2.js"></script>
