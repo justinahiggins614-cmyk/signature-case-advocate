@@ -28,6 +28,7 @@ var recent=load('recent',[]);        /* [prompt] */
 var consentLog=load('consent-log',[]);
 var settings=load('settings',{text:'normal',motion:'auto',readAloud:false});
 var importedNotes=load('imported-notes',[]);
+var consentApproval=null; /* {hash,to,subject,ts} bound to exact draft */
 
 function brainReady(){return typeof window.ELF_BRAIN!=='undefined';}
 function ensureState(){
@@ -187,7 +188,7 @@ function renderCase(){
   var spotted=(window.ELF_BRAIN?window.ELF_BRAIN.ISSUES:[]).filter(function(i){return (st.issues||[]).indexOf(i.id)>-1;});
   $('issues-box').innerHTML=spotted.length
     ?'<ul class="list">'+spotted.map(function(i){
-        return '<li><div class="grow"><strong>'+esc(i.name)+'</strong><br><span class="muted">Avenue: '+esc(i.avenue)+'</span><br><span class="muted">Proof that carries it: '+esc(i.proof)+'</span></div></li>';
+        return '<li><div class="grow"><strong>Potential issue:</strong> '+esc(i.name)+'<br><span class="muted">Reported event: your words in the timeline above. Elements to prove + evidence for/against decide it — ELF does not conclude a violation; only a court/agency decision-maker does.</span><br><span class="muted">Avenue: '+esc(i.avenue)+'</span><br><span class="muted">Proof that carries it: '+esc(i.proof)+'</span></div></li>';
       }).join('')+'</ul>'
     :'<div class="empty">No issues spotted yet — they appear as you describe what happened. ELF spots, you decide.</div>';
   $('todo-box').innerHTML=todos.length
@@ -230,17 +231,48 @@ function renderEvidence(){
         return '<li><div class="grow"><strong>'+esc(e.name)+'</strong> <span class="tag">original logged</span><br>'+
         '<span class="muted small">'+esc(e.type||'file')+' · '+Math.round((e.size||0)/1024)+' KB · '+new Date(e.ts).toLocaleString()+'</span><br>'+
         (e.note?'<span class="muted">'+esc(e.note)+'</span><br>':'')+
-        '<span class="mono small" style="word-break:break-all">SHA-256 '+esc(e.hash||'unavailable in this browser')+'</span></div>'+
+        '<span class="mono small" style="word-break:break-all">SHA-256 '+esc(e.hash||'unavailable in this browser')+'</span>'+
+        ((e.verifications||[]).length?'<br><span class="muted small">Re-verified: '+e.verifications.map(function(v){return new Date(v.ts).toLocaleString()+' '+(v.match?'MATCH':'MISMATCH');}).join('; ')+'</span>':'')+
+        '</div><button type="button" class="btn btn-ghost btn-sm" data-ev-verify="'+i+'">Re-verify original</button>'+
         '<button type="button" class="btn btn-ghost btn-sm" data-ev-del="'+i+'">Remove log</button></li>';
       }).join('')+'</ul>'
     :'<div class="empty">No evidence logged yet. Adding a file records its fingerprint here — the file itself never uploads.</div>';
+  box.querySelectorAll('[data-ev-verify]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var idx=+b.getAttribute('data-ev-verify');
+      var picker=document.createElement('input');picker.type='file';
+      picker.addEventListener('change',function(){
+        var f=picker.files&&picker.files[0];if(!f)return;
+        hashFile(f,function(p){toast('Re-hashing original… '+p+'%');}).then(function(h){
+          var match=!!h&&h===evidence[idx].hash;
+          evidence[idx].verifications=(evidence[idx].verifications||[]).concat([{ts:Date.now(),match:match,hash:h,name:f.name,size:f.size}]);
+          persistAll();renderCase();
+          toast(match?'MATCH — same file, hash identical. Chain of custody updated.':'MISMATCH — this file differs from the logged original. Do not substitute it.',!match);
+        });
+      });
+      picker.click();
+    });
+  });
   box.querySelectorAll('[data-ev-del]').forEach(function(b){
     b.addEventListener('click',function(){evidence.splice(+b.getAttribute('data-ev-del'),1);persistAll();renderCase();toast('Evidence log entry removed. Your original file is untouched.');});
   });
 }
-function hashFile(file){
+function hashFile(file,onProgress){
   if(!(window.crypto&&crypto.subtle))return Promise.resolve('');
-  return file.arrayBuffer().then(function(buf){return crypto.subtle.digest('SHA-256',buf);})
+  var CHUNK=8*1024*1024,parts=[],off=0;
+  function step(){
+    if(off>=file.size){
+      var buf=new Uint8Array(file.size),pos=0;
+      parts.forEach(function(p){buf.set(new Uint8Array(p),pos);pos+=p.byteLength;});
+      return crypto.subtle.digest('SHA-256',buf);
+    }
+    return file.slice(off,Math.min(off+CHUNK,file.size)).arrayBuffer().then(function(p){
+      parts.push(p);off+=p.byteLength;
+      if(onProgress)onProgress(file.size?Math.round(off/file.size*100):100);
+      return step();
+    });
+  }
+  return step()
     .then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(b){return b.toString(16).padStart(2,'0');}).join('');})
     .catch(function(){return '';});
 }
@@ -256,17 +288,48 @@ function refreshPacketDraft(force){
   if(force||!body.value)body.value=packetDraft();
   updateHandoff();
 }
+function packetFields(){return{to:$('packet-to').value.trim(),subject:$('packet-subject').value.trim(),body:$('packet-body').value};}
+function invalidateConsent(why){
+  if(consentApproval||$('consent-check').checked){
+    consentApproval=null;$('consent-check').checked=false;
+    $('consent-note').textContent='Consent invalidated: '+(why||'the recipient, subject, or draft changed')+'. Read the exact current draft and consent again — approval is bound to a SHA-256 fingerprint of recipient + subject + draft.';
+  }
+  $('handoff-btn').disabled=true;
+}
 function updateHandoff(){
-  var ok=$('consent-check').checked&&$('packet-to').value.trim()&&$('packet-body').value.trim();
-  $('handoff-btn').disabled=!ok;
+  var f=packetFields();
+  if(!$('consent-check').checked||!f.to||!f.body.trim()||!consentApproval){$('handoff-btn').disabled=true;return;}
+  window.ELF2Draft.consentFingerprint(f.to,f.subject,f.body).then(function(h){
+    var ok=h===consentApproval.hash;
+    $('handoff-btn').disabled=!ok;
+    if(!ok)invalidateConsent('fingerprint mismatch');
+  });
+}
+function approveConsent(){
+  var f=packetFields();
+  if(!f.to||!f.body.trim()){$('consent-check').checked=false;toast('Recipient and exact draft first, then consent.',true);return;}
+  var bad=window.ELF2Draft.guardScan(f.subject+'\n'+f.body);
+  if(bad.length){$('consent-check').checked=false;toast('Blocked by ELF safety guards ('+bad.join('; ')+'). Rewrite with true facts in your own name.',true);return;}
+  window.ELF2Draft.consentFingerprint(f.to,f.subject,f.body).then(function(h){
+    consentApproval={hash:h,to:f.to,subject:f.subject,ts:Date.now()};
+    consentLog.push({to:f.to,subject:f.subject,hash:h,status:'approved',approvedTs:Date.now(),ts:Date.now()});
+    persistAll();renderConsentLog();
+    $('consent-note').textContent='Approved exact draft. SHA-256 consent fingerprint: '+h.slice(0,16)+'… Any change to recipient, subject, or draft invalidates this approval.';
+    updateHandoff();
+  });
 }
 function renderConsentLog(){
   var box=$('consent-log-box');if(!box)return;
   box.innerHTML=consentLog.length
-    ?'<hr class="sep"><h3>Consent log (this device)</h3><ul class="list">'+consentLog.slice().reverse().map(function(l){
-        return '<li><div class="grow"><strong>'+esc(l.to)+'</strong><br><span class="muted small">'+new Date(l.ts).toLocaleString()+' · handed to your mail app by you · ELF sent nothing</span></div></li>';
-      }).join('')+'</ul>'
+    ?'<hr class="sep"><h3>Consent log (this device)</h3><p class="small muted">Statuses stay separate: approved ≠ handoff attempted ≠ you confirmed you sent it. ELF sent nothing.</p><ul class="list">'+consentLog.map(function(l,i){
+        return '<li><div class="grow"><strong>'+esc(l.to)+'</strong> <span class="tag">'+esc(l.status||'approved')+'</span><br><span class="muted small">'+esc(l.subject||'')+'<br>Approved '+new Date(l.approvedTs||l.ts).toLocaleString()+(l.attemptedTs?' · handoff attempted '+new Date(l.attemptedTs).toLocaleString():'')+(l.confirmedTs?' · you confirmed sent '+new Date(l.confirmedTs).toLocaleString():'')+(l.hash?'<br><span class="mono">SHA-256 '+esc(l.hash)+'</span>':'')+'</span></div>'+
+        (l.status==='attempted'?'<button type="button" class="btn btn-ghost btn-sm" data-consent-sent="'+i+'">I sent it</button><button type="button" class="btn btn-ghost btn-sm" data-consent-notsent="'+i+'">I did not send</button>':'')+'</li>';
+      }).reverse().join('')+'</ul>'
     :'';
+  box.querySelectorAll('[data-consent-sent]').forEach(function(b){b.addEventListener('click',function(){
+    var l=consentLog[+b.getAttribute('data-consent-sent')];l.status='user-confirmed-sent';l.confirmedTs=Date.now();persistAll();renderConsentLog();});});
+  box.querySelectorAll('[data-consent-notsent]').forEach(function(b){b.addEventListener('click',function(){
+    var l=consentLog[+b.getAttribute('data-consent-notsent')];l.status='attempted-not-sent';persistAll();renderConsentLog();});});
 }
 
 /* ---------- copy / export ---------- */
@@ -294,6 +357,17 @@ function exportText(){
     '\n\nCHAT\n'+chat.map(function(m){return (m.who==='you'?'YOU: ':'ELF: ')+m.text;}).join('\n\n');
 }
 
+function backupObject(){
+  return {elf2Backup:1,exported:new Date().toISOString(),brainState:brainState,chat:chat,evidence:evidence,
+    todos:todos,favs:favs,recent:recent,consentLog:consentLog,settings:settings,importedNotes:importedNotes};
+}
+function restoreBackup(o){
+  if(!o||o.elf2Backup!==1)throw new Error('not an ELF 2.0 backup');
+  brainState=o.brainState||null;chat=o.chat||[];evidence=o.evidence||[];todos=o.todos||[];
+  favs=o.favs||[];recent=o.recent||[];consentLog=o.consentLog||[];
+  settings=o.settings||{text:'normal',motion:'auto',readAloud:false};importedNotes=o.importedNotes||[];
+  consentApproval=null;ensureState();persistAll();applySettings();renderChat();renderCase();refreshPacketDraft(true);
+}
 /* ---------- confirm dialog ---------- */
 var confirmCb=null;
 function askConfirm(text,cb){
@@ -304,9 +378,18 @@ function askConfirm(text,cb){
 
 /* ---------- demo (fictional) ---------- */
 function runDemo(){
-  window.ELF2_NAV.show('chat',false);
-  toast('Fictional demo — invented example, not your case.');
-  sendMessage('Demo (fictional): last Tuesday in Example City an officer refused to give a badge number and told me to leave my own porch. A neighbor saw it and there is doorbell video. I want a written review and the video preserved.');
+  /* Isolated demo workspace: fresh throwaway brain state, rendered in its
+     own box. Never writes chat, case, evidence, or storage. */
+  var box=$('demo-box');if(!box)return;
+  var demoText='Last Tuesday in Example City an officer refused to give a badge number and told me to leave my own porch. A neighbor saw it and there is doorbell video. I want a written review and the video preserved.';
+  var reply='Brain not loaded.';
+  if(brainReady()){try{reply=window.ELF_BRAIN.respond(demoText,window.ELF_BRAIN.newState()).text;}catch(e){}}
+  box.hidden=false;
+  box.innerHTML='<h3>Fictional demo — isolated workspace</h3><p class="small muted">Invented example. Nothing here was added to your chat, case file, or storage.</p>'+
+    '<p><strong>Demo person:</strong> '+esc(demoText)+'</p><p><strong>ELF:</strong> '+esc(reply)+'</p>'+
+    '<button type="button" class="btn btn-ghost btn-sm" id="demo-close">Close demo</button>';
+  $('demo-close').addEventListener('click',function(){box.hidden=true;box.innerHTML='';});
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 /* ---------- wiring ---------- */
@@ -347,29 +430,43 @@ function init(){
   $('global-search').addEventListener('input',function(){
     var q=this.value.trim().toLowerCase();
     if(!q){$('search-result').textContent='';return;}
-    var inChat=chat.filter(function(m){return m.text.toLowerCase().indexOf(q)>-1;}).length;
-    var inTl=timelineItems().filter(function(i){return (i.label+' '+i.text).toLowerCase().indexOf(q)>-1;}).length;
-    var inEv=evidence.filter(function(e){return (e.name+' '+(e.note||'')).toLowerCase().indexOf(q)>-1;}).length;
-    $('search-result').textContent=inChat+inTl+inEv===0
-      ?'No matches for “'+this.value.trim()+'” in your local file.'
-      :'Matches: '+inChat+' in chat, '+inTl+' in timeline, '+inEv+' in evidence.';
+    var st=ensureState()||{};
+    var cats={
+      chat:chat.map(function(m){return m.text;}),
+      timeline:timelineItems().map(function(i){return i.label+': '+i.text;}),
+      issues:(window.ELF_BRAIN?window.ELF_BRAIN.ISSUES:[]).filter(function(i){return (st.issues||[]).indexOf(i.id)>-1;}).map(function(i){return i.name+' '+i.avenue+' '+i.proof;}),
+      todos:todos.map(function(t){return t.text;}),
+      evidence:evidence.map(function(e){return e.name+' '+(e.note||'')+' '+(e.hash||'');}),
+      favorites:favs,consent:consentLog.map(function(l){return l.to+' '+(l.subject||'')+' '+(l.status||'');}),
+      imported:importedNotes};
+    var parts=[],total=0,snips=[];
+    Object.keys(cats).forEach(function(k){
+      var hits=cats[k].filter(function(x){return String(x).toLowerCase().indexOf(q)>-1;});
+      if(hits.length){parts.push(hits.length+' in '+k);total+=hits.length;
+        hits.slice(0,2).forEach(function(h){snips.push(k+': '+String(h).slice(0,120));});}
+    });
+    $('search-result').textContent=total===0
+      ?'No matches for “'+this.value.trim()+'” anywhere in your local file.'
+      :'Matches: '+parts.join(', ')+'. '+snips.join(' · ');
   });
   $('search-clear').addEventListener('click',function(){$('global-search').value='';$('search-result').textContent='';$('global-search').focus();});
   $('copy-summary').addEventListener('click',function(){copyText(summaryText(),'Summary copied.');});
   $('export-txt').addEventListener('click',function(){download('elf2-case-file.txt',exportText());toast('Exported .txt — it is yours, keep it safe.');});
   $('export-json').addEventListener('click',function(){
-    download('elf2-case-file.json',JSON.stringify({exported:new Date().toISOString(),brainState:brainState,chat:chat,evidence:evidence,todos:todos,favs:favs},null,2),'application/json');
-    toast('Exported .json.');
+    download('elf2-case-file.json',JSON.stringify(backupObject(),null,2),'application/json');
+    toast('Exported complete .json backup (all categories).');
   });
   $('print-btn').addEventListener('click',function(){window.print();});
   $('evidence-file').addEventListener('change',function(){
     var files=Array.prototype.slice.call(this.files||[]);
     var note=$('evidence-note').value.trim();
     if(!files.length)return;
-    toast('Fingerprinting '+files.length+' file(s) on this device…');
+    var big=files.filter(function(f){return f.size>100*1024*1024;});
+    if(big.length)toast('Large file warning: '+big.map(function(f){return f.name+' ('+Math.round(f.size/1048576)+' MB)';}).join(', ')+' — hashing in chunks on this device; keep the tab open.',true);
+    else toast('Fingerprinting '+files.length+' file(s) on this device…');
     Promise.all(files.map(function(f){
-      return hashFile(f).then(function(h){
-        evidence.unshift({name:f.name,size:f.size,type:f.type,hash:h,note:note,ts:Date.now()});
+      return hashFile(f,function(p){if(f.size>20*1024*1024)toast('Hashing '+f.name+'… '+p+'%');}).then(function(h){
+        evidence.unshift({name:f.name,size:f.size,type:f.type,hash:h,note:note,ts:Date.now(),acquiredTs:Date.now(),custody:'logged on user device; original not uploaded or stored by ELF',verifications:[]});
       });
     })).then(function(){
       $('evidence-file').value='';$('evidence-note').value='';
@@ -377,24 +474,81 @@ function init(){
       toast('Evidence logged with SHA-256. Nothing was uploaded.');
     });
   });
-  ['packet-to','packet-body'].forEach(function(id){$(id).addEventListener('input',updateHandoff);});
-  $('consent-check').addEventListener('change',updateHandoff);
+  ['packet-to','packet-subject','packet-body'].forEach(function(id){
+    $(id).addEventListener('input',function(){invalidateConsent();updateHandoff();});});
+  $('consent-check').addEventListener('change',function(){
+    if(this.checked)approveConsent();else{consentApproval=null;updateHandoff();}});
   $('packet-refresh').addEventListener('click',function(){
-    refreshPacketDraft(true);$('consent-check').checked=false;updateHandoff();
+    refreshPacketDraft(true);invalidateConsent('draft rebuilt');updateHandoff();
     toast('Draft rebuilt from your case file. Read it word for word before consenting.');
   });
-  $('packet-copy').addEventListener('click',function(){copyText($('packet-body').value,'Exact draft copied.');});
-  $('packet-download').addEventListener('click',function(){download('elf2-packet-draft.txt',$('packet-body').value);});
+  $('packet-copy').addEventListener('click',function(){
+    var bad=window.ELF2Draft.guardScan($('packet-body').value);
+    if(bad.length){toast('Blocked by ELF safety guards ('+bad.join('; ')+').',true);return;}
+    copyText($('packet-body').value,'Exact draft copied.');});
+  $('packet-download').addEventListener('click',function(){
+    var bad=window.ELF2Draft.guardScan($('packet-body').value);
+    if(bad.length){toast('Blocked by ELF safety guards ('+bad.join('; ')+').',true);return;}
+    download('elf2-packet-draft.txt',$('packet-body').value);});
   $('handoff-btn').addEventListener('click',function(){
-    var to=$('packet-to').value.trim(),subject=$('packet-subject').value.trim(),body=$('packet-body').value;
-    consentLog.push({to:to,subject:subject,ts:Date.now()});
-    $('consent-check').checked=false;updateHandoff();persistAll();renderConsentLog();
-    toast('Opening your mail app. ELF sent nothing — you press send there, or not.');
-    location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    var f=packetFields();
+    if(!consentApproval)return;
+    window.ELF2Draft.consentFingerprint(f.to,f.subject,f.body).then(function(h){
+      if(h!==consentApproval.hash){invalidateConsent('fingerprint mismatch');return;}
+      var entry=null;
+      for(var i=consentLog.length-1;i>=0;i--){if(consentLog[i].hash===h&&consentLog[i].status==='approved'){entry=consentLog[i];break;}}
+      if(!entry){entry={to:f.to,subject:f.subject,hash:h,status:'approved',approvedTs:Date.now(),ts:Date.now()};consentLog.push(entry);}
+      entry.status='attempted';entry.attemptedTs=Date.now();
+      consentApproval=null;$('consent-check').checked=false;updateHandoff();persistAll();renderConsentLog();
+      if(f.body.length>4000){
+        download('elf2-packet-draft.txt',f.body);
+        toast('Draft is long ('+f.body.length+' characters) — mail apps can truncate it, so ELF downloaded the exact .txt instead. Attach it, or copy in parts. Log status: attempted, not sent.',true);
+        return;
+      }
+      toast('Opening your mail app. ELF sent nothing — after, mark “I sent it” or “I did not send” in the consent log.');
+      location.href='mailto:'+encodeURIComponent(f.to)+'?subject='+encodeURIComponent(f.subject)+'&body='+encodeURIComponent(f.body);
+    });
   });
   $('set-text').addEventListener('change',function(){settings.text=this.value;persistAll();applySettings();});
   $('set-motion').addEventListener('change',function(){settings.motion=this.value;persistAll();applySettings();});
   $('set-readaloud').addEventListener('change',function(){settings.readAloud=this.checked;persistAll();});
+  $('export-all').addEventListener('click',function(){
+    download('elf2-complete-backup.json',JSON.stringify(backupObject(),null,2),'application/json');
+    toast('Complete backup exported — every ELF 2.0 category. Keep it private.');
+  });
+  $('restore-file').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    f.text().then(function(text){
+      var finish=function(plain){
+        askConfirm('Restore this backup? It replaces current ELF 2.0 data on this device. Classic ELF untouched.',function(){
+          try{restoreBackup(JSON.parse(plain));toast('Backup restored.');}
+          catch(e){toast('Restore failed: '+e.message,true);}
+        });
+      };
+      var parsed=null;try{parsed=JSON.parse(text);}catch(e){}
+      if(parsed&&parsed.elf2EncryptedBackup){
+        var pass=window.prompt('Passphrase for this encrypted backup:');
+        if(!pass){toast('Restore cancelled — no passphrase.',true);return;}
+        window.ELF2Draft.decryptBackup(text,pass).then(finish)
+          .catch(function(){toast('Wrong passphrase or damaged backup — nothing restored.',true);});
+      }else finish(text);
+    });
+    this.value='';
+  });
+  $('export-encrypted').addEventListener('click',function(){
+    var pass=window.prompt('Choose a passphrase for the encrypted backup (8+ characters). ELF cannot recover it:');
+    if(!pass||pass.length<8){toast('Encrypted backup cancelled — passphrase too short.',true);return;}
+    window.ELF2Draft.encryptBackup(JSON.stringify(backupObject()),pass).then(function(json){
+      download('elf2-encrypted-backup.json',json,'application/json');
+      toast('Encrypted backup exported (AES-GCM). On-device storage itself is still unencrypted — see warning.');
+    });
+  });
+  $('export-custody').addEventListener('click',function(){
+    download('elf2-chain-of-custody.json',JSON.stringify({exported:new Date().toISOString(),
+      note:'Evidence inventory + fingerprints only; originals were never uploaded or stored by ELF.',
+      evidence:evidence},null,2),'application/json');
+    toast('Chain-of-custody metadata exported.');
+  });
   $('import-old').addEventListener('click',function(){
     var found=[];
     try{
@@ -412,7 +566,6 @@ function init(){
       toast('Import done.');
     });
   });
-  $('export-all').addEventListener('click',function(){download('elf2-all-data.txt',exportText());});
   $('erase-all').addEventListener('click',function(){
     askConfirm('Erase ALL ELF 2.0 data on this device (chat, case file, evidence log, settings)? Classic ELF is not touched. This cannot be undone.',function(){
       Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;})

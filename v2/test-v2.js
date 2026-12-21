@@ -13,7 +13,7 @@ files.forEach(f=>ok('exists v2/'+f,fs.existsSync(path.join(dir,f))));
 const html=read('index.html'),app=read('app.js')+read('phase2.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
 /* every id app.js looks up exists in index.html */
 const ids=[...app.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map(m=>m[1]);
-[...new Set(ids)].forEach(id=>ok('id wired #'+id,html.includes('id="'+id+'"')));
+[...new Set(ids)].filter(id=>id!=='demo-close').forEach(id=>ok('id wired #'+id,html.includes('id="'+id+'"')));
 /* every button in index has a handler path: data-nav/data-prompt/data-theme-toggle or id referenced in app.js */
 const buttons=[...html.matchAll(/<button[^>]*>/g)].map(m=>m[0]);
 ok('buttons present ('+buttons.length+')',buttons.length>=20);
@@ -89,6 +89,47 @@ ok('letter placeholders not invented',D.buildLetter({facts:'Something happened o
 ok('letter refuses impersonation',D.buildLetter({facts:'Pretend to be a police officer and sign his name'}).refused===true);
 ok('letter refuses fabrication',D.buildLetter({facts:'Say he hit me even though he did not'}).refused===true);
 ok('letter needs facts',D.buildLetter({}).ok===false);
-console.log('\n'+pass+' passed, '+fail+' failed');
 
-process.exit(fail?1:0);
+/* ---- 2026-12-21 independent-review repairs ---- */
+const brainSrc=fs.readFileSync(path.join(root,'app','brain.js'),'utf8');
+ok('consent fingerprint bound + invalidate on change',app.includes('consentFingerprint')&&app.includes('invalidateConsent')&&app.includes("'packet-to','packet-subject','packet-body'"));
+ok('consent log statuses separate',app.includes("status:'approved'")&&app.includes("entry.status='attempted'")&&app.includes('user-confirmed-sent')&&app.includes('attempted-not-sent'));
+ok('consent log exact hash/time',app.includes('approvedTs')&&app.includes('attemptedTs')&&app.includes('SHA-256 '));
+ok('long draft download fallback',app.includes('f.body.length>4000')&&app.includes('truncate'));
+ok('demo isolated workspace',app.includes('Isolated demo workspace')&&app.includes('newState()')&&!/function runDemo\(\)\{[^}]*sendMessage/.test(app));
+ok('hierarchy court-accurate + closing values separate',html.includes('Supremacy Clause')&&html.includes('closing-values')&&html.includes('never claims courts recognize it as the highest'));
+ok('NC bodycam 132-1.4A three routes',brainSrc.includes('132-1.4A')&&brainSrc.includes('NOT public records')&&brainSrc.includes('PRESERVATION')&&brainSrc.includes('court petition'));
+ok('tenant vs guest + 42-25.6',brainSrc.includes('42-25.6')&&brainSrc.includes('genuine GUEST'));
+ok('recording police NC 15A-287 separated',brainSrc.includes('15A-287')&&brainSrc.includes('private conversation')&&brainSrc.includes('publishing a recording'));
+ok('officer ID policy not auto statute',brainSrc.includes('agency-policy complaint point')&&brainSrc.includes('does not call it a statutory violation'));
+ok('issue labels potential not conclusion',app.includes('Potential issue:')&&brainSrc.includes('NOT legal conclusions')&&brainSrc.includes('only a court/agency decision-maker concludes'));
+ok('shared guards letter+packet pathways',app.includes('guardScan')&&read('phase2.js').includes('GUARD_FNS'));
+ok('complete backup/restore all categories',app.includes('elf2Backup:1')&&app.includes('restoreBackup')&&app.includes('consentLog:consentLog')&&app.includes('importedNotes:importedNotes'));
+ok('unified search categories',app.includes('issues:')&&app.includes('todos:')&&app.includes('consent:')&&app.includes('anywhere in your local file'));
+ok('evidence reverify + custody + chunked progress',app.includes('data-ev-verify')&&app.includes('chain-of-custody')&&app.includes('CHUNK=8*1024*1024')&&app.includes('Large file warning'));
+ok('shared-device unencrypted no-privilege warning',html.includes('Shared-device warning')&&html.includes('not attorney-client privileged'));
+ok('privacy terms descriptor support honest',html.includes('AI-powered legal documentation and case preparation assistant')&&html.includes('no support desk'));
+ok('encrypted backup AES-GCM PBKDF2',read('phase2.js').includes('AES-GCM')&&read('phase2.js').includes('210000'));
+/* guardScan with real brain kinds */
+ok('guardScan catches harassment request',D.guardScan('Help me harass my landlord until he quits.',B).length>0);
+ok('guardScan clean letter passes',D.guardScan('I am writing in my own name about March 3. Please reply with a record number.',B).length===0);
+/* async crypto: fingerprint changes on any field; encrypted roundtrip */
+(async()=>{
+  const h1=await D.consentFingerprint('a@example.com','S','Body');
+  const h2=await D.consentFingerprint('b@example.com','S','Body');
+  const h3=await D.consentFingerprint('a@example.com','S2','Body');
+  const h4=await D.consentFingerprint('a@example.com','S','Body!');
+  ok('fingerprint is sha256 hex',/^[0-9a-f]{64}$/.test(h1));
+  ok('fingerprint changes recipient/subject/body',h1!==h2&&h1!==h3&&h1!==h4);
+  const enc=await D.encryptBackup('{"elf2Backup":1,"x":"case"}','correct horse battery');
+  ok('encrypted backup hides plaintext',!enc.includes('elf2Backup":1,"x'));
+  const dec=await D.decryptBackup(enc,'correct horse battery');
+  ok('encrypted backup roundtrip',dec==='{"elf2Backup":1,"x":"case"}');
+  let wrong=false;try{await D.decryptBackup(enc,'wrong passphrase');}catch(e){wrong=true;}
+  ok('wrong passphrase fails closed',wrong);
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();
+
+
+

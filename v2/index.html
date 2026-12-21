@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ELF 2.0 — Legal AIDS, Empire (Pre) Law Firm | The Legal AIDS AI</title>
-<meta name="description" content="ELF 2.0: chat-first legal paperwork help. Record an event or vent — ELF organizes your case file behind the chat, on your device. Free forever. Attorney-style help, not a licensed lawyer.">
+<meta name="description" content="ELF 2.0: AI-powered legal documentation and case preparation assistant. Chat-first legal paperwork help. Record an event or vent — ELF organizes your case file behind the chat, on your device. Free forever. Attorney-style help, not a licensed lawyer.">
 <meta name="theme-color" content="#060b18">
 <meta name="author" content="Anonymous of Peace">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -69,7 +69,7 @@
     <div class="reveal hero-orbit" style="text-align:center;padding:var(--s6) 0 var(--s5)">
       <span class="eyebrow">Record event or vent — it does paper work</span>
       <h1 id="chat-h">Talk to <span class="grad-text">ELF</span>. The file builds itself.</h1>
-      <p class="muted" style="max-width:680px;margin:0 auto">Your elf on shoulder, your elf on shelf, your elf in pool — a Jarvis of legal help.
+      <p class="muted" style="max-width:680px;margin:0 auto">AI-powered legal documentation and case preparation assistant. Tell your story. Preserve your evidence. Understand your options. You remain in control. Your elf on shoulder, your elf on shelf, your elf in pool — a Jarvis of legal help.
       Say what happened in your own words. ELF organizes facts, issues, evidence and next steps behind the chat, on this device.
       Nothing is ever sent without your exact approval.</p>
     </div>
@@ -99,6 +99,7 @@
     <p class="small muted" style="margin-top:var(--s4)">Attorney-style help, not a licensed lawyer and not legal advice — you are the filer of record.
     ELF is unbiased: it does not steer you toward reporting anyone; options come from your facts and you choose.
     On-device brain (shared with classic ELF, same guards). A cloud brain is not connected in 2.0 yet — ELF says so plainly rather than faking it.</p>
+    <div class="glass panel" id="demo-box" hidden aria-live="polite" style="margin-top:var(--s4)"></div>
     <div class="stats" id="home-stats" aria-label="Your file at a glance (counts from this device only)"></div>
   </section>
 
@@ -162,7 +163,8 @@
   <!-- EVIDENCE -->
   <section id="view-evidence" hidden aria-labelledby="evidence-h">
     <h2 id="evidence-h" style="margin-top:var(--s6)">Evidence vault</h2>
-    <p class="muted">Add originals here to log them with a SHA-256 fingerprint. Files are <strong>not uploaded</strong> — ELF 2.0 records name, size, type and hash on this device only. Keep your originals safe and unedited.</p>
+    <p class="muted">This is an evidence <strong>inventory</strong>, not file storage: add originals here to log them with a SHA-256 fingerprint. Files are <strong>not uploaded and not preserved by ELF</strong> — ELF 2.0 records name, size, type, hash, acquisition time and re-verification history on this device only. Keep your originals safe, backed up, and unedited; re-select an original any time to hash-compare it.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:var(--s4)"><button type="button" class="btn btn-ghost btn-sm" id="export-custody">Export chain-of-custody metadata</button></div>
     <div class="glass panel">
       <div class="field">
         <label for="evidence-file">Add evidence file (photo, video, audio, document)</label>
@@ -205,12 +207,12 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:var(--s4)">
         <button type="button" class="btn btn-primary" id="handoff-btn" disabled>Open in my mail app</button>
       </div>
-      <p class="small muted" id="consent-note">Consent is per-send: it resets after every handoff and is logged on this device only.</p>
+      <p class="small muted" id="consent-note">Consent is bound to a SHA-256 fingerprint of the exact recipient + subject + draft. Changing any of them invalidates approval. Log statuses stay separate: approved, handoff attempted, and you confirmed sent. Long drafts download as exact .txt instead of risking mail-app truncation.</p>
       <div id="consent-log-box"></div>
     </div>
     <div class="glass panel" style="margin-top:var(--s4)">
       <h3><svg width="20" height="20" aria-hidden="true" style="vertical-align:-3px"><use href="#i-scale"/></svg> Hierarchical Law</h3>
-      <p class="muted">ELF organizes law by level so lower law never outranks higher: agency policy, city, county, state, federal, constitutional, international and human law. Father's / biblical law sits at the top for precedence only and is used, if at all, as the closing nail in an argument — never as a faith debate and never as the lead.</p>
+      <p class="muted">Court-recognized hierarchy, plain: the U.S. Constitution is supreme over conflicting state law (Supremacy Clause); below it federal statutes/regulations, state constitution and statutes, county/city ordinances, then agency policy. ELF organizes avenues in that order so a lower rule is never presented as outranking a higher one. Separately, Father's / biblical law is Justin's closing-values framework: it may close an argument where it fits the person's own faith and moral framing — the closing nail — never as a faith debate, never as the lead, and ELF never claims courts recognize it as the highest legal authority.</p>
     </div>
     <div class="glass panel" style="margin-top:var(--s4)" id="draft-panel">
       <h3>Draft a letter in your own name</h3>
@@ -272,14 +274,20 @@
           <input type="checkbox" id="set-readaloud"><span>Read ELF replies aloud</span>
         </label>
         <h3>Your data</h3>
-        <p class="muted small">ELF 2.0 keeps its own storage (<span class="mono">elf2:</span>) separate from classic ELF. Import copies classic notes in — it never deletes or changes the classic file.</p>
+        <p class="muted small"><strong>Shared-device warning:</strong> ELF 2.0 keeps its own storage (<span class="mono">elf2:</span>) separate from classic ELF, but browser localStorage is <strong>not encrypted</strong> and is <strong>not attorney-client privileged</strong>. Anyone with access to this browser profile may be able to read it. On a shared device, export an encrypted backup, then erase. Import copies classic notes in — it never deletes or changes the classic file.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost btn-sm" id="import-old">Import from classic ELF</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="export-all">Export all my ELF 2.0 data</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="export-all">Export complete backup (.json)</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="export-encrypted">Export encrypted backup</button>
+          <label class="btn btn-ghost btn-sm" for="restore-file" style="cursor:pointer">Restore backup<input id="restore-file" type="file" accept=".json,application/json" hidden></label>
           <button type="button" class="btn btn-danger btn-sm" id="erase-all">Erase ELF 2.0 data</button>
         </div>
         <p class="small muted" id="import-note" aria-live="polite"></p>
       </div>
+    </div>
+    <div class="glass panel" style="margin-bottom:var(--s4)">
+      <h3>Privacy, terms &amp; support</h3>
+      <p class="muted small"><strong>What ELF is:</strong> an AI-powered legal documentation and case preparation assistant (deterministic on-device engine, not a cloud language model; cloud brain not connected). <strong>Not</strong> a law firm, not a licensed lawyer, no attorney-client relationship, no legal advice, no guaranteed outcomes — you are the filer of record. <strong>Privacy:</strong> case data stays in this browser's localStorage, unencrypted, unless you export it; ELF sends nothing and has no account or tracking in 2.0. Evidence files are fingerprinted, never uploaded or stored. <strong>Terms:</strong> free forever; use your own true facts in your own name; verify contacts, citations, and deadlines on official sources before filing. <strong>Support:</strong> use Help above and classic ELF; there is no support desk or monitored inbox in 2.0 — ELF says so rather than inventing one.</p>
     </div>
     <div class="glass panel">
       <h3>Quality targets <span class="tag warn">targets — not measured claims</span></h3>

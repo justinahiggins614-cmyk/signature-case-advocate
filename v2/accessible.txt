@@ -16,7 +16,7 @@ WHAT ELF 2.0 DOES
 - Packet page: exact draft shown word for word; per-send consent; handoff to
   your own mail app only. ELF never sends anything.
 - Hierarchical Law: law organized by level so lower law never outranks
-  higher. Father's / biblical law is a closing layer only, never a faith debate.
+  higher. Court hierarchy: U.S. Constitution supreme over conflicting state law, then federal, state, county/city, agency policy. Father's / biblical law is a separate closing-values framework, never claimed as court-recognized highest authority, never a faith debate.
 
 BOUNDARIES, PLAIN
 - Attorney-style help, not a licensed lawyer, not legal advice. You are the
