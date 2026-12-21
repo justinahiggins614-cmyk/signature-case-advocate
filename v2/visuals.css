@@ -1,0 +1,13 @@
+/* Round 2 visual layer: timeline rail, issue grid, step cards. Navy/blue/gold, legal accent. */
+.timeline{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.timeline:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(#60a5fa,#fbbf24)}
+.timeline li{position:relative;margin:0 0 14px;padding:12px 14px;border:1px solid rgba(96,165,250,.4);border-radius:14px;background:linear-gradient(160deg,rgba(30,58,138,.45),rgba(2,6,23,.6))}
+.timeline li:before{content:"";position:absolute;left:-21px;top:16px;width:13px;height:13px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.25)}
+#issues-box ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;list-style:none;padding:0}
+#issues-box li{border:1px solid rgba(251,191,36,.4);border-radius:14px;padding:14px;background:rgba(15,23,42,.65);line-height:1.5}
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.step-card{border:1px solid rgba(96,165,250,.45);border-radius:14px;padding:12px;background:rgba(15,23,42,.7)}
+.step-card b{display:block;color:#fbbf24;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+button,.btn{min-height:48px}
+input,textarea,select{font-size:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

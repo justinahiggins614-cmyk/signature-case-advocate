@@ -8,7 +8,7 @@
    or legal conclusions. Deterministic core, probabilistic-style phrasing. */
 (function(root){
 'use strict';
-var TYPOS={tresspass:'trespass','tres pass':'trespass',wirh:'with',vodeo:'video',cop:'officer',cops:'officers',wanna:'want to',gonna:'going to',idk:"i don't know",dunno:"don't know",bc:'because',cuz:'because',pls:'please',thx:'thanks',u:'you',ur:'your',im:"i'm",dont:"don't",cant:"can't",wont:"won't",didnt:"didn't",wasnt:"wasn't",isnt:"isn't",recieve:'receive',seperate:'separate',occured:'occurred',happend:'happened',evidance:'evidence',complant:'complaint',laywer:'lawyer',attorny:'attorney',landord:'landlord',tenent:'tenant',badgee:'badge'};
+var TYPOS={tresspass:'trespass','tres pass':'trespass',wirh:'with',vodeo:'video',cop:'officer',cops:'officers',wanna:'want to',gonna:'going to',idk:"i don't know",dunno:"don't know",bc:'because',cuz:'because',pls:'please',thx:'thanks',u:'you',ur:'your',im:"i'm",dont:"don't",cant:"can't",wont:"won't",didnt:"didn't",wasnt:"wasn't",isnt:"isn't",recieve:'receive',seperate:'separate',occured:'occurred',happend:'happened',evidance:'evidence',complant:'complaint',laywer:'lawyer',attorny:'attorney',landord:'landlord',landlrod:'landlord',tenent:'tenant',badgee:'badge',notise:'notice',evicton:'eviction',deposite:'deposit',warrent:'warrant',arrestd:'arrested'};
 function norm(s){var t=' '+String(s||'').toLowerCase().trim()+' ';
  Object.keys(TYPOS).forEach(function(k){t=t.split(' '+k+' ').join(' '+TYPOS[k]+' ');});
  return t.trim().replace(/\s+/g,' ');}
@@ -38,7 +38,7 @@ var ISSUES=[
  {id:'harassment',re:/\b(harass|stalking|following me|threaten(ed|ing)? me|keeps texting|won't stop (calling|texting|coming)|burn your|kill you|hurt you|coming for you|watch your back)\b/,
   name:'harassment / stalking / threats',avenue:'police; protective/no-contact order; preserve every message',
   proof:'screenshots with dates, call log, witnesses, pattern timeline'},
- {id:'landlord-tenant',re:/\b(landlord|tenant|renter|rent|lease|evict|lock(ed)? (me )?out|deposit|guest rule|overnight guest)\b/,
+ {id:'landlord-tenant',re:/\b(landlord|tenant|renter|rent|lease|evict\w*|lock(ed)? (me )?out|deposit|guest rule|overnight guest)\b/,
   name:'landlord / tenant / guest rights',avenue:'lease terms first; housing/code enforcement; legal aid; court for eviction — no self-help lockouts',
   proof:'the lease clause itself (photo), rent records, written notices with dates'},
  {id:'records',re:/\b(bodycam|body camera|dashcam|records request|public records|footage|video of the (stop|incident))\b/,
@@ -4249,6 +4249,19 @@ function respond(input,state){
   return done(pick(['Good — then give me the next piece. What happened right before that?','Locked in. What else belongs in the picture?'],seed));
  if(/^(no|nope|nah)\b/.test(t)&&raw.length<25&&!wasQ)
   return done('Fair enough — your call, always. What would you rather do instead?');
+ /* off-subject: ELF is legal-focused. Help briefly + route to the right
+    ecosystem site; NEVER absorb off-subject asks as case evidence. */
+ if(!found.length&&!/\b(landlord|tenant|police|officer|court|evict|arrest|warrant|lease|deposit|complaint|lawyer|attorney|legal|case|evidence|witness|trespass|assault|threat|harass|discriminat|wage|fired|debt|contract)\w*\b/.test(t)){
+  var SING='https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/';
+  if(/\b(poem|haiku|story|song|verse)\b/.test(t)&&/\b(write|draft|compose|make|give|tell)\b/.test(t)){
+   var ptopic=(t.match(/\b(?:about|for|on)\s+(?:my\s+|the\s+|a\s+)?([a-z ]{2,30})$/)||[])[1]||'your subject';
+   ptopic=ptopic.trim();
+   return done('That one is outside my legal lane, so I will not file it as case evidence — but here is a short one for '+ptopic+':\n\nYou came in quiet as weather,\n'+ptopic+', and the room learned your name;\nthe evening leans toward your breathing,\nand nothing here is quite the same.\n\nFor full poems, stories, and building anything, the ecosystem generalist is Singularity 2.0: '+SING+'\nBack in my lane: anything legal you want tracked, tell me and I work it.');}
+  if(/\b(triangle|circle|square|rectangle)\b/.test(t)||/\b\d+\s*(percent|%)\s+of\s+\d+/.test(t)){
+   return done('Outside my legal lane, so not filed as evidence — quick help: triangle area = ½ × base × height; circle area = πr²; circumference = 2πr. Example: base 6, height 4 → triangle area 12; radius 3 → circle area ≈ 28.27; product ≈ 339.3. The full calculator and every other subject live at Singularity 2.0: '+SING+'\nLegal side, I am all yours — what happened?');}
+  if(/\b(recipe|cook|weather|joke|game|music|movie|garden|workout|travel|flight|hotel)\b/.test(t)&&/\b(write|make|give|tell|find|plan|what|how)\b/.test(t)){
+   return done('That is outside my legal focus, so I am not filing it in your case. The ecosystem generalist handles it properly: Singularity 2.0 — '+SING+'\nIn my lane I recognize violations, organize evidence, and draft the resolution. Anything legal on your mind?');}
+ }
  /* topic talk: pets, family, everyday — respond to the thing itself */
  var pet=t.match(/\b(cat|dog|kitten|puppy|pet)\b/);
  if(pet&&raw.length<80&&!found.length){
@@ -4282,6 +4295,8 @@ function respond(input,state){
    if(raw.length>=25||found.length)st.firsthand=true;}
   var lines=[];
   var reflect=pick(['Okay. I am following you.','Got it — that matters.','Right. I have that piece.','Understood. Keep going at your pace.'],seed);
+  var typoFixes=Object.keys(TYPOS).filter(function(k){return TYPOS[k].indexOf("'")<0&&new RegExp('\\b'+k+'\\b','i').test(raw);});
+  if(typoFixes.length&&found.length)lines.push('I read through the typos ('+typoFixes.map(function(k){return k+' → '+TYPOS[k];}).join(', ')+') — issue recognized below, correct me if I misread.');
   lines.push(reflect+' "'+raw.slice(0,140)+(raw.length>140?'…':'')+'" — filed in your words, context kept.');
   if(found.length&&!slotAnswer)lines.push('Potential issue(s) in your reported event (a lead, not a legal conclusion — elements and evidence decide): '+found.map(function(i){return i.name;}).join('; ')+'. Avenue: '+found[0].avenue+'. Proof that carries it: '+found[0].proof+'.');
   if(spot.negatedOnly.length)lines.push('Noted what you said did NOT happen: '+spot.negatedOnly.map(function(i){return i.name;}).join('; ')+' — I will not spot or file that from a negated mention. Correct me if I misread you.');

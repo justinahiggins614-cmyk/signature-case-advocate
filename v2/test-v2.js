@@ -167,6 +167,15 @@ ok('follow-up intelligence types',M.followUpIntelligence('Request denied').type=
 ok('case graph per-case',M.caseGraph({people:['officer'],violations:[{name:'Trespass',provision:'unverified'}]}).rule.includes('never merge'));
 ok('classification labels',/potentially|partially|insufficient|contradicted|not applicable/.test(M.classifyResult({score:13,supportingFacts:['x']},{contradictions:[]})));
 
+/* round 2: off-subject routing, typo surfacing, api/llms, visuals */
+const off1=run(['Triangles times circle']);
+ok('round2 off-subject math helped+routed, not filed',/Outside my legal lane/.test(off1.out[0].text)&&/technological-singularity-2-0/.test(off1.out[0].text)&&!(off1.st.facts.what));
+const off2=run(['write me a poem about my dog']);
+ok('round2 off-subject poem helped+routed, not filed',/outside my legal lane/i.test(off2.out[0].text)&&/quiet as weather/.test(off2.out[0].text)&&!(off2.st.facts.what));
+const typo=run(['my landlrod evicted me with no notise']);
+ok('round2 typo eviction recognized+surfaced',/landlrod → landlord/.test(typo.out[0].text)&&/landlord \/ tenant/.test(typo.out[0].text)&&(typo.st.issues||[]).includes('landlord-tenant'));
+ok('round2 api.json accurate',JSON.parse(read('api.json')).name.includes('ELF 2.0')&&read('llms.txt').includes('signature-case-advocate/v2'));
+ok('round2 visuals timeline/grid/reduced-motion',read('visuals.css').includes('.timeline')&&read('visuals.css').includes('prefers-reduced-motion')&&html.includes('visuals.css'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');
