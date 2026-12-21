@@ -176,6 +176,15 @@ const typo=run(['my landlrod evicted me with no notise']);
 ok('round2 typo eviction recognized+surfaced',/landlrod → landlord/.test(typo.out[0].text)&&/landlord \/ tenant/.test(typo.out[0].text)&&(typo.st.issues||[]).includes('landlord-tenant'));
 ok('round2 api.json accurate',JSON.parse(read('api.json')).name.includes('ELF 2.0')&&read('llms.txt').includes('signature-case-advocate/v2'));
 ok('round2 visuals timeline/grid/reduced-motion',read('visuals.css').includes('.timeline')&&read('visuals.css').includes('prefers-reduced-motion')&&html.includes('visuals.css'));
+const cons=run(['store charged me twice']);
+ok('stress consumer charged twice recognized',(cons.st.issues||[]).includes('consumer')&&/consumer \/ billing/.test(cons.out[0].text));
+const off3=run(['make me a garden planner']);
+ok('stress make off-subject routed not filed',/outside my legal focus/.test(off3.out[0].text)&&!(off3.st.facts.what));
+const off4=run(['recipe for pancakes']);
+ok('stress recipe routed not filed',/outside my legal focus/.test(off4.out[0].text)&&!(off4.st.facts.what));
+const off5=run(['square root of 144']);
+ok('stress sqrt computed+routed',/square root of 144 = 12/.test(off5.out[0].text));
+ok('stress input cap',run(['x'.repeat(100000)]).out[0].text.length<2000);
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

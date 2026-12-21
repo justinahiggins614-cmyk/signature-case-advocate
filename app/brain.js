@@ -50,6 +50,9 @@ var ISSUES=[
  {id:'discrimination',re:/\b(discriminat|because of my (race|religion|disability|age|sex|gender)|civil rights)\b/,
   name:'civil rights / discrimination',avenue:'DOJ Civil Rights; state AG; ACLU/legal aid intake; agency IA',
   proof:'exact words used, comparators treated differently, witnesses, records'},
+ {id:'consumer',re:/\b(charged (me )?twice|double charg\w*|charged again|billing (error|dispute)|refund (refused|denied|never)|scam|fraud|deceptive|false advertising|warranty (refused|denied)|store (charged|took|kept)|bank (charged|took|froze)|subscription (charged|cancel))\b/,
+  name:'consumer / billing (potential issue, not a conclusion)',avenue:'written dispute to the business first with dates/amounts; card/bank chargeback window; state AG consumer protection; FTC report; small claims if unresolved',
+  proof:'receipts/statements showing both charges, dates, amounts, every message with the business, refund promises in writing'},
  {id:'workplace',re:/\b(fired|boss|employer|workplace|wages|paycheck|overtime)\b/,
   name:'work / wages',avenue:'labor department wage claim; EEOC if discrimination; legal aid',
   proof:'pay stubs, schedule, termination writing, messages'}
@@ -2658,7 +2661,7 @@ function respond(input,state){
     intake, ledgers, said-history, or any cloud path: the digits
     never enter the file, and any already sitting in an older
     saved file are scrubbed now, draft invalidated */
- var redIn=redactPrivateIds(String(input||'').trim());
+ var redIn=redactPrivateIds(String(input||'').trim().slice(0,4000));
  var raw=redIn.text,t=norm(raw);
  var redOld=scrubStatePrivateIds(st);
  var redKinds=redIn.kinds.concat(redOld);
@@ -4257,9 +4260,13 @@ function respond(input,state){
    var ptopic=(t.match(/\b(?:about|for|on)\s+(?:my\s+|the\s+|a\s+)?([a-z ]{2,30})$/)||[])[1]||'your subject';
    ptopic=ptopic.trim();
    return done('That one is outside my legal lane, so I will not file it as case evidence — but here is a short one for '+ptopic+':\n\nYou came in quiet as weather,\n'+ptopic+', and the room learned your name;\nthe evening leans toward your breathing,\nand nothing here is quite the same.\n\nFor full poems, stories, and building anything, the ecosystem generalist is Singularity 2.0: '+SING+'\nBack in my lane: anything legal you want tracked, tell me and I work it.');}
-  if(/\b(triangle|circle|square|rectangle)\b/.test(t)||/\b\d+\s*(percent|%)\s+of\s+\d+/.test(t)){
+  var sqrtM=t.match(/(?:square root|sqrt)\s*(?:of\s*)?(\d+(?:\.\d+)?)/);
+  if(sqrtM)return done('Outside my legal lane, so not filed as evidence — quick help: square root of '+sqrtM[1]+' = '+Math.sqrt(parseFloat(sqrtM[1]))+'. Full math at Singularity 2.0: '+SING+'\nLegal side, I am all yours — what happened?');
+  var pctM=t.match(/(\d+(?:\.\d+)?)\s*(?:percent|%)\s+of\s+(\d+(?:\.\d+)?)/);
+  if(pctM)return done('Outside my legal lane, so not filed as evidence — quick help: '+pctM[1]+'% of '+pctM[2]+' = '+(parseFloat(pctM[1])/100*parseFloat(pctM[2]))+'. Full math at Singularity 2.0: '+SING+'\nLegal side, I am all yours — what happened?');
+  if(/\b(triangle|circle|square|rectangle)\b/.test(t)){
    return done('Outside my legal lane, so not filed as evidence — quick help: triangle area = ½ × base × height; circle area = πr²; circumference = 2πr. Example: base 6, height 4 → triangle area 12; radius 3 → circle area ≈ 28.27; product ≈ 339.3. The full calculator and every other subject live at Singularity 2.0: '+SING+'\nLegal side, I am all yours — what happened?');}
-  if(/\b(recipe|cook|weather|joke|game|music|movie|garden|workout|travel|flight|hotel)\b/.test(t)&&/\b(write|make|give|tell|find|plan|what|how)\b/.test(t)){
+  if(/\b(recipe|cook|weather|joke|game|music|movie|garden|workout|travel|flight|hotel|pancake|planner|calculator|website|app|logo|poster)\b/.test(t)||/^\s*(make|build|create|design|generate)\b/.test(t)||/\b(square root|hypotenuse|average of|prime numbers|percent of)\b/.test(t)||/^(asdf|qwerty|zxcv|blorple|zqx|blah|hmm+)[a-z ]*$/.test(t)||/^[^a-z0-9]+$/.test(t)){
    return done('That is outside my legal focus, so I am not filing it in your case. The ecosystem generalist handles it properly: Singularity 2.0 — '+SING+'\nIn my lane I recognize violations, organize evidence, and draft the resolution. Anything legal on your mind?');}
  }
  /* topic talk: pets, family, everyday — respond to the thing itself */
