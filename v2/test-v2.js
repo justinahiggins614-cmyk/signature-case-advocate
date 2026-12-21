@@ -185,6 +185,31 @@ ok('stress recipe routed not filed',/outside my legal focus/.test(off4.out[0].te
 const off5=run(['square root of 144']);
 ok('stress sqrt computed+routed',/square root of 144 = 12/.test(off5.out[0].text));
 ok('stress input cap',run(['x'.repeat(100000)]).out[0].text.length<2000);
+/* item 9 legal dead-ends 2026-12-21 */
+const bare=run(['my landlord locked me out yesterday','yes','ok','no']);
+ok('bare yes/ok/no never filed as evidence',bare.out.slice(1).every(r=>/I did not file that/.test(r.text)&&/What does it refer to/.test(r.text)&&!r.caseNote)&&!/^(yes|ok|no)$/.test(bare.st.facts.where||'')&&!/^(yes|ok|no)$/.test(bare.st.facts.witnesses||'')&&!/^(yes|ok|no)$/.test(bare.st.facts.evidence||''));
+const bareFresh=run(['yes']);
+ok('bare yes fresh asks what it refers to',/What does it refer to/.test(bareFresh.out[0].text)&&!(bareFresh.st.facts.what));
+const noEv=run(['my landlord locked me out monday at my house','my neighbor saw it','no evidence']);
+ok('explicit no evidence still filed honestly',/no evidence/.test(noEv.st.facts.evidence||''));
+const nuis=run(['my neighbor plays loud music all night, what can I do?']);
+ok('nuisance loud music legal not routed out',/nuisance \/ noise/i.test(nuis.out[0].text)&&!/outside my legal/.test(nuis.out[0].text)&&!/technological-singularity/.test(nuis.out[0].text));
+const nuis2=run(['my neighbor plays loud music all night every night and I cannot sleep']);
+ok('nuisance statement spots issue',(nuis2.st.issues||[]).includes('nuisance'));
+const debt=run(['a debt collector keeps calling me at work']);
+ok('debt collector at work recognized',(debt.st.issues||[]).includes('debt-collection')&&/debt collection calls/.test(debt.out[0].text)&&/FDCPA/.test(debt.out[0].text));
+const phone=run(['the store sold me a broken phone and wont give me a refund']);
+ok('broken phone refund consumer not property damage',(phone.st.issues||[]).includes('consumer')&&!(phone.st.issues||[]).includes('damage'));
+const smashed=run(['he smashed my phone yesterday']);
+ok('smashed phone still property damage',(smashed.st.issues||[]).includes('damage'));
+const draftLetter=run(['draft a letter to my landlord']);
+ok('draft letter to landlord actually drafts',/Dear \[landlord name\]/.test(draftLetter.out[0].text)&&/\[your full name\]/.test(draftLetter.out[0].text)&&/nothing sent/.test(draftLetter.out[0].text)&&!(draftLetter.st.facts.what));
+const appeal=run(['how long do I have to appeal?']);
+ok('appeal deadline general info + verify route',/general information only/.test(appeal.out[0].text)&&/clerk of the court/.test(appeal.out[0].text)&&/not your deadline/.test(appeal.out[0].text)&&!/type "online/.test(appeal.out[0].text));
+const stop=run(['what are my rights if police stop me?']);
+ok('police-stop rights general info + verify route',/general information only/.test(stop.out[0].text)&&/Am I free to leave/.test(stop.out[0].text)&&/do not consent to a search/.test(stop.out[0].text)&&!/type "online/.test(stop.out[0].text));
+const tstop=run(['what are my rights at a traffic stop?']);
+ok('traffic stop rights same general info',/Am I free to leave/.test(tstop.out[0].text)&&!/type "online/.test(tstop.out[0].text));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

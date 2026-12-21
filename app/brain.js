@@ -29,7 +29,7 @@ var ISSUES=[
  {id:'confinement',re:/\b(locked (me|her|him|in)|(wouldn't|would not|will not|won't) let (me|her|him) (leave|out)|blocked the door|trapped|held against)\b/,
   name:'confinement / false imprisonment',avenue:'police + DA referral; protective order; civil claim',
   proof:'door/room damage photos, texts asking for help, witnesses who heard yelling'},
- {id:'damage',re:/\b(broke|broken|smashed|damaged|trashed|holes? in|kicked the door|destroyed)\b.*\b(door|wall|window|house|room|car|property|phone)\b|\bproperty damage\b/,
+ {id:'damage',re:/\b(broke|broken|smashed|damaged|trashed|holes? in|kicked the door|destroyed)\b.*\b(door|wall|window|house|room|car|property)\b|\b(broke|smashed|destroyed|threw|kicked)\b[^.]{0,20}\b(my|the|his|her|their) phone\b|\bproperty damage\b/,
   name:'property damage',avenue:'police report; civil/small-claims; landlord-tenant if rental',
   proof:'before/after photos, repair estimates, who was present'},
  {id:'theft',re:/\b(stole|stolen|theft|robbed|took my|missing from my)\b/,
@@ -50,9 +50,15 @@ var ISSUES=[
  {id:'discrimination',re:/\b(discriminat|because of my (race|religion|disability|age|sex|gender)|civil rights)\b/,
   name:'civil rights / discrimination',avenue:'DOJ Civil Rights; state AG; ACLU/legal aid intake; agency IA',
   proof:'exact words used, comparators treated differently, witnesses, records'},
- {id:'consumer',re:/\b(charged (me )?twice|double charg\w*|charged again|billing (error|dispute)|refund (refused|denied|never)|scam|fraud|deceptive|false advertising|warranty (refused|denied)|store (charged|took|kept)|bank (charged|took|froze)|subscription (charged|cancel))\b/,
+ {id:'consumer',re:/\b(charged (me )?twice|double charg\w*|charged again|billing (error|dispute)|refund (refused|denied|never)|refund me|want (a |my )?refund|money back|won't (give|issue) (me )?(a )?refund|defective|faulty|sold me a (broken|defective|faulty)|scam|fraud|deceptive|false advertising|warranty (refused|denied)|store (charged|took|kept)|bank (charged|took|froze)|subscription (charged|cancel))\b/,
   name:'consumer / billing (potential issue, not a conclusion)',avenue:'written dispute to the business first with dates/amounts; card/bank chargeback window; state AG consumer protection; FTC report; small claims if unresolved',
   proof:'receipts/statements showing both charges, dates, amounts, every message with the business, refund promises in writing'},
+ {id:'nuisance',re:/\b(nuisance|neighbor\w*[^.]{0,50}(loud|noise|music|party|barking|yelling)|loud (music|noise|party)|music all night|noise (complaint|ordinance|all night)|dog barking all night)\b/,
+  name:'neighbor nuisance / noise (potential issue, not a conclusion)',avenue:'log dates/times first; a calm written ask you keep a copy of; lease/HOA rules if they apply; local noise ordinance through non-emergency / code enforcement; mediation; civil nuisance or small claims if it persists — no retaliation or self-help',
+  proof:'dated log of each episode (start/end, how loud, sleep/work impact), recordings made lawfully from your own property, witnesses, copies of every ask/complaint and any reply'},
+ {id:'debt-collection',re:/\b(debt collector|collection agency|debt collection|collectors? (keeps? )?calling|collector calls)\b/,
+  name:'debt collection calls (potential issue, not a conclusion)',avenue:'general information: federal debt-collection law (FDCPA) limits many third-party collectors — calling at work after being told it is inconvenient or not allowed there, repeated/harassing calls, and threats are the classic complaint points; the original creditor is usually under different rules. Ask for validation of the debt in writing, put any "stop / not at work" instruction in writing and keep a copy, then CFPB + state AG consumer complaint and legal aid / consumer attorney review',
+  proof:'call log (date, time, number, who called, exact words), voicemails, letters, your written stop/validation letters, employer policy if work calls are the issue'},
  {id:'workplace',re:/\b(fired|boss|employer|workplace|wages|paycheck|overtime)\b/,
   name:'work / wages',avenue:'labor department wage claim; EEOC if discrimination; legal aid',
   proof:'pay stubs, schedule, termination writing, messages'}
@@ -97,6 +103,11 @@ var KNOW={
  'protective order':'A protective/no-contact order is a court order telling a person to stay away and not contact you. You usually file at the courthouse/magistrate with specific recent acts, dates, and evidence. Violating it is itself arrestable — that paper changes the next police response.',
  'eviction':'Eviction is a court process for a TENANT: in NC, G.S. 42-25.6 requires residential tenants be removed through the statutory court procedure — no lockouts, utility shutoffs, or seizing belongings to force someone out. A genuine GUEST with no rental/tenancy arrangement is different and may be removable through a different process; whether someone is tenant or guest turns on rent, lease, mail, keys, and how long and on what terms they stayed — that status question is exactly what to document. Notice type and timing depend on the lease and state law; the lease clause photo is the key document.',
  'internal affairs':'Internal Affairs investigates officer conduct inside the agency. File in writing, keep your copy, ask for the IA case number, the investigator, witness interviews, and a written disposition (sustained / not sustained / exonerated / unfounded) for each point. A closed federal door does not close IA.',
+/* ELF-LEGAL-DEADENDS-2026-12-21: brief general information + verify
+    route for appeal deadlines and police stops — never a definitive
+    deadline or legal advice, never a dead-end "type online". */
+ 'appeal':'Appeal deadlines, general information only — not legal advice and not your deadline: they are usually SHORT (often measured in days to a few weeks from the judgment or order), they differ by court and case type (criminal, civil, agency/benefits, eviction), and missing one can end the appeal no matter how strong the facts are. The clock usually runs from when the order was entered or served, and what must be filed first is often a short notice of appeal, not the full argument. Verify yours today, in this order: (1) read the judgment/order itself for an appeal notice; (2) call or visit the clerk of the court that issued it and ask the exact deadline and form, and get it in writing if you can; (3) legal aid or an attorney the same day if the deadline is near. Tell me the court, case type, and the date on the order and I will help you organize the timeline and the questions for the clerk — but the clerk/court record is the source that counts, not me.',
+ 'police stop':'Rights during a police stop, general information only — not legal advice for your situation: stay calm, keep hands visible, and do not physically resist even if you believe the stop is wrong; the courtroom, not the roadside, is where that gets decided. You can politely ask "Am I free to leave?" — if yes, you may walk away; if no, you are detained. You generally may remain silent beyond basic identification (ID requirements vary by state and situation), you may say clearly "I do not consent to a search" without blocking one physically, and if you are arrested or questioned in custody you can say "I want a lawyer" and then stop answering. Recording officers in public is widely protected but facts and place matter; record only if safe and do not interfere. Afterward, write down badge numbers, agency, time, place, and exact words while fresh, and preserve any video unedited. Verify how this applies to you with a criminal-defense attorney or legal aid — and if a stop already happened, tell me the facts and I will organize the complaint/review side.',
  'complaint':'A complaint that lands: one page of facts in time order, exact quotes, exhibits numbered, witnesses named, what you want (investigation, viewing, written findings), sent to the legitimate door for that layer, copy kept. I build that packet with you — nothing sends without your exact approval.'
 };
 /* Statement-source integrity: a second-hand report ("my neighbor
@@ -4328,6 +4339,27 @@ function respond(input,state){
   note+='\nReply checked against the asks — given: '+(gaps.given.length?gaps.given.join(', '):'nothing concrete in that reply')
    +'. Still owed: '+gaps.owed.join('; ')+'.';
   return done(note+'\nNext: '+nextStep(st),true);}
+ /* bare yes/no/ok — never filed as evidence or into an intake slot
+    (ELF-LEGAL-DEADENDS-2026-12-21): a lone yes/no/ok says nothing
+    about where/witnesses/evidence, so ask what it refers to and
+    keep the pending question open for a substantive answer */
+ if(/^(yes|yeah|yep|no|nope|nah|ok|okay|sure|right|exactly)[.!]?$/.test(t)){
+  var bareQ=st.lastQ?missing(st).filter(function(m){return m.k===st.lastQ;})[0]:null;
+  return done('I did not file that — a bare "'+raw.replace(/[.!]+$/,'')+'" by itself is not evidence and does not answer anything I can record honestly. What does it refer to?'
+   +(bareQ?'\nMy open question is still: '+bareQ.q+' Answer that in a few words (for example "no evidence" or "my neighbor saw it") and I file exactly that.'
+     :'\nTell me the next piece in your words — what happened, who was there, what proof exists — and I file that.'),false);}
+ /* draft-a-letter order — actually draft, never file the order as a
+    fact (ELF-LEGAL-DEADENDS-2026-12-21). Placeholders only; nothing
+    invented, nothing sent, user fills and approves exact wording */
+ if(/\b(draft|write|compose)\b[^.]{0,50}\bletter\b/.test(t)&&/\blandlord\b/.test(t)&&raw.length<160){
+  return done('Here is a short draft in your own name — placeholders where only you know the facts, nothing invented and nothing sent:\n\n'
+   +'[your full name]\n[your address]\n[date]\n\nDear [landlord name],\n\n'
+   +'I am writing about [the issue in one line — for example: the repair / deposit / notice / rent at the property].\n'
+   +'What happened: [dates and facts in time order, exact words if you have them].\n'
+   +'What I am asking for: [the specific outcome — repair by a date, deposit accounting, written reply] by [date].\n'
+   +'Please reply in writing so we both have the same record. I am keeping a copy of this letter and any reply.\n\n'
+   +'Sincerely,\n[your full name]\n\n'
+   +'Tell me what the letter is about (repairs, deposit, notice, something else) and the dates, and I fill the placeholders with your words for your exact approval. I did not file your request as a case fact.',false);}
  /* answering my last question */
  var wasQ=st.lastQ;st.lastQ='';
  var filledSlots=[];
@@ -4363,7 +4395,7 @@ function respond(input,state){
   return done('Fair enough — your call, always. What would you rather do instead?');
  /* off-subject: ELF is legal-focused. Help briefly + route to the right
     ecosystem site; NEVER absorb off-subject asks as case evidence. */
- if(!found.length&&!/\b(landlord|tenant|police|officer|court|evict|arrest|warrant|lease|deposit|complaint|lawyer|attorney|legal|case|evidence|witness|trespass|assault|threat|harass|discriminat|wage|fired|debt|contract)\w*\b/.test(t)){
+ if(!found.length&&!/\b(landlord|tenant|police|officer|court|evict|arrest|warrant|lease|deposit|complaint|lawyer|attorney|legal|case|evidence|witness|trespass|assault|threat|harass|discriminat|wage|fired|debt|contract|nuisance|neighbor|collector|refund|appeal)\w*\b/.test(t)){
   var SING='https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/';
   if(/\b(poem|haiku|story|song|verse)\b/.test(t)&&/\b(write|draft|compose|make|give|tell)\b/.test(t)){
    var ptopic=(t.match(/\b(?:about|for|on)\s+(?:my\s+|the\s+|a\s+)?([a-z ]{2,30})$/)||[])[1]||'your subject';
@@ -4392,6 +4424,8 @@ function respond(input,state){
  /* knowledge questions */
  var isQ=/\?/.test(raw)||/^(what|how|can|does|do|is|are|why|when|where|who)\b/.test(t);
  if(isQ){
+  if(/\b(traffic stop|stopped by (the )?police|police stopped me|pulled over)\b/.test(t)&&/\b(right|rights|can|what|do|should)\b/.test(t))
+   return done(KNOW['police stop']+'\n\nWant me to apply that to your situation? Tell me the facts and I will map it.');
   for(var k in KNOW){if(t.indexOf(k)>-1)return done(KNOW[k]+'\n\nWant me to apply that to your situation? Tell me the facts and I will map it.');}
   if(found.length)return done(issueText(found[0])+'\n\nTell me your facts and I will fit it to you specifically — general information, not legal advice on your case.');
   if(raw.length<120)return done('Good question. On this phone I answer from ELF law and case knowledge; for anything outside that, type "online '+raw.replace(/\?/g,'')+'" and I will look it up labeled, sources checked. Or tell me the situation behind the question and I will work that directly.');
