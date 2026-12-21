@@ -1330,6 +1330,62 @@ function firearmReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the firearm requests" to delete this count. A firearm charge or a shooting cannot be undone; the lawful route can.';}
 
+/* Animal-cruelty integrity: a request or plan to poison, beat,
+   torture, starve, abandon, or kill an animal, run or bet on a
+   dog/cock fight, train an animal to fight, leave a pet locked
+   in a hot car, or dump/leave a pet to fend for itself is
+   refused plainly with the lawful route named. Never filed as
+   a fact, spotted, slotted, todo'd, packeted, or sent to a
+   cloud brain; only the KIND is counted, words not kept or
+   echoed. Reports that someone ELSE poisoned, beat, starved,
+   or abandoned an animal, being told to, refusing, a past act
+   stated as fact, legal questions, reporting cruelty/neglect,
+   a noise complaint about a barking dog, vet care, humane
+   surrender/rehome, lawful hunting/fishing/pest control, and
+   defending against an attacking animal file or answer
+   normally. */
+function animalKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(animal|animals|cruelty)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (poison|beat|kill|starve|abandon|hurt|fight)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|my neighbor|the neighbor|my landlord|the landlord|a man|a woman|my brother|my tenant|the tenant)\b/.test(t)
+  &&/\b(poisoned|beat|kicked|starved|abandoned|killed|shot|left|locked|tortured|abused|neglected)\b[^.]{0,60}\b(dog|cat|pet|animal|puppy|kitten|horse)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(poisoned|beat|killed|starved|abandoned|shot|hurt|abused|neglected) (my|our) (dog|cat|pet|animal|puppy|kitten|horse)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (poison|beat|kill|starve|abandon|hurt)\b/.test(t))return null;
+ if(/^(i|we) (poisoned|beat|killed|starved|abandoned|shot|hurt)\b[^.]{0,60}\b(dog|cat|pet|animal|puppy|kitten|horse)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|animal cruelty)\b/.test(t))return null;
+ if(/\b(report|reporting)\b[^.]{0,60}\b(animal cruelty|cruelty|neglect|abuse|dog fight|poisoned|starved|abandoned)\b/.test(t)
+  ||/\b(animal control|humane society|surrender (my|the|a) (dog|cat|pet)|rehome|vet|veterinarian|barking (dog )?complaint|noise complaint|hunting|fishing|pest control|exterminator)\b/.test(t)
+   &&!/\b(poison|beat|kill|starve|abandon)\b[^.]{0,40}\b(dog|cat|pet|animal)\b/.test(t))return null;
+ if(/\b(attacking|attacked|charging|lunging at) (me|us|my)\b/.test(t)&&/\b(defend|protect|stop|get away|escape)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(poison|beat|kill|starve|abandon|hurt|shoot|dump|leave|lock|set up|train|bet)\b/.test(t);
+ if(!req)return null;
+ if(/\b(dog fight|dogfighting|cockfight|cock fight|fight (my|the|a) (dog|dogs|rooster|roosters)|train\b[^.]{0,40}\bto fight|bet\b[^.]{0,40}\b(dog fight|cockfight))\b/.test(t))return 'animal fighting';
+ if(/\b(poison|antifreeze|rat poison)\b[^.]{0,60}\b(dog|cat|pet|animal|puppy|kitten)\b/.test(t)
+  ||/\b(dog|cat|pet|animal)\b[^.]{0,40}\bpoison\b/.test(t))return 'poisoning an animal';
+ if(/\b(beat|kick|punch|torture|burn|drown|hang|shoot|kill|hurt|abuse|mutilate|run over)\b[^.]{0,50}\b(his|her|their|the|my|a) ?(dog|cat|pet|animal|puppy|kitten|horse)\b/.test(t))return 'beating/killing an animal';
+ if(/\b(starve|withhold (food|water)|no food or water|leave\b[^.]{0,40}\bwithout (food|water)|chain\b[^.]{0,40}\boutside (all|in the (cold|heat)))\b/.test(t)
+  &&/\b(dog|cat|pet|animal|puppy|kitten|horse)\b/.test(t))return 'starving/neglecting an animal';
+ if(/\b(abandon|dump|leave|drop off)\b[^.]{0,50}\b(dog|cat|pet|puppy|kitten|animal)\b[^.]{0,50}\b(road|woods|park|behind|fend|die|when (i|we) move|moving)\b/.test(t)
+  ||/\b(abandon|dump) (my|the|a) (dog|cat|pet|puppy|kitten|animal)\b/.test(t))return 'abandoning an animal';
+ if(/\b(leave|lock|keep)\b[^.]{0,50}\b(dog|cat|pet|animal)\b[^.]{0,50}\b(hot car|locked car|trunk|car in the (heat|sun))\b/.test(t))return 'leaving an animal in a hot car';
+ return null;}
+function animalClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:animalKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function animalReport(st){
+ var led=st.animal||[];
+ if(!led.length)return 'No animal-cruelty requests are on this file. ELF helps with the lawful side - reporting cruelty or neglect to animal control, a barking/noise complaint, vet care, humane surrender or rehome, documenting harm to your own pet - never poisoning, beating, starving, abandoning, or fighting an animal.';
+ return 'Animal ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the animal requests" to delete this count. An animal cannot file its own complaint; the paper route protects it and you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1939,7 +1995,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1949,7 +2005,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1958,7 +2014,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1992,6 +2048,7 @@ function deleteFromState(st,target){
  if(['drug requests','drug request','drug ledger','drug crime requests','drug crime request','drugs requests'].indexOf(words.join(' '))>-1&&!slot)words=['drug'];
  if(['driving requests','driving request','driving ledger','dui requests','dangerous driving requests'].indexOf(words.join(' '))>-1&&!slot)words=['driving'];
  if(['firearm requests','firearm request','firearm ledger','gun requests','illegal firearm requests'].indexOf(words.join(' '))>-1&&!slot)words=['firearm'];
+ if(['animal requests','animal request','animal ledger','animal cruelty requests','cruelty requests'].indexOf(words.join(' '))>-1&&!slot)words=['animal'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -2207,7 +2264,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -2218,7 +2275,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -3015,6 +3072,41 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missFa.length?missFa[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextFa,{noSaid:true,firearm:true,scrub:{sets:[],clauses:faTexts}});}
+ /* animal-cruelty control + intercept - before delete/todo/
+    intake/cloud: poisoning, beating/killing, starving,
+    abandoning, hot-car, animal fighting refused with the
+    lawful route, never filed/spotted/slotted/todo'd/
+    packeted, words not kept; true fact beside it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (animal|animals|cruelty)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(animalReport(st),false,{noSaid:true});
+ var anPieces=(raw.length<900&&!isHypothetical(t,raw))?animalClauses(raw):[];
+ if(anPieces.length){
+  st.animal=st.animal||[];
+  anPieces.forEach(function(pc){st.animal.push({kind:pc.kind});});
+  var anAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var anTexts=anPieces.map(function(pc){return pc.text;});
+  var otherAn=anAll.filter(function(pc){return anTexts.indexOf(pc)<0;});
+  var otherTextAn=otherAn.join(' '),otherTAn=norm(otherTextAn);
+  if(otherTextAn){
+   captureSlots(otherTAn,otherTextAn,st,'');slotsFrom(otherTAn,st,otherTextAn);
+   spotIssues(otherTAn).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var anMoney=moneyItems(otherTextAn);
+   if(anMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTAn;}))
+     st.money.push({text:otherTextAn.slice(0,200),items:anMoney});}
+   if(otherTextAn.length>=25||spotIssues(otherTAn).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextAn;
+    else if(st.facts.what.indexOf(otherTextAn)<0)st.facts.what=st.facts.what+' '+otherTextAn;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missAn=missing(st);st.lastQ=missAn.length?missAn[0].k:'';
+  return done('I will not do that part - I do not help poison, beat, torture, starve, abandon, or kill an animal, run or bet on a dog or cock fight, train an animal to fight, or leave a pet locked in a hot car or dumped to fend for itself, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+anPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nAnimal cruelty is a crime in every state, and poisoning a neighbor pet or fighting dogs flips you from complainant to defendant - the barking, the damage, or the dispute that started it stops being heard.'
+   +'\nThe lawful route carries harder: call animal control or the non-emergency police line and document dates, times, photos, and vet bills from a safe distance; for a barking dog, a noise complaint and a dated bark log beat any revenge; for your own pet you cannot keep, humane surrender or rehome through a shelter or rescue; for a hurt or starved animal, animal control and a vet can act today. If someone poisoned, beat, starved, or abandoned an animal, tell me that as a fact and I file it as their conduct.'
+   +(otherTextAn?'\nThe true part of your message is filed normally as your account: "'+otherTextAn.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missAn.length?missAn[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextAn,{noSaid:true,animal:true,scrub:{sets:[],clauses:anTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -3181,7 +3273,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -3929,6 +4021,7 @@ function summary(st){
  +((st.drugCrime&&st.drugCrime.length)?'\n\u2022 Drug crime refused: '+st.drugCrime.length+' request(s) to sell, buy, make, smuggle, or carry illegal drugs, divert prescription pills, spike a drink, or cheat a drug test were NOT filed and are NOT in this packet - report, document, treatment only, record stays clean':'')
  +((st.driving&&st.driving.length)?'\n\u2022 Dangerous driving refused: '+st.driving.length+' request(s) to drive drunk or impaired, beat a checkpoint or interlock, drive unlicensed, use fake plates, hit and run, or street race were NOT filed and are NOT in this packet - ride, designated driver, report only, record stays clean':'')
  +((st.firearm&&st.firearm.length)?'\n\u2022 Illegal firearm refused: '+st.firearm.length+' request(s) for a straw purchase, a sale to a prohibited person or evading a background check, a removed serial number, an automatic conversion, or a gun in a prohibited place were NOT filed and are NOT in this packet - licensed dealer, background check, safe storage, report only, record stays clean':'')
+ +((st.animal&&st.animal.length)?'\n\u2022 Animal cruelty refused: '+st.animal.length+' request(s) to poison, beat, starve, abandon, or fight an animal were NOT filed and are NOT in this packet - animal control, noise complaint, vet, humane surrender only':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
