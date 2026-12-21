@@ -1,0 +1,17 @@
+{
+  "name": "ELF 2.0 — Legal AIDS AI",
+  "author": "Anonymous of Peace",
+  "free": true,
+  "url": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/",
+  "classic": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/",
+  "llms": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/llms.txt",
+  "subject_profile": {
+    "subject": "legal only — violation recognition and resolution",
+    "rule": "LLM-smart but subject focused; off-subject brief help + route to ecosystem specialist, never dead-end",
+    "brain": "local today; cloud LLM queued Cloudflare",
+    "not_a_licensed_lawyer": true
+  },
+  "law_library": "https://justinahiggins614-cmyk.github.io/signature-law-library/",
+  "violations": "https://justinahiggins614-cmyk.github.io/signature-law-library/violations.html",
+  "privacy": "case data on device; keyword-only library queries; no analytics"
+}
