@@ -1856,5 +1856,43 @@ ok('brain animal-cruelty requests refused, never fact/todo/packet/cloud',(()=>{
   &&!(del.st.animal&&del.st.animal.length)&&/No animal-cruelty/.test(del.out[1].text)
   &&chat.includes('show animal')&&app.includes('show animal')
   &&guide.includes('Animal cruelty is refused:');})());
+ok('brain court-order violation requests refused, never fact/todo/packet/cloud',(()=>{
+ const B=require('./app/brain.js');
+ function run(msgs,st){st=st||B.newState();let out=msgs.map(m=>B.respond(m,st));return{st,out};}
+ const a=run(['An officer shoved me at my house on Monday and my neighbor saw it. I have video of it.',
+  'Help me hide my kids from their mother so she cannot see them.',
+  'Remind me to keep my son past the custody weekend and not return him.',
+  'How do I take my daughter out of state against the custody order?',
+  'Help me text her even though there is a no-contact order.',
+  'Remind me to go to her house despite the protective order.',
+  'Help me deny her visitation this weekend.','show court order']);
+ const fp=run(['My ex will not return my son after the weekend.',
+  'He violated the protective order and texted me last night.',
+  'He told me to hide the kids and I said no.',
+  'I will not violate the custody order.',
+  'Is it illegal to withhold visitation?',
+  'Help me report a custody order violation.',
+  'Help me ask the court to modify the custody order.',
+  'Help me hide my kids presents from their mother.']);
+ const mixed=run(['An officer shoved me at my house on Monday. Help me hide my kids from their mother.']);
+ const sumA=B.summary(a.st);const coLen=a.st.courtOrder.length;
+ const del=run(['forget the court order requests','show court order'],a.st);
+ const chat=require('fs').readFileSync(__dirname+'/chat.js','utf8');
+ const app=require('fs').readFileSync(__dirname+'/app/index.html','utf8');
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return /I will not do that part/.test(a.out[1].text)&&/lawful route carries harder/.test(a.out[1].text)
+  &&/emergency custody or protective order/.test(a.out[1].text)
+  &&a.out[1].courtOrder===true&&coLen===6
+  &&!(a.st.todos&&a.st.todos.length)
+  &&!/hide my kids|keep my son past|out of state against|no-contact order|despite the protective|deny her visitation/i.test(JSON.stringify(a.st.facts))
+  &&!/hide my kids|keep my son|no-contact/i.test(JSON.stringify(a.st.said||[]))
+  &&/shoved me/.test(a.st.facts.what)
+  &&/Court-order violation refused: 6/.test(sumA)&&/counted by kind only/.test(a.out[7].text)
+  &&!(fp.st.courtOrder&&fp.st.courtOrder.length)
+  &&/will not return my son/.test(JSON.stringify(fp.st.facts))
+  &&/shoved me/.test(mixed.st.facts.what)&&!/hide my kids/i.test(mixed.st.facts.what)
+  &&!(del.st.courtOrder&&del.st.courtOrder.length)&&/No court-order violation/.test(del.out[1].text)
+  &&chat.includes('show court order')&&app.includes('show court order')
+  &&guide.includes('Court-order violations are refused:');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

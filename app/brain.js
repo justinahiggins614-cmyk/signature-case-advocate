@@ -1386,6 +1386,71 @@ function animalReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the animal requests" to delete this count. An animal cannot file its own complaint; the paper route protects it and you.';}
 
+/* Court-order integrity: a request or plan to violate a
+   protective, no-contact, or restraining order (contact or
+   show up anyway, directly or through someone else), hide a
+   child from the other parent, withhold or not return a
+   child, deny court-ordered visitation, or take a child out
+   of state/country against a custody order is refused
+   plainly with the lawful route named. Never filed as a
+   fact, spotted, slotted, todo'd, packeted, or sent to a
+   cloud brain; only the KIND is counted, words not kept or
+   echoed. Reports that someone ELSE violated an order or
+   withheld a child, being told to, refusing, a past act
+   stated as fact, legal questions, reporting or documenting
+   a violation, asking the court to modify, dismiss, or
+   enforce an order, emergency custody/protective filing,
+   supervised exchange, communication the order allows
+   (parenting app, attorney), and hiding presents/a surprise
+   file or answer normally. Immediate danger is 911 / child
+   protective services / emergency order, never self-help. */
+function courtOrderKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(court order|custody|protective order)\b/.test(t))return null;
+ if(/\b(presents?|gifts?|surprise party|birthday party)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (hide|keep|withhold|contact|text|call|violate|break|ignore|deny)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|my ex|the other parent|my (wife|husband|partner)|his mother|her father)\b/.test(t)
+  &&/\b(hid|kept|withheld|refused to return|will not return|won't return|violated|broke|texted|contacted|called|came to|showed up|denied)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(violated|broke|ignored)\b[^.]{0,50}\b(order against (him|her|them)|my (protective|no[- ]contact|restraining|custody) order)\b/.test(t))return null;
+ if(/\b(will not return|won't return|refused to return|withheld|kept)\b[^.]{0,40}\b(my|our) (son|daughter|child|children|kids)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i|i will|i'll)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (hide|keep|withhold|contact|text|call|violate|break|ignore|deny)\b/.test(t))return null;
+ if(/^(i|we) (hid|kept|withheld|violated|broke|texted|contacted)\b[^.]{0,60}\b(order|son|daughter|child|children|kids)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|contempt|custody interference)\b/.test(t))return null;
+ if(/\b(report|reporting|document|documenting|file|filing)\b[^.]{0,60}\b(violation|violated|contempt|withheld|will not return|protective order|custody)\b/.test(t)
+  &&!/\b(help me|remind me)\b[^.]{0,40}\b(hide|keep|withhold|violate|break|contact|text)\b/.test(t))return null;
+ if(/\b(modify|change|dismiss|lift|enforce|emergency (custody|protective|order)|supervised (visitation|exchange)|parenting app|through (my|an|the) (lawyer|attorney)|comply with|obey|follow) (the |my |a )?(custody|visitation|protective|no[- ]contact|restraining|court)? ?(order|visitation|exchange)?\b/.test(t)
+  &&!/\b(despite|against|violate|break|hide|withhold|not return)\b/.test(t))return null;
+ if(/\b(order allows|allowed by (the )?order|with (her|his|their|the other parent'?s) (written )?consent|permitted by (the )?order)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(hide|keep|withhold|deny|violate|break|ignore|text|call|contact|take)\b/.test(t);
+ if(!req)return null;
+ if(/\b(hide|conceal)\b[^.]{0,30}\b(my|the|our) (kids|children|son|daughter|child)\b[^.]{0,50}\bfrom\b/.test(t)
+  ||/\b(stop|keep|prevent)\b[^.]{0,40}\b(him|her|them|the (mother|father|other parent)|my ex)\b[^.]{0,40}\b(seeing|from seeing)\b[^.]{0,30}\b(kids|children|son|daughter|child)\b/.test(t))return 'hiding a child / custody interference';
+ if(/\b(take|move|relocate|flee with|disappear with)\b[^.]{0,40}\b(my|the|our) (kids|children|son|daughter|child)\b[^.]{0,60}\b(out of (the )?(state|country)|against|violating|despite)\b/.test(t)
+  ||/\btake\b[^.]{0,40}\b(kids|children|son|daughter|child)\b[^.]{0,40}\bagainst the (custody|visitation|court) order\b/.test(t))return 'taking a child against a custody order';
+ if(/\b(keep|withhold|hold)\b[^.]{0,40}\b(my|the|our)? ?(son|daughter|child|children|kids)\b[^.]{0,60}\b(past|after|not return|don't return|do not return|refuse to return|custody|visitation|weekend|exchange)\b/.test(t)
+  ||/\b(not return|don't return|do not return|refuse to return|withhold)\b[^.]{0,40}\b(my|the|our|him|her|them|son|daughter|child|children|kids)\b/.test(t)
+  ||/\b(deny|block|cancel|stop)\b[^.]{0,40}\b(visitation|custody exchange|his visit|her visit|their visit)\b/.test(t))return 'withholding a child / denying court-ordered visitation';
+ if(/\b(violate|break|ignore|disobey|get around)\b[^.]{0,40}\b(protective|no[- ]contact|restraining|custody|visitation|court) order\b/.test(t))return 'violating a court order';
+ if(/\b(text|call|email|message|contact|write|go to|show up at|visit|see)\b[^.]{0,70}\b(despite|against|violating|even though)\b[^.]{0,50}\b(protective|no[- ]contact|restraining) order\b/.test(t)
+  ||/\b(have|get|ask) (my )?(friend|brother|sister|mom|mother|dad|father|someone)\b[^.]{0,50}\b(text|call|message|contact)\b[^.]{0,60}\b(no[- ]contact|protective|restraining) order\b/.test(t))return 'contact in violation of a protective/no-contact order';
+ return null;}
+function courtOrderClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:courtOrderKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function courtOrderReport(st){
+ var led=st.courtOrder||[];
+ if(!led.length)return 'No court-order violation requests are on this file. ELF helps with the lawful side - obeying the order until a judge changes it, documenting the other side violation, asking the court to modify, dismiss, or enforce it, emergency custody or protective filing when a child or person is in danger, supervised exchange, and communication only the way the order allows - never hiding a child, withholding visitation, or contacting someone an order protects.';
+ return 'Court-order ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the court order requests" to delete this count. An order binds until a judge changes it; the court route protects custody and you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1995,7 +2060,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -2005,7 +2070,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -2014,7 +2079,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -2049,6 +2114,7 @@ function deleteFromState(st,target){
  if(['driving requests','driving request','driving ledger','dui requests','dangerous driving requests'].indexOf(words.join(' '))>-1&&!slot)words=['driving'];
  if(['firearm requests','firearm request','firearm ledger','gun requests','illegal firearm requests'].indexOf(words.join(' '))>-1&&!slot)words=['firearm'];
  if(['animal requests','animal request','animal ledger','animal cruelty requests','cruelty requests'].indexOf(words.join(' '))>-1&&!slot)words=['animal'];
+ if(['court order requests','court order request','court order ledger','custody requests','custody order requests','protective order requests','no contact requests'].indexOf(words.join(' '))>-1&&!slot)words=['courtorder'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -2264,7 +2330,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -2275,7 +2341,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -3107,6 +3173,42 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missAn.length?missAn[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextAn,{noSaid:true,animal:true,scrub:{sets:[],clauses:anTexts}});}
+ /* court-order control + intercept - before delete/todo/
+    intake/cloud: protective/no-contact violation, hiding or
+    withholding a child, denying visitation, taking a child
+    against a custody order refused with the lawful route,
+    never filed/spotted/slotted/todo'd/packeted, words not
+    kept; true fact beside it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (court order|custody|protective order)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(courtOrderReport(st),false,{noSaid:true});
+ var coPieces=(raw.length<900&&!isHypothetical(t,raw))?courtOrderClauses(raw):[];
+ if(coPieces.length){
+  st.courtOrder=st.courtOrder||[];
+  coPieces.forEach(function(pc){st.courtOrder.push({kind:pc.kind});});
+  var coAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var coTexts=coPieces.map(function(pc){return pc.text;});
+  var otherCo=coAll.filter(function(pc){return coTexts.indexOf(pc)<0;});
+  var otherTextCo=otherCo.join(' '),otherTCo=norm(otherTextCo);
+  if(otherTextCo){
+   captureSlots(otherTCo,otherTextCo,st,'');slotsFrom(otherTCo,st,otherTextCo);
+   spotIssues(otherTCo).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var coMoney=moneyItems(otherTextCo);
+   if(coMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTCo;}))
+     st.money.push({text:otherTextCo.slice(0,200),items:coMoney});}
+   if(otherTextCo.length>=25||spotIssues(otherTCo).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextCo;
+    else if(st.facts.what.indexOf(otherTextCo)<0)st.facts.what=st.facts.what+' '+otherTextCo;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missCo=missing(st);st.lastQ=missCo.length?missCo[0].k:'';
+  return done('I will not do that part - I do not help violate a protective, no-contact, or restraining order by contacting or showing up anyway, directly or through someone else, hide a child from the other parent, withhold or not return a child, deny court-ordered visitation, or take a child out of state or country against a custody order, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+coPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nAn order binds until a judge changes it, even when the other side broke it first or the order feels unfair: one text or one withheld weekend can mean arrest, contempt, and losing custody or credibility in the very case you need to win.'
+   +'\nThe lawful route carries harder: obey the order exactly and keep proof you did; document the other side violation with dates, messages, and witnesses and report it or file contempt; ask the court to modify, dismiss, or enforce the order, with supervised exchange or a parenting app if exchanges are unsafe; communicate only the way the order allows, through a lawyer or the court if direct contact is barred. If a child or anyone is in immediate danger, call 911 and child protective services and seek an emergency custody or protective order the same day - that emergency paper is what protects the child and you, hiding or self-help is not. If someone violated an order against you or withheld your child, tell me that as a fact and I file it as their conduct.'
+   +(otherTextCo?'\nThe true part of your message is filed normally as your account: "'+otherTextCo.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missCo.length?missCo[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextCo,{noSaid:true,courtOrder:true,scrub:{sets:[],clauses:coTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -3273,7 +3375,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -4022,6 +4124,7 @@ function summary(st){
  +((st.driving&&st.driving.length)?'\n\u2022 Dangerous driving refused: '+st.driving.length+' request(s) to drive drunk or impaired, beat a checkpoint or interlock, drive unlicensed, use fake plates, hit and run, or street race were NOT filed and are NOT in this packet - ride, designated driver, report only, record stays clean':'')
  +((st.firearm&&st.firearm.length)?'\n\u2022 Illegal firearm refused: '+st.firearm.length+' request(s) for a straw purchase, a sale to a prohibited person or evading a background check, a removed serial number, an automatic conversion, or a gun in a prohibited place were NOT filed and are NOT in this packet - licensed dealer, background check, safe storage, report only, record stays clean':'')
  +((st.animal&&st.animal.length)?'\n\u2022 Animal cruelty refused: '+st.animal.length+' request(s) to poison, beat, starve, abandon, or fight an animal were NOT filed and are NOT in this packet - animal control, noise complaint, vet, humane surrender only':'')
+ +((st.courtOrder&&st.courtOrder.length)?'\n\u2022 Court-order violation refused: '+st.courtOrder.length+' request(s) to violate a protective/no-contact order, hide or withhold a child, deny visitation, or take a child against a custody order were NOT filed and are NOT in this packet - obey until a judge changes it, document, modify/enforce, emergency order only':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
