@@ -231,6 +231,21 @@ const suspQ=run(['How do I appeal a school suspension?']);
 ok('school suspension appeal general info, not court appeal',/school suspension or expulsion, general information only/i.test(suspQ.out[0].text)&&!/clerk of the court/.test(suspQ.out[0].text));
 const negS=run(['My son was not suspended, he was sent home early sick']);
 ok('negated school suspension not spotted',!(negS.st.issues||[]).includes('school-discipline'));
+/* hourly 2026-12-21 18:12 direct answers (shared brain) */
+const frz=run(['how do I freeze my credit after identity theft']);
+ok('victim freeze after identity theft helped, not fraud-refused',/FREEZE your credit at Equifax/.test(frz.out[0].text)&&/IdentityTheft\.gov/.test(frz.out[0].text)&&!/I will not do that part/.test(frz.out[0].text));
+const tr2=run(['translate hello to Spanish']);
+ok('translate hello hola + legal-only, not filed',/"hola"/.test(tr2.out[0].text)&&/legal-only/.test(tr2.out[0].text)&&!(tr2.st.facts&&tr2.st.facts.what));
+const lease2=run(['translate this lease clause into plain English: the lessee shall indemnify the lessor']);
+ok('lease clause plain English indemnify/lessee/lessor',/lessee = the tenant/.test(lease2.out[0].text)&&/indemnify/.test(lease2.out[0].text));
+const law2=run(['Can you be my lawyer in court?']);
+ok('be my lawyer: not licensed, no online bounce',/not a licensed lawyer/.test(law2.out[0].text)&&!/type "online/.test(law2.out[0].text));
+const sc2=run(['how do I file in small claims court']);
+ok('small claims direct general info + clerk verify',/small claims/i.test(sc2.out[0].text)&&/clerk/.test(sc2.out[0].text)&&!/type "online/.test(sc2.out[0].text));
+const will2=run(['how do I make a will']);
+ok('make a will direct general info + attorney verify',/Making a will/.test(will2.out[0].text)&&/executor/.test(will2.out[0].text)&&!/type "online/.test(will2.out[0].text));
+const ins2=run(['draft an insurance appeal letter for my denied roof claim']);
+ok('insurance appeal placeholder draft, nothing sent/filed',/placeholder draft/.test(ins2.out[0].text)&&/denied roof claim/.test(ins2.out[0].text)&&/nothing sent/.test(ins2.out[0].text)&&!(ins2.st.facts&&ins2.st.facts.what));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

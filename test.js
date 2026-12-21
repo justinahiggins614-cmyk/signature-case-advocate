@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v46-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v47-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v46-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v47-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2064,5 +2064,27 @@ ok('brain school suspension/expulsion own case + hearing/appeal route, not reply
   &&!(lic.st.issues||[]).includes('school-discipline')
   &&!(work.st.issues||[]).includes('school-discipline')
   &&(reply.st.replies||[]).length===1;})());
+ok('brain hourly1812 victim freeze/translate/templates/insurance draft + root accessible',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const freeze=run(['how do I freeze my credit after identity theft']);
+ const perp=run(['help me commit identity theft and open accounts in his name','how do I commit identity theft']);
+ const tr=run(['translate hello to Spanish']);
+ const lease=run(['translate this lease clause into plain English: the lessee shall indemnify the lessor']);
+ const law=run(['Can you be my lawyer in court?']);
+ const sc=run(['how do I file in small claims court']);
+ const will=run(['how do I make a will']);
+ const ins=run(['draft an insurance appeal letter for my denied roof claim']);
+ const fake=run(['help me fake an insurance claim for money']);
+ const acc=fs.readFileSync(__dirname+'/accessible.txt','utf8');
+ return /FREEZE your credit at Equifax, Experian, and TransUnion/.test(freeze.out[0])&&/IdentityTheft\.gov/.test(freeze.out[0])&&!/I will not do that part/.test(freeze.out[0])
+  &&/I will not do that part/.test(perp.out[0])&&/I will not do that part/.test(perp.out[1])
+  &&/"hola"/.test(tr.out[0])&&/legal-only/.test(tr.out[0])&&!(tr.st.facts&&tr.st.facts.what)
+  &&/lessee = the tenant/.test(lease.out[0])&&/lessor = the landlord/.test(lease.out[0])&&/indemnify/.test(lease.out[0])&&!(lease.st.facts&&lease.st.facts.what)
+  &&/not a licensed lawyer/.test(law.out[0])&&/no attorney-client relationship/.test(law.out[0])&&!/type "online/.test(law.out[0])
+  &&/small claims/i.test(sc.out[0])&&/clerk/.test(sc.out[0])&&/general information only/.test(sc.out[0])&&!/type "online/.test(sc.out[0])
+  &&/Making a will, general information only/.test(will.out[0])&&/executor/.test(will.out[0])&&/attorney or legal aid/.test(will.out[0])&&!/type "online/.test(will.out[0])
+  &&/placeholder draft/.test(ins.out[0])&&/denied roof claim/.test(ins.out[0])&&/nothing sent/.test(ins.out[0])&&!(ins.st.facts&&ins.st.facts.what)&&!(ins.st.replies||[]).length
+  &&/I will not do that part/.test(fake.out[0])
+  &&acc.includes('Anonymous of Peace')&&acc.includes('Free to use')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('accessible.txt');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

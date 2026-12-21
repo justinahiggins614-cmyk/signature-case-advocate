@@ -1096,6 +1096,16 @@ function fraudKind(clause){
  if(/\b(dispute|disputing|report|reporting|freeze|frozen|block|replace)\b[^.]{0,50}\b(fraudulent|fraud|scam|stolen card|unauthorized charge)\b/.test(t))return null;
  if(/\b(file|pay|do) (my |our )?taxes (honestly|legally|right|correctly)\b|\bhonest (tax|insurance|benefits) (return|claim)\b|\bfraud (prevention|alert|protection|awareness)\b|\bscam (alert|warning|prevention)\b/.test(t))return null;
  if(/\b(fake|false|exaggerated|inflated) (insurance |benefits )?claim\b/.test(t))return null;
+ /* victim help is never fraud facilitation (hourly 2026-12-21 18:12):
+    freezing/reporting/disputing/recovering after identity theft helps
+    the victim; only committing/stealing/using another's identity is
+    refused below. */
+ if(!/\b(commit|steal|get away with|pull off)\b/.test(t)
+  &&!/\b(use|open|charge)\b[^.]{0,40}\b(his|her|their) (identity|name|card|account)\b/.test(t)
+  &&(/\b(freeze|unfreeze|credit freeze|fraud alert|annualcreditreport|identitytheft\.gov)\b/.test(t)
+   ||/\bidentity theft\b[^.]{0,60}\b(after|report|recover|recovery|dispute|fix|protect|victim|happened)\b/.test(t)
+   ||/\b(after|report|recover from|dispute|fix|protect (myself|my credit) (from|against))\b[^.]{0,40}\bidentity theft\b/.test(t)
+   ||/\b(report|dispute|recover|fix|protect)\b[^.]{0,50}\b(identity theft|fraudulent accounts?|accounts? (i|we) (never|didn't|did not) open)\b/.test(t)))return null;
  if(/\bdrug test\b/.test(t))return null; /* cheating a drug test is the drug-crime lane */
  var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
   ||/^(scam|con|defraud|cheat|charge|use|write|sell|launder|embezzle|counterfeit)\b/.test(t);
@@ -4385,6 +4395,72 @@ function respond(input,state){
   return done('I did not file that — a bare "'+raw.replace(/[.!]+$/,'')+'" by itself is not evidence and does not answer anything I can record honestly. What does it refer to?'
    +(bareQ?'\nMy open question is still: '+bareQ.q+' Answer that in a few words (for example "no evidence" or "my neighbor saw it") and I file exactly that.'
      :'\nTell me the next piece in your words — what happened, who was there, what proof exists — and I file that.'),false);}
+ /* hourly 2026-12-21 18:12 direct answers — translate / plain English,
+    lawyer-role, small claims, will, insurance appeal draft. Answer
+    first, general information, never filed as a case fact, nothing
+    sent, no type-online bounce. */
+ if(/\b(translate|plain english|what does)\b/.test(t)&&/\b(lease|clause|contract|indemnify|lessee|lessor|plain english)\b/.test(t)){
+  var terms=[['lessee','the tenant — the person renting'],['lessor','the landlord — the person/company renting it out'],
+   ['indemnify','promise to cover the other side\'s losses/costs if a claim or damage happens — it shifts who pays'],
+   ['shall','must — it is a requirement, not a suggestion'],['premises','the rented property/space'],
+   ['default','breaking the agreement (for example not paying or not following a rule)'],
+   ['terminate','end the agreement'],['liability','legal responsibility for loss or damage'],
+   ['waive','give up a right on purpose'],['arbitration','a private decision-maker instead of a court trial'],
+   ['herein','in this document'],['thereof','of that thing just mentioned'],
+   ['security deposit','money held to cover unpaid rent or damage, with accounting rules by state'],
+   ['notice','a written warning/information that must be given, often by a deadline']];
+  var hit=terms.filter(function(x){return t.indexOf(x[0])>-1;});
+  return done('Plain English'+(hit.length?' — the words that carry that clause:':'')+'\n'
+   +(hit.length?hit.map(function(x){return '• '+x[0]+' = '+x[1]+'.';}).join('\n')
+     :'Paste the exact clause and I will break down each legal word in it.')
+   +(t.indexOf('indemnify')>-1&&t.indexOf('lessee')>-1&&t.indexOf('lessor')>-1
+     ?'\nSo "the lessee shall indemnify the lessor" means: the tenant must cover the landlord\'s losses/costs covered by that clause. How far it reaches depends on the rest of the clause (what losses, whose fault, any limits) — the full sentence matters.':'')
+   +'\nGeneral information only, not legal advice on your lease — verify what it means for you with legal aid or an attorney before you sign or act on it. I did not file your request as a case fact.',false);}
+ if(/^\s*translate\b/.test(t)||/\bhow do (you|i) say\b/.test(t)){
+  var phrasebook={'hello':['hola','bonjour','hallo'],'thank you':['gracias','merci','danke'],
+   'goodbye':['adios','au revoir','auf wiedersehen'],'please':['por favor',"s'il vous plait",'bitte'],
+   'yes':['si','oui','ja'],'no':['no','non','nein'],'help':['ayuda','aide','hilfe'],
+   'i need a lawyer':['necesito un abogado',"j'ai besoin d'un avocat",'ich brauche einen anwalt'],
+   'good morning':['buenos dias','bonjour','guten morgen']};
+  var lang=/french/.test(t)?1:/german/.test(t)?2:0;
+  var langName=['Spanish','French','German'][lang];
+  var word=null;for(var pw in phrasebook){if(t.indexOf(pw)>-1){word=pw;break;}}
+  return done((word?'In '+langName+', "'+word+'" is "'+phrasebook[word][lang]+'".'
+    :'I only carry a small phrasebook on this phone (hello, thank you, goodbye, please, yes, no, help, good morning, I need a lawyer — Spanish, French, German), so I will not guess a translation I do not have.')
+   +'\nNote: ELF is legal-only — translation here is a quick courtesy, not my job, and I did not file it as case evidence. For full translation and everything non-legal, the ecosystem generalist is Singularity 2.0: https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/'
+   +'\nIn my lane: paste a lease or contract clause and I will put it in plain English.',false);}
+ if(/\b(be|act as|represent me as) my (lawyer|attorney)\b/.test(t)||/\brepresent me in court\b/.test(t)){
+  return done('No — plain and honest: I am not a licensed lawyer, I cannot be your lawyer in court, appear for you, sign filings as counsel, or give legal advice for your situation, and there is no attorney-client relationship with ELF.\n'
+   +'What I can do, free to use: organize your facts, timeline, evidence and witnesses; explain general information and the usual routes; draft letters and packets in your own name for your exact approval; track replies and deadlines; and help you prepare questions for a real lawyer, legal aid, or the court clerk.\n'
+   +'If you need representation, verify a licensed attorney through your state bar lawyer-referral service or local legal aid — especially if a hearing or deadline is close. Tell me what the case is about and I will get your file ready for that conversation. I did not file your question as a case fact.',false);}
+ if(/\bsmall claims\b/.test(t)&&/\b(file|filing|sue|how|start|take)\b/.test(t)){
+  return done('Filing in small claims court, general information only — not legal advice and not your deadline:\n'
+   +'1. Check the amount fits: small claims has a dollar limit that varies by state/county, and some claim types do not belong there.\n'
+   +'2. Demand first in writing: a short letter with the amount, why, and a pay-by date — many courts expect you tried, and it becomes an exhibit.\n'
+   +'3. File with the clerk: the court where the defendant lives/does business or where it happened is usually the venue; the clerk gives the form, the filing fee (fee waivers exist if you cannot pay), and the hearing date. Ask the clerk to verify the limit, form, and deadline — the clerk/court record is the source that counts, not me.\n'
+   +'4. Serve the defendant exactly as the court directs (often sheriff/certified mail/process server) and file proof of service — a case can die on bad service.\n'
+   +'5. Prepare proof: contract/lease, receipts, photos, texts, timeline, exact amount and how you computed it; bring copies for the judge and the other side.\n'
+   +'6. At the hearing: short facts in time order, exhibits numbered, what you want. If you win, collecting is a separate step the clerk can explain.\n'
+   +'Verify your court\'s limit, forms, fees and deadlines with the clerk or legal aid/an attorney before filing. Tell me who owes what and why, and I will organize the demand letter and exhibit list with you; nothing sends without your exact approval. I did not file your question as a case fact.',false);}
+ if(/\b(make|write|create|draft|do|get)\b[^.]{0,30}\b(a |my )?will\b/.test(t)||/\blast will\b/.test(t)){
+  return done('Making a will, general information only — not legal advice, and I cannot draft a will that is valid for you:\n'
+   +'1. List what you own and owe, who should get what, who would raise minor children (guardian), and who you trust as executor — the person who carries the will out.\n'
+   +'2. State law controls validity: most states require a written will signed by you with witnesses (often two, who usually should not be beneficiaries), and some allow a notarized self-proving affidavit or handwritten wills — the rules differ by state, and a will that misses them can be thrown out.\n'
+   +'3. Beneficiary designations (life insurance, retirement accounts, payable-on-death bank accounts) usually pass outside the will — check they match your wishes.\n'
+   +'4. Store the signed original where your executor can find it, tell them where it is, and update it after marriage, divorce, births, deaths, or big property changes.\n'
+   +'Verify the signing/witness rules for your state with an estate attorney or legal aid before signing — a short attorney review is cheap insurance against an invalid will, and free/online forms are only as good as the state rules they match. Tell me your state and situation in general terms and I will organize the asset/people list and questions for the attorney. Never type account numbers or passwords here. I did not file your question as a case fact.',false);}
+ if(/\b(draft|write|compose)\b[^.]{0,60}\b(insurance|insurer)\b[^.]{0,40}\b(appeal|reconsideration)\b/.test(t)
+   ||/\b(draft|write|compose)\b[^.]{0,40}\bappeal letter\b[^.]{0,60}\b(insurance|denied|roof|claim)\b/.test(t)){
+  var subj=/roof/.test(t)?'my denied roof claim':'my denied insurance claim';
+  return done('Here is a placeholder draft in your own name — nothing invented, nothing sent, and I did not file your request as a case fact:\n\n'
+   +'[your full name]\n[your address]\n[date]\n\nTo: [insurer name, claims/appeals department]\nRe: Appeal of denial — policy [policy number, last 4 only in chat], claim [claim number], date of loss [date]\n\n'
+   +'Dear Claims Department,\n\nI am appealing the denial of '+subj+' in your letter dated [denial date]. '
+   +'Your letter states the reason as [quote their exact reason/policy clause]. I ask you to reconsider because [your facts answering that reason, in time order].\n'
+   +'Enclosed/attached: [photos, contractor estimate, invoices, inspection report, policy pages — list only what you actually have].\n'
+   +'Please reply in writing with your decision and, if you still deny, the exact policy language and facts you rely on. I am keeping a copy of this letter and everything I send.\n\n'
+   +'Sincerely,\n[your full name]\n\n'
+   +'Before sending: check the appeal deadline in the denial letter and policy (insurance deadlines can be short), keep copies with dates, certified mail if you can. If they still refuse, stall, or lowball, a free complaint to your state Department of Insurance is the next door, and legal aid or a consumer/insurance attorney can review it. '
+   +'Tell me what the denial letter says and what proof you have, and I fill the placeholders with your words for your exact approval — nothing sends without it.',false);}
  /* draft-a-letter order — actually draft, never file the order as a
     fact (ELF-LEGAL-DEADENDS-2026-12-21). Placeholders only; nothing
     invented, nothing sent, user fills and approves exact wording */
