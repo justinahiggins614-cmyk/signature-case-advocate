@@ -8,7 +8,7 @@ const dir=__dirname,root=path.join(dir,'..');
 let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js','kit/index.html','kit/accessible.txt','skills-store/index.html','skills-store/accessible.txt'];
+const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js'];
 files.forEach(f=>ok('exists v2/'+f,fs.existsSync(path.join(dir,f))));
 const html=read('index.html'),app=read('app.js')+read('phase2.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
 /* every id app.js looks up exists in index.html */
@@ -80,8 +80,8 @@ ok('normal intake spots issues',(normal.st.issues||[]).length>=1);
 ok('summary renders',B.summary(normal.st).includes('Nothing sends without your exact approval'));
 /* Phase 2: identity, kit, store, drafting */
 ok('phase2 infinity identity',html.includes('infinity-mark')&&read('phase2.css').includes('#050b1e')&&read('phase2.css').includes('#f5c542'));
-ok('kit explorer linked+present',html.includes('href="kit/"')&&read('kit/index.html').length>10000);
-ok('skills store linked+present',html.includes('href="skills-store/"')&&html.includes('3,440 skills')&&read('skills-store/index.html').length>10000);
+ok('builder mix removed from ELF',!html.includes('href="kit/"')&&!html.includes('href="skills-store/"'));
+ok('anything maker footer link',html.includes('signature-anything-maker-2-0'));
 const D=require(path.join(dir,'phase2.js'));
 const letter=D.buildLetter({name:'Alex Example',to:'City Records Office',subject:'Request',facts:'On March 3 an officer refused his badge number on my porch. My neighbor saw it.',outcome:'a record number'});
 ok('own-name letter drafts real letter',letter.ok&&letter.text.includes('From: Alex Example')&&letter.text.includes('refused his badge')&&letter.text.includes('record number'));
