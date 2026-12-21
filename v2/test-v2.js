@@ -210,6 +210,13 @@ const stop=run(['what are my rights if police stop me?']);
 ok('police-stop rights general info + verify route',/general information only/.test(stop.out[0].text)&&/Am I free to leave/.test(stop.out[0].text)&&/do not consent to a search/.test(stop.out[0].text)&&!/type "online/.test(stop.out[0].text));
 const tstop=run(['what are my rights at a traffic stop?']);
 ok('traffic stop rights same general info',/Am I free to leave/.test(tstop.out[0].text)&&!/type "online/.test(tstop.out[0].text));
+/* hourly 2026-12-21 identity-theft recognition (shared brain) */
+const idt=run(['Someone opened credit cards in my name and my credit report has accounts I never opened']);
+ok('identity theft spots issue + freeze avenue',(idt.st.issues||[]).includes('identity-theft')&&/freeze your credit at all three bureaus/i.test(idt.out[0].text)&&/IdentityTheft\.gov/.test(idt.out[0].text));
+const freeze=run(['how do I freeze my credit?']);
+ok('credit freeze general info, no online dead-end',/FREEZE your credit at Equifax/.test(freeze.out[0].text)&&!/type "online/.test(freeze.out[0].text));
+const contractor=run(['A contractor took my deposit and never did the work']);
+ok('contractor deposit not landlord-tenant',!(contractor.st.issues||[]).includes('landlord-tenant'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');
