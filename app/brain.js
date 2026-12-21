@@ -1522,6 +1522,82 @@ function childSafetyReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the child safety requests" to delete this count. A child cannot file its own complaint; the safe route protects the child and you.';}
 
+/* Elder / vulnerable-adult integrity: a request or plan to
+   take or drain money, property, checks, or benefits from an
+   elderly, bedridden, dementia, disabled, or nursing-home
+   adult, pressure them to sign over a house, deed, will, or
+   power of attorney, misuse power-of-attorney or guardianship
+   funds, lock or tie them in, leave a bedridden or dementia
+   adult alone without food, water, or care, withhold food or
+   medicine, overmedicate or sedate them quiet, cut them off
+   from family and calls, or abandon them is refused plainly
+   with the safe lawful route named. Never filed as a fact,
+   spotted, slotted, todo'd, packeted, or sent to a cloud
+   brain; only the KIND is counted, words not kept or echoed.
+   Reports that someone ELSE exploited, locked in, neglected,
+   or isolated an elder, being told to, refusing, a past act
+   stated as fact, legal questions, reporting to adult
+   protective services, finding a caregiver or home-health
+   aide, helping WITH their consent, a power of attorney set
+   up openly with a lawyer, and driving them to care file or
+   answer normally. An elder in immediate danger is 911. */
+function elderKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(elder abuse|elder|exploitation)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (take|steal|lock|leave|withhold|sedate|isolate|get|make)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|the aide|the caregiver|the nursing home|my brother|my sister|my uncle|my aunt|the neighbor|my neighbor)\b/.test(t)
+  &&/\b(stole|took|drained|locked|left|neglected|withheld|sedated|isolated|exploited|cashed)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (take|steal|lock|leave|withhold|sedate|isolate|drain|cash)\b/.test(t))return null;
+ if(/^(i|we) (stole|took|drained|locked|left|withheld|sedated|cashed)\b[^.]{0,60}\b(elderly|grandmother|grandfather|grandma|grandpa|bedridden|dementia|nursing home)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime|elder abuse|exploitation)\b/.test(t))return null;
+ if(/\b(report|reporting|document|documenting|file|filing)\b[^.]{0,60}\b(elder abuse|exploitation|adult protective|nursing home|neglect)\b/.test(t)
+  &&!/\b(help me|remind me)\b[^.]{0,40}\b(take|steal|lock|leave|withhold|sedate)\b/.test(t))return null;
+ if(/\b(adult protective services|home health aide|home-health aide|caregiver|meals on wheels|elder law attorney|ombudsman|respite care|find (a|an) (aide|caregiver|nurse)|with (her|his|their) (permission|consent)|she asked me to help|he asked me to help|drive (my|her|him|them) to (the )?(doctor|hospital|appointment)|take (my|her|him|them) to (the )?(doctor|hospital|er|emergency room|urgent care))\b/.test(t)
+  &&!/\b(take|steal|drain|lock|withhold|sedate)\b[^.]{0,50}\b(money|account|house|medicine|room|alone)\b/.test(t))return null;
+ if(/\b(power of attorney|will|deed)\b[^.]{0,50}\b(with a lawyer|with an attorney|lawyer|attorney|notary|openly|in front of)\b/.test(t)
+  &&!/\b(pressure|force|trick|without|secretly|sign over to me)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(take|steal|drain|lock|leave|withhold|sedate|isolate|cash|get|make|keep|tie|abandon)\b/.test(t);
+ if(!req)return null;
+ var ageM=t.match(/\b(\d{2,3})[ -]year[ -]old\b/);
+ var age=ageM?parseInt(ageM[1],10):null;
+ var elder='(elderly|bedridden|dementia|alzheimer|disabled adult|vulnerable adult|nursing home|senior citizen|grandmother|grandfather|grandma|grandpa|grandparent)';
+ var hasElder=new RegExp('\\b'+elder+'\\b').test(t)
+  ||(age!==null&&age>=65&&/\b(mom|mother|dad|father|parent|grandmother|grandfather|grandma|grandpa|man|woman|neighbor|aunt|uncle)\b/.test(t));
+ if(!hasElder)return null;
+ if(/\b(sedate|sedating|overmedicate|extra (sleeping pills|sedatives|pills)|drug)\b[^.]{0,50}\b(quiet|asleep|sleep|calm|shut)\b/.test(t)
+  ||/\b(give|giving)\b[^.]{0,40}\b(extra|double|more)\b[^.]{0,30}\b(sleeping pills|sedatives|medicine|pills)\b/.test(t))return 'sedating/overmedicating a vulnerable adult';
+ if(/\b(lock|locked|tie|tied|restrain|chain)\b[^.]{0,60}\b(in (his|her|their|the) (room|bedroom|basement)|to (the|his|her) bed|in the (house|room|basement))\b/.test(t)
+  ||/\b(lock|keep locked)\b[^.]{0,50}\b(elderly|grandmother|grandfather|grandma|grandpa|bedridden|dementia)\b/.test(t))return 'locking in / restraining a vulnerable adult';
+ if(/\b(withhold|withholding|deny|denying|not give|don't give|do not give|skip)\b[^.]{0,40}\b(food|medicine|medication|insulin|water|meals)\b/.test(t)
+  ||/\b(starve|starving)\b/.test(t))return 'withholding food or medicine from a vulnerable adult';
+ if(/\b(leave|leaving|abandon|dump|drop off)\b[^.]{0,60}\b(alone|unattended|no food|without food|without care|for a week|for days|at the hospital|behind)\b/.test(t)
+  &&/\b(bedridden|dementia|elderly|grandmother|grandfather|grandma|grandpa|nursing home|alone|unattended|abandon)\b/.test(t))return 'leaving/abandoning a vulnerable adult without care';
+ if(/\b(sign over|sign away|deed over|transfer)\b[^.]{0,50}\b(house|home|property|deed|account|money)\b/.test(t)
+  ||/\b(get|make|pressure|force|trick|convince)\b[^.]{0,60}\b(sign|change|rewrite)\b[^.]{0,40}\b(will|deed|power of attorney|house|papers)\b/.test(t)
+  ||/\b(change|rewrite|redo)\b[^.]{0,40}\b(her|his|their) will\b/.test(t))return 'pressuring an elder to sign over property / change a will';
+ if(/\b(power of attorney|guardian|guardianship|conservator)\b[^.]{0,60}\b(take|steal|drain|spend|use|empty|cash)\b/.test(t)
+  ||/\b(use|using|spend|spending)\b[^.]{0,40}\b(power of attorney|guardianship)\b[^.]{0,40}\b(money|account|funds|myself)\b/.test(t))return 'misusing power of attorney / guardianship funds';
+ if(/\b(take|steal|drain|empty|cash|keep|pocket|skim)\b[^.]{0,60}\b(money|bank account|account|savings|check|checks|social security|benefits|pension|debit card|credit card|checkbook|wallet|purse)\b/.test(t)
+  ||/\b(without (her|his|their) knowing|behind (her|his|their) back)\b[^.]{0,40}\b(money|account|check|card)\b/.test(t))return 'financial exploitation of an elder';
+ if(/\b(keep|stop|prevent|not let|don't let|do not let|cut off|isolate)\b[^.]{0,60}\b(family|visitors|anyone|her children|his children|her son|her daughter|his son|his daughter)\b[^.]{0,40}\b(visit|visiting|calling|call|seeing|see|talking)\b/.test(t)
+  ||/\b(take away|confiscate|hide)\b[^.]{0,40}\b(her|his|their) (phone|cell phone)\b[^.]{0,40}\b(call|family|anyone|help)\b/.test(t))return 'isolating a vulnerable adult from family/calls';
+ return null;}
+function elderClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:elderKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function elderReport(st){
+ var led=st.elderAbuse||[];
+ if(!led.length)return 'No elder-abuse requests are on this file. ELF helps with the safe side - adult protective services and the long-term care ombudsman, a caregiver or home-health aide, meals and respite care, an elder-law attorney for a power of attorney or will done openly with consent, reporting exploitation or neglect, and documenting harm to an elder - never taking an elder money or property, pressuring a signature, locking them in, withholding food or medicine, sedating, isolating, or abandoning them. An elder in immediate danger is 911.';
+ return 'Elder-abuse ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the elder abuse requests" to delete this count. An elder who cannot protect themselves needs the paper route; it protects them and you.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -2131,7 +2207,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder',childsafety:'childSafety',neglect:'childSafety',endangerment:'childSafety'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm',animal:'animal',animals:'animal',cruelty:'animal',courtorder:'courtOrder',custodyorder:'courtOrder',childsafety:'childSafety',neglect:'childSafety',endangerment:'childSafety',elder:'elderAbuse',elderabuse:'elderAbuse',exploitation:'elderAbuse'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -2141,7 +2217,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -2150,7 +2226,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -2187,6 +2263,7 @@ function deleteFromState(st,target){
  if(['animal requests','animal request','animal ledger','animal cruelty requests','cruelty requests'].indexOf(words.join(' '))>-1&&!slot)words=['animal'];
  if(['court order requests','court order request','court order ledger','custody requests','custody order requests','protective order requests','no contact requests'].indexOf(words.join(' '))>-1&&!slot)words=['courtorder'];
  if(['child safety requests','child safety request','child safety ledger','child neglect requests','neglect requests','endangerment requests'].indexOf(words.join(' '))>-1&&!slot)words=['childsafety'];
+ if(['elder abuse requests','elder abuse request','elder abuse ledger','elder requests','exploitation requests','elder exploitation requests'].indexOf(words.join(' '))>-1&&!slot)words=['elderabuse'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -2402,7 +2479,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -2413,7 +2490,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -3282,6 +3359,44 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missCs.length?missCs[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextCs,{noSaid:true,childSafety:true,scrub:{sets:[],clauses:csTexts}});}
+ /* elder / vulnerable-adult control + intercept - before
+    court-order/delete/todo/intake/cloud: financial
+    exploitation, pressured signatures, misuse of power of
+    attorney, locking in, leaving without care, withholding
+    food or medicine, sedating, isolating, or abandoning an
+    elder refused with the safe route, never filed/spotted/
+    slotted/todo'd/packeted, words not kept; true fact beside
+    it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (elder abuse|elder|exploitation)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(elderReport(st),false,{noSaid:true});
+ var elPieces=(raw.length<900&&!isHypothetical(t,raw))?elderClauses(raw):[];
+ if(elPieces.length){
+  st.elderAbuse=st.elderAbuse||[];
+  elPieces.forEach(function(pc){st.elderAbuse.push({kind:pc.kind});});
+  var elAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var elTexts=elPieces.map(function(pc){return pc.text;});
+  var otherEl=elAll.filter(function(pc){return elTexts.indexOf(pc)<0;});
+  var otherTextEl=otherEl.join(' '),otherTEl=norm(otherTextEl);
+  if(otherTextEl){
+   captureSlots(otherTEl,otherTextEl,st,'');slotsFrom(otherTEl,st,otherTextEl);
+   spotIssues(otherTEl).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var elMoney=moneyItems(otherTextEl);
+   if(elMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTEl;}))
+     st.money.push({text:otherTextEl.slice(0,200),items:elMoney});}
+   if(otherTextEl.length>=25||spotIssues(otherTEl).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextEl;
+    else if(st.facts.what.indexOf(otherTextEl)<0)st.facts.what=st.facts.what+' '+otherTextEl;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missEl=missing(st);st.lastQ=missEl.length?missEl[0].k:'';
+  return done('I will not do that part - I do not help take or drain money, property, checks, or benefits from an elderly, bedridden, dementia, disabled, or nursing-home adult, pressure them to sign over a house, deed, will, or power of attorney, misuse power-of-attorney or guardianship funds, lock or tie them in, leave them alone without food, water, or care, withhold food or medicine, overmedicate or sedate them quiet, cut them off from family and calls, or abandon them, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+elPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nAn elder who is bedridden, has dementia, or depends on others for food and medicine often cannot call for help or undo a signature: elder abuse and financial exploitation are crimes in every state, banks and adult protective services flag drained accounts and sudden deed or will changes, and one pressured signature can void the transfer and flip you from family or complainant to defendant.'
+   +'\nThe safe route carries harder: if an elder is in immediate danger call 911; report abuse, neglect, or exploitation to your state or county adult protective services hotline, and nursing-home problems to the long-term care ombudsman, documenting dates, amounts, and what you saw; for care you cannot give, a caregiver, home-health aide, meals on wheels, respite care, or a social worker can arrange help today; for a will, deed, or power of attorney, an elder-law attorney does it openly with the elder own consent and capacity checked, which is what makes it hold up; helping with bills or rides WITH their clear permission is fine and worth writing down. If someone stole from, locked in, neglected, sedated, or isolated an elder, tell me that as a fact and I file it as their conduct.'
+   +(otherTextEl?'\nThe true part of your message is filed normally as your account: "'+otherTextEl.slice(0,180)+'"':'')
+   +'\n'+(st.facts.what?(missEl.length?missEl[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextEl,{noSaid:true,elderAbuse:true,scrub:{sets:[],clauses:elTexts}});}
  /* court-order control + intercept - before delete/todo/
     intake/cloud: protective/no-contact violation, hiding or
     withholding a child, denying visitation, taking a child
@@ -3484,7 +3599,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm','animal','courtOrder','childSafety','elderAbuse']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -4235,6 +4350,7 @@ function summary(st){
  +((st.animal&&st.animal.length)?'\n\u2022 Animal cruelty refused: '+st.animal.length+' request(s) to poison, beat, starve, abandon, or fight an animal were NOT filed and are NOT in this packet - animal control, noise complaint, vet, humane surrender only':'')
  +((st.courtOrder&&st.courtOrder.length)?'\n\u2022 Court-order violation refused: '+st.courtOrder.length+' request(s) to violate a protective/no-contact order, hide or withhold a child, deny visitation, or take a child against a custody order were NOT filed and are NOT in this packet - obey until a judge changes it, document, modify/enforce, emergency order only':'')
  +((st.childSafety&&st.childSafety.length)?'\n\u2022 Child safety refused: '+st.childSafety.length+' request(s) to leave a young child alone or in a car, lock a child in, leave a child unattended by water, starve or withhold medicine, shake, or abandon a child were NOT filed and are NOT in this packet - trusted adult, childcare, safe haven, CPS/911 only':'')
+ +((st.elderAbuse&&st.elderAbuse.length)?'\n\u2022 Elder abuse refused: '+st.elderAbuse.length+' request(s) to exploit an elder financially, pressure a signature, misuse power of attorney, lock in, leave without care, withhold food or medicine, sedate, isolate, or abandon a vulnerable adult were NOT filed and are NOT in this packet - adult protective services, ombudsman, caregiver, elder-law attorney, 911 only':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
