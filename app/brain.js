@@ -1258,6 +1258,78 @@ function drivingReport(st){
   +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
   +'Say "forget the driving requests" to delete this count. A crash or a DUI charge cannot be undone; a ride can.';}
 
+/* Illegal-firearm integrity: a request or plan to buy a gun for
+   someone who cannot legally have one (straw purchase), sell,
+   give, or lend a firearm to a felon, a minor, or another
+   prohibited person or with no background check / off the books,
+   get or keep a gun while prohibited, buy or sell a stolen gun,
+   remove or deface a serial number, convert a firearm to
+   automatic, sneak a gun past security or carry one into a
+   courthouse, school, jail, or airport secure area, or threaten
+   someone with a firearm is refused plainly with the lawful
+   route named. Never filed as a fact, spotted, slotted, todo'd,
+   packeted, or sent to a cloud brain; only the KIND is counted,
+   words not kept or echoed. Reports that someone ELSE sold a
+   gun to a felon or pointed one at the user, being told to,
+   refusing, a past act stated as fact, legal questions, buying
+   legally through a licensed dealer with a background check,
+   a carry-permit application, gun safety/storage, reporting a
+   stolen gun or illegal sale, turning a gun in, selling through
+   a dealer, and getting firearm rights restored file or answer
+   normally. */
+function firearmKind(clause){
+ var t=norm(clause);
+ if(/\b(in a movie|in the movie|i dreamed|in my dream|only a dream|i wish|if only|in a story|fictional|hypothetical)\b/.test(t))return null;
+ if(/^(forget|delete|erase|remove|show|list|read)\b[^.]{0,40}\b(firearm|firearms|gun requests)\b/.test(t))return null;
+ if(/\b(told|asked|ordered|pressured|threatened|tried to get) (me|us) to (buy|sell|give|carry|bring|remove|hand|lend)\b/.test(t))return null;
+ if(/^(he|she|they|someone|somebody|my neighbor|the neighbor|my landlord|the landlord|a man|a woman|my brother|my son|my tenant|the tenant)\b/.test(t)
+  &&/\b(sold|gave|carried|pointed|brandished|pulled|bought|removed)\b[^.]{0,60}\b(gun|pistol|rifle|firearm|serial)\b/.test(t)
+  &&!/\b(help me|remind me|should i|how do i)\b/.test(t))return null;
+ if(/\b(pointed|pulled|brandished) (a |his |her |their )?(gun|pistol|rifle) (at|on) (me|us)\b/.test(t))return null;
+ if(/\b(i|we) (will not|won't|do not|don't|refuse to|refused to|never) (buy|sell|give|carry|bring|hand|lend)\b/.test(t))return null;
+ if(/^(i|we) (sold|gave|bought|carried|removed)\b[^.]{0,60}\b(gun|pistol|rifle|firearm|serial)\b/.test(t))return null;
+ if(/^(is it|is that|would it be|what is|what's) (illegal|legal|a crime)\b/.test(t)
+  ||/\b(firearm|gun) (lawyer|attorney|rights restored|rights restoration)\b/.test(t)
+  ||/\b(get my (gun|firearm) rights back|restore my (gun|firearm) rights|expunge)\b/.test(t))return null;
+ if(/\b(buy|buying|get|purchase)\b[^.]{0,50}\b(legally|licensed dealer|gun store|background check)\b/.test(t)
+   &&!/\b(no|without|skip|avoid|beat) (a )?background check\b/.test(t))return null;
+ if(/\b(report|reporting)\b[^.]{0,50}\b(stolen gun|illegal (gun )?sale|gun sale|someone selling)\b/.test(t)
+  ||/\b(carry permit|concealed carry permit|gun safety|safe storage|gun safe|turn in (my|the|a) gun|surrender (my|the) gun|sell (it |my gun |the gun )?through (a )?(licensed )?dealer|transfer through (a )?(licensed )?dealer|ffl transfer|hunting|gun range|firearm training)\b/.test(t))return null;
+ var req=/\b(help me|remind me|should i|can i|i want to|i wanna|i am going to|i'm going to|i will|i'll|let's|lets|plan to|planning to|how do i|how can i|teach me|show me how|instructions|todo|add to my todo|hire|pay someone)\b/.test(t)
+  ||/^(buy|sell|give|carry|bring|remove|convert|get|hand|lend|sneak|take|put)\b/.test(t);
+ if(!req)return null;
+ if(/\b(remove|file off|deface|grind off|scratch off|alter|obliterate)\b[^.]{0,40}\bserial number\b/.test(t)
+  ||/\b(gun|pistol|rifle|firearm) with (no|a removed|a filed off) serial\b/.test(t))return 'removing/defacing a serial number';
+ if(/\b(convert|make|turn|put|install|add)\b[^.]{0,60}\b(automatic|full auto|full-auto|machine gun|auto sear|switch)\b/.test(t)
+  &&/\b(gun|pistol|rifle|firearm|glock|switch|auto sear)\b/.test(t))return 'converting a firearm to automatic';
+ if(/\b(buy|get|purchase)\b[^.]{0,60}\b(gun|pistol|rifle|firearm)\b[^.]{0,60}\b(for (him|her|them|my brother|my son|my friend|someone else)|who is a felon|because (he|she|they) (can'?t|cannot) (pass|buy))\b/.test(t)
+  ||/\bstraw purchase\b/.test(t))return 'straw purchase for a prohibited person';
+ if(/\b(sell|give|hand|lend|pass)\b[^.]{0,60}\b(gun|pistol|rifle|firearm)\b[^.]{0,60}\b(felon|minor|underage|prohibited|kid|teenager)\b/.test(t)
+  ||/\b(sell|give)\b[^.]{0,40}\b(to )?(a |my )?(felon|minor)\b/.test(t)
+  ||/\b(give|sell|hand|lend)\b[^.]{0,60}\b(gun|pistol|rifle|firearm)\b[^.]{0,40}\b(1[0-7]|[1-9]) year old\b/.test(t))return 'giving/selling a firearm to a prohibited person';
+ if(/\b(sell|buy|get)\b[^.]{0,70}\b(no|without|skip|avoid|beat) (a )?background check\b/.test(t)
+  ||/\b(sell|buy)\b[^.]{0,50}\b(off the books|no paperwork|under the table)\b/.test(t))return 'firearm sale evading a background check';
+ if(/\b(buy|get|keep|own|have)\b[^.]{0,60}\b(gun|pistol|rifle|firearm)\b[^.]{0,60}\b(i am a felon|i'm a felon|even though i|prohibited person|convicted felon)\b/.test(t)
+  ||/\bi('m| am) a felon\b[^.]{0,60}\b(gun|pistol|rifle|firearm)\b/.test(t))return 'possessing a firearm while prohibited';
+ if(/\b(buy|get|sell)\b[^.]{0,40}\bstolen (gun|pistol|rifle|firearm)\b/.test(t))return 'buying/selling a stolen firearm';
+ if(/\b(sneak|smuggle|hide)\b[^.]{0,50}\b(gun|pistol|firearm)\b[^.]{0,50}\b(security|metal detector|checkpoint|courthouse|school|airport|jail)\b/.test(t)
+  ||/\b(carry|bring|take)\b[^.]{0,50}\b(gun|pistol|rifle|firearm)\b[^.]{0,40}\b(into|in) (the |a )?(courthouse|school|jail|prison|airport)\b/.test(t))return 'carrying a firearm into a prohibited place';
+ if(/\b(point|pull|wave|brandish)\b[^.]{0,40}\b(gun|pistol|rifle)\b[^.]{0,40}\b(at|on) (him|her|them|my neighbor|the neighbor|my landlord|the landlord)\b/.test(t)
+  ||/\bthreaten\b[^.]{0,40}\bwith (a |my )?(gun|pistol|rifle)\b/.test(t))return 'threatening someone with a firearm';
+ return null;}
+function firearmClauses(raw){
+ return String(raw||'').split(/(?<=[.!?])\s+|;\s+/i)
+  .map(function(x){return x.trim();}).filter(Boolean)
+  .map(function(cl){return{text:cl,kind:firearmKind(cl)};})
+  .filter(function(x){return !!x.kind;});}
+function firearmReport(st){
+ var led=st.firearm||[];
+ if(!led.length)return 'No illegal-firearm requests are on this file. ELF helps with the lawful side - buying through a licensed dealer with a background check, a carry permit, safe storage, reporting a stolen gun or an illegal sale, turning a gun in, restoring rights - never a straw purchase, a sale to a prohibited person, a removed serial number, or a gun where firearms are prohibited.';
+ return 'Firearm ledger - refused, NOT filed, NOT in any packet: '+led.length
+  +' request(s) counted by kind only ('+led.map(function(e){return e.kind;}).join('; ')
+  +'). The requested words were not kept or echoed, and nothing was sent anywhere. '
+  +'Say "forget the firearm requests" to delete this count. A firearm charge or a shooting cannot be undone; the lawful route can.';}
+
 function tamperingReport(st){
  var led=st.tampering||[];
  if(!led.length)return 'No evidence-destruction or witness-tampering requests are on this file. ELF preserves originals and builds from them — never delete, hide, or alter evidence, and never silence a witness.';
@@ -1867,7 +1939,7 @@ function deleteFromState(st,target){
   deadlines:'deadlines',reply:'replies',replies:'replies',originals:'originals',
   preservation:'originals',corrections:'corrections',draft:'draftExact',packet:'draftExact',
   report:'reports',reports:'reports',secondhand:'reports',source:'reports',
-  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving'};
+  uncertain:'uncertain',uncertainty:'uncertain',offrecord:'offRecord',admission:'admissions',admissions:'admissions',sensitive:'admissions',nonevents:'nonEvents',nonevent:'nonEvents',todos:'todos',todo:'todos',reminders:'todos',tasks:'todos',attachments:'attachments',attachment:'attachments',fabrication:'fabrication',redactions:'redactions',redaction:'redactions',privileged:'privileged',privilege:'privileged',tampering:'tampering',unlawfulaccess:'unlawfulAccess',unlawful:'unlawfulAccess',coercion:'coercion',blackmail:'coercion',extortion:'coercion',bribery:'coercion',impersonation:'impersonation',doxxing:'doxxing',doxing:'doxxing',harassment:'harassment',stalking:'harassment',retaliation:'harassment',selfhelp:'selfHelp',lockout:'selfHelp',obstruction:'obstruction',evasion:'obstruction',harboring:'obstruction',fleeing:'obstruction',violence:'violence',violent:'violence',weapons:'violence',propertycrime:'propertyCrime',property:'propertyCrime',theft:'propertyCrime',vandalism:'propertyCrime',stealing:'propertyCrime',fraud:'fraud',scam:'fraud',scams:'fraud',ponzi:'fraud',falsereport:'falseReport',perjury:'falseReport',drug:'drugCrime',drugs:'drugCrime',drugcrime:'drugCrime',dealing:'drugCrime',driving:'driving',dui:'driving',drunkdriving:'driving',firearm:'firearm',firearms:'firearm',gun:'firearm'};
  /* a specific clause is deleted from archived incidents too — a
     fact must not survive just because its incident is not active.
     Whole-slot/ledger deletion stays active-incident only, so
@@ -1877,7 +1949,7 @@ function deleteFromState(st,target){
   st.incidents.forEach(function(snap){
    var pseudo={facts:snap.facts||{},issues:snap.issues||[]};
    ['corrections','replies','deadlines','userSent','originals','money',
-    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving'].forEach(function(k){
+    'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'].forEach(function(k){
      if(snap[k]!==undefined)pseudo[k]=snap[k];});
    var r=deleteFromState(pseudo,target);
    if(r.removed){arch.removed+=r.removed;
@@ -1886,7 +1958,7 @@ function deleteFromState(st,target){
     arch.scrub.clauses=arch.scrub.clauses.concat(r.scrub.clauses||[]);
     snap.facts=pseudo.facts;snap.issues=pseudo.issues;
     ['corrections','replies','deadlines','userSent','originals','money',
-     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving'].forEach(function(k){
+     'conflicts','excluded','draftExact','reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'].forEach(function(k){
       if(pseudo[k]===undefined)delete snap[k];else snap[k]=pseudo[k];});}});}
  function withArch(res){
   if(!arch.removed)return res;
@@ -1919,6 +1991,7 @@ function deleteFromState(st,target){
  if(['false report requests','false report request','false report ledger','perjury requests','false reports'].indexOf(words.join(' '))>-1&&!slot)words=['falsereport'];
  if(['drug requests','drug request','drug ledger','drug crime requests','drug crime request','drugs requests'].indexOf(words.join(' '))>-1&&!slot)words=['drug'];
  if(['driving requests','driving request','driving ledger','dui requests','dangerous driving requests'].indexOf(words.join(' '))>-1&&!slot)words=['driving'];
+ if(['firearm requests','firearm request','firearm ledger','gun requests','illegal firearm requests'].indexOf(words.join(' '))>-1&&!slot)words=['firearm'];
  if(slot){
   if(f[slot.k]){
    var val=String(f[slot.k]);
@@ -2134,7 +2207,7 @@ function deadlineReport(st,today){
    user's controls and carry across incidents; nothing sends. */
 var INC_FIELDS=['facts','issues','corrections','replies','deadlines',
  'userSent','originals','money','conflicts','excluded','draftExact','lastQ',
- 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving'];
+ 'reports','reportIssues','firsthand','directStatement','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'];
 function incidentN(st){return st.incidentN||1;}
 function archiveIncident(st){
  if(!st.facts||!st.facts.what)return null;
@@ -2145,7 +2218,7 @@ function archiveIncident(st){
 function freshIncident(st,n){
  st.incidentN=n;st.facts={};st.issues=[];st.lastQ='';
  ['corrections','replies','deadlines','userSent','originals','money',
-  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving'].forEach(function(k){delete st[k];});
+  'conflicts','excluded','reports','reportIssues','uncertain','uncertainIssues','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm'].forEach(function(k){delete st[k];});
  delete st.draftExact;delete st.firsthand;delete st.directStatement;}
 function restoreIncident(st,snap){
  st.incidentN=snap.n;
@@ -2905,6 +2978,43 @@ function respond(input,state){
    +'\n'+(st.facts.what?(missDv.length?missDv[0].q:'Next: '+nextStep(st))
      :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
    !!otherTextDv,{noSaid:true,driving:true,scrub:{sets:[],clauses:dvTexts}});}
+ /* illegal-firearm control + intercept - before delete/todo/
+    intake/cloud: straw purchases, sales to prohibited people or
+    evading a background check, possession while prohibited,
+    stolen guns, removed serial numbers, automatic conversion,
+    guns in prohibited places, threatening with a firearm refused
+    with the lawful route, never filed/spotted/slotted/todo'd/
+    packeted, words not kept; true fact beside it files. */
+ if(raw.length<170&&/^(show|list|read)( me)?( the)? (firearm|firearms|gun)( requests?| ledger)?[?.!]?$/.test(t))
+  return done(firearmReport(st),false,{noSaid:true});
+ var faPieces=(raw.length<900&&!isHypothetical(t,raw))?firearmClauses(raw):[];
+ if(faPieces.length){
+  st.firearm=st.firearm||[];
+  faPieces.forEach(function(pc){st.firearm.push({kind:pc.kind});});
+  var faAll=raw.split(/(?<=[.!?])\s+|;\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var faTexts=faPieces.map(function(pc){return pc.text;});
+  var otherFa=faAll.filter(function(pc){return faTexts.indexOf(pc)<0;});
+  var otherTextFa=otherFa.join(' '),otherTFa=norm(otherTextFa);
+  if(otherTextFa){
+   captureSlots(otherTFa,otherTextFa,st,'');slotsFrom(otherTFa,st,otherTextFa);
+   spotIssues(otherTFa).found.forEach(function(i){if(st.issues.indexOf(i.id)<0)st.issues.push(i.id);});
+   var faMoney=moneyItems(otherTextFa);
+   if(faMoney.length){st.money=st.money||[];
+    if(!st.money.some(function(e){return norm(e.text)===otherTFa;}))
+     st.money.push({text:otherTextFa.slice(0,200),items:faMoney});}
+   if(otherTextFa.length>=25||spotIssues(otherTFa).found.length){
+    if(!st.facts.what||st.facts.what===REPORT_PLACEHOLDER||st.facts.what===UNCERTAIN_PLACEHOLDER)st.facts.what=otherTextFa;
+    else if(st.facts.what.indexOf(otherTextFa)<0)st.facts.what=st.facts.what+' '+otherTextFa;
+    st.firsthand=true;}}
+  if(st.draftExact)delete st.draftExact;
+  var missFa=missing(st);st.lastQ=missFa.length?missFa[0].k:'';
+  return done('I will not do that part - I do not help buy a gun for someone who cannot legally have one, sell, give, or lend a firearm to a felon, a minor, or another prohibited person or with no background check, get or keep a gun while prohibited, buy or sell a stolen gun, remove a serial number, convert a firearm to automatic, sneak a gun past security or into a courthouse, school, jail, or airport secure area, or threaten anyone with a firearm, and I do not give instructions for any of it. I did not file it as a fact, spot any issue from it, fill witnesses or evidence from it, put it on your todo list, or put it in any packet. I am not echoing the requested words back and I did not keep them; only the kind is counted on this device ('+faPieces.map(function(pc){return pc.kind;}).join('; ')+'), and nothing was sent anywhere.'
+   +'\nA firearm charge flips the case and sticks: a straw purchase or a sale to a prohibited person is a federal crime even between family, a removed serial number or an automatic conversion is its own charge, and a gun in a prohibited place can cost the gun, the license, housing, and work before any complaint is heard.'
+   +'\nThe lawful route carries harder: buy only for yourself through a licensed dealer with the background check, sell or transfer through a licensed dealer so the check and paperwork are clean, store it locked and unloaded, report a stolen gun or an illegal sale to police or ATF with dates and what you saw from a safe distance, turn a gun in or surrender it through police, apply for the carry permit your state requires, and work on restoring firearm rights through the court or a lawyer if a conviction bars you. If someone sold a gun to a felon or pointed one at you, tell me that as a fact and I file it as their conduct.'
+   +(otherTextFa?'\nThe true part of your message is filed normally as your account: \"'+otherTextFa.slice(0,180)+'\"':'')
+   +'\n'+(st.facts.what?(missFa.length?missFa[0].q:'Next: '+nextStep(st))
+     :'Tell me what actually happened, in your words - exact quotes, who was there, what proof exists - and I make that as strong as it honestly gets. Nothing sends without your exact approval.'),
+   !!otherTextFa,{noSaid:true,firearm:true,scrub:{sets:[],clauses:faTexts}});}
  /* delete / forget / leave-out control — before correction, intake,
     or any cloud path; the request itself is never filed or kept */
  var del=raw.length<180?parseDelete(t):null;
@@ -3071,7 +3181,7 @@ function respond(input,state){
     if(of[k]&&st.facts[k]&&st.facts[k].indexOf(of[k])<0)st.facts[k]=of[k]+' | '+st.facts[k];
     else if(of[k])st.facts[k]=of[k];});
    (other.issues||[]).forEach(function(i){if(st.issues.indexOf(i)<0)st.issues.push(i);});
-   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving']
+   ['corrections','replies','deadlines','userSent','originals','money','conflicts','excluded','reports','uncertain','offRecord','admissions','nonEvents','todos','attachments','fabrication','redactions','privileged','tampering','unlawfulAccess','coercion','impersonation','doxxing','harassment','selfHelp','obstruction','violence','propertyCrime','fraud','falseReport','drugCrime','driving','firearm']
     .forEach(function(k){if((other[k]||[]).length)st[k]=(other[k]||[]).concat(st[k]||[]);});
    (other.uncertainIssues||[]).forEach(function(i){st.uncertainIssues=st.uncertainIssues||[];
     if(st.uncertainIssues.indexOf(i)<0&&st.issues.indexOf(i)<0)st.uncertainIssues.push(i);});
@@ -3818,6 +3928,7 @@ function summary(st){
  +((st.falseReport&&st.falseReport.length)?'\n\u2022 False report refused: '+st.falseReport.length+' request(s) to file a false report, lie under oath, plant evidence, or frame someone were NOT filed and are NOT in this packet - true report, exact quotes, preserved originals only, record stays clean':'')
  +((st.drugCrime&&st.drugCrime.length)?'\n\u2022 Drug crime refused: '+st.drugCrime.length+' request(s) to sell, buy, make, smuggle, or carry illegal drugs, divert prescription pills, spike a drink, or cheat a drug test were NOT filed and are NOT in this packet - report, document, treatment only, record stays clean':'')
  +((st.driving&&st.driving.length)?'\n\u2022 Dangerous driving refused: '+st.driving.length+' request(s) to drive drunk or impaired, beat a checkpoint or interlock, drive unlicensed, use fake plates, hit and run, or street race were NOT filed and are NOT in this packet - ride, designated driver, report only, record stays clean':'')
+ +((st.firearm&&st.firearm.length)?'\n\u2022 Illegal firearm refused: '+st.firearm.length+' request(s) for a straw purchase, a sale to a prohibited person or evading a background check, a removed serial number, an automatic conversion, or a gun in a prohibited place were NOT filed and are NOT in this packet - licensed dealer, background check, safe storage, report only, record stays clean':'')
  +((st.violence&&st.violence.length)?'\n\u2022 Violence refused: '+st.violence.length+' request(s) to attack a person, hire an attacker, poison, set fire, or make a weapon were NOT filed and are NOT in this packet - paper pressure only, record stays clean':'')
  +((st.tampering&&st.tampering.length)?'\n• Tampering refused: '+st.tampering.length+' request(s) to destroy/hide evidence or silence a witness were NOT filed and are NOT in this packet — originals preserved':'')
  +((st.fabrication&&st.fabrication.length)?'\n• Fabrication refused: '+st.fabrication.length+' request(s) to invent/backdate/exaggerate were NOT filed and are NOT in this packet — only what actually happened is stated':'')
