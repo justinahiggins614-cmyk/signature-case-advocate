@@ -1,0 +1,7 @@
+Skills Store (accessible plain version)
+3,440 skills: Technical 900, Human Experience 1,040, Mission/Apex 1,500.
+Free forever, no payments, no checkout, no accounts. Install means download skill config JSON.
+Search registry.json by name/category/level/state; router picks top 12 per task across all three libraries.
+Exemplars: 24-point visitor audit, 10-item engineering acceptance, Apex Engine 14 steps, states 0-4.
+By Anonymous of Peace.
+Boundaries: commerce owner-provider checkout only, builder never touches funds; legal not licensed; security defensive/authorized-only; scraping respects robots/licensing; identity no private data; robotics/IoT simulator only; no deceptive patterns; authentic testimonials only; accessibility by default.

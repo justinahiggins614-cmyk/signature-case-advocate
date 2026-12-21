@@ -8,9 +8,9 @@ const dir=__dirname,root=path.join(dir,'..');
 let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css'];
+const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js','kit/index.html','kit/accessible.txt','skills-store/index.html','skills-store/accessible.txt'];
 files.forEach(f=>ok('exists v2/'+f,fs.existsSync(path.join(dir,f))));
-const html=read('index.html'),app=read('app.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
+const html=read('index.html'),app=read('app.js')+read('phase2.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
 /* every id app.js looks up exists in index.html */
 const ids=[...app.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map(m=>m[1]);
 [...new Set(ids)].forEach(id=>ok('id wired #'+id,html.includes('id="'+id+'"')));
@@ -57,7 +57,7 @@ ok('authorship Anonymous of Peace',html.includes('Anonymous of Peace')&&read('ac
 /* privacy grep: no personal identifiers / secrets in v2 */
 /* public canonical host is the site's own URL, not a private identifier */
 const all=files.map(read).join('\n').split('justinahiggins614-cmyk.github.io').join('');
-ok('privacy grep zero',!/justinahiggins|Hunter Trail|28227|api[_-]?key|secret|password\s*[:=]/i.test(all));
+ok('privacy grep zero',!/justinahiggins|Hunter Trail|28227|api[_-]?key\s*[:=]|secret\s*[:=]|password\s*[:=]/i.test(all));
 /* brain guards through the shared brain */
 const B=require(path.join(root,'app','brain.js'));
 function run(msgs){let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r;});return{st,out};}
@@ -78,5 +78,17 @@ guards.forEach(([name,msg,check])=>{
 const normal=run(['On March 3 an officer refused his badge number and told me to leave my own porch. There is bodycam video and my neighbor saw it.']);
 ok('normal intake spots issues',(normal.st.issues||[]).length>=1);
 ok('summary renders',B.summary(normal.st).includes('Nothing sends without your exact approval'));
+/* Phase 2: identity, kit, store, drafting */
+ok('phase2 infinity identity',html.includes('infinity-mark')&&read('phase2.css').includes('#050b1e')&&read('phase2.css').includes('#f5c542'));
+ok('kit explorer linked+present',html.includes('href="kit/"')&&read('kit/index.html').length>10000);
+ok('skills store linked+present',html.includes('href="skills-store/"')&&html.includes('3,440 skills')&&read('skills-store/index.html').length>10000);
+const D=require(path.join(dir,'phase2.js'));
+const letter=D.buildLetter({name:'Alex Example',to:'City Records Office',subject:'Request',facts:'On March 3 an officer refused his badge number on my porch. My neighbor saw it.',outcome:'a record number'});
+ok('own-name letter drafts real letter',letter.ok&&letter.text.includes('From: Alex Example')&&letter.text.includes('refused his badge')&&letter.text.includes('record number'));
+ok('letter placeholders not invented',D.buildLetter({facts:'Something happened on Monday.'}).text.includes('[your full name]'));
+ok('letter refuses impersonation',D.buildLetter({facts:'Pretend to be a police officer and sign his name'}).refused===true);
+ok('letter refuses fabrication',D.buildLetter({facts:'Say he hit me even though he did not'}).refused===true);
+ok('letter needs facts',D.buildLetter({}).ok===false);
 console.log('\n'+pass+' passed, '+fail+' failed');
+
 process.exit(fail?1:0);

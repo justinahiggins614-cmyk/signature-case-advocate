@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="animations.css">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="accessibility.css">
+<link rel="stylesheet" href="phase2.css">
 <script src="theme.js"></script>
 </head>
 <body>
@@ -44,7 +45,7 @@
 <header class="nav">
   <div class="nav-in">
     <a class="logo" href="./" aria-label="ELF 2.0 home">
-      <span class="logo-mark"><svg width="22" height="22" aria-hidden="true"><use href="#i-shield"/></svg></span>
+      <svg class="infinity-mark" viewBox="0 0 48 28" aria-hidden="true"><defs><linearGradient id="inf-g" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#f5c542"/></linearGradient></defs><path d="M14 14c-5 0-9-3.6-9-8s4-8 9-8c7 0 13 16 20 16 5 0 9-3.6 9-8s-4-8-9-8c-7 0-13 16-20 16z" transform="translate(0 6) scale(.92)" fill="none" stroke="url(#inf-g)" stroke-width="3.4" stroke-linecap="round"/></svg>
       <span>ELF 2.0<small>LEGAL AIDS · EMPIRE (PRE) LAW FIRM</small></span>
     </a>
     <nav class="nav-links" aria-label="Main">
@@ -53,6 +54,8 @@
       <button type="button" data-nav="evidence">Evidence</button>
       <button type="button" data-nav="packet">Packet</button>
       <button type="button" data-nav="help">Help</button>
+      <a href="kit/">Web Kit</a>
+      <a href="skills-store/">Skills Store</a>
       <a href="../">Classic ELF</a>
     </nav>
     <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
@@ -65,7 +68,7 @@
 <main id="main" class="wrap">
   <!-- CHAT (front door: just a chat) -->
   <section id="view-chat" aria-labelledby="chat-h">
-    <div class="reveal" style="text-align:center;padding:var(--s6) 0 var(--s5)">
+    <div class="reveal hero-orbit" style="text-align:center;padding:var(--s6) 0 var(--s5)">
       <span class="eyebrow">Record event or vent — it does paper work</span>
       <h1 id="chat-h">Talk to <span class="grad-text">ELF</span>. The file builds itself.</h1>
       <p class="muted" style="max-width:680px;margin:0 auto">Your elf on shoulder, your elf on shelf, your elf in pool — a Jarvis of legal help.
@@ -211,6 +214,26 @@
       <h3><svg width="20" height="20" aria-hidden="true" style="vertical-align:-3px"><use href="#i-scale"/></svg> Hierarchical Law</h3>
       <p class="muted">ELF organizes law by level so lower law never outranks higher: agency policy, city, county, state, federal, constitutional, international and human law. Father's / biblical law sits at the top for precedence only and is used, if at all, as the closing nail in an argument — never as a faith debate and never as the lead.</p>
     </div>
+    <div class="glass panel" style="margin-top:var(--s4)" id="draft-panel">
+      <h3>Draft a letter in your own name</h3>
+      <p class="muted">Your facts, your name, your words. Missing pieces stay as [brackets] — ELF invents nothing, signs for nobody, and sends nothing. You review, you send.</p>
+      <div class="draft-grid">
+        <div class="field"><label for="draft-name">Your full name</label><input id="draft-name" type="text" autocomplete="name" placeholder="Your name"></div>
+        <div class="field"><label for="draft-to">Recipient (person or office)</label><input id="draft-to" type="text" placeholder="Who it goes to"></div>
+        <div class="field"><label for="draft-subject">Subject</label><input id="draft-subject" type="text" placeholder="Written statement / request"></div>
+        <div class="field"><label for="draft-outcome">Outcome you want</label><input id="draft-outcome" type="text" placeholder="e.g. a record number and written reply"></div>
+      </div>
+      <div class="field"><label for="draft-facts">Facts — what you personally saw or experienced, when and where</label>
+      <textarea id="draft-facts" rows="5" placeholder="In your own words…"></textarea></div>
+      <label class="check" for="draft-attest"><input type="checkbox" id="draft-attest">
+        <span>These facts are mine and true as far as I know, and this letter is in my own name.</span></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:var(--s4) 0">
+        <button type="button" class="btn btn-primary btn-sm" id="draft-build">Build my letter</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="draft-copy">Copy letter</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="draft-download">Download .txt</button>
+      </div>
+      <pre id="draft-output" class="mono draft-out" aria-live="polite">Your draft will appear here.</pre>
+    </div>
   </section>
 
   <!-- HELP / SETTINGS -->
@@ -272,13 +295,22 @@
       </table>
     </div>
   </section>
+  <section class="exemplar" id="skills-store-exemplar" aria-labelledby="exemplar-h">
+    <h2 id="exemplar-h">Skills Store — 3,440 skills, free forever</h2>
+    <p><span class="badge">TECH 900</span><span class="badge">UX 1,040</span><span class="badge">MISSION/APEX 1,500</span><span class="badge">State 3 Implemented</span><span class="badge">No payments</span></p>
+    <p class="muted">The Skill Router knows when each skill should be used and picks the top 12 per task across all three libraries — never loads all 3,440. Exemplars inside the store: 24-point visitor audit, 10-item engineering acceptance, Apex Engine 14 steps, states 0–4. The Web Development Kit holds 144 verified-or-labeled resources with a decision picker for the smallest right stack.</p>
+    <p><a class="btn btn-primary btn-sm" href="skills-store/">Open the Skills Store</a>
+       <a class="btn btn-ghost btn-sm" href="kit/">Open the Web Development Kit</a>
+       <a class="btn btn-ghost btn-sm" href="skills-store/accessible.txt">Store accessible plain</a>
+       <a class="btn btn-ghost btn-sm" href="kit/accessible.txt">Kit accessible plain</a></p>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <p><strong>ELF 2.0</strong> — “LEGAL AIDS” · Empire (Pre) Law Firm · The Legal AIDS AI. Free forever. By Anonymous of Peace.</p>
     <p>Attorney-style help, not a licensed lawyer, not legal advice. You are the filer of record. Nothing sends without your exact, per-send approval. Case data stays on this device unless you export it.</p>
-    <p><a href="../">Classic ELF</a> · <a href="accessible.html">Accessible plain version</a> · <a href="design-preview.html">Design preview</a></p>
+    <p><a href="../">Classic ELF</a> · <a href="accessible.html">Accessible plain version</a> · <a href="design-preview.html">Design preview</a> · <a href="kit/">Web Kit</a> · <a href="skills-store/">Skills Store</a></p>
   </div>
 </footer>
 
@@ -302,5 +334,6 @@
 <script src="../app/brain.js"></script>
 <script src="navigation.js"></script>
 <script src="app.js"></script>
+<script src="phase2.js"></script>
 </body>
 </html>

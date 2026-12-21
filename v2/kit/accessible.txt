@@ -1,0 +1,177 @@
+JAH-N WEB DEVELOPMENT KIT EXPLORER (accessible text version)
+By Anonymous of Peace. Free forever.
+144 resources, 138 verified live 2026-12-20, 15 categories.
+
+ACCESSIBILITY & UX
+- axe-core | https://www.deque.com/axe/ | docs https://github.com/dequelabs/axe-core | Accessibility rules engine. | license: MPL-2.0 (verify at source) | Free core; paid tools verify | checked 2026-12-20 HTTP 200
+- WCAG | https://www.w3.org/WAI/standards-guidelines/wcag/ | docs https://www.w3.org/TR/WCAG22/ | Web Content Accessibility Guidelines (W3C). | license: W3C document license; verify | Free | checked 2026-12-20 HTTP 200
+- Inclusive Design Principles | https://inclusivedesignprinciples.org/ | docs https://inclusivedesignprinciples.org/ | Seven inclusive design principles. | license: Verify | Free | checked 2026-12-20 HTTP 200
+- Nielsen Norman Group | https://www.nngroup.com/ | docs https://www.nngroup.com/articles/ | UX research and guidance. | license: Copyrighted; principles only | Free articles + paid training; verify | checked 2026-12-20 HTTP 200
+- Material Design | https://m3.material.io/ | docs https://m3.material.io/foundations | Google design system (Material 3). | license: Apache-2.0 for code; verify | Free | checked 2026-12-20 HTTP 200
+- Apple Human Interface Guidelines | https://developer.apple.com/design/human-interface-guidelines/ | docs https://developer.apple.com/design/human-interface-guidelines/ | Apple platform design guidance. | license: Apple terms; verify | Free | checked 2026-12-20 HTTP 200
+
+ANIMATION & GRAPHICS
+- Motion | https://motion.dev/ | docs https://motion.dev/docs | Animation library for React and vanilla JS (formerly Framer Motion). | license: MIT (verify at source) | Free / open source; paid add-ons verify | checked 2026-12-20 HTTP 200
+- Three.js | https://threejs.org/ | docs https://threejs.org/docs/ | WebGL 3D library. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- GSAP | https://gsap.com/ | docs https://gsap.com/docs/v3/ | Professional JS animation engine. | license: Standard license; verify at source | Free core; verify club plugins | checked 2026-12-20 HTTP 200
+- Lottie | https://airbnb.io/lottie/ | docs https://airbnb.io/lottie/#/web | Render After Effects animations as JSON (bodymovin). | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- D3.js | https://d3js.org/ | docs https://d3js.org/getting-started | Data-driven documents; low-level visualization toolkit. | license: ISC (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Recharts | https://recharts.org/ | docs https://recharts.org/en-US/guide | Composable React chart library on D3. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Chart.js | https://www.chartjs.org/ | docs https://www.chartjs.org/docs/latest/ | Canvas charting library. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Spline | https://spline.design/ | docs https://docs.spline.design/ | Browser 3D design tool with web export. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Lenis | https://lenis.darkroom.engineering/ | docs https://github.com/darkroomengineering/lenis | Smooth-scroll library. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Anime.js | https://animejs.com/ | docs https://animejs.com/documentation/ | Lightweight JS animation library. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- PixiJS | https://pixijs.com/ | docs https://pixijs.com/guides | 2D WebGL renderer. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Babylon.js | https://www.babylonjs.com/ | docs https://doc.babylonjs.com/ | Full 3D engine for the web. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- ECharts | https://echarts.apache.org/ | docs https://echarts.apache.org/handbook/en/get-started/ | Apache charting library. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Observable Plot | https://observablehq.com/plot/ | docs https://observablehq.com/plot/getting-started | Grammar-of-graphics charting. | license: ISC (verify at source) | Free / open source | checked 2026-12-20 HTTP 429
+- deck.gl | https://deck.gl/ | docs https://deck.gl/docs | WebGL data visualization layers. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+
+APPLICATION FUNCTIONALITY
+- TanStack Table | https://tanstack.com/table/latest | docs https://tanstack.com/table/latest/docs/introduction | Headless table/datagrid logic. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- TanStack Query | https://tanstack.com/query/latest | docs https://tanstack.com/query/latest/docs/framework/react/overview | Server-state fetching/caching library. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Zod | https://zod.dev/ | docs https://zod.dev/ | TypeScript-first schema validation. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- React Hook Form | https://react-hook-form.com/ | docs https://react-hook-form.com/get-started | Performant React forms. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- FullCalendar | https://fullcalendar.io/ | docs https://fullcalendar.io/docs | Calendar/scheduling UI library. | license: MIT core; premium add-ons verify | Free core + paid premium; verify | checked 2026-12-20 HTTP 200
+- AG Grid | https://www.ag-grid.com/ | docs https://www.ag-grid.com/documentation/ | Enterprise data grid. | license: MIT community; enterprise license verify | Free community + paid enterprise | checked 2026-12-20 HTTP 200
+- React Flow | https://reactflow.dev/ | docs https://reactflow.dev/learn | Node-based editor/graph UI for React. | license: MIT (verify at source) | Free / open source; pro verify | checked 2026-12-20 HTTP 200
+- Monaco Editor | https://microsoft.github.io/monaco-editor/ | docs https://microsoft.github.io/monaco-editor/ | VS Code editor core for the web. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- CodeMirror | https://codemirror.net/ | docs https://codemirror.net/docs/ | Extensible code editor for the web. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Tiptap | https://tiptap.dev/ | docs https://tiptap.dev/docs | Headless rich-text editor on ProseMirror. | license: MIT core; pro extensions verify | Free core + paid; verify | checked 2026-12-20 HTTP 200
+- UploadThing | https://uploadthing.com/ | docs https://docs.uploadthing.com/ | File upload service for web apps. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Uppy | https://uppy.io/ | docs https://uppy.io/docs/ | Modular file uploader UI. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Fuse.js | https://www.fusejs.io/ | docs https://www.fusejs.io/getting-started.html | Lightweight fuzzy search. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- MiniSearch | https://lucaong.github.io/minisearch/ | docs https://lucaong.github.io/minisearch/ | Tiny in-memory full-text search. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- cmdk | https://cmdk.paco.me/ | docs https://github.com/pacocoursey/cmdk | Command menu component for React. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Sonner | https://sonner.emilkowal.ski/ | docs https://sonner.emilkowal.ski/ | Toast notifications for React. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Vaul | https://vaul.emilkowal.ski/ | docs https://vaul.emilkowal.ski/ | Drawer component for React. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Leaflet | https://leafletjs.com/ | docs https://leafletjs.com/reference.html | Lightweight interactive maps. | license: BSD-2-Clause (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- MapLibre GL JS | https://maplibre.org/ | docs https://maplibre.org/maplibre-gl-js/docs/ | Vector-tile WebGL maps. | license: BSD-3-Clause (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+
+BACKEND & INFRASTRUCTURE
+- Cloudflare Workers | https://workers.cloudflare.com/ | docs https://developers.cloudflare.com/workers/ | Serverless edge functions. | license: Cloudflare terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Cloudflare D1 | https://developers.cloudflare.com/d1/ | docs https://developers.cloudflare.com/d1/ | Serverless SQLite database on Cloudflare. | license: Cloudflare terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Cloudflare R2 | https://www.cloudflare.com/developer-platform/products/r2/ | docs https://developers.cloudflare.com/r2/ | S3-compatible object storage. | license: Cloudflare terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Supabase | https://supabase.com/ | docs https://supabase.com/docs | Open-source Firebase alternative on Postgres. | license: Apache-2.0 core; hosted terms verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Firebase | https://firebase.google.com/ | docs https://firebase.google.com/docs | Google app backend platform. | license: Google terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- PocketBase | https://pocketbase.io/ | docs https://pocketbase.io/docs/ | Single-binary backend with SQLite. | license: MIT (verify at source) | Free / open source (self-host costs apply) | checked 2026-12-20 HTTP 200
+- Hono | https://hono.dev/ | docs https://hono.dev/docs/ | Fast web framework for edge runtimes. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Drizzle ORM | https://orm.drizzle.team/ | docs https://orm.drizzle.team/docs/overview | TypeScript ORM with SQL-like API. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Prisma | https://www.prisma.io/ | docs https://www.prisma.io/docs | TypeScript ORM and tooling. | license: Apache-2.0 (verify at source) | Free / open source; hosted verify | checked 2026-12-20 HTTP 200
+- Bun | https://bun.sh/ | docs https://bun.sh/docs | Fast JS runtime/bundler/package manager. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Deno | https://deno.com/ | docs https://docs.deno.com/ | Secure JS/TS runtime. | license: MIT (verify at source) | Free / open source; Deploy tiers verify | checked 2026-12-20 HTTP 200
+- Node.js | https://nodejs.org/ | docs https://nodejs.org/en/docs | JavaScript server runtime. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Neon | https://neon.tech/ | docs https://neon.tech/docs/introduction | Serverless Postgres. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Turso | https://turso.tech/ | docs https://docs.turso.tech/ | Edge SQLite (libSQL) platform. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Upstash | https://upstash.com/ | docs https://upstash.com/docs/redis/overall/getstarted | Serverless Redis/Kafka/QStash. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Auth.js | https://authjs.dev/ | docs https://authjs.dev/getting-started | Authentication library for web apps. | license: ISC (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Clerk | https://clerk.com/ | docs https://clerk.com/docs | Hosted auth and user management. | license: Clerk terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Resend | https://resend.com/ | docs https://resend.com/docs | Email API for developers. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+
+DEPLOYMENT & DEVOPS
+- GitHub Actions | https://github.com/features/actions | docs https://docs.github.com/en/actions | CI/CD automation in GitHub. | license: GitHub terms; verify | Free minutes for public repos; verify | checked 2026-12-20 HTTP 200
+- GitHub Pages | https://pages.github.com/ | docs https://docs.github.com/en/pages | Static site hosting from GitHub repos. | license: GitHub terms; verify limits | Free for public repos; verify | checked 2026-12-20 HTTP 200
+- pnpm | https://pnpm.io/ | docs https://pnpm.io/installation | Efficient Node package manager. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Cloudflare Pages | https://pages.cloudflare.com/ | docs https://developers.cloudflare.com/pages/ | Static/JAMstack hosting on Cloudflare. | license: Cloudflare terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Netlify | https://www.netlify.com/ | docs https://docs.netlify.com/ | Static hosting with functions/forms. | license: Netlify terms; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Vercel | https://vercel.com/ | docs https://vercel.com/docs | Frontend cloud, Next.js home. | license: Vercel terms; verify | Free and paid tiers; verify | unverified - check failed: <urlopen error timed out>
+
+DESIGN INSPIRATION
+- Awwwards | https://www.awwwards.com/ | docs https://www.awwwards.com/ | Award gallery of experimental web design. | license: Site content copyrighted; learn principles only | Free to browse; verify | checked 2026-12-20 HTTP 200
+- Godly | https://godly.website/ | docs https://godly.website/ | Curated gallery of striking websites. | license: Copyrighted; principles only | Free to browse; verify | checked 2026-12-20 HTTP 200
+- Mobbin | https://mobbin.com/ | docs https://mobbin.com/ | Library of real app UI patterns and flows. | license: Subscription for full access; verify | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Dribbble | https://dribbble.com/ | docs https://dribbble.com/ | Designer portfolio community. | license: Copyrighted; principles only | Free to browse; verify | checked 2026-12-20 HTTP 202
+- Behance | https://www.behance.net/ | docs https://www.behance.net/ | Adobe portfolio platform for design case studies. | license: Copyrighted; principles only | Free to browse; verify | checked 2026-12-20 HTTP 200
+- Refero | https://refero.design/ | docs https://refero.design/ | Real web design reference library. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Land-book | https://land-book.com/ | docs https://land-book.com/ | Landing page gallery. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 403
+- Page Flows | https://pageflows.com/ | docs https://pageflows.com/ | Recorded user flows from real products. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+
+DOCUMENTATION & STANDARDS
+- MDN Web Docs | https://developer.mozilla.org/ | docs https://developer.mozilla.org/en-US/docs/Web | Reference for web platform APIs. | license: CC-BY-SA content; verify | Free | checked 2026-12-20 HTTP 200
+- web.dev | https://web.dev/ | docs https://web.dev/learn | Google guidance on modern web practice. | license: Verify content license | Free | checked 2026-12-20 HTTP 200
+- Docusaurus | https://docusaurus.io/ | docs https://docusaurus.io/docs | Documentation site generator by Meta. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- VitePress | https://vitepress.dev/ | docs https://vitepress.dev/guide/getting-started | Vite/Vue static site generator for docs. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+
+FRAMEWORKS & STYLING
+- Tailwind CSS | https://tailwindcss.com/ | docs https://tailwindcss.com/docs | Utility-first CSS framework. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- React | https://react.dev/ | docs https://react.dev/learn | Component UI library by Meta. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Vite | https://vite.dev/ | docs https://vite.dev/guide/ | Fast dev server and bundler. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Astro | https://astro.build/ | docs https://docs.astro.build/ | Content-first framework shipping minimal JS. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- TypeScript | https://www.typescriptlang.org/ | docs https://www.typescriptlang.org/docs/ | Typed superset of JavaScript. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Next.js | https://nextjs.org/ | docs https://nextjs.org/docs | React framework with SSR/SSG/routing. | license: MIT (verify at source) | Free / open source; hosting separate | checked 2026-12-20 HTTP 200
+- Vue | https://vuejs.org/ | docs https://vuejs.org/guide/introduction.html | Progressive JS framework. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Svelte | https://svelte.dev/ | docs https://svelte.dev/docs | Compiler-based UI framework. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Alpine.js | https://alpinejs.dev/ | docs https://alpinejs.dev/start-here | Lightweight JS sprinkled in HTML. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- htmx | https://htmx.org/ | docs https://htmx.org/docs/ | HTML-driven AJAX/interactivity. | license: BSD-2-Clause (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Open Props | https://open-props.style/ | docs https://open-props.style/ | CSS custom property design tokens. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Pico CSS | https://picocss.com/ | docs https://picocss.com/docs | Minimal semantic CSS framework. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+
+ICONS, FONTS & ASSETS
+- Lucide | https://lucide.dev/ | docs https://lucide.dev/guide/ | Open-source icon set, fork lineage from Feather. | license: ISC (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Haikei | https://haikei.app/ | docs https://haikei.app/ | SVG background/shape generator. | license: Generated assets; verify terms | Free; verify | checked 2026-12-20 HTTP 200
+- Google Fonts | https://fonts.google.com/ | docs https://developers.google.com/fonts/docs/getting_started | Free font library and hosting. | license: Open font licenses per family; verify | Free | checked 2026-12-20 HTTP 200
+- Bunny Fonts | https://fonts.bunny.net/ | docs https://fonts.bunny.net/about | Privacy-friendly Google-Fonts-compatible hosting. | license: Open font licenses; verify | Free | checked 2026-12-20 HTTP 200
+- Heroicons | https://heroicons.com/ | docs https://github.com/tailwindlabs/heroicons | SVG icons by Tailwind team. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Unsplash | https://unsplash.com/ | docs https://unsplash.com/license | Free stock photography. | license: Unsplash License; verify per photo | Free; verify | checked 2026-12-20 HTTP 200
+- Pexels | https://www.pexels.com/ | docs https://www.pexels.com/license/ | Free stock photos and video. | license: Pexels License; verify | Free; verify | unverified - check failed: Remote end closed connection without response
+- unDraw | https://undraw.co/ | docs https://undraw.co/license | Open-source illustrations. | license: unDraw license; verify | Free | checked 2026-12-20 HTTP 200
+- Coolors | https://coolors.co/ | docs https://coolors.co/ | Color palette generator. | license: Verify terms | Free and paid; verify | checked 2026-12-20 HTTP 200
+- Tabler Icons | https://tabler.io/icons | docs https://tabler.io/icons | Large open-source SVG icon set. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Phosphor Icons | https://phosphoricons.com/ | docs https://phosphoricons.com/ | Flexible icon family with weights. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Simple Icons | https://simpleicons.org/ | docs https://simpleicons.org/ | Brand icons as SVG. | license: CC0 icons; trademarks belong to owners; verify | Free | checked 2026-12-20 HTTP 200
+
+PWA & MOBILE
+- web.dev PWA | https://web.dev/explore/progressive-web-apps | docs https://web.dev/learn/pwa | Progressive Web App guidance. | license: Verify | Free | checked 2026-12-20 HTTP 200
+- MDN Service Workers | https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API | docs https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers | Service Worker API reference. | license: CC-BY-SA; verify | Free | checked 2026-12-20 HTTP 200
+- MDN Web App Manifest | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest | docs https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest | Web app manifest reference. | license: CC-BY-SA; verify | Free | checked 2026-12-20 HTTP 200
+- Workbox | https://developer.chrome.com/docs/workbox | docs https://developer.chrome.com/docs/workbox/modules | Service-worker libraries by Google. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+
+PERFORMANCE
+- Squoosh | https://squoosh.app/ | docs https://github.com/GoogleChromeLabs/squoosh | In-browser image compression. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- PageSpeed Insights | https://pagespeed.web.dev/ | docs https://developers.google.com/speed/docs/insights/v5/about | Google lab+field performance report. | license: Google terms; verify | Free | checked 2026-12-20 HTTP 200
+- Core Web Vitals | https://web.dev/articles/vitals | docs https://web.dev/articles/vitals | LCP, INP, CLS user-experience metrics. | license: Verify | Free | checked 2026-12-20 HTTP 200
+- WebPageTest | https://www.webpagetest.org/ | docs https://docs.webpagetest.org/ | Deep web performance testing. | license: Verify terms | Free and paid; verify | checked 2026-12-20 HTTP 403
+- rollup-plugin-visualizer | https://github.com/btd/rollup-plugin-visualizer | docs https://github.com/btd/rollup-plugin-visualizer | Bundle size visualizer for Rollup/Vite. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Sharp | https://sharp.pixelplumbing.com/ | docs https://sharp.pixelplumbing.com/ | High-performance Node image processing. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+
+SEO & DISCOVERABILITY
+- Google Search Central | https://developers.google.com/search | docs https://developers.google.com/search/docs | Google's SEO documentation hub. | license: Google terms; verify | Free | checked 2026-12-20 HTTP 200
+- Schema.org | https://schema.org/ | docs https://schema.org/docs/gs.html | Structured data vocabulary. | license: CC-BY-SA; verify | Free | checked 2026-12-20 HTTP 200
+- Open Graph | https://ogp.me/ | docs https://ogp.me/ | Social sharing meta protocol. | license: Verify | Free | checked 2026-12-20 HTTP 200
+- Sitemap protocol | https://www.sitemaps.org/ | docs https://www.sitemaps.org/protocol.html | XML sitemap standard. | license: Verify | Free | checked 2026-12-20 HTTP 200
+- Robots.txt | https://www.robotstxt.org/ | docs https://developers.google.com/search/docs/crawling-indexing/robots/intro | Crawler access instructions file. | license: Verify | Free | checked 2026-12-20 HTTP 200
+
+SECURITY
+- OWASP Top 10 | https://owasp.org/www-project-top-ten/ | docs https://owasp.org/Top10/ | Top web application security risks. | license: CC-BY-SA; verify | Free | checked 2026-12-20 HTTP 200
+- OWASP Cheat Sheets | https://cheatsheetseries.owasp.org/ | docs https://cheatsheetseries.owasp.org/ | Task-focused security guidance. | license: CC-BY-SA; verify | Free | checked 2026-12-20 HTTP 200
+- Dependabot | https://github.com/dependabot | docs https://docs.github.com/en/code-security/dependabot | Automated dependency updates on GitHub. | license: GitHub terms; verify | Free; verify | checked 2026-12-20 HTTP 200
+- CodeQL | https://codeql.github.com/ | docs https://docs.github.com/en/code-security/code-scanning | Semantic code analysis / code scanning. | license: GitHub terms; verify | Free for public repos; verify | checked 2026-12-20 HTTP 200
+- npm audit | https://docs.npmjs.com/cli/commands/npm-audit | docs https://docs.npmjs.com/cli/commands/npm-audit | Dependency vulnerability audit in npm. | license: npm terms; verify | Free | checked 2026-12-20 HTTP 200
+
+TESTING & QUALITY
+- Storybook | https://storybook.js.org/ | docs https://storybook.js.org/docs | Component workshop and documentation. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Playwright | https://playwright.dev/ | docs https://playwright.dev/docs/intro | Browser automation and E2E testing. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Lighthouse | https://developer.chrome.com/docs/lighthouse/overview | docs https://developer.chrome.com/docs/lighthouse/overview | Audits for performance, a11y, SEO, best practices. | license: Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- W3C Validator | https://validator.w3.org/ | docs https://validator.w3.org/docs/ | HTML markup validation service. | license: W3C terms; verify | Free | checked 2026-12-20 HTTP 503
+- CSS Validator | https://jigsaw.w3.org/css-validator/ | docs https://jigsaw.w3.org/css-validator/ | W3C CSS validation service. | license: W3C terms; verify | Free | checked 2026-12-20 HTTP 200
+- Sentry | https://sentry.io/ | docs https://docs.sentry.io/ | Error and performance monitoring. | license: Verify at source | Free and paid tiers; verify | checked 2026-12-20 HTTP 200
+- Chrome DevTools | https://developer.chrome.com/docs/devtools | docs https://developer.chrome.com/docs/devtools | Built-in Chrome debugging suite. | license: Google terms; verify | Free | checked 2026-12-20 HTTP 200
+- Vitest | https://vitest.dev/ | docs https://vitest.dev/guide/ | Vite-native unit test runner. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Testing Library | https://testing-library.com/ | docs https://testing-library.com/docs/ | User-centric DOM testing utilities. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- ESLint | https://eslint.org/ | docs https://eslint.org/docs/latest/ | JavaScript/TypeScript linter. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Prettier | https://prettier.io/ | docs https://prettier.io/docs/ | Opinionated code formatter. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Biome | https://biomejs.dev/ | docs https://biomejs.dev/guides/getting-started/ | Fast formatter + linter in one tool. | license: MIT/Apache-2.0 (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- MSW | https://mswjs.io/ | docs https://mswjs.io/docs/ | API mocking via service worker/Node. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Cypress | https://www.cypress.io/ | docs https://docs.cypress.io/ | Browser E2E/component testing. | license: MIT core; cloud verify | Free core + paid cloud; verify | checked 2026-12-20 HTTP 200
+
+UI COMPONENTS
+- shadcn/ui | https://ui.shadcn.com/ | docs https://ui.shadcn.com/docs | Copy-in accessible React components built on Radix and Tailwind. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- 21st.dev | https://21st.dev/ | docs https://21st.dev/ | Community registry of React/Tailwind UI components and blocks. | license: Per-component; verify at source | Free and paid components; verify | checked 2026-12-20 HTTP 200
+- Aceternity UI | https://ui.aceternity.com/ | docs https://ui.aceternity.com/components | Animated React/Tailwind marketing components. | license: Verify at source | Free components; verify paid tiers | checked 2026-12-20 HTTP 200
+- Magic UI | https://magicui.design/ | docs https://magicui.design/docs | Animated React components for landing pages. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Radix UI | https://www.radix-ui.com/ | docs https://www.radix-ui.com/primitives/docs/overview/introduction | Unstyled accessible React primitives. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Origin UI | https://originui.com/ | docs https://originui.com/ | Copy-paste React/Tailwind components. | license: Verify at source | Free; verify | checked 2026-12-20 HTTP 200
+- Kibo UI | https://www.kibo-ui.com/ | docs https://www.kibo-ui.com/ | shadcn-based component registry for complex UI. | license: Verify at source | Free; verify | checked 2026-12-20 HTTP 200
+- Headless UI | https://headlessui.com/ | docs https://headlessui.com/react/menu | Unstyled accessible components by Tailwind team. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- DaisyUI | https://daisyui.com/ | docs https://daisyui.com/docs/install/ | Tailwind component classes plugin. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200
+- Bootstrap | https://getbootstrap.com/ | docs https://getbootstrap.com/docs/ | Long-running CSS/JS component framework. | license: MIT (verify at source) | Free / open source | checked 2026-12-20 HTTP 200

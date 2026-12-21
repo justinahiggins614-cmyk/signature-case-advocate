@@ -1,0 +1,28 @@
+/* ELF 2.0 Phase 2 — JAH-N Boundless identity: deep navy, electric blue, gold.
+   Original infinity mark + orbit rings. Layered over Phase 1 design system;
+   chat-first layout and shared brain untouched. */
+:root{--bg:#050b1e;--bg2:#081228;--accent:#f5c542;--accent2:#38bdf8;--accent3:#2563eb;
+ --grad:linear-gradient(120deg,#2563eb,#38bdf8 45%,#f5c542);
+ --grad-soft:linear-gradient(120deg,rgba(56,189,248,.16),rgba(245,197,66,.14))}
+body{background:
+ radial-gradient(900px 480px at 85% -10%,rgba(37,99,235,.28),transparent 60%),
+ radial-gradient(700px 420px at 8% 0%,rgba(245,197,66,.10),transparent 55%),
+ linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg))}
+.logo-mark{background:transparent!important;box-shadow:none!important}
+.infinity-mark{width:40px;height:24px;flex:none}
+.hero-orbit{position:relative;overflow:hidden}
+.hero-orbit::before,.hero-orbit::after{content:"";position:absolute;inset:auto -12% -70% -12%;height:340px;
+ border:1px solid rgba(56,189,248,.35);border-radius:50%;transform:rotate(-8deg);pointer-events:none}
+.hero-orbit::after{border-color:rgba(245,197,66,.30);transform:rotate(6deg) translateY(26px)}
+@media (prefers-reduced-motion:no-preference){
+ .hero-orbit::before{animation:orbit-drift 14s ease-in-out infinite alternate}
+ @keyframes orbit-drift{from{transform:rotate(-9deg)}to{transform:rotate(-6deg) translateY(-8px)}}}
+html[data-motion="reduced"] .hero-orbit::before{animation:none}
+.badge{display:inline-block;padding:3px 10px;margin:2px 4px 2px 0;border-radius:var(--r-pill);
+ border:1px solid rgba(245,197,66,.45);color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em}
+.exemplar{border:1px solid rgba(245,197,66,.45);border-radius:var(--r-lg);padding:var(--s5);
+ margin:var(--s6) 0;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.exemplar h2{margin-top:0}
+.draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+@media (max-width:720px){.draft-grid{grid-template-columns:1fr}}
+.draft-out{white-space:pre-wrap;min-height:180px}
