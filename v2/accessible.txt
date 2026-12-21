@@ -28,7 +28,11 @@ BOUNDARIES, PLAIN
   filer of record.
 - Case data stays on your device in ELF 2.0's own storage (elf2:), separate
   from classic ELF, unless you export it. Import-from-classic copies notes in
-  and never changes classic ELF.
+  and never changes classic ELF. That storage is not encrypted and not
+  attorney-client privileged — shared-device warning: anyone with access to
+  this device/browser can read it, so do not store case data on a shared
+  device. AI-powered legal documentation and case preparation assistant; no
+  attorney-client relationship.
 - The on-device brain is shared with classic ELF, including its guards:
   fabrication, impersonation, doxxing, harassment and self-help eviction
   requests are refused with the lawful route.
