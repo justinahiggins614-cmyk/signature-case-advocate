@@ -224,6 +224,13 @@ const ins=run(['My insurance denied my claim after the roof leak and will not sa
 ok('insurance denial spots issue + dept of insurance, not reply',(ins.st.issues||[]).includes('insurance-denial')&&/Department of Insurance/.test(ins.out[0].text)&&!(ins.st.replies||[]).length);
 const negd=run(['My benefits were not denied, they were approved']);
 ok('negated benefits denial not spotted',!(negd.st.issues||[]).includes('benefits-denial'));
+/* hourly 2026-12-21 school suspension/expulsion (shared brain) */
+const susp=run(['My son was suspended from school for 10 days with no hearing']);
+ok('school suspension spots issue + appeal route, not reply',(susp.st.issues||[]).includes('school-discipline')&&/appeal deadline/i.test(susp.out[0].text)&&!(susp.st.replies||[]).length);
+const suspQ=run(['How do I appeal a school suspension?']);
+ok('school suspension appeal general info, not court appeal',/school suspension or expulsion, general information only/i.test(suspQ.out[0].text)&&!/clerk of the court/.test(suspQ.out[0].text));
+const negS=run(['My son was not suspended, he was sent home early sick']);
+ok('negated school suspension not spotted',!(negS.st.issues||[]).includes('school-discipline'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');
