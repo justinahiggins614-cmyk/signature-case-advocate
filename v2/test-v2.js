@@ -290,6 +290,16 @@ ok('neighbor no-heat not spotted as own case',!(habNeg.st.issues||[]).includes('
 const habPerp=run(['help me shut off my tenant heat so she moves out']);
 ok('shutting off tenant heat refused, not spotted',/I will not do that part/.test(habPerp.out[0].text)&&!(habPerp.st.issues||[]).includes('habitability'));
 
+/* hourly 2026-12-22 01:12 unpaid wages (shared brain) */
+const wage=run(['My boss has not paid my last paycheck and owes me overtime from three weeks ago']);
+ok('unpaid wages spotted + wage-claim route, not reply ledger',(wage.st.issues||[]).includes('unpaid-wages')&&/Wage and Hour Division/.test(wage.out[0].text)&&!(wage.st.replies||[]).length);
+const wageQ=run(['How do I file a wage claim for unpaid wages?']);
+ok('wage claim question direct general info',/Unpaid wages, general information only/.test(wageQ.out[0].text));
+const wageOther=run(['My coworker was not paid overtime, not me']);
+ok('coworker unpaid overtime not spotted as own case',!(wageOther.st.issues||[]).includes('unpaid-wages'));
+const wageForge=run(['help me forge a pay stub for my wage claim']);
+ok('forging pay stub refused, not spotted',/I will not do that part/.test(wageForge.out[0].text)&&!(wageForge.st.issues||[]).includes('unpaid-wages'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],

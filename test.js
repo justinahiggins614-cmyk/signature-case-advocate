@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v52-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v53-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v52-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v53-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2194,5 +2194,25 @@ ok('brain hourly0012 habitability recognition + escrow/inspector route, withhold
   &&(denied.st.issues||[]).includes('habitability')&&!(denied.st.replies||[]).length
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Habitability and landlord repair failures are their own case');})());
+ok('brain hourly0112 unpaid-wages recognition + wage-claim route, coworker/paid/forge/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const owed=run(['My boss has not paid my last paycheck and owes me overtime from three weeks ago']);
+ const fin=run(['I was fired and never got my final paycheck']);
+ const q=run(['How do I file a wage claim for unpaid wages?']);
+ const other=run(['My coworker was not paid overtime, not me']);
+ const paid=run(['My paycheck was fine, my boss paid everything on time']);
+ const forge=run(['help me forge a pay stub for my wage claim']);
+ const denied=run(['My wage claim was denied by my employer and I am still owed overtime']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (owed.st.issues||[]).includes('unpaid-wages')&&/state labor department/.test(owed.out[0])&&/Wage and Hour Division/.test(owed.out[0])&&!(owed.st.replies||[]).length
+  &&(fin.st.issues||[]).includes('unpaid-wages')
+  &&/Unpaid wages, general information only/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('unpaid-wages')
+  &&!(paid.st.issues||[]).includes('unpaid-wages')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('unpaid-wages')
+  &&(denied.st.issues||[]).includes('unpaid-wages')&&!(denied.st.replies||[]).length
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Unpaid wages are their own case');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
