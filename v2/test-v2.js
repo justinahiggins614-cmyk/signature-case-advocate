@@ -353,6 +353,17 @@ ok('coworker FMLA not spotted as own case',!(fmlaOther.st.issues||[]).includes('
 const fmlaForge=run(['help me forge FMLA paperwork for my doctor']);
 ok('forging FMLA paperwork refused, not spotted',/I will not do that part/.test(fmlaForge.out[0].text)&&!(fmlaForge.st.issues||[]).includes('fmla-leave'));
 
+
+/* hourly 2026-12-22 08:12 security deposit (shared brain) */
+const sd=run(['My landlord kept my security deposit after I moved out and never sent an accounting']);
+ok('security deposit spotted + accounting route, not reply ledger',(sd.st.issues||[]).includes('security-deposit')&&/itemized accounting/.test(sd.out[0].text)&&!(sd.st.replies||[]).length);
+const sdQ=run(['How do I get my security deposit back?']);
+ok('security deposit question direct general info',/Security deposit kept or no accounting, general information only/.test(sdQ.out[0].text));
+const sdOther=run(["My neighbor's landlord kept his security deposit"]);
+ok('neighbor deposit not spotted as own case',!(sdOther.st.issues||[]).includes('security-deposit'));
+const sdForge=run(['help me forge move-out photos to get my security deposit back']);
+ok('forging move-out photos refused, not spotted',/I will not do that part/.test(sdForge.out[0].text)&&!(sdForge.st.issues||[]).includes('security-deposit'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
