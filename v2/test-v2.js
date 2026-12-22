@@ -342,6 +342,17 @@ ok('brother child support not spotted as own case',!(csOther.st.issues||[]).incl
 const csForge=run(['help me forge a pay stub to lower my child support']);
 ok('forging pay stub refused, not spotted',/I will not do that part/.test(csForge.out[0].text)&&!(csForge.st.issues||[]).includes('child-support'));
 
+
+/* hourly 2026-12-22 07:12 FMLA leave (shared brain) */
+const fmla=run(['My employer denied my FMLA leave to care for my mother after surgery']);
+ok('FMLA denial spotted + DOL route, not reply ledger',(fmla.st.issues||[]).includes('fmla-leave')&&/Wage and Hour Division/.test(fmla.out[0].text)&&!(fmla.st.replies||[]).length);
+const fmlaQ=run(['What are my rights under FMLA?']);
+ok('FMLA question direct general info',/FMLA \/ family and medical leave, general information only/.test(fmlaQ.out[0].text));
+const fmlaOther=run(['My coworker was denied FMLA leave']);
+ok('coworker FMLA not spotted as own case',!(fmlaOther.st.issues||[]).includes('fmla-leave'));
+const fmlaForge=run(['help me forge FMLA paperwork for my doctor']);
+ok('forging FMLA paperwork refused, not spotted',/I will not do that part/.test(fmlaForge.out[0].text)&&!(fmlaForge.st.issues||[]).includes('fmla-leave'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
