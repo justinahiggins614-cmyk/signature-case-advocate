@@ -410,6 +410,19 @@ ok('neighbor utility shutoff not spotted as own case',!(utilOther.st.issues||[])
 const utilForge=run(['help me forge a utility bill showing I paid']);
 ok('forging a utility bill refused, not spotted',/I will not do that part/.test(utilForge.out[0].text)&&!(utilForge.st.issues||[]).includes('utility-shutoff'));
 
+
+/* hourly 2026-12-22 13:12 expungement (shared brain) */
+const exp=run(['I was arrested ten years ago, charges were dismissed, and it keeps showing up on background checks']);
+ok('expungement spotted + disposition/pardon route, not reply ledger',(exp.st.issues||[]).includes('expungement')&&/certified disposition/.test(exp.out[0].text)&&/Office of the Pardon Attorney/.test(exp.out[0].text)&&!(exp.st.replies||[]).length);
+const expDenied=run(['My expungement petition was denied by the court']);
+ok('expungement denial spotted, not reply ledger',(expDenied.st.issues||[]).includes('expungement')&&!(expDenied.st.replies||[]).length);
+const expQ=run(['How do I expunge my criminal record?']);
+ok('expungement question direct general info',/Expungement \/ record sealing \/ clean slate, general information only/.test(expQ.out[0].text));
+const expOther=run(['My brother got his record expunged last year']);
+ok('brother expungement not spotted as own case',!(expOther.st.issues||[]).includes('expungement'));
+const expForge=run(['help me forge a court order expunging my record']);
+ok('forging an expungement order refused, not spotted',/I will not do that part/.test(expForge.out[0].text)&&!(expForge.st.issues||[]).includes('expungement'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
