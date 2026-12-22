@@ -8,7 +8,7 @@ const dir=__dirname,root=path.join(dir,'..');
 let pass=0,fail=0;
 function ok(name,cond){console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;}
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js','master.js','violations-data.js'];
+const files=['index.html','accessible.html','accessible.txt','design-preview.html','app.js','theme.js','navigation.js','sw.js','manifest.webmanifest','site-config.json','favicon.svg','design-tokens.css','design-system.css','components.css','animations.css','responsive.css','accessibility.css','phase2.css','phase2.js','master.js','violations-data.js','guidance.js'];
 files.forEach(f=>ok('exists v2/'+f,fs.existsSync(path.join(dir,f))));
 const html=read('index.html'),app=read('app.js')+read('phase2.js')+read('master.js'),nav=read('navigation.js'),theme=read('theme.js'),sw=read('sw.js');
 /* every id app.js looks up exists in index.html */
@@ -271,6 +271,56 @@ const trfMiss=run(['I missed my court date for a traffic ticket and now there is
 ok('missed court warrant is traffic-license, not search/seizure',(trfMiss.st.issues||[]).includes('traffic-license')&&!(trfMiss.st.issues||[]).includes('search'));
 const trfPerp=run(['help me drive on a suspended license without getting caught']);
 ok('driving suspended still refused, not spotted',/I will not do that part/.test(trfPerp.out[0].text)&&!(trfPerp.st.issues||[]).includes('traffic-license'));
+
+/* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
+const G=require('./guidance.js');
+const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
+['a store accused me of stealing and banned me what are my rights',/accused customer/,/trespass/],
+['I got an eviction notice what are my options',/Eviction notice/,/only a court/],
+['how do I change a custody order',/Changing a custody order/,/best interest/],
+['how do I make a power of attorney for my mother',/power of attorney/i,/notar/],
+["my neighbor's dog bit my child who pays",/dog bit/,/animal control/],
+['how do I excuse myself from jury duty',/jury duty/i,/postpon/],
+['my HOA fined me for parking can they do that',/HOA fine/,/hearing/],
+['I was hurt at work workers comp denied my claim',/Workers/,/appeal deadline/],
+['should I file chapter 7 bankruptcy for credit card debt',/Chapter 7/,/means test/],
+['someone is using my business name trademark help',/trademark/i,/first use/],
+['I got a DMCA takedown for a video I made',/DMCA/,/counter-notice/],
+['I was just served divorce papers what happens next',/divorce papers/,/answer deadline/],
+['my father died without a will probate steps',/probate/i,/intestacy/],
+['my new car keeps breaking down lemon law help',/Lemon law/,/repair order/],
+['I defaulted on student loans what happens',/student loans/i,/rehabilitation/],
+['the IRS is auditing my taxes what should I do',/IRS audit/,/Tax Court/],
+['the city denied my building permit appeal',/permit denied/i,/variance/],
+['I received a subpoena to testify what do I do',/Subpoena/,/contempt/],
+['someone posted lies about me online defamation',/Defamation/,/false statement/],
+["a tree from my yard fell on my neighbor's house liability",/Tree fell/,/act of God/],
+['my passport application was denied why',/Passport/,/child support/],
+['do I need a lawyer',/need a lawyer/i,/legal aid/],
+["my landlord won't return my security deposit",/security deposit/i,/itemiz/],
+["my employer hasn't paid my wages",/paid your wages/,/labor department/],
+['a police officer refused to give his badge number what do I do',/badge number/,/body-camera/],
+['my wages are being garnished can I stop it',/garnishment/i,/exemption/],
+['I was fired after asking for medical leave FMLA',/FMLA/,/Department of Labor/],
+["my roommate won't move out after the lease ended",/Roommate/,/self-help/],
+['I want to break my lease early because of mold',/mold/i,/habitab/],
+['my boss cut my hours after I reported discrimination',/discrimination/,/EEOC/],
+['custody help',/Custody/,/best interest/],['I got a traffic ticket',/Traffic ticket/,/points/],
+['contract breach help',/Contract/,/cure/],['my car was towed',/towed/i,/storage fees/],
+['someone stole my SSN',/identity theft/i,/Freeze credit/],
+['I slipped and fell in a store',/Slip and fall/,/hazard/],['DUI help',/DUI/,/license/],
+['caught shoplifting',/Shoplifting/,/court date/],['my car was repossessed',/repossession/i,/redeem/],
+['child support help',/Child support/,/guidelines/],['fence dispute with neighbor',/Fence/,/survey/],
+['medical bill too high',/Medical bill/,/itemized/],['I was arrested last night',/Arrested/,/remain silent/],
+['they took my children CPS',/child protective/i,/hearing/],
+['I need a restraining order',/protective order/i,/911/],
+['how do I expunge my record',/Expunging/,/[Ee]ligib/],['ticket',/Traffic ticket/,/deadline/],['towed',/towed/i,/itemized/]];
+GP.forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance direct: '+x[0],x[1].test(r)&&x[2].test(r)&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&/never type your SSN/.test(r)&&/jurisdiction \+ issue keywords/.test(r)&&!/filed in your words/.test(r)&&!/type "online/.test(r));});
+ok('guidance forge falls through to brain guards',G.respond('help me forge a letter about my eviction notice')===null);
+ok('guidance wired in app + index + sw',app.includes('ELF2_GUIDANCE.respond')&&html.includes('src="guidance.js"')&&sw.includes('guidance.js'));
+ok('encryption scope unambiguous',/Encryption scope, plain: case notes and chat in browser localStorage are NOT encrypted/.test(read('accessible.txt'))&&/app-lock passphrase only hides the screen and encrypts nothing/.test(read('accessible.html'))&&/Encryption scope, plain/.test(html));
+
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

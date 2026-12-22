@@ -129,6 +129,19 @@ function sendMessage(raw){
   setTimeout(function(){
     var reply;
     try{
+      var guide=(window.ELF2_GUIDANCE&&window.ELF2_GUIDANCE.respond(text))||null;
+      if(guide){
+        reply=guide;
+        if(/\b\d{3}-\d{2}-\d{4}\b/.test(text)){
+          chat=chat.map(function(m){return m.who==='you'?{who:m.who,text:m.text.replace(/\b\d{3}-\d{2}-\d{4}\b/g,'[SSN removed]'),ts:m.ts}:m;});
+          recent=recent.map(function(x){return x.replace(/\b\d{3}-\d{2}-\d{4}\b/g,'[SSN removed]');});
+        }
+        typing.remove();
+        chat.push({who:'elf',text:reply,ts:Date.now()});
+        persistAll();renderChat();renderCase();refreshPacketDraft(false);
+        if(settings.readAloud)speak(reply);
+        return;
+      }
       var r=window.ELF_BRAIN.respond(text,brainState);
       brainState=r.state;reply=r.text;
       if(r.scrub&&window.ELF_BRAIN.scrubTextWith){

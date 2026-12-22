@@ -327,7 +327,7 @@
           <input type="checkbox" id="set-readaloud"><span>Read ELF replies aloud</span>
         </label>
         <h3>Your data</h3>
-        <p class="muted small"><strong>Shared-device warning:</strong> ELF 2.0 keeps its own storage (<span class="mono">elf2:</span>) separate from classic ELF, but browser localStorage is <strong>not encrypted</strong> and is <strong>not attorney-client privileged</strong>. Anyone with access to this browser profile may be able to read it. On a shared device, export an encrypted backup, then erase. Import copies classic notes in — it never deletes or changes the classic file.</p>
+        <p class="muted small"><strong>Shared-device warning:</strong> ELF 2.0 keeps its own storage (<span class="mono">elf2:</span>) separate from classic ELF, but browser localStorage is <strong>not encrypted</strong> and is <strong>not attorney-client privileged</strong>. Anyone with access to this browser profile may be able to read it. On a shared device, export an encrypted backup, then erase. Import copies classic notes in — it never deletes or changes the classic file. Encryption scope, plain: case notes and chat in browser localStorage are NOT encrypted. Evidence-vault originals in IndexedDB are NOT encrypted unless you turn on optional passphrase encryption for that original (AES-GCM; that passphrase protects only those vault originals). An exported backup is encrypted only if you choose Export encrypted backup (its passphrase protects only that file). The app-lock passphrase only hides the screen and encrypts nothing. ELF cannot recover any passphrase. None of this storage is attorney-client privileged.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost btn-sm" id="import-old">Import from classic ELF</button>
           <button type="button" class="btn btn-ghost btn-sm" id="export-all">Export complete backup (.json)</button>
@@ -399,6 +399,7 @@
 <script src="violations-data.js"></script>
 <script src="master.js"></script>
 <script src="navigation.js"></script>
+<script src="guidance.js"></script>
 <script src="app.js"></script>
 <script src="phase2.js"></script>
 </body>
