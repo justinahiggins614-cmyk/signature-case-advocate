@@ -271,6 +271,15 @@ const trfMiss=run(['I missed my court date for a traffic ticket and now there is
 ok('missed court warrant is traffic-license, not search/seizure',(trfMiss.st.issues||[]).includes('traffic-license')&&!(trfMiss.st.issues||[]).includes('search'));
 const trfPerp=run(['help me drive on a suspended license without getting caught']);
 ok('driving suspended still refused, not spotted',/I will not do that part/.test(trfPerp.out[0].text)&&!(trfPerp.st.issues||[]).includes('traffic-license'));
+/* hourly 2026-12-21 23:12 vehicle-towing (shared brain) */
+const tow=run(['My car was towed from my apartment lot last night and the tow yard wants 400 dollars']);
+ok('vehicle towing spotted + paid-under-protest route, not reply ledger',(tow.st.issues||[]).includes('vehicle-towing')&&/paid under protest/.test(tow.out[0].text)&&!(tow.st.replies||[]).length);
+const towQ=run(['How do I dispute a wrongful tow?']);
+ok('dispute tow general info, no online bounce',/A towed or impounded vehicle, general information only/.test(towQ.out[0].text)&&!/type \"online/.test(towQ.out[0].text));
+const towNeg=run(['My car was not towed, it was stolen']);
+ok('negated tow not spotted, theft spotted',!(towNeg.st.issues||[]).includes('vehicle-towing')&&(towNeg.st.issues||[]).includes('theft'));
+const towOther=run(['help me tow my neighbor car so he cannot leave']);
+ok('towing neighbor car not spotted as own case',!(towOther.st.issues||[]).includes('vehicle-towing'));
 
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
