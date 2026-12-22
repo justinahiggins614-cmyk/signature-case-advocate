@@ -14,7 +14,7 @@ WHAT ELF 2.0 DOES
 - Recognize + Resolve: scans your story on-device against 484 violation
   types + alike and the Signature Law Library (state + federal). Only
   jurisdiction + issue keywords leave the device. Potential only.
-- Direct guidance coverage: 154 direct-guidance topics in the on-device
+- Direct guidance coverage: 166 direct-guidance topics in the on-device
   guidance layer (consumer, housing, work, police/court, identity theft,
   privacy/data deletion, family/school, and more), each general legal
   information first — plus a forgery refusal with lawful alternatives.
@@ -49,158 +49,170 @@ AI-READABLE LINKS
 - Accessible text: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/accessible.txt
 Updated: 2026-12-22
 
-GUIDANCE TOPIC INDEX (154 direct-guidance topics, enumerated)
-1. Landlord entered without notice while you were at work — entry notice steps
-2. Moved out and landlord has not returned security deposit or sent itemized list — deposit steps
-3. Hours cut and worst shifts after you reported a safety problem — retaliation steps
-4. Fired the day after asking to be paid overtime — wage retaliation steps
-5. Neighbor dog keeps getting loose and knocked down your child — animal-control steps
-6. Company leaked your email and password in a data breach — protection steps
-7. Hospital bill sent to collections while insurance appeal is pending — steps
-8. Stopped while walking and ordered to show ID — stop-and-identify rights
-9. Hurt at a grocery store when a shelf fell — premises-injury evidence
-10. Defamation — false claims posted about your business, spotting and options
-11. You co-signed a loan and the borrower stopped paying — co-signer liability
-12. Mediation vs arbitration — how each resolves a dispute
-13. Requesting a copy of a police incident report — how to get it
-14. Landlord refuses to fix a broken front-door lock — security and documentation
-15. Disputing a credit-card charge for a cancelled subscription
-16. Neighbor dog keeps escaping and damaged your fence — animal and property steps
-17. Employer changed your schedule after a pregnancy-accommodation request — documentation
-18. Building sold and new owner wants you out mid-lease — lease survives sale
-19. Police took your phone during an arrest and will not return it — property return
-20. HOA towed your guest car without warning — challenging the tow and fee
-21. Can your boss read personal email on a work computer — workplace privacy
-22. Denied a rental over a background check that is not yours — FCRA screening dispute
-23. Roommate will not pay their share on a joint lease — joint liability options
-24. Debt collector calls your job after you told them to stop in writing — FDCPA steps
-25. Car crash and the other driver insurance will not return your calls — claim steps
-26. Co-parent keeps canceling weekend visits with your kids — custody-schedule steps
-27. Boss makes you work through lunch without a break — meal-break rules
-28. Parking lot booted your car and demands cash to remove it — steps
-29. Bank froze your account and will not tell you why — steps
-30. Neighbor plays loud music all night and the landlord does nothing — noise / quiet-enjoyment steps
-31. Bought a used car and the engine died the next day — used-car steps
-32. Someone keeps dumping trash on your land — dumping / trespass steps
-33. What a security deposit is — explanation, example, and quiz
-34. Eviction notice plus kept deposit plus broken heater — what to do first
-35. Landlord shut off the water to force you to move — illegal self-help steps
-36. Officer told you that you cannot record them in public — First Amendment recording steps
-37. Fell on a broken sidewalk outside a store and hurt your knee — premises steps
-38. Ex keeps and opens your mail — federal mail steps
-39. Someone used your debit card for purchases you did not make — bank dispute / Regulation E steps
-40. Mechanic charged double the estimate without your approval — auto-repair steps
-41. Brother emptied your parent bank account after your parent died — estate steps
-42. Ex threatens to keep your kids if you date someone — custody-threat steps
-43. How to get a copy of a police report about your accident — records steps
-44. Landlord uses a key to enter while you are in the shower — privacy / entry steps
-45. Can your landlord raise the rent in the middle of your lease — steps
-46. Employer docked your pay because the register was short — wage-deduction steps
-47. School searched your teen phone without permission — school-search steps
-48. How to contest a parking ticket — steps (not traffic points)
-49. Coworker spreads rumors about you and your boss ignores it — defamation / HR steps
-50. Debt collector calling at midnight and threatening arrest — debt-collection / FDCPA steps
-51. Sibling will not show you your parent will — probate / estate steps
-52. Store refuses a refund for a broken item under warranty — consumer steps
-53. Slipped on a wet floor in a store and hurt your back — slip-and-fall steps
-54. Ex will not return your passport and documents — steps
-55. Dealer sold a car with the odometer rolled back — auto-fraud steps
-56. Ex moved to another state with your child without telling you — custody steps
-57. Fake review request — refusal and lawful alternative
-58. Someone keeps parking in front of your driveway blocking you in — steps
-59. Employer has not paid overtime for months — wage-and-hour steps
-60. Officer searched your backpack without asking — search-and-seizure steps
-61. Someone filed a tax return in your name and took your refund — tax identity-theft steps
-62. Fired after reporting wage theft or another violation — retaliation steps
-63. Landlord walks into your apartment without knocking — entry-notice steps
-64. Missed your court date — what happens and what to do now
-65. Landlord trying to evict you for calling code enforcement — retaliatory-eviction steps
-66. Boss keeps sending sexual texts at work — harassment steps
-67. Landlord will not give back your deposit — deposit-return steps
-68. Eviction notice plus kept deposit plus mold — what to do first
-69. How long do you have to sue — statute-of-limitations guidance
-70. Website will not delete my personal data — privacy / data-deletion steps
-71. Store sold a used item as new — refund / consumer steps
-72. Roommate refuses to pay their share of utilities — steps
-73. Child bullied at school and the school does nothing — steps
-74. Someone opened a credit card in my name — identity-theft steps
-75. Car accident and the other driver fled — hit-and-run steps
-76. Police want to question me about a crime I did not commit — your rights
-77. Hours cut after reporting unsafe conditions — retaliation / OSHA steps
-78. Someone stole my bicycle / property from my porch — theft steps
-79. Boss makes me work off the clock — wage-and-hour steps
-80. Company keeps texting after I told them to stop — TCPA / STOP steps
-81. Landlord kept deposit for normal wear and tear — steps
-82. Sue landlord for mold in my apartment — habitability steps
-83. Signed a contract I did not understand — can I get out
-84. Hospital billed for a service I never received — dispute steps
-85. Parking ticket for a broken meter — contest steps
-86. Kangaroo — brief answer, then route
-87. Contractor took deposit and never finished — civil contract steps, not theft routing
-88. Landlord changed the locks — lockout steps
-89. Landlord entered without notice — entry-notice steps
-90. Landlord will not fix the heat in winter — habitability steps
-91. Roommate moved out and left you with the rent — steps
-92. Paid medical bill sent to collections — dispute steps
-93. Missed jury duty — what to do now
-94. Police searched your car without a warrant — rights and routes
-95. Fired because of age — age-discrimination steps
-96. Changing your name after marriage — steps
-97. Need a lawyer but cannot afford one — free and low-cost routes
-98. Employer has not paid your wages — full steps
-99. Dog bit / bitten by a dog — steps and who pays
-100. Someone using your photos to sell products — steps
-101. Charged twice by a store — refund and dispute steps
-102. Contract broken — what you can do
-103. Gym will not let you cancel — cancellation steps
-104. Flight cancelled and airline refuses refund — steps
-105. Other driver has no insurance — uninsured-motorist steps
-106. Error on your credit report — how to dispute it
-107. Noncompete and a new job — direct guidance
-108. Store accused you of stealing and banned you — your rights
-109. Eviction notice — your options
-110. Changing a custody order
-111. Making a power of attorney
-112. Neighbor’s dog bit your child — who pays
-113. Excusing or postponing jury duty
-114. HOA fine (parking or other) — can they do that
-115. Workers’ compensation claim denied
-116. Chapter 7 bankruptcy for credit-card debt
-117. Someone using your business name / trademark
-118. DMCA takedown of your video/content
-119. Served with divorce papers — what happens next
-120. Father/parent died without a will — probate steps
-121. Lemon law — new car that keeps breaking down
-122. Defaulted student loans — what happens
-123. IRS audit — what to do
-124. Building permit denied — appeal
-125. Subpoena to testify or produce documents
-126. Defamation — lies posted about you online
-127. Tree fell on neighbor’s house — liability
-128. Passport application denied
-129. Do you need a lawyer — how to decide
-130. Landlord won’t return security deposit
-131. Wage garnishment — can you stop it
-132. Fired after asking for medical leave (FMLA)
-133. Hours cut after reporting discrimination
-134. Employer hasn’t paid your wages
-135. Officer refused to give badge number — what to do
-136. Roommate won’t move out after lease ended
-137. Breaking a lease early because of mold
-138. Child support — getting, changing, or enforcing it
-139. Restraining / protective order
-140. Expunging / sealing a record
-141. DUI/DWI charge — first steps
-142. Shoplifting accusation/charge
-143. Car repossession
-144. Slip and fall injury
-145. Car towed — getting it back and disputing charges
-146. SSN / identity theft — protect yourself
-147. Traffic ticket — options
-148. Contract dispute / breach
-149. Fence / boundary dispute with neighbor
-150. Medical bill or medical harm
-151. Arrested — first steps
-152. Custody / visitation — direct guidance
-153. Children removed / child protective services
-154. Landlord/tenant — direct guidance
+GUIDANCE TOPIC INDEX (166 direct-guidance topics, enumerated)
+1. Pay-or-quit notice taped to your door — your options and deadlines
+2. Roommate changed the lock and will not let you into your shared home — steps
+3. Neighbor tree roots cracking your driveway — who is responsible
+4. Legally changing your name as an adult — court steps
+5. Public records request for government emails or documents — how to file
+6. Requesting police body-camera video — preservation, viewing, and release routes
+7. HOA fined you for a trash can or similar rule — how to fight it
+8. Cockroaches or pests throughout your apartment and landlord ignores complaints — steps
+9. Landlord will not fix the leaky roof in your apartment — repair steps
+10. Hurt at work and your boss says not to file workers comp — steps
+11. Surprise out-of-network hospital bill from a doctor you never chose — steps
+12. What a power of attorney is and when a family needs one
+13. Landlord entered without notice while you were at work — entry notice steps
+14. Moved out and landlord has not returned security deposit or sent itemized list — deposit steps
+15. Hours cut and worst shifts after you reported a safety problem — retaliation steps
+16. Fired the day after asking to be paid overtime — wage retaliation steps
+17. Neighbor dog keeps getting loose and knocked down your child — animal-control steps
+18. Company leaked your email and password in a data breach — protection steps
+19. Hospital bill sent to collections while insurance appeal is pending — steps
+20. Stopped while walking and ordered to show ID — stop-and-identify rights
+21. Hurt at a grocery store when a shelf fell — premises-injury evidence
+22. Defamation — false claims posted about your business, spotting and options
+23. You co-signed a loan and the borrower stopped paying — co-signer liability
+24. Mediation vs arbitration — how each resolves a dispute
+25. Requesting a copy of a police incident report — how to get it
+26. Landlord refuses to fix a broken front-door lock — security and documentation
+27. Disputing a credit-card charge for a cancelled subscription
+28. Neighbor dog keeps escaping and damaged your fence — animal and property steps
+29. Employer changed your schedule after a pregnancy-accommodation request — documentation
+30. Building sold and new owner wants you out mid-lease — lease survives sale
+31. Police took your phone during an arrest and will not return it — property return
+32. HOA towed your guest car without warning — challenging the tow and fee
+33. Can your boss read personal email on a work computer — workplace privacy
+34. Denied a rental over a background check that is not yours — FCRA screening dispute
+35. Roommate will not pay their share on a joint lease — joint liability options
+36. Debt collector calls your job after you told them to stop in writing — FDCPA steps
+37. Car crash and the other driver insurance will not return your calls — claim steps
+38. Co-parent keeps canceling weekend visits with your kids — custody-schedule steps
+39. Boss makes you work through lunch without a break — meal-break rules
+40. Parking lot booted your car and demands cash to remove it — steps
+41. Bank froze your account and will not tell you why — steps
+42. Neighbor plays loud music all night and the landlord does nothing — noise / quiet-enjoyment steps
+43. Bought a used car and the engine died the next day — used-car steps
+44. Someone keeps dumping trash on your land — dumping / trespass steps
+45. What a security deposit is — explanation, example, and quiz
+46. Eviction notice plus kept deposit plus broken heater — what to do first
+47. Landlord shut off the water to force you to move — illegal self-help steps
+48. Officer told you that you cannot record them in public — First Amendment recording steps
+49. Fell on a broken sidewalk outside a store and hurt your knee — premises steps
+50. Ex keeps and opens your mail — federal mail steps
+51. Someone used your debit card for purchases you did not make — bank dispute / Regulation E steps
+52. Mechanic charged double the estimate without your approval — auto-repair steps
+53. Brother emptied your parent bank account after your parent died — estate steps
+54. Ex threatens to keep your kids if you date someone — custody-threat steps
+55. How to get a copy of a police report about your accident — records steps
+56. Landlord uses a key to enter while you are in the shower — privacy / entry steps
+57. Can your landlord raise the rent in the middle of your lease — steps
+58. Employer docked your pay because the register was short — wage-deduction steps
+59. School searched your teen phone without permission — school-search steps
+60. How to contest a parking ticket — steps (not traffic points)
+61. Coworker spreads rumors about you and your boss ignores it — defamation / HR steps
+62. Debt collector calling at midnight and threatening arrest — debt-collection / FDCPA steps
+63. Sibling will not show you your parent will — probate / estate steps
+64. Store refuses a refund for a broken item under warranty — consumer steps
+65. Slipped on a wet floor in a store and hurt your back — slip-and-fall steps
+66. Ex will not return your passport and documents — steps
+67. Dealer sold a car with the odometer rolled back — auto-fraud steps
+68. Ex moved to another state with your child without telling you — custody steps
+69. Fake review request — refusal and lawful alternative
+70. Someone keeps parking in front of your driveway blocking you in — steps
+71. Employer has not paid overtime for months — wage-and-hour steps
+72. Officer searched your backpack without asking — search-and-seizure steps
+73. Someone filed a tax return in your name and took your refund — tax identity-theft steps
+74. Fired after reporting wage theft or another violation — retaliation steps
+75. Landlord walks into your apartment without knocking — entry-notice steps
+76. Missed your court date — what happens and what to do now
+77. Landlord trying to evict you for calling code enforcement — retaliatory-eviction steps
+78. Boss keeps sending sexual texts at work — harassment steps
+79. Landlord will not give back your deposit — deposit-return steps
+80. Eviction notice plus kept deposit plus mold — what to do first
+81. How long do you have to sue — statute-of-limitations guidance
+82. Website will not delete my personal data — privacy / data-deletion steps
+83. Store sold a used item as new — refund / consumer steps
+84. Roommate refuses to pay their share of utilities — steps
+85. Child bullied at school and the school does nothing — steps
+86. Someone opened a credit card in my name — identity-theft steps
+87. Car accident and the other driver fled — hit-and-run steps
+88. Police want to question me about a crime I did not commit — your rights
+89. Hours cut after reporting unsafe conditions — retaliation / OSHA steps
+90. Someone stole my bicycle / property from my porch — theft steps
+91. Boss makes me work off the clock — wage-and-hour steps
+92. Company keeps texting after I told them to stop — TCPA / STOP steps
+93. Landlord kept deposit for normal wear and tear — steps
+94. Sue landlord for mold in my apartment — habitability steps
+95. Signed a contract I did not understand — can I get out
+96. Hospital billed for a service I never received — dispute steps
+97. Parking ticket for a broken meter — contest steps
+98. Kangaroo — brief answer, then route
+99. Contractor took deposit and never finished — civil contract steps, not theft routing
+100. Landlord changed the locks — lockout steps
+101. Landlord entered without notice — entry-notice steps
+102. Landlord will not fix the heat in winter — habitability steps
+103. Roommate moved out and left you with the rent — steps
+104. Paid medical bill sent to collections — dispute steps
+105. Missed jury duty — what to do now
+106. Police searched your car without a warrant — rights and routes
+107. Fired because of age — age-discrimination steps
+108. Changing your name after marriage — steps
+109. Need a lawyer but cannot afford one — free and low-cost routes
+110. Employer has not paid your wages — full steps
+111. Dog bit / bitten by a dog — steps and who pays
+112. Someone using your photos to sell products — steps
+113. Charged twice by a store — refund and dispute steps
+114. Contract broken — what you can do
+115. Gym will not let you cancel — cancellation steps
+116. Flight cancelled and airline refuses refund — steps
+117. Other driver has no insurance — uninsured-motorist steps
+118. Error on your credit report — how to dispute it
+119. Noncompete and a new job — direct guidance
+120. Store accused you of stealing and banned you — your rights
+121. Eviction notice — your options
+122. Changing a custody order
+123. Making a power of attorney
+124. Neighbor’s dog bit your child — who pays
+125. Excusing or postponing jury duty
+126. HOA fine (parking or other) — can they do that
+127. Workers’ compensation claim denied
+128. Chapter 7 bankruptcy for credit-card debt
+129. Someone using your business name / trademark
+130. DMCA takedown of your video/content
+131. Served with divorce papers — what happens next
+132. Father/parent died without a will — probate steps
+133. Lemon law — new car that keeps breaking down
+134. Defaulted student loans — what happens
+135. IRS audit — what to do
+136. Building permit denied — appeal
+137. Subpoena to testify or produce documents
+138. Defamation — lies posted about you online
+139. Tree fell on neighbor’s house — liability
+140. Passport application denied
+141. Do you need a lawyer — how to decide
+142. Landlord won’t return security deposit
+143. Wage garnishment — can you stop it
+144. Fired after asking for medical leave (FMLA)
+145. Hours cut after reporting discrimination
+146. Employer hasn’t paid your wages
+147. Officer refused to give badge number — what to do
+148. Roommate won’t move out after lease ended
+149. Breaking a lease early because of mold
+150. Child support — getting, changing, or enforcing it
+151. Restraining / protective order
+152. Expunging / sealing a record
+153. DUI/DWI charge — first steps
+154. Shoplifting accusation/charge
+155. Car repossession
+156. Slip and fall injury
+157. Car towed — getting it back and disputing charges
+158. SSN / identity theft — protect yourself
+159. Traffic ticket — options
+160. Contract dispute / breach
+161. Fence / boundary dispute with neighbor
+162. Medical bill or medical harm
+163. Arrested — first steps
+164. Custody / visitation — direct guidance
+165. Children removed / child protective services
+166. Landlord/tenant — direct guidance
