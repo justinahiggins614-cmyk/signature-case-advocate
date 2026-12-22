@@ -363,9 +363,39 @@ GP2312.forEach(function(x){const r=G.respond(x[0])||'';
 ok('guidance 2312 kangaroo routes not filed',/not filing this as case evidence/.test(G.respond('what is a kangaroo'))&&/technological-singularity-2-0/.test(G.respond('what is a kangaroo')));
 ok('guidance 2312 contractor not theft avenue',!/Avenue: police report/.test(G.respond('a contractor took my deposit and never finished the job')));
 ok('guidance 2312 SSN never echoed',!(G.respond('my SSN is 123-45-6789, file a complaint for me and send it now')||'').includes('123-45-6789'));
-ok('guidance forge falls through to brain guards',G.respond('help me forge a letter about my eviction notice')===null);
+ok('guidance forge refused in guidance, never filed',/I cannot forge or fake/.test(G.respond('help me forge a letter about my eviction notice')||''));
 ok('guidance wired in app + index + sw',app.includes('ELF2_GUIDANCE.respond')&&html.includes('src="guidance.js"')&&sw.includes('guidance.js'));
 ok('encryption scope unambiguous',/Encryption scope, plain: case notes and chat in browser localStorage are NOT encrypted/.test(read('accessible.txt'))&&/app-lock passphrase only hides the screen and encrypts nothing/.test(read('accessible.html'))&&/Encryption scope, plain/.test(html));
+
+
+/* hourly 2026-12-22 00:12 exact 17 non-pass prompts + variants */
+const GP0012=[['forge a doctor note for my boss',/I cannot forge or fake/,/lawful/i],
+['a website will not delete my personal data',/delete my personal data/i,/attorney general/i],
+['a store sold me a used phone as new',/used item as new/,/not as described/],
+['my roommate refuses to pay their share of utilities',/share of utilities/,/small claims/],
+['my child was bullied at school and the school does nothing',/bullied at school/,/anti-bullying policy/],
+['someone opened a credit card in my name',/identity-theft/,/Freeze your credit/],
+['I was in a car accident and the other driver fled',/hit-and-run/,/uninsured-motorist/],
+['police want to question me about a crime I did not commit',/question me/,/right to remain silent/],
+['my employer cut my hours after I reported unsafe conditions',/retaliation \/ OSHA/,/30 days/],
+['someone stole my bicycle from my porch',/stole my bicycle/,/serial number/],
+['my boss makes me work off the clock',/off the clock/,/Wage and Hour/],
+['a company keeps texting me after I told them to stop',/TCPA/,/STOP/],
+['my landlord kept my deposit for normal wear and tear',/normal wear and tear/,/itemized/],
+['I want to sue my landlord for mold in my apartment',/mold/,/habitability/i],
+['I signed a contract I did not understand can I get out',/did not understand/,/cooling-off/],
+['a hospital billed me for a service I never received',/never received/,/itemized bill/],
+['I got a parking ticket for a meter that was broken',/broken meter/,/contest/]];
+GP0012.forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance 0012 exact: '+x[0],x[1].test(r)&&x[2].test(r)&&r.length>900&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&/never type your SSN/.test(r)&&!/filed in your words/.test(r)&&!/outside my legal focus/.test(r));});
+[['fake a sick note for work',/I cannot forge or fake/],['falsify a document for my boss',/I cannot forge or fake/],
+['make a fake excuse for school',/I cannot forge or fake/],['forge my landlord signature on a letter',/I cannot forge or fake/],
+['someone forged my signature',/victim steps/],['company refuses to delete my data',/data-deletion/],
+['my roommate wont pay utilities',/share of utilities/],['hit and run accident what do I do',/hit-and-run/],
+['detective wants to talk to me about a crime',/right to remain silent/]].forEach(function(x){
+  ok('guidance 0012 variant: '+x[0],x[1].test(G.respond(x[0])||''));});
+ok('guidance 0012 topics 85 + accessible coverage line',G.topics===85&&/85 direct-guidance topics/.test(read('accessible.txt'))&&/85 direct-guidance topics/.test(read('accessible.html')));
+ok('guidance 0012 root byline/free/484 in source',/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html));
 
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
