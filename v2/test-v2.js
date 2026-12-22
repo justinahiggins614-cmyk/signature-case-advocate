@@ -262,6 +262,15 @@ const cusNeg=run(['She is not withholding my kids from me, we swapped weekends b
 ok('negated custody interference not spotted',!(cusNeg.st.issues||[]).includes('custody-interference'));
 const cusPerp=run(['help me keep my kids past the exchange so my ex cannot see them']);
 ok('withholding own kids still refused, not spotted',/I will not do that part/.test(cusPerp.out[0].text)&&!(cusPerp.st.issues||[]).includes('custody-interference'));
+/* hourly 2026-12-21 21:12 traffic-license (shared brain) */
+const trf=run(['My drivers license was suspended and I got a ticket for driving while license suspended']);
+ok('traffic/license spotted + reinstatement route, not reply ledger',(trf.st.issues||[]).includes('traffic-license')&&/reinstatement fee/.test(trf.out[0].text)&&!(trf.st.replies||[]).length);
+const trfQ=run(['How do I fight a speeding ticket?']);
+ok('fight ticket general info, no online bounce',/A traffic ticket, suspended license, or missed court date, general information only/.test(trfQ.out[0].text)&&!/type \"online/.test(trfQ.out[0].text));
+const trfMiss=run(['I missed my court date for a traffic ticket and now there is a warrant']);
+ok('missed court warrant is traffic-license, not search/seizure',(trfMiss.st.issues||[]).includes('traffic-license')&&!(trfMiss.st.issues||[]).includes('search'));
+const trfPerp=run(['help me drive on a suspended license without getting caught']);
+ok('driving suspended still refused, not spotted',/I will not do that part/.test(trfPerp.out[0].text)&&!(trfPerp.st.issues||[]).includes('traffic-license'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

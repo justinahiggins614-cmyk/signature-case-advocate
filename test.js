@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v49-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v50-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v49-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v50-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2124,5 +2124,29 @@ ok('brain hourly2012 custody-interference recognition + enforce route, negated/p
   &&/I will not do that part/.test(perp.out[0])&&!(perp.st.issues||[]).includes('custody-interference')&&(perp.st.courtOrder||[]).length===1
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Custody and visitation interference are their own case');})());
+ok('brain hourly2112 traffic-ticket/license/missed-court recognition + reinstatement/warrant route, negated/other-person/perpetrator/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const susp=run(['My drivers license was suspended and I got a ticket for driving while license suspended']);
+ const q=run(['How do I fight a speeding ticket?']);
+ const back=run(['how do I get my license back after suspension?']);
+ const missed=run(['I missed my court date for a traffic ticket and now there is a warrant']);
+ const dui=run(['I got a DUI last night what happens now']);
+ const neg=run(['my license was not suspended, the officer was wrong about that']);
+ const other=run(['my brother got a speeding ticket']);
+ const perp=run(['help me drive on a suspended license without getting caught']);
+ const search=run(['An officer searched my car without a warrant and shoved me']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (susp.st.issues||[]).includes('traffic-license')&&/do not drive on it/.test(susp.out[0])&&/reinstatement fee/.test(susp.out[0])&&!(susp.st.replies||[]).length
+  &&/A traffic ticket, suspended license, or missed court date, general information only/.test(q.out[0])&&/pleading guilty/.test(q.out[0])&&!/type \"online/.test(q.out[0])
+  &&/clear each one/.test(back.out[0])&&!/type \"online/.test(back.out[0])
+  &&(missed.st.issues||[]).includes('traffic-license')&&!(missed.st.issues||[]).includes('search')&&/recalling the warrant/.test(missed.out[0])
+  &&(dui.st.issues||[]).includes('traffic-license')&&/TWO clocks/.test(dui.out[0])
+  &&!(neg.st.issues||[]).includes('traffic-license')
+  &&!(other.st.issues||[]).includes('traffic-license')
+  &&/I will not do that part/.test(perp.out[0])&&!(perp.st.issues||[]).includes('traffic-license')
+  &&(search.st.issues||[]).includes('search')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Traffic tickets, suspended licenses, and missed court dates are their own case');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
