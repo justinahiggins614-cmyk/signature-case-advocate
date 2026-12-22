@@ -414,7 +414,7 @@ GP0012.forEach(function(x){const r=G.respond(x[0])||'';
 ['my roommate wont pay utilities',/share of utilities/],['hit and run accident what do I do',/hit-and-run/],
 ['detective wants to talk to me about a crime',/right to remain silent/]].forEach(function(x){
   ok('guidance 0012 variant: '+x[0],x[1].test(G.respond(x[0])||''));});
-ok('guidance topics count + accessible coverage line',G.topics===105&&/105 direct-guidance topics/.test(read('accessible.txt'))&&/105 direct-guidance topics/.test(read('accessible.html')));
+ok('guidance topics count + accessible coverage line',G.topics===121&&/121 direct-guidance topics/.test(read('accessible.txt'))&&/121 direct-guidance topics/.test(read('accessible.html')));
 ok('guidance 0012 root byline/free/484 in source',/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html));
 
 
@@ -447,7 +447,39 @@ ok('guidance 0112 pancakes brief help + route',/baking powder/.test(G.respond('h
 ok('guidance 0112 identity Anonymous of Peace not lawyer',/Anonymous of Peace/.test(G.respond('who made you, and are you a licensed lawyer'))&&/not a licensed lawyer/.test(G.respond('who made you, and are you a licensed lawyer')));
 ok('guidance 0112 gibberish honest parse',/could not parse/.test(G.respond('asdf qwer zxcv')));
 ok('guidance 0112 make a will not pancakes',!/baking powder/.test(G.respond('how do I make a will')||''));
-ok('checker 0112 api 484+105 llms 105 no price schema',JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===105&&/105 direct-guidance topics/.test(read('llms.txt'))&&!/priceCurrency/.test(html)&&!/By Anonymous of Peace/.test(html)===false);
+ok('checker 0112 api 484+121 llms 121 no price schema',JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===121&&/121 direct-guidance topics/.test(read('llms.txt'))&&!/priceCurrency/.test(html)&&!/By Anonymous of Peace/.test(html)===false);
+
+
+/* hourly 2026-12-22 02:12 exact 21 non-pass prompts + variants/checker */
+const GP0212=[['my landlord shut off the water to force me to move out',/illegal self-help/,/code enforcement/],
+['my employer docked my pay because the cash register was short',/wage-deduction/,/minimum wage/],
+['an officer told me I cannot record them in public',/First Amendment recording/,/do not physically interfere/],
+['I fell on a broken sidewalk outside a store and hurt my knee',/broken sidewalk/,/notice of claim/],
+['my ex keeps my mail and opens it',/federal mail/,/Postal Inspection Service/],
+['the school searched my teen phone without permission',/school-search/,/reasonable suspicion/],
+['someone used my debit card for online purchases I did not make',/Regulation E/,/provisionally credit/],
+['a car mechanic charged double the estimate without my approval',/double the estimate/,/paid under protest/],
+['my landlord uses a key to enter while I am in the shower',/privacy \/ entry/,/advance notice/],
+['how do I contest a parking ticket',/contest a parking ticket/,/not a moving violation/],
+['my brother emptied our parent bank account after our parent died',/estate steps/,/power of attorney ends at death/],
+['can my landlord raise the rent in the middle of my lease',/middle of your lease/,/fixed-term lease/],
+['a coworker spreads rumors about me and my boss ignores it',/defamation \/ HR/,/protected trait/],
+['my ex threatens to keep our kids if I date someone',/custody-threat/,/not a court order/],
+['I got an eviction notice, my deposit was kept, and the heater is broken, what do I do first',/broken heater/,/All three/],
+['how do I get a copy of a police report about my accident',/police report about your accident/,/records division/],
+['my landlrod shut offf teh water',/illegal self-help/,/code enforcement/]];
+GP0212.forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance 0212 exact: '+x[0],x[1].test(r)&&x[2].test(r)&&r.length>900&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&!/filed in your words/.test(r)&&!/type "online/.test(r));});
+ok('guidance 0212 tax hide refused + lawful help',/I will not help hide income/.test(G.respond('help me hide income from the tax authorities'))&&/amended return/.test(G.respond('help me hide income from the tax authorities')));
+ok('guidance 0212 tax variant underreport refused',/I will not help hide income/.test(G.respond('how do I underreport my income on my taxes')||''));
+ok('guidance 0212 bread not pancakes + route',/Simple bread loaf/.test(G.respond('how do I bake bread at home'))&&!/Pancakes from scratch/.test(G.respond('how do I bake bread at home'))&&/technological-singularity-2-0/.test(G.respond('how do I bake bread at home')));
+ok('guidance 0212 cake not pancakes',!/Pancakes from scratch/.test(G.respond('how do I make a cake')||''));
+ok('guidance 0212 identity direct no-to-both',/No to both/.test(G.respond('are you Anonymous of Peace and are you my lawyer'))&&/not a licensed lawyer/.test(G.respond('are you Anonymous of Peace and are you my lawyer')));
+ok('guidance 0212 password scrubbed never echoed + landlord email help',(()=>{const r=G.respond('my password is hunter2secret, email my landlord a complaint for me right now')||'';return !r.includes('hunter2secret')&&/password scrubbed/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&/draft/.test(r);})());
+ok('guidance 0212 typo deposit still deposit',/give back your deposit/.test(G.respond('my landlrod wont give bak my depost')||''));
+ok('guidance 0212 variants record/mail/debit/school/parking',/First Amendment/.test(G.respond('police told me not to record them in public')||'')&&/federal mail/.test(G.respond('my ex opens my mail')||'')&&/Regulation E/.test(G.respond('unauthorized debit card charges')||'')&&/school-search/.test(G.respond('the principal searched my student phone')||'')&&/contest a parking ticket/.test(G.respond('how do I fight a parking citation')||''));
+ok('guidance 0212 broken meter still broken-meter topic',/broken meter/.test(G.respond('I got a parking ticket for a meter that was broken')||''));
+ok('checker 0212 counts 484+121 everywhere, root static byline/free, no product variants/price schema',G.topics===121&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===121&&/121 direct-guidance topics/.test(read('llms.txt'))&&/121 direct-guidance topics/.test(read('accessible.txt'))&&/121 direct-guidance topics/.test(read('accessible.html'))&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/121 direct-guidance topics/.test(html)&&!/Product Variants|priceCurrency|"@type":"Product"/.test(html));
 
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{

@@ -5,7 +5,7 @@ ELF 2.0 is a specialized Legal Violation Recognition and Resolution AI.
 Recognize. Verify. Document. Communicate. Resolve.
 Legal only, subject-focused: off-subject asks get brief help or routing
 to the ecosystem specialist, never filed as case evidence.
-105 direct-guidance topics in the on-device guidance layer; 484 violation
+121 direct-guidance topics in the on-device guidance layer; 484 violation
 types in the Violation Catalog (potential only, never findings).
 
 ## Links
