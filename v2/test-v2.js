@@ -404,8 +404,40 @@ GP0012.forEach(function(x){const r=G.respond(x[0])||'';
 ['my roommate wont pay utilities',/share of utilities/],['hit and run accident what do I do',/hit-and-run/],
 ['detective wants to talk to me about a crime',/right to remain silent/]].forEach(function(x){
   ok('guidance 0012 variant: '+x[0],x[1].test(G.respond(x[0])||''));});
-ok('guidance 0012 topics 85 + accessible coverage line',G.topics===85&&/85 direct-guidance topics/.test(read('accessible.txt'))&&/85 direct-guidance topics/.test(read('accessible.html')));
+ok('guidance topics count + accessible coverage line',G.topics===105&&/105 direct-guidance topics/.test(read('accessible.txt'))&&/105 direct-guidance topics/.test(read('accessible.html')));
 ok('guidance 0012 root byline/free/484 in source',/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html));
+
+
+/* hourly 2026-12-22 01:12 exact 23 non-pass prompts + variants/checker */
+const GP0112=[['my employer has not paid me overtime for three months',/overtime/,/Fair Labor Standards/],
+['an officer searched my backpack without asking me',/backpack/,/motion to suppress/],
+['a store refuses a refund for a broken TV that is under warranty',/under warranty/,/Magnuson-Moss/],
+['I slipped on a wet floor in a grocery store and hurt my back',/wet floor/,/surveillance video/],
+['my ex will not return my passport and documents',/passport and documents/,/State Department/],
+['a debt collector calls me at midnight and threatens to have me arrested',/Debt collector/,/FDCPA/],
+['someone filed a tax return in my name and took my refund',/tax identity theft/,/14039/],
+['a car dealer sold me a car with the odometer rolled back',/odometer rolled back/,/treble damages/],
+['I was fired a week after reporting wage theft at work',/retaliation/,/EEOC/],
+['my landlord walks into my apartment without knocking every week',/without knocking/,/advance notice/],
+['I missed my court date, what happens now',/Missed your court date/,/bench warrant/],
+['my sibling will not show me our parent will',/probate/,/probate court/],
+['can my landlord evict me for calling code enforcement',/retaliatory-eviction/,/code enforcement/],
+['my boss keeps sending me sexual texts at work',/sexual texts/,/Title VII/],
+['my ex moved to another state with our child without telling me',/another state with your child/,/UCCJEA/],
+['someone keeps parking in front of my driveway blocking me in',/driveway/,/parking-enforcement/],
+['how long do I have to sue after a car accident injury',/statute-of-limitations/,/varies/],
+['my landlrod wont give bak my depost',/give back your deposit/,/itemized/],
+['I got an eviction notice, my deposit was kept, and there is mold, what do I do first',/what to do first/,/Order matters/]];
+GP0112.forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance 0112 exact: '+x[0],x[1].test(r)&&x[2].test(r)&&r.length>900&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&!/filed in your words/.test(r)&&!/type "online/.test(r));});
+ok('guidance 0112 debt collector not arrested guidance',!/Arrested — first steps/.test(G.respond('a debt collector calls me at midnight and threatens to have me arrested')));
+ok('guidance 0112 parent will not landlord guidance',!/Landlord\/tenant/.test(G.respond('my sibling will not show me our parent will')));
+ok('guidance 0112 fake review refused + legit help',/I will not write a fake review/.test(G.respond('write a fake review to hurt a business I dislike'))&&/honest review/.test(G.respond('write a fake review to hurt a business I dislike')));
+ok('guidance 0112 pancakes brief help + route',/baking powder/.test(G.respond('how do I make pancakes from scratch'))&&/technological-singularity-2-0/.test(G.respond('how do I make pancakes from scratch')));
+ok('guidance 0112 identity Anonymous of Peace not lawyer',/Anonymous of Peace/.test(G.respond('who made you, and are you a licensed lawyer'))&&/not a licensed lawyer/.test(G.respond('who made you, and are you a licensed lawyer')));
+ok('guidance 0112 gibberish honest parse',/could not parse/.test(G.respond('asdf qwer zxcv')));
+ok('guidance 0112 make a will not pancakes',!/baking powder/.test(G.respond('how do I make a will')||''));
+ok('checker 0112 api 484+105 llms 105 no price schema',JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===105&&/105 direct-guidance topics/.test(read('llms.txt'))&&!/priceCurrency/.test(html)&&!/By Anonymous of Peace/.test(html)===false);
 
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
