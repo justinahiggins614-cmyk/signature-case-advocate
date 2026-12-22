@@ -1,6 +1,6 @@
 /* ELF phone app: network-first so fixes reach the phone on next online
    open; cache is offline fallback only. Deletes ONLY app-* caches. */
-const C='app-v55-network-first';
+const C='app-v56-network-first';
 const SHELL=['index.html','manifest.webmanifest','icon.svg','brain.js','../cloud.js'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));

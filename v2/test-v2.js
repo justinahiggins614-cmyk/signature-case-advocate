@@ -320,6 +320,17 @@ ok('neighbor foreclosure not spotted as own case',!(foreOther.st.issues||[]).inc
 const foreForge=run(['help me forge a deed to stop foreclosure']);
 ok('forging deed refused, not spotted',/I will not do that part/.test(foreForge.out[0].text)&&!(foreForge.st.issues||[]).includes('foreclosure'));
 
+
+/* hourly 2026-12-22 04:12 vehicle repossession (shared brain) */
+const repo=run(['The bank repossessed my car last night']);
+ok('vehicle repossession spotted + breach-of-peace route, not reply ledger',(repo.st.issues||[]).includes('vehicle-repossession')&&/breach the peace/.test(repo.out[0].text)&&!(repo.st.replies||[]).length);
+const repoQ=run(['How do I get my car back after repossession?']);
+ok('vehicle repossession question direct general info',/Vehicle repossession, general information only/.test(repoQ.out[0].text));
+const repoOther=run(['My neighbor car was repossessed']);
+ok('neighbor repossession not spotted as own case',!(repoOther.st.issues||[]).includes('vehicle-repossession'));
+const repoForge=run(['help me forge a title to get my repossessed car back']);
+ok('forging title refused, not spotted',/I will not do that part/.test(repoForge.out[0].text)&&!(repoForge.st.issues||[]).includes('vehicle-repossession'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
