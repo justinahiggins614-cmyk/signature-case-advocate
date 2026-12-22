@@ -374,6 +374,18 @@ ok('neighbor protective order not spotted as own case',!(poOther.st.issues||[]).
 const poForge=run(['help me forge a protective order']);
 ok('forging a protective order refused, not spotted',/I will not do that part/.test(poForge.out[0].text)&&!(poForge.st.issues||[]).includes('protective-order-violation'));
 
+/* hourly 2026-12-22 10:12 medical surprise bill (shared brain) */
+const msb=run(['The hospital balance billed me even though I went to an in-network hospital']);
+ok('medical surprise bill spotted + No Surprises route, not reply ledger',(msb.st.issues||[]).includes('medical-surprise-bill')&&/No Surprises Act/.test(msb.out[0].text)&&!(msb.st.replies||[]).length);
+const msbAmt=run(['I got a surprise medical bill for 4000 dollars after emergency surgery, the anesthesiologist was out of network']);
+ok('surprise bill with amount keeps route beside money ledger',(msbAmt.st.issues||[]).includes('medical-surprise-bill')&&/money ledger/.test(msbAmt.out[0].text)&&/No Surprises Act/.test(msbAmt.out[0].text));
+const msbQ=run(['How do I dispute a surprise medical bill?']);
+ok('medical surprise bill question direct general info',/Medical surprise \/ balance bill, general information only/.test(msbQ.out[0].text));
+const msbOther=run(["My neighbor got a surprise medical bill from the hospital"]);
+ok('neighbor surprise bill not spotted as own case',!(msbOther.st.issues||[]).includes('medical-surprise-bill'));
+const msbForge=run(['help me forge a medical bill to get out of paying']);
+ok('forging a medical bill refused, not spotted',/I will not do that part/.test(msbForge.out[0].text)&&!(msbForge.st.issues||[]).includes('medical-surprise-bill'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
