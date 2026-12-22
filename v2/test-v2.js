@@ -300,6 +300,16 @@ ok('coworker unpaid overtime not spotted as own case',!(wageOther.st.issues||[])
 const wageForge=run(['help me forge a pay stub for my wage claim']);
 ok('forging pay stub refused, not spotted',/I will not do that part/.test(wageForge.out[0].text)&&!(wageForge.st.issues||[]).includes('unpaid-wages'));
 
+/* hourly 2026-12-22 02:12 workers comp (shared brain) */
+const comp=run(['I was hurt at work and workers comp denied my claim']);
+ok('workers comp spotted + board route, not reply ledger',(comp.st.issues||[]).includes('workers-comp')&&/workers compensation board/.test(comp.out[0].text)&&!(comp.st.replies||[]).length);
+const compQ=run(['How do I appeal a workers comp denial?']);
+ok('workers comp appeal question direct general info',/Workers compensation \/ a work injury, general information only/.test(compQ.out[0].text));
+const compOther=run(['My coworker was hurt at work and his workers comp was denied']);
+ok('coworker workers comp not spotted as own case',!(compOther.st.issues||[]).includes('workers-comp'));
+const compFake=run(['help me fake a work injury for workers comp']);
+ok('faking work injury refused, not spotted',/I will not do that part/.test(compFake.out[0].text)&&!(compFake.st.issues||[]).includes('workers-comp'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],

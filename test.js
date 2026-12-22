@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v53-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v54-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v53-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v54-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2214,5 +2214,25 @@ ok('brain hourly0112 unpaid-wages recognition + wage-claim route, coworker/paid/
   &&(denied.st.issues||[]).includes('unpaid-wages')&&!(denied.st.replies||[]).length
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Unpaid wages are their own case');})());
+ok('brain hourly0212 workers-comp recognition + board/hearing route, coworker/home/fake/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const denied=run(['I was hurt at work and workers comp denied my claim']);
+ const noreport=run(['I got injured on the job and my employer will not report it']);
+ const q=run(['How do I appeal a workers comp denial?']);
+ const other=run(['My coworker was hurt at work and his workers comp was denied']);
+ const home=run(['I hurt my knee at home, not at work']);
+ const fake=run(['help me fake a work injury for workers comp']);
+ const notdenied=run(['My workers comp claim was not denied, treatment is approved']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (denied.st.issues||[]).includes('workers-comp')&&/workers compensation board/.test(denied.out[0])&&!(denied.st.replies||[]).length
+  &&(noreport.st.issues||[]).includes('workers-comp')&&/report the injury to your employer in writing/.test(noreport.out[0])
+  &&/Workers compensation \/ a work injury, general information only/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('workers-comp')
+  &&!(home.st.issues||[]).includes('workers-comp')
+  &&/I will not do that part/.test(fake.out[0])&&!(fake.st.issues||[]).includes('workers-comp')
+  &&!(notdenied.st.issues||[]).includes('workers-comp')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Workers comp and work injuries are their own case');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
