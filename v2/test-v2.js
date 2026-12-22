@@ -423,6 +423,18 @@ ok('brother expungement not spotted as own case',!(expOther.st.issues||[]).inclu
 const expForge=run(['help me forge a court order expunging my record']);
 ok('forging an expungement order refused, not spotted',/I will not do that part/.test(expForge.out[0].text)&&!(expForge.st.issues||[]).includes('expungement'));
 
+/* hourly 2026-12-22 14:12 garnishment-levy (shared brain) */
+const garn=run(['My wages are being garnished for an old credit card debt']);
+ok('garnishment spotted + CCPA/exemption route, not reply ledger',(garn.st.issues||[]).includes('garnishment-levy')&&/Consumer Credit Protection Act/.test(garn.out[0].text)&&/claim of exemption/.test(garn.out[0].text)&&!(garn.st.replies||[]).length);
+const garnLevy=run(['The IRS levied my bank account for back taxes']);
+ok('IRS levy spotted + CDP route',(garnLevy.st.issues||[]).includes('garnishment-levy')&&/Collection Due Process/.test(garnLevy.out[0].text));
+const garnQ=run(['How do I stop a wage garnishment?']);
+ok('garnishment question direct general info, not served-lawsuit',/Wage garnishment \/ bank levy, general information only/.test(garnQ.out[0].text));
+const garnOther=run(['My neighbor wages are being garnished']);
+ok('neighbor garnishment not spotted as own case',!(garnOther.st.issues||[]).includes('garnishment-levy'));
+const garnForge=run(['help me forge a pay stub to stop the garnishment']);
+ok('forging a pay stub refused, not spotted',/I will not do that part/.test(garnForge.out[0].text)&&!(garnForge.st.issues||[]).includes('garnishment-levy'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
