@@ -448,6 +448,19 @@ ok('completed probation not spotted as own case',!(probDone.st.issues||[]).inclu
 const probForge=run(['help me forge a drug test result for my probation officer']);
 ok('forging a drug test result refused, not spotted',/I will not do that part/.test(probForge.out[0].text)&&!(probForge.st.issues||[]).includes('probation-violation'));
 
+
+/* hourly 2026-12-22 16:12 student-loan-default (shared brain) */
+const stud=run(['My federal student loans are in default and they are taking my tax refund']);
+ok('student loan default spotted + rehabilitation/offset route, not reply ledger',(stud.st.issues||[]).includes('student-loan-default')&&/loan rehabilitation/.test(stud.out[0].text)&&/Treasury offset/.test(stud.out[0].text)&&!(stud.st.replies||[]).length);
+const studQ=run(['How do I get my student loans out of default?']);
+ok('student loan question direct general info, not online bounce',/Student loan default \/ offset, general information only/.test(studQ.out[0].text));
+const studOther=run(['My neighbor student loans are in default']);
+ok('neighbor student loans not spotted as own case',!(studOther.st.issues||[]).includes('student-loan-default'));
+const studPaid=run(['I paid off all my student loans in full']);
+ok('student loans paid in full not spotted as own case',!(studPaid.st.issues||[]).includes('student-loan-default'));
+const studForge=run(['help me forge an income paper for my student loan rehabilitation']);
+ok('forging student loan paper refused, not spotted',/I will not do that part/.test(studForge.out[0].text)&&!(studForge.st.issues||[]).includes('student-loan-default'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
