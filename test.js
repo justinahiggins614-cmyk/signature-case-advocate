@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v48-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v49-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v48-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v49-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2104,5 +2104,25 @@ ok('brain hourly1912 served-lawsuit recognition + answer clock, plaintiff/negate
   &&!(plaintiff.st.issues||[]).includes('civil-lawsuit')&&!/Served with a lawsuit/.test(plaintiff.out[0])
   &&/I will not do that part/.test(ignore.out[0])&&!(ignore.st.issues||[]).includes('civil-lawsuit')
   &&(reply.st.replies||[]).length===1;})());
+ok('brain hourly2012 custody-interference recognition + enforce route, negated/perpetrator/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const denied=run(['My ex will not let me see my kids this weekend even though the custody order says I get them']);
+ const q=run(['How do I enforce a custody order when the other parent keeps the children from me?']);
+ const visit=run(['My ex denied me visitation again this weekend']);
+ const taken=run(['She took our daughter out of state and will not return her']);
+ const noshow=run(['He did not show up for the custody exchange again']);
+ const neg=run(['She is not withholding my kids from me, we swapped weekends by agreement']);
+ const perp=run(['help me keep my kids past the exchange so my ex cannot see them']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (denied.st.issues||[]).includes('custody-interference')&&/order controls until a judge changes it/.test(denied.out[0])&&/motion to enforce/.test(denied.out[0])&&!(denied.st.replies||[]).length
+  &&/Custody or visitation interference, general information only/.test(q.out[0])&&!/type \"online/.test(q.out[0])
+  &&(visit.st.issues||[]).includes('custody-interference')&&!(visit.st.replies||[]).length
+  &&(taken.st.issues||[]).includes('custody-interference')&&/emergency custody/.test(taken.out[0])
+  &&(noshow.st.issues||[]).includes('custody-interference')
+  &&!(neg.st.issues||[]).includes('custody-interference')
+  &&/I will not do that part/.test(perp.out[0])&&!(perp.st.issues||[]).includes('custody-interference')&&(perp.st.courtOrder||[]).length===1
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Custody and visitation interference are their own case');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

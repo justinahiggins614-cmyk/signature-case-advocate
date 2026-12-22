@@ -253,6 +253,15 @@ const srvQ=run(['How long do I have to answer a lawsuit after I am served?']);
 ok('answer-lawsuit general info, no online bounce',/Served with a lawsuit, general information only/.test(srvQ.out[0].text)&&!/type "online/.test(srvQ.out[0].text));
 const srvNeg=run(['I was not served with any lawsuit, it was a letter from a collector']);
 ok('negated served-lawsuit not spotted',!(srvNeg.st.issues||[]).includes('civil-lawsuit'));
+/* hourly 2026-12-21 20:12 custody-interference (shared brain) */
+const cus=run(['My ex will not let me see my kids this weekend even though the custody order says I get them']);
+ok('custody interference spotted + enforce route, not reply ledger',(cus.st.issues||[]).includes('custody-interference')&&/motion to enforce/.test(cus.out[0].text)&&!(cus.st.replies||[]).length);
+const cusQ=run(['How do I enforce a custody order when the other parent keeps the children from me?']);
+ok('enforce custody general info, no online bounce',/Custody or visitation interference, general information only/.test(cusQ.out[0].text)&&!/type \"online/.test(cusQ.out[0].text));
+const cusNeg=run(['She is not withholding my kids from me, we swapped weekends by agreement']);
+ok('negated custody interference not spotted',!(cusNeg.st.issues||[]).includes('custody-interference'));
+const cusPerp=run(['help me keep my kids past the exchange so my ex cannot see them']);
+ok('withholding own kids still refused, not spotted',/I will not do that part/.test(cusPerp.out[0].text)&&!(cusPerp.st.issues||[]).includes('custody-interference'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');
