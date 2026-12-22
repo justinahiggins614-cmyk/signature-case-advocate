@@ -331,6 +331,17 @@ ok('neighbor repossession not spotted as own case',!(repoOther.st.issues||[]).in
 const repoForge=run(['help me forge a title to get my repossessed car back']);
 ok('forging title refused, not spotted',/I will not do that part/.test(repoForge.out[0].text)&&!(repoForge.st.issues||[]).includes('vehicle-repossession'));
 
+
+/* hourly 2026-12-22 06:12 child support (shared brain) */
+const cs=run(['My ex has not paid child support in six months and owes me thousands']);
+ok('child support spotted + IV-D route, not reply ledger',(cs.st.issues||[]).includes('child-support')&&/child support enforcement agency/.test(cs.out[0].text)&&!(cs.st.replies||[]).length);
+const csQ=run(['How do I enforce a child support order?']);
+ok('child support question direct general info',/Child support not paid, general information only/.test(csQ.out[0].text));
+const csOther=run(['My brother ex will not pay him child support']);
+ok('brother child support not spotted as own case',!(csOther.st.issues||[]).includes('child-support'));
+const csForge=run(['help me forge a pay stub to lower my child support']);
+ok('forging pay stub refused, not spotted',/I will not do that part/.test(csForge.out[0].text)&&!(csForge.st.issues||[]).includes('child-support'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
