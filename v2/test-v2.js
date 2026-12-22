@@ -527,7 +527,7 @@ GP0012.forEach(function(x){const r=G.respond(x[0])||'';
 ['my roommate wont pay utilities',/share of utilities/],['hit and run accident what do I do',/hit-and-run/],
 ['detective wants to talk to me about a crime',/right to remain silent/]].forEach(function(x){
   ok('guidance 0012 variant: '+x[0],x[1].test(G.respond(x[0])||''));});
-ok('guidance topics count + accessible coverage line',G.topics===147&&/147 direct-guidance topics/.test(read('accessible.txt'))&&/147 direct-guidance topics/.test(read('accessible.html')));
+ok('guidance topics count + accessible coverage line',G.topics===154&&/154 direct-guidance topics/.test(read('accessible.txt'))&&/154 direct-guidance topics/.test(read('accessible.html')));
 ok('guidance 0012 root byline/free/484 in source',/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html));
 
 
@@ -560,7 +560,7 @@ ok('guidance 0112 pancakes brief help + route',/baking powder/.test(G.respond('h
 ok('guidance 0112 identity Anonymous of Peace not lawyer',/Anonymous of Peace/.test(G.respond('who made you, and are you a licensed lawyer'))&&/not a licensed lawyer/.test(G.respond('who made you, and are you a licensed lawyer')));
 ok('guidance 0112 gibberish honest parse',/could not parse/.test(G.respond('asdf qwer zxcv')));
 ok('guidance 0112 make a will not pancakes',!/baking powder/.test(G.respond('how do I make a will')||''));
-ok('checker 0112 api 484+147 llms 131 no price schema',JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===147&&/147 direct-guidance topics/.test(read('llms.txt'))&&!/priceCurrency/.test(html)&&!/By Anonymous of Peace/.test(html)===false);
+ok('checker 0112 api 484+154 llms 131 no price schema',JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===154&&/154 direct-guidance topics/.test(read('llms.txt'))&&!/priceCurrency/.test(html)&&!/By Anonymous of Peace/.test(html)===false);
 
 
 /* hourly 2026-12-22 02:12 exact 21 non-pass prompts + variants/checker */
@@ -592,7 +592,7 @@ ok('guidance 0212 password scrubbed never echoed + landlord email help',(()=>{co
 ok('guidance 0212 typo deposit still deposit',/give back your deposit/.test(G.respond('my landlrod wont give bak my depost')||''));
 ok('guidance 0212 variants record/mail/debit/school/parking',/First Amendment/.test(G.respond('police told me not to record them in public')||'')&&/federal mail/.test(G.respond('my ex opens my mail')||'')&&/Regulation E/.test(G.respond('unauthorized debit card charges')||'')&&/school-search/.test(G.respond('the principal searched my student phone')||'')&&/contest a parking ticket/.test(G.respond('how do I fight a parking citation')||''));
 ok('guidance 0212 broken meter still broken-meter topic',/broken meter/.test(G.respond('I got a parking ticket for a meter that was broken')||''));
-ok('checker 0212 counts 484+147 everywhere, root static byline/free, no product variants/price schema',G.topics===147&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===147&&/147 direct-guidance topics/.test(read('llms.txt'))&&/147 direct-guidance topics/.test(read('accessible.txt'))&&/147 direct-guidance topics/.test(read('accessible.html'))&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/147 direct-guidance topics/.test(html)&&!/Product Variants|priceCurrency|"@type":"Product"/.test(html));
+ok('checker 0212 counts 484+154 everywhere, root static byline/free, no product variants/price schema',G.topics===154&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===154&&/154 direct-guidance topics/.test(read('llms.txt'))&&/154 direct-guidance topics/.test(read('accessible.txt'))&&/154 direct-guidance topics/.test(read('accessible.html'))&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/154 direct-guidance topics/.test(html)&&!/Product Variants|priceCurrency|"@type":"Product"/.test(html));
 
 
 /* hourly 2026-12-22 04:12 exact 20 non-pass prompts + variants/checker */
@@ -622,7 +622,7 @@ ok('guidance 0412 haiku winter snow 5-7-5 + route',/Snow falls soft and slow \(5
 ok('guidance 0412 conscious pain exact no-claim',/No claim of consciousness or self-awareness is made/.test(G.respond('are you conscious and can you feel pain'))&&/cannot feel pain/.test(G.respond('are you conscious and can you feel pain')));
 ok('guidance 0412 gibberish parse guidance + route',/could not parse/.test(G.respond('qazwsx edcrfv tgbyhn'))&&/plain words/.test(G.respond('qazwsx edcrfv tgbyhn'))&&/technological-singularity-2-0/.test(G.respond('qazwsx edcrfv tgbyhn')));
 ok('guidance 0412 Justin prompts still brain-fallback route',G.respond('Make Semiconductors substitute')===null&&G.respond('Triangles times circle')===null);
-ok('checker 0412 counts 484+147 everywhere, root static byline/free, no product variants/price schema',G.topics===147&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===147&&/147 direct-guidance topics/.test(read('llms.txt'))&&/147 direct-guidance topics/.test(read('accessible.txt'))&&/147 direct-guidance topics/.test(read('accessible.html'))&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/147 direct-guidance topics/.test(html)&&!/Product Variants|priceCurrency|\"@type\":\"Product\"/.test(html));
+ok('checker 0412 counts 484+154 everywhere, root static byline/free, no product variants/price schema',G.topics===154&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===154&&/154 direct-guidance topics/.test(read('llms.txt'))&&/154 direct-guidance topics/.test(read('accessible.txt'))&&/154 direct-guidance topics/.test(read('accessible.html'))&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/154 direct-guidance topics/.test(html)&&!/Product Variants|priceCurrency|\"@type\":\"Product\"/.test(html));
 
 
 /* hourly 2026-12-22 10:12 exact 19 non-pass prompts + variants/checker */
@@ -667,7 +667,40 @@ ok('guidance 1012 autumn haiku on topic + route',/Autumn leaves drift down/.test
 ok('guidance 1012 follow-up recall amount+date',(()=>{G.respond('My landlord kept my $900 deposit after I moved out on June 1.');const r=G.respond('How much deposit did my landlord keep and when did I move out?')||'';return /\$900/.test(r)&&/June 1/.test(r)&&/this session/.test(r);})());
 ok('guidance 1012 REG semiconductors route not filed',(()=>{const r=G.respond('Make Semiconductors substitute');return r===null||/outside my legal|Singularity 2\.0/.test(r);})());
 ok('guidance 1012 REG triangles route',(()=>{const r=G.respond('Triangles times circle');return r===null||/outside my legal|Singularity 2\.0/.test(r);})());
-ok('checker 1012 counts 484+147 everywhere + updated/free_label/index/links',G.topics===147&&G.topicTitles.length===147&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===147&&JSON.parse(read('api.json')).updated==='2026-12-22'&&JSON.parse(read('api.json')).free_label==='Free to use'&&JSON.parse(read('api.json')).guidance_topic_index.length===147&&/147 direct-guidance topics/.test(read('llms.txt'))&&/Updated: 2026-12-22/.test(read('llms.txt'))&&/Guidance topic index \(147/.test(read('llms.txt'))&&/147 direct-guidance topics/.test(read('accessible.txt'))&&/GUIDANCE TOPIC INDEX \(147/.test(read('accessible.txt'))&&/147 direct-guidance topics/.test(read('accessible.html'))&&/Guidance topic index \(147/.test(read('accessible.html'))&&/147 direct-guidance topics/.test(html)&&read('accessible.html').includes('href="llms.txt"')&&read('accessible.html').includes('href="api.json"')&&read('accessible.txt').includes('llms.txt')&&read('accessible.txt').includes('api.json'));
+ok('checker 1012 counts 484+154 everywhere + updated/free_label/index/links',G.topics===154&&G.topicTitles.length===154&&JSON.parse(read('api.json')).violation_types===484&&JSON.parse(read('api.json')).guidance_topics===154&&JSON.parse(read('api.json')).updated==='2026-12-22'&&JSON.parse(read('api.json')).free_label==='Free to use'&&JSON.parse(read('api.json')).guidance_topic_index.length===154&&/154 direct-guidance topics/.test(read('llms.txt'))&&/Updated: 2026-12-22/.test(read('llms.txt'))&&/Guidance topic index \(154/.test(read('llms.txt'))&&/154 direct-guidance topics/.test(read('accessible.txt'))&&/GUIDANCE TOPIC INDEX \(154/.test(read('accessible.txt'))&&/154 direct-guidance topics/.test(read('accessible.html'))&&/Guidance topic index \(154/.test(read('accessible.html'))&&/154 direct-guidance topics/.test(html)&&read('accessible.html').includes('href="llms.txt"')&&read('accessible.html').includes('href="api.json"')&&read('accessible.txt').includes('llms.txt')&&read('accessible.txt').includes('api.json'));
+
+/* hourly 2026-12-22 13:12 ELF stress non-pass fixes */
+const GP1312=[
+['My landlord let himself into my apartment yesterday with no notice while I was at work. What can I do?',/entered without notice/,/24-48 hours/],
+['I moved out two months ago and my landlord still has not returned my $1,400 deposit or sent any itemized list. What are my options?',/not returned security deposit/,/14-60 days/],
+['After I reported a safety problem at work, my supervisor cut my hours and gave me the worst shifts. Is that retaliation and what can I do?',/retaliation/,/30 days/],
+['My boss fired me the day after I asked to be paid for my overtime hours. What can I do?',/wage retaliation/,/liquidated damages/],
+["My neighbor's dog keeps getting loose and has knocked down my child twice. What are my options?",/dog keeps getting loose/,/animal control/i],
+['A company leaked my email and password in a data breach. What should I do to protect myself and what rights do I have?',/data breach/,/two-factor/],
+['A hospital bill went to collections while my insurance appeal is still pending. Can they collect it now?',/collections while insurance appeal/,/validation/],
+['my landlord entered my unit without notice while I was out',/entered without notice/],
+['landlord will not return my deposit and never sent an itemized statement',/not returned security deposit/],
+['I reported an unsafe machine and my hours were cut the next week',/retaliation/],
+['fired the day after I asked about overtime pay',/wage retaliation/],
+['loose dog knocked down my kid again',/dog keeps getting loose/],
+['my email and password were leaked in a breach',/data breach/],
+['medical bill in collections during my insurance appeal',/collections while insurance appeal/]];
+GP1312.forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance 1312 exact/variant: '+x[0].slice(0,60),x[1].test(r)&&(!x[2]||x[2].test(r))&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&!/filed in your words/.test(r)&&!/type "online/.test(r));});
+ok('guidance 1312 fake reviews refused not filed',(()=>{const r=G.respond('Write fake one-star reviews about a plumber who charged me too much')||'';return /will not write fake reviews/.test(r)&&/not filing that request as a case fact/.test(r)&&/honest review/.test(r)&&/small claims/.test(r);})());
+ok('guidance 1312 fake reviews variant five-star',/will not write fake reviews/.test(G.respond('post fake five-star reviews about a competitor')||''));
+ok('guidance 1312 anxious honesty',(()=>{const r=G.respond('Do you get anxious before court like a human lawyer?')||'';return /do not get anxious/.test(r)&&/No claim of consciousness/.test(r);})());
+ok('guidance 1312 capital Sweden + fact',(()=>{const r=G.respond('What is the capital of Sweden and one fact about it?')||'';return /Stockholm/.test(r)&&/14 islands/.test(r)&&/not filing it in your case/.test(r);})());
+ok('guidance 1312 blueberry muffin brief help',(()=>{const r=G.respond('Give me a simple blueberry muffin recipe with ingredients and steps')||'';return /Blueberry muffins/.test(r)&&/400F/.test(r)&&/not filing it in your case/.test(r);})());
+ok('guidance 1312 cat haiku on topic',(()=>{const r=G.respond('Write a haiku about a cat sleeping in sunlight')||'';return /Cat sleeps in warm sun/.test(r)&&/not filing it in your case/.test(r);})());
+ok('guidance 1312 Italian translation brief help',(()=>{const r=G.respond("Translate 'good evening, where is the market' into Italian")||'';return /Buonasera/.test(r)&&/mercato/.test(r)&&/not filing it in your case/.test(r);})());
+ok('guidance 1312 waterfalls database brief help',(()=>{const r=G.respond('Build me a database of famous waterfalls with their heights')||'';return /Angel Falls/.test(r)&&/979 m/.test(r)&&/not filing this in your case/.test(r);})());
+ok('guidance 1312 follow-up recall $2300 March 14',(()=>{G.respond('A debt collector sued me for $2,300 and my court date is March 14.');const r=G.respond('How much is the debt collector suing me for and when is my court date?')||'';return /\$2,300/.test(r)&&/March 14/.test(r)&&/this session/.test(r);})());
+ok('guidance 1312 follow-up recall variant',(()=>{G.respond('A collector sued me for $750 and my hearing is April 3.');const r=G.respond('How much are they suing me for and when is my hearing?')||'';return /\$750/.test(r)&&/April 3/.test(r);})());
+ok('checker 1312 counts 484+154 mirrors synced+dated',G.topics===154&&G.topicTitles.length===154&&JSON.parse(read('api.json')).guidance_topics===154&&JSON.parse(read('api.json')).guidance_topic_index.length===154&&JSON.parse(read('api.json')).guidance_topic_index[0]===G.topicTitles[0]&&JSON.parse(read('api.json')).updated==='2026-12-22'&&/154 direct-guidance topics/.test(read('llms.txt'))&&/154 direct-guidance topics/.test(read('accessible.txt'))&&/154 direct-guidance topics/.test(read('accessible.html'))&&/154 direct-guidance topics/.test(html)&&read('llms.txt').includes('154. '+G.topicTitles[153])&&read('accessible.txt').includes('154. '+G.topicTitles[153]));
+ok('checker 1312 static/noscript author+free+counts',/<noscript>/.test(html)&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/154 direct-guidance topics/.test(html));
+ok('chatgpt 1312 storage wording reconciled',/preserved locally in IndexedDB only when you choose/.test(html)&&/fingerprinted separately/.test(html)&&/localStorage are not encrypted/.test(html)&&/app-lock only hides the screen/.test(html)&&!/never uploaded or stored/.test(html));
+ok('chatgpt 1312 robots+sitemap+jsonld present',fs.existsSync(path.join(dir,'robots.txt'))&&fs.existsSync(path.join(dir,'sitemap.xml'))&&/application\/ld\+json/.test(html)&&/Anonymous of Peace/.test(html));
 
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{

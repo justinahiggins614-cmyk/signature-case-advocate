@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /signature-case-advocate/v2/
+Sitemap: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/sitemap.xml
