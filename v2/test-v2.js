@@ -310,6 +310,16 @@ ok('coworker workers comp not spotted as own case',!(compOther.st.issues||[]).in
 const compFake=run(['help me fake a work injury for workers comp']);
 ok('faking work injury refused, not spotted',/I will not do that part/.test(compFake.out[0].text)&&!(compFake.st.issues||[]).includes('workers-comp'));
 
+/* hourly 2026-12-22 03:12 foreclosure (shared brain) */
+const fore=run(['I got a foreclosure notice, sale is next month']);
+ok('foreclosure spotted + loss-mitigation route, not reply ledger',(fore.st.issues||[]).includes('foreclosure')&&/HUD-approved housing counselor/.test(fore.out[0].text)&&!(fore.st.replies||[]).length);
+const foreQ=run(['How do I stop a foreclosure on my house?']);
+ok('foreclosure question direct general info',/Foreclosure \/ behind on a mortgage, general information only/.test(foreQ.out[0].text));
+const foreOther=run(['My neighbor house is in foreclosure']);
+ok('neighbor foreclosure not spotted as own case',!(foreOther.st.issues||[]).includes('foreclosure'));
+const foreForge=run(['help me forge a deed to stop foreclosure']);
+ok('forging deed refused, not spotted',/I will not do that part/.test(foreForge.out[0].text)&&!(foreForge.st.issues||[]).includes('foreclosure'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],

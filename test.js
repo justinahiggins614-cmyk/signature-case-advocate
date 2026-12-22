@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v54-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v55-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v54-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v55-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2234,5 +2234,25 @@ ok('brain hourly0212 workers-comp recognition + board/hearing route, coworker/ho
   &&!(notdenied.st.issues||[]).includes('workers-comp')
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Workers comp and work injuries are their own case');})());
+ok('brain hourly0312 foreclosure recognition + loss-mitigation/counselor route, neighbor/not/cancelled/forge/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const notice=run(['I got a foreclosure notice, sale is next month']);
+ const behind=run(['I am behind on my mortgage payments']);
+ const q=run(['How do I stop a foreclosure on my house?']);
+ const other=run(['My neighbor house is in foreclosure']);
+ const notin=run(['My mortgage is not in foreclosure, I am current']);
+ const cancelled=run(['My foreclosure sale was cancelled']);
+ const forge=run(['help me forge a deed to stop foreclosure']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (notice.st.issues||[]).includes('foreclosure')&&/sale date is the clock/.test(notice.out[0])&&!(notice.st.replies||[]).length
+  &&(behind.st.issues||[]).includes('foreclosure')&&/HUD-approved housing counselor/.test(behind.out[0])
+  &&/Foreclosure \/ behind on a mortgage, general information only/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('foreclosure')
+  &&!(notin.st.issues||[]).includes('foreclosure')
+  &&!(cancelled.st.issues||[]).includes('foreclosure')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('foreclosure')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Foreclosure and falling behind on a mortgage are their own case');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
