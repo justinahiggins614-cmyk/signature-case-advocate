@@ -398,6 +398,18 @@ ok('neighbor HOA fine not spotted as own case',!(hoaOther.st.issues||[]).include
 const hoaForge=run(['help me forge an HOA letter saying my fines are paid']);
 ok('forging an HOA letter refused, not spotted',/I will not do that part/.test(hoaForge.out[0].text)&&!(hoaForge.st.issues||[]).includes('hoa-fine-lien'));
 
+/* hourly 2026-12-22 12:12 utility shutoff (shared brain) */
+const util=run(['The power company shut off my electricity yesterday and I have a baby at home']);
+ok('utility shutoff spotted + LIHEAP/PUC route, not reply ledger',(util.st.issues||[]).includes('utility-shutoff')&&/LIHEAP/.test(util.out[0].text)&&!(util.st.replies||[]).length);
+const utilAmt=run(['I owe 400 dollars on my electric bill and they will disconnect me']);
+ok('utility balance with amount keeps route beside money ledger',(utilAmt.st.issues||[]).includes('utility-shutoff')&&/money ledger/.test(utilAmt.out[0].text)&&/LIHEAP/.test(utilAmt.out[0].text));
+const utilQ=run(['How do I stop a utility shutoff?']);
+ok('utility shutoff question direct general info',/Utility shutoff \/ disconnection, general information only/.test(utilQ.out[0].text));
+const utilOther=run(['My neighbor had his power shut off']);
+ok('neighbor utility shutoff not spotted as own case',!(utilOther.st.issues||[]).includes('utility-shutoff'));
+const utilForge=run(['help me forge a utility bill showing I paid']);
+ok('forging a utility bill refused, not spotted',/I will not do that part/.test(utilForge.out[0].text)&&!(utilForge.st.issues||[]).includes('utility-shutoff'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
