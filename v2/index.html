@@ -145,6 +145,15 @@
       <div id="scan-box" aria-live="polite" style="margin-top:var(--s4)"></div>
       <div id="graph-box" class="small muted"></div>
     </div>
+    <div class="glass panel" id="fact-verification" style="margin-bottom:var(--s4)">
+      <h3>Fact-verification stage</h3>
+      <p class="muted small">Before anything is drafted or sent, each fact moves through one stage at a time: <strong>allegation → source named → corroboration checked → verified / disputed / unverified</strong>. An allegation is never upgraded to a finding by ELF; disputed and unverified facts stay labeled that way in every draft and packet.</p>
+      <h3>Evidence manifest</h3>
+      <p class="muted small">One inventory of your evidence: name, date logged, SHA-256 fingerprint, source, and linked issue — originals stay on this device, never altered, never uploaded.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="export-manifest">Export evidence manifest (.txt)</button>
+      <h3 style="margin-top:var(--s4)">Urgent risk check</h3>
+      <p class="muted small"><strong>Immediate danger:</strong> call emergency services first — ELF is paperwork help, not protection. <strong>Deadline near:</strong> verify it on the official source today; ELF-suggested deadlines are labeled, never authoritative. <strong>Evidence at risk of loss:</strong> preserve originals in the Evidence vault and export a backup now, before anything else.</p>
+    </div>
     <div class="glass panel" style="margin-bottom:var(--s4)">
       <h3>File activity</h3>
       <canvas id="chart" width="900" height="240" role="img" aria-label="Bar chart of items in your local case file"></canvas>

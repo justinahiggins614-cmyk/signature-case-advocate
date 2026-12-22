@@ -840,6 +840,20 @@ function init(){
       evidence:evidence},null,2),'application/json');
     toast('Chain-of-custody metadata exported.');
   });
+  var manifestBtn=$('export-manifest');
+  if(manifestBtn)manifestBtn.addEventListener('click',function(){
+    var lines=['ELF 2.0 EVIDENCE MANIFEST','Exported: '+new Date().toISOString(),
+      'Originals preserved on device where stored=true; never uploaded, never altered by ELF.',
+      'Fact stages: allegation -> source named -> corroboration checked -> verified / disputed / unverified.',''];
+    if(!evidence.length)lines.push('(no evidence logged yet)');
+    evidence.forEach(function(e,i){
+      lines.push((i+1)+'. '+(e.name||e.title||'unnamed')+' | logged: '+(e.added||e.date||'unknown')+
+        ' | SHA-256: '+(e.hash||e.sha256||'not fingerprinted')+' | source: '+(e.source||'user-supplied')+
+        ' | linked issue: '+(e.issue||e.tag||'unlinked')+' | stored on device: '+(e.stored?'yes':'no'));
+    });
+    download('elf2-evidence-manifest.txt',lines.join('\n'),'text/plain');
+    toast('Evidence manifest exported.');
+  });
   $('import-old').addEventListener('click',function(){
     var found=[];
     try{
