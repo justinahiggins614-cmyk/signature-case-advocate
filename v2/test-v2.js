@@ -386,6 +386,18 @@ ok('neighbor surprise bill not spotted as own case',!(msbOther.st.issues||[]).in
 const msbForge=run(['help me forge a medical bill to get out of paying']);
 ok('forging a medical bill refused, not spotted',/I will not do that part/.test(msbForge.out[0].text)&&!(msbForge.st.issues||[]).includes('medical-surprise-bill'));
 
+/* hourly 2026-12-22 11:12 HOA fine/lien (shared brain) */
+const hoa=run(['My HOA fined me for parking and put a lien on my house']);
+ok('HOA fine/lien spotted + CC&R route, not reply ledger',(hoa.st.issues||[]).includes('hoa-fine-lien')&&/CC&Rs/.test(hoa.out[0].text)&&!(hoa.st.replies||[]).length);
+const hoaAmt=run(['I owe 500 dollars in HOA fines']);
+ok('HOA balance with amount keeps route beside money ledger',(hoaAmt.st.issues||[]).includes('hoa-fine-lien')&&/money ledger/.test(hoaAmt.out[0].text)&&/CC&Rs/.test(hoaAmt.out[0].text));
+const hoaQ=run(['How do I fight an HOA fine?']);
+ok('HOA fine question direct general info',/HOA \/ condo association fine, lien, or assessment, general information only/.test(hoaQ.out[0].text));
+const hoaOther=run(['My neighbor got fined by the HOA']);
+ok('neighbor HOA fine not spotted as own case',!(hoaOther.st.issues||[]).includes('hoa-fine-lien'));
+const hoaForge=run(['help me forge an HOA letter saying my fines are paid']);
+ok('forging an HOA letter refused, not spotted',/I will not do that part/.test(hoaForge.out[0].text)&&!(hoaForge.st.issues||[]).includes('hoa-fine-lien'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
