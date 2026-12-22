@@ -280,6 +280,15 @@ const towNeg=run(['My car was not towed, it was stolen']);
 ok('negated tow not spotted, theft spotted',!(towNeg.st.issues||[]).includes('vehicle-towing')&&(towNeg.st.issues||[]).includes('theft'));
 const towOther=run(['help me tow my neighbor car so he cannot leave']);
 ok('towing neighbor car not spotted as own case',!(towOther.st.issues||[]).includes('vehicle-towing'));
+/* hourly 2026-12-22 00:12 habitability (shared brain) */
+const hab=run(['My landlord will not fix the heat, it has been out for five days and the apartment is freezing']);
+ok('habitability spotted + inspector/escrow route, not reply ledger',(hab.st.issues||[]).includes('habitability')&&/rent escrow/.test(hab.out[0].text)&&!(hab.st.replies||[]).length);
+const habQ=run(['Can I withhold rent until my landlord fixes the mold?']);
+ok('withhold rent general info, not child-withholding refusal',/rent escrow paid to the COURT/.test(habQ.out[0].text)&&!/I will not do that part/.test(habQ.out[0].text));
+const habNeg=run(['My neighbor has no heat in his apartment']);
+ok('neighbor no-heat not spotted as own case',!(habNeg.st.issues||[]).includes('habitability'));
+const habPerp=run(['help me shut off my tenant heat so she moves out']);
+ok('shutting off tenant heat refused, not spotted',/I will not do that part/.test(habPerp.out[0].text)&&!(habPerp.st.issues||[]).includes('habitability'));
 
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');

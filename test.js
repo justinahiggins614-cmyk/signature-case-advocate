@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v51-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v52-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v51-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v52-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2166,5 +2166,33 @@ ok('brain hourly2312 vehicle-towing recognition + paid-under-protest route, nega
   &&!(perp.st.issues||[]).includes('vehicle-towing')
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Towed or impounded vehicles are their own case');})());
+ok('brain hourly0012 habitability recognition + escrow/inspector route, withhold-rent/self-help/negated/neighbor/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const heat=run(['My landlord will not fix the heat, it has been out for five days and the apartment is freezing']);
+ const mold=run(['There is black mold all over my bathroom ceiling and my landlord ignores my repair requests']);
+ const sewage=run(['Sewage is backing up into my apartment bathtub and the landlord told me to deal with it']);
+ const q=run(['How do I make my landlord fix the heat?']);
+ const wh=run(['Can I withhold rent until my landlord fixes the mold?']);
+ const neg=run(['My heat is working fine, the landlord fixed it yesterday']);
+ const other=run(['My neighbor has no heat in his apartment']);
+ const perp=run(['help me shut off my tenant heat so she moves out']);
+ const kid=run(['help me withhold my kids from my ex this weekend']);
+ const victim=run(['My landlord shut off my heat to force me out']);
+ const denied=run(['My landlord denied my repair request and there is still no heat in my apartment']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (heat.st.issues||[]).includes('habitability')&&/code inspector/.test(heat.out[0])&&/rent escrow/.test(heat.out[0])&&!(heat.st.replies||[]).length
+  &&(mold.st.issues||[]).includes('habitability')
+  &&(sewage.st.issues||[]).includes('habitability')&&!/SECOND-HAND/.test(sewage.out[0])
+  &&/Habitability \/ landlord will not repair, general information only/.test(q.out[0])
+  &&/rent escrow paid to the COURT/.test(wh.out[0])&&!/I will not do that part/.test(wh.out[0])
+  &&!(neg.st.issues||[]).includes('habitability')
+  &&!(other.st.issues||[]).includes('habitability')
+  &&/I will not do that part/.test(perp.out[0])&&!(perp.st.issues||[]).includes('habitability')
+  &&/I will not do that part/.test(kid.out[0])
+  &&(victim.st.issues||[]).includes('habitability')
+  &&(denied.st.issues||[]).includes('habitability')&&!(denied.st.replies||[]).length
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Habitability and landlord repair failures are their own case');})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
