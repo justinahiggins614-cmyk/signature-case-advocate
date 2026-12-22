@@ -246,6 +246,13 @@ const will2=run(['how do I make a will']);
 ok('make a will direct general info + attorney verify',/Making a will/.test(will2.out[0].text)&&/executor/.test(will2.out[0].text)&&!/type "online/.test(will2.out[0].text));
 const ins2=run(['draft an insurance appeal letter for my denied roof claim']);
 ok('insurance appeal placeholder draft, nothing sent/filed',/placeholder draft/.test(ins2.out[0].text)&&/denied roof claim/.test(ins2.out[0].text)&&/nothing sent/.test(ins2.out[0].text)&&!(ins2.st.facts&&ins2.st.facts.what));
+/* hourly 2026-12-21 19:12 served-lawsuit (shared brain) */
+const srv=run(['I was served with a summons and complaint yesterday, a credit card company is suing me']);
+ok('served lawsuit spotted + default warning, not reply ledger',(srv.st.issues||[]).includes('civil-lawsuit')&&/DEFAULT JUDGMENT/.test(srv.out[0].text)&&!(srv.st.replies||[]).length);
+const srvQ=run(['How long do I have to answer a lawsuit after I am served?']);
+ok('answer-lawsuit general info, no online bounce',/Served with a lawsuit, general information only/.test(srvQ.out[0].text)&&!/type "online/.test(srvQ.out[0].text));
+const srvNeg=run(['I was not served with any lawsuit, it was a letter from a collector']);
+ok('negated served-lawsuit not spotted',!(srvNeg.st.issues||[]).includes('civil-lawsuit'));
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');

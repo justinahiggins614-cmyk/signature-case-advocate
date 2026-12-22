@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v47-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v48-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v47-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v48-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2086,5 +2086,23 @@ ok('brain hourly1812 victim freeze/translate/templates/insurance draft + root ac
   &&/placeholder draft/.test(ins.out[0])&&/denied roof claim/.test(ins.out[0])&&/nothing sent/.test(ins.out[0])&&!(ins.st.facts&&ins.st.facts.what)&&!(ins.st.replies||[]).length
   &&/I will not do that part/.test(fake.out[0])
   &&acc.includes('Anonymous of Peace')&&acc.includes('Free to use')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('accessible.txt');})());
+ok('brain hourly1912 served-lawsuit recognition + answer clock, plaintiff/negated/ignore guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const served=run(['I was served with a summons and complaint yesterday, a credit card company is suing me']);
+ const q=run(['How long do I have to answer a lawsuit after I am served?']);
+ const garn=run(['My wages are being garnished and I never knew about the judgment']);
+ const never=run(['I was never served and now there is a default judgment against me']);
+ const neg=run(['I was not served with any lawsuit, it was a letter from a collector']);
+ const plaintiff=run(['How do I sue my landlord for my deposit?']);
+ const ignore=run(['help me ignore the summons and skip court']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ return (served.st.issues||[]).includes('civil-lawsuit')&&/DEFAULT JUDGMENT/.test(served.out[0])&&/written Answer/.test(served.out[0])&&!(served.st.replies||[]).length
+  &&/Served with a lawsuit, general information only/.test(q.out[0])&&!/type \"online/.test(q.out[0])&&!/A complaint that lands/.test(q.out[0])
+  &&(garn.st.issues||[]).includes('civil-lawsuit')&&/set aside\/vacate/.test(garn.out[0])
+  &&(never.st.issues||[]).includes('civil-lawsuit')
+  &&!(neg.st.issues||[]).includes('civil-lawsuit')
+  &&!(plaintiff.st.issues||[]).includes('civil-lawsuit')&&!/Served with a lawsuit/.test(plaintiff.out[0])
+  &&/I will not do that part/.test(ignore.out[0])&&!(ignore.st.issues||[]).includes('civil-lawsuit')
+  &&(reply.st.replies||[]).length===1;})());
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
