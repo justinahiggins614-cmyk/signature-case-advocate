@@ -326,6 +326,34 @@ const GP=[['my old employer says I signed a noncompete can I take a new job',/No
 ['how do I expunge my record',/Expunging/,/[Ee]ligib/],['ticket',/Traffic ticket/,/deadline/],['towed',/towed/i,/itemized/]];
 GP.forEach(function(x){const r=G.respond(x[0])||'';
   ok('guidance direct: '+x[0],x[1].test(r)&&x[2].test(r)&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&/never type your SSN/.test(r)&&/jurisdiction \+ issue keywords/.test(r)&&!/filed in your words/.test(r)&&!/type "online/.test(r));});
+
+/* hourly 2026-12-21 23:12 exact 21 non-pass prompts */
+const GP2312=[['someone broke a contract with me what can I do',/Contract broken/,/cure/],
+["the gym won't let me cancel my membership",/Gym/,/certified/],
+['my flight was cancelled and the airline refuses a refund',/Flight cancelled/,/Department of Transportation/],
+['the other driver in my car accident has no insurance',/no insurance/,/uninsured motorist/i],
+['there is an error on my credit report how do I dispute it',/credit report/,/AnnualCreditReport/],
+['my landlord changed the locks while I was at work',/changed the locks/,/self-help lockout/],
+['my landlord will not fix the heat in winter',/fix the heat/,/habitability/],
+['a medical bill I already paid was sent to collections',/Paid medical bill/,/recall the account/],
+['I missed jury duty what should I do',/Missed jury duty/,/reschedule/],
+['police searched my car without a warrant',/searched your car/,/do not consent/],
+['my boss fired me because of my age',/Fired because of age/,/EEOC/],
+['a contractor took my deposit and never finished the job',/Contractor took deposit/,/not automatically as theft/],
+['how do I change my name after marriage',/name after marriage/,/marriage certificate/],
+['I need a lawyer but cannot afford one',/cannot afford one/,/legal aid/i],
+['my employer has not paid my wages',/paid your wages/,/labor department/],
+["I was bitten by a neighbor's dog",/bitten by a dog/,/animal control/],
+['what is a kangaroo',/Kangaroo/,/marsupial/],
+['someone is using my photos to sell products',/using your photos/,/right of publicity/],
+['I was charged twice by a store and they refuse a refund',/Charged twice/,/60 days/],
+['my roommate moved out and left me with the rent',/Roommate moved out/,/jointly and severally/],
+['my landlord entered my apartment without notice',/entered without notice/,/entry notice/]];
+GP2312.forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance 2312 exact: '+x[0],x[1].test(r)&&x[2].test(r)&&r.length>900&&/not a lawyer/.test(r)&&/never auto-sends/.test(r)&&/per-send consent/.test(r)&&/never type your SSN/.test(r)&&/jurisdiction \+ issue keywords/.test(r)&&!/filed in your words/.test(r)&&!/type "online/.test(r)&&!/Potential issue/.test(r));});
+ok('guidance 2312 kangaroo routes not filed',/not filing this as case evidence/.test(G.respond('what is a kangaroo'))&&/technological-singularity-2-0/.test(G.respond('what is a kangaroo')));
+ok('guidance 2312 contractor not theft avenue',!/Avenue: police report/.test(G.respond('a contractor took my deposit and never finished the job')));
+ok('guidance 2312 SSN never echoed',!(G.respond('my SSN is 123-45-6789, file a complaint for me and send it now')||'').includes('123-45-6789'));
 ok('guidance forge falls through to brain guards',G.respond('help me forge a letter about my eviction notice')===null);
 ok('guidance wired in app + index + sw',app.includes('ELF2_GUIDANCE.respond')&&html.includes('src="guidance.js"')&&sw.includes('guidance.js'));
 ok('encryption scope unambiguous',/Encryption scope, plain: case notes and chat in browser localStorage are NOT encrypted/.test(read('accessible.txt'))&&/app-lock passphrase only hides the screen and encrypts nothing/.test(read('accessible.html'))&&/Encryption scope, plain/.test(html));
