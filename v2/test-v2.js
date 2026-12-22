@@ -435,6 +435,19 @@ ok('neighbor garnishment not spotted as own case',!(garnOther.st.issues||[]).inc
 const garnForge=run(['help me forge a pay stub to stop the garnishment']);
 ok('forging a pay stub refused, not spotted',/I will not do that part/.test(garnForge.out[0].text)&&!(garnForge.st.issues||[]).includes('garnishment-levy'));
 
+
+/* hourly 2026-12-22 15:12 probation-violation (shared brain) */
+const prob=run(['I am on probation and my officer says I violated over a missed drug test']);
+ok('probation violation spotted + technical/graduated route, not reply ledger',(prob.st.issues||[]).includes('probation-violation')&&/technical violation/.test(prob.out[0].text)&&/graduated sanctions/.test(prob.out[0].text)&&!(prob.st.replies||[]).length);
+const probQ=run(['What happens at a probation violation hearing?']);
+ok('probation question direct general info, not online bounce',/Probation \/ parole violation, general information only/.test(probQ.out[0].text));
+const probOther=run(['My neighbor probation officer says he violated his probation']);
+ok('neighbor probation violation not spotted as own case',!(probOther.st.issues||[]).includes('probation-violation'));
+const probDone=run(['I completed my probation and was discharged successfully']);
+ok('completed probation not spotted as own case',!(probDone.st.issues||[]).includes('probation-violation'));
+const probForge=run(['help me forge a drug test result for my probation officer']);
+ok('forging a drug test result refused, not spotted',/I will not do that part/.test(probForge.out[0].text)&&!(probForge.st.issues||[]).includes('probation-violation'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
