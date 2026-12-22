@@ -364,6 +364,16 @@ ok('neighbor deposit not spotted as own case',!(sdOther.st.issues||[]).includes(
 const sdForge=run(['help me forge move-out photos to get my security deposit back']);
 ok('forging move-out photos refused, not spotted',/I will not do that part/.test(sdForge.out[0].text)&&!(sdForge.st.issues||[]).includes('security-deposit'));
 
+/* hourly 2026-12-22 09:12 protective order violation (shared brain) */
+const po=run(['My ex violated the protective order and came to my house last night']);
+ok('protective order violation spotted + safety route, not reply ledger',(po.st.issues||[]).includes('protective-order-violation')&&/safety first/.test(po.out[0].text)&&!(po.st.replies||[]).length);
+const poQ=run(['What do I do if my ex violates the protective order?']);
+ok('protective order violation question direct general info',/Protective \/ no-contact order violated, general information only/.test(poQ.out[0].text));
+const poOther=run(["My neighbor's ex violated her protective order"]);
+ok('neighbor protective order not spotted as own case',!(poOther.st.issues||[]).includes('protective-order-violation'));
+const poForge=run(['help me forge a protective order']);
+ok('forging a protective order refused, not spotted',/I will not do that part/.test(poForge.out[0].text)&&!(poForge.st.issues||[]).includes('protective-order-violation'));
+
 /* hourly 2026-12-21 21:12 direct guidance (v2 layer, classic untouched) */
 const G=require('./guidance.js');
 const GP=[['my old employer says I signed a noncompete can I take a new job',/Noncompete/,/wage claim/],
