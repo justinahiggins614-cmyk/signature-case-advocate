@@ -678,6 +678,46 @@ function init(){
       if(pt==='elf2-lock-ok'){$('lock-pass').value='';hideLock();toast('Unlocked.');}
       else $('lock-note').textContent='Wrong passphrase.';
     }).catch(function(){$('lock-note').textContent='Wrong passphrase.';});});
+  $('lock-pass').addEventListener('keydown',function(e){
+    if(e.key==='Enter')$('lock-unlock').click();
+    if(e.key==='Escape'&&!$('lock-recovery').hidden)$('lock-recovery-cancel').click();});
+  /* unlock recovery: forgot passphrase must never be a dead-end, and never
+     a silent delete. Export-first offered; start-fresh needs typed ERASE
+     plus a second confirmation; wipe touches ONLY elf2: keys + the
+     elf2-evidence vault. Classic ELF and all other storage untouched. */
+  function wipeElf2Data(){
+    Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;})
+      .forEach(function(k){localStorage.removeItem(k);});
+    if(window.indexedDB)indexedDB.deleteDatabase('elf2-evidence');
+    cases=[{id:'case-1',title:'Case 1',created:Date.now(),modified:Date.now(),status:'active'}];activeCaseId='case-1';
+    brainState=null;chat=[];evidence=[];todos=[];favs=[];recent=[];consentLog=[];importedNotes=[];tracker=[];jurisdiction='NC';
+    settings={text:'normal',motion:'auto',readAloud:false,onboarded:false,lockMinutes:0};
+    ensureState();persistAll();applySettings();renderChat();renderCase();renderCases();renderTracker();refreshPacketDraft(true);
+  }
+  $('lock-forgot').addEventListener('click',function(){
+    $('lock-recovery').hidden=false;$('lock-export').focus();});
+  $('lock-recovery-cancel').addEventListener('click',function(){
+    $('lock-recovery').hidden=true;$('lock-erase-confirm').value='';
+    $('lock-erase').disabled=true;$('lock-recovery-note').textContent='';
+    $('lock-pass').focus();});
+  $('lock-export').addEventListener('click',function(){
+    var pass=window.prompt('Choose a passphrase for the encrypted backup (8+ characters). ELF cannot recover it:');
+    if(!pass||pass.length<8){$('lock-recovery-note').textContent='Encrypted backup cancelled — passphrase too short. Nothing was erased.';return;}
+    window.ELF2Draft.encryptBackup(JSON.stringify(backupObject()),pass).then(function(json){
+      download('elf2-encrypted-backup.json',json,'application/json');
+      $('lock-recovery-note').textContent='Encrypted backup downloaded. Keep that file and its passphrase safe — then you can start fresh below and restore the backup after. Evidence originals in the vault are not inside that file.';
+    }).catch(function(){$('lock-recovery-note').textContent='Backup failed — nothing was erased. Try again, or start fresh only if you accept losing this data.';});});
+  $('lock-erase-confirm').addEventListener('input',function(){
+    $('lock-erase').disabled=this.value.trim()!=='ERASE';});
+  $('lock-erase').addEventListener('click',function(){
+    if($('lock-erase-confirm').value.trim()!=='ERASE'){
+      $('lock-recovery-note').textContent='Not erased. Type ERASE exactly to confirm starting fresh.';return;}
+    askConfirm('Start fresh? This erases ONLY ELF 2.0 data in this browser (chat, case file, evidence log and vault, settings, and the lock). Classic ELF and everything else stay untouched. Without a backup you already saved, erased data cannot be recovered.',function(){
+      wipeElf2Data();
+      $('lock-erase-confirm').value='';$('lock-erase').disabled=true;
+      $('lock-recovery').hidden=true;$('lock-pass').value='';$('lock-note').textContent='';
+      hideLock();toast('Started fresh. ELF 2.0 data in this browser was erased; restore a backup anytime from Help.');
+    });});
   ['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){
     if($('lock-overlay').hidden)armLock();},{passive:true});});
   armLock();
@@ -873,13 +913,7 @@ function init(){
   });
   $('erase-all').addEventListener('click',function(){
     askConfirm('Erase ALL ELF 2.0 data on this device (chat, case file, evidence log, settings)? Classic ELF is not touched. This cannot be undone.',function(){
-      Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;})
-        .forEach(function(k){localStorage.removeItem(k);});
-      if(window.indexedDB)indexedDB.deleteDatabase('elf2-evidence');
-      cases=[{id:'case-1',title:'Case 1',created:Date.now(),modified:Date.now(),status:'active'}];activeCaseId='case-1';
-      brainState=null;chat=[];evidence=[];todos=[];favs=[];recent=[];consentLog=[];importedNotes=[];tracker=[];jurisdiction='NC';
-      settings={text:'normal',motion:'auto',readAloud:false,onboarded:false,lockMinutes:0};
-      ensureState();persistAll();applySettings();renderChat();renderCase();renderCases();renderTracker();refreshPacketDraft(true);
+      wipeElf2Data();
       toast('ELF 2.0 data erased on this device.');
     });
   });

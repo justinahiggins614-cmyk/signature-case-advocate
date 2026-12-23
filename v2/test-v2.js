@@ -129,6 +129,15 @@ ok('master engines A-J + skills',M.SKILLS_LIBRARY.length===8&&M.LADDER.length===
 ok('multi-case separated migrate',app.includes("caseKey")&&app.includes('never merged')&&html.includes('case-select'));
 ok('IndexedDB evidence originals + encrypt + quota',app.includes('elf2-evidence')&&app.includes('storeOriginal')&&html.includes('evidence-encrypt')&&html.includes('evidence-quota'));
 ok('onboarding + lock + reminders ics',html.includes('onboarding')&&html.includes('lock-overlay')&&app.includes('elf2-reminders.ics'));
+/* unlock recovery: forgot passphrase is never a dead-end, never silent-delete */
+ok('lock recovery UI present',html.includes('id="lock-forgot"')&&html.includes('id="lock-recovery"')&&html.includes('id="lock-export"')&&html.includes('id="lock-erase-confirm"')&&html.includes('id="lock-erase"')&&html.includes('id="lock-recovery-cancel"'));
+ok('lock recovery warning plain',html.includes('ELF cannot recover your lock passphrase')&&html.includes('only hides this screen — it encrypts nothing')&&html.includes('Download an encrypted backup')&&html.includes('Classic ELF and everything else on this device stay untouched')&&html.includes('cannot be recovered without a backup'));
+ok('lock erase starts disabled + typed ERASE gate',/id="lock-erase" disabled/.test(html)&&app.includes("$('lock-erase').disabled=this.value.trim()!=='ERASE'"));
+ok('lock erase refuses without ERASE before any wipe',app.includes("Not erased. Type ERASE exactly to confirm starting fresh.")&&app.indexOf('Not erased. Type ERASE')<app.indexOf('wipeElf2Data();\n      $(\'lock-erase-confirm\')'));
+ok('lock erase double confirmation',app.includes("askConfirm('Start fresh? This erases ONLY ELF 2.0 data in this browser"));
+ok('wipe scoped to elf2 keys + vault only, never clear()',app.includes('Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0;})')&&app.includes("indexedDB.deleteDatabase('elf2-evidence')")&&!app.includes('localStorage.clear()'));
+ok('lock recovery export-first encrypted backup',app.includes("$('lock-export').addEventListener")&&app.includes('encryptBackup(JSON.stringify(backupObject())'));
+ok('lock recovery cancel returns to passphrase, Escape closes recovery only',app.includes("$('lock-recovery-cancel').addEventListener")&&app.includes("e.key==='Escape'&&!$('lock-recovery').hidden"));
 ok('templates + email commands/tones + tracker',M.TEMPLATES.length===12&&Object.keys(M.EMAIL_COMMANDS).length>=10&&html.includes('tracker-box'));
 ok('law library rant scan keywords only',app.includes('lawLibraryQuery')&&read('master.js').includes('Rant/story stays on device'));
 const SCEN=[

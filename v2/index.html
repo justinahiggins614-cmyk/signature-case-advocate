@@ -399,11 +399,21 @@
   <button type="button" data-nav="help"><svg width="20" height="20" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
 </nav>
 <div id="lock-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lock-h" style="position:fixed;inset:0;background:rgba(3,6,18,.96);z-index:99;display:grid;place-items:center;padding:20px">
-  <div class="glass panel" style="max-width:420px;width:100%"><h2 id="lock-h">ELF 2.0 locked</h2>
+  <div class="glass panel" style="max-width:420px;width:100%;max-height:92vh;overflow:auto"><h2 id="lock-h">ELF 2.0 locked</h2>
   <p class="muted">Enter your lock passphrase. Case data stays on this device.</p>
   <div class="field"><label for="lock-pass">Passphrase</label><input id="lock-pass" type="password" autocomplete="current-password"></div>
   <button type="button" class="btn btn-primary" id="lock-unlock">Unlock</button>
-  <p class="small muted" id="lock-note" aria-live="polite"></p></div>
+  <button type="button" class="btn btn-ghost btn-sm" id="lock-forgot">Forgot passphrase?</button>
+  <p class="small muted" id="lock-note" aria-live="polite"></p>
+  <div id="lock-recovery" hidden>
+    <p class="small"><strong>ELF cannot recover your lock passphrase.</strong> The lock only hides this screen — it encrypts nothing. Your options:</p>
+    <p class="small muted">1. Try your passphrase again above. 2. Download an encrypted backup of this browser's ELF 2.0 data first — you set a new backup passphrase for that file. Plain truth: because the lock encrypts nothing, anyone holding this device could do the same; the lock is a screen lock, not encryption. 3. Start fresh: erase <strong>only</strong> ELF 2.0 data in this browser (<span class="mono">elf2:</span> storage + the evidence vault). Classic ELF and everything else on this device stay untouched. Erased data cannot be recovered without a backup you already saved.</p>
+    <button type="button" class="btn btn-ghost btn-sm" id="lock-export">Download encrypted backup first</button>
+    <div class="field"><label for="lock-erase-confirm">To start fresh, type ERASE</label><input id="lock-erase-confirm" type="text" autocomplete="off" autocapitalize="characters" placeholder="ERASE"></div>
+    <button type="button" class="btn btn-danger btn-sm" id="lock-erase" disabled>Forgot passphrase — start fresh (erase ELF 2.0 data here)</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="lock-recovery-cancel">Back — try passphrase again</button>
+    <p class="small muted" id="lock-recovery-note" aria-live="polite"></p>
+  </div></div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title">
