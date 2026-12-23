@@ -1,7 +1,12 @@
 ELF 2.0 — LEGAL AIDS, EMPIRE (PRE) LAW FIRM
-Record event or vent, it does paper work.
-The Legal AIDS AI — your elf on shoulder, your elf on shelf, your elf in pool.
-A Jarvis of legal help. Free to use. By Anonymous of Peace.
+Legal paperwork help: tell ELF what happened, get your case organized.
+ELF 2.0 is a free AI legal-information and paperwork service: describe the
+problem in your own words and it sorts your facts, evidence, possible legal
+issues and next steps, then drafts the letter or packet for you.
+Labels, plain: AI assistant; general legal information; not a lawyer and
+not legal advice; nothing sends without your per-send consent.
+Do it: 1. Tell it (chat). 2. ELF organizes and drafts. 3. You approve
+before anything sends. By Anonymous of Peace.
 
 Full interactive site: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/
 Classic ELF (unchanged): https://justinahiggins614-cmyk.github.io/signature-case-advocate/

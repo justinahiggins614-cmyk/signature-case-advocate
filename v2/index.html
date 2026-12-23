@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ELF 2.0 — Legal AIDS, Empire (Pre) Law Firm | The Legal AIDS AI</title>
-<meta name="description" content="ELF 2.0: AI-powered legal documentation and case preparation assistant. Chat-first legal paperwork help. Record an event or vent — ELF organizes your case file behind the chat, on your device. Free to use. Attorney-style help, not a licensed lawyer.">
+<title>ELF 2.0 — Legal paperwork help | AI legal-information service</title>
+<meta name="description" content="ELF 2.0 is a free AI legal-information and paperwork service: tell it what happened, it organizes your facts, evidence, issues and next steps on your device, and drafts letters you approve before anything is sent. General legal information, not a lawyer and not legal advice.">
 <meta name="theme-color" content="#060b18">
 <meta name="author" content="Anonymous of Peace">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ELF 2.0 — The Legal AIDS AI">
-<meta property="og:description" content="Record event or vent, it does paper work. Chat-first, on-device, free to use.">
+<meta property="og:title" content="ELF 2.0 — Legal paperwork help (AI legal-information service)">
+<meta property="og:description" content="Tell ELF what happened. It organizes your case and drafts the paperwork. You approve before anything sends. Free to use.">
 <meta property="og:url" content="https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"ELF 2.0 — Legal AIDS, Empire (Pre) Law Firm","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web)","author":{"@type":"Person","name":"Anonymous of Peace"},"description":"Chat-first legal paperwork organizer. Attorney-style help, not a licensed lawyer. Nothing is sent without per-send consent."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"ELF 2.0 — Legal AIDS, Empire (Pre) Law Firm","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web)","author":{"@type":"Person","name":"Anonymous of Peace"},"description":"AI legal-information and paperwork service. General legal information, not a licensed lawyer and not legal advice. Nothing is sent without per-send consent."}
 </script>
 <link rel="stylesheet" href="design-tokens.css">
 <link rel="stylesheet" href="design-system.css">
@@ -68,12 +68,22 @@
 <main id="main" class="wrap">
   <!-- CHAT (front door: just a chat) -->
   <section id="view-chat" aria-labelledby="chat-h">
-    <div class="reveal hero-orbit" style="text-align:center;padding:var(--s6) 0 var(--s5)">
-      <span class="eyebrow">Record event or vent — it does paper work</span>
-      <h1 id="chat-h">Talk to <span class="grad-text">ELF</span>. The file builds itself.</h1>
-      <p class="muted" style="max-width:680px;margin:0 auto">AI-powered legal documentation and case preparation assistant. Tell your story. Preserve your evidence. Understand your options. You remain in control. Your elf on shoulder, your elf on shelf, your elf in pool — a Jarvis of legal help.
-      Say what happened in your own words. ELF organizes facts, issues, evidence and next steps behind the chat, on this device.
-      Nothing is ever sent without your exact approval. ELF doesn't just identify what may be wrong — ELF helps you do something about it: Recognize · Verify · Document · Communicate · Resolve.</p>
+    <div class="reveal hero-orbit" style="text-align:center;padding:var(--s5) 0 var(--s4)">
+      <span class="eyebrow">ELF 2.0 · Legal AIDS · Empire (Pre) Law Firm</span>
+      <h1 id="chat-h">Legal paperwork help: tell <span class="grad-text">ELF</span> what happened, get your case organized.</h1>
+      <p class="muted" style="max-width:680px;margin:0 auto">A free legal service on this device. Describe the problem in your own words — ELF sorts your facts, evidence, possible legal issues and next steps, then drafts the letter or packet for you.</p>
+      <p aria-label="What ELF is" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:var(--s4) 0 0">
+        <span class="tag">AI assistant</span>
+        <span class="tag">General legal information</span>
+        <span class="tag">Not a lawyer · not legal advice</span>
+        <span class="tag">Nothing sends without your per-send consent</span>
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:var(--s4)">
+        <a class="btn btn-primary" href="#chat-input">Start now — tell what happened</a>
+        <button type="button" class="btn btn-ghost" data-nav="evidence">Add evidence</button>
+        <button type="button" class="btn btn-ghost" data-nav="packet">Draft a letter / packet</button>
+      </div>
+      <p class="small muted" style="margin-top:var(--s4)"><svg width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><use href="#i-chat"/></svg> 1. Tell it &nbsp;·&nbsp; <svg width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><use href="#i-scale"/></svg> 2. ELF organizes &amp; drafts &nbsp;·&nbsp; <svg width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><use href="#i-shield"/></svg> 3. You approve before anything sends</p>
     </div>
     <div class="glass panel" id="onboarding" hidden style="margin-bottom:var(--s4)">
       <h2>Tell your story</h2>
@@ -103,7 +113,7 @@
         </button>
       </form>
     </div>
-    <p class="small muted" style="margin-top:var(--s4)">Attorney-style help, not a licensed lawyer and not legal advice — you are the filer of record.
+    <p class="small muted" style="margin-top:var(--s4)">General legal information from an AI assistant — not a licensed lawyer and not legal advice; you are the filer of record. Recognize · Verify · Document · Communicate · Resolve.
     ELF is unbiased: it does not steer you toward reporting anyone; options come from your facts and you choose.
     On-device brain (shared with classic ELF, same guards). A cloud brain is not connected in 2.0 yet — ELF says so plainly rather than faking it.</p>
     <div class="glass panel" id="demo-box" hidden aria-live="polite" style="margin-top:var(--s4)"></div>

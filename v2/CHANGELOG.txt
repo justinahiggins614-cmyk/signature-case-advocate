@@ -1,0 +1,19 @@
+ELF 2.0 changelog (v2/ only; classic ELF untouched)
+====================================================
+
+2026-12-22 — Clean service-first front door (sw elf2-v2.4.35)
+- Headline now says the service plainly: "Legal paperwork help: tell ELF
+  what happened, get your case organized."
+- Do-it first: Start now / Add evidence / Draft a letter-packet actions and
+  the 1-tell-it, 2-ELF-organizes, 3-you-approve steps sit above the chat.
+- Labels up top: AI assistant; General legal information; Not a lawyer,
+  not legal advice; Nothing sends without your per-send consent.
+- Removed clutter slogans (Jarvis / elf-on-shelf / file-builds-itself).
+- Same Boundless navy/blue/gold graphics and icons; no new design system.
+- Preserved: per-send consent gate, general-information guidance layer,
+  on-device storage warnings, all engines/topics. Kit/skills-store routes
+  remain absent from ELF (404) — builder tools live in Anything Maker 2.0.
+- Mirrored in accessible.html/.txt, llms.txt, api.json; tests added.
+
+Rollback: git revert <this commit>  (previous live commit: 4a6750f)
+Then push and hard-refresh; service worker cache returns with the revert.

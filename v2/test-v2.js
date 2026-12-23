@@ -82,6 +82,14 @@ ok('summary renders',B.summary(normal.st).includes('Nothing sends without your e
 ok('phase2 infinity identity',html.includes('infinity-mark')&&read('phase2.css').includes('#050b1e')&&read('phase2.css').includes('#f5c542'));
 ok('builder mix removed from ELF',!html.includes('href="kit/"')&&!html.includes('href="skills-store/"'));
 ok('anything maker footer link',html.includes('signature-anything-maker-2-0'));
+/* service-first clean front door (2026-12-22) */
+ok('service-first headline plain',html.includes('Legal paperwork help: tell')&&html.includes('get your case organized'));
+ok('AI + general-information labels above chat',html.indexOf('General legal information')>-1&&html.indexOf('General legal information')<html.indexOf('id="chat-log"')&&html.includes('>AI assistant<')&&html.includes('Not a lawyer · not legal advice'));
+ok('do-it actions before composer',html.indexOf('Start now — tell what happened')>-1&&html.indexOf('Start now — tell what happened')<html.indexOf('id="composer"')&&html.includes('data-nav="evidence">Add evidence')&&html.includes('data-nav="packet">Draft a letter / packet'));
+ok('per-send consent label on front door',html.indexOf('Nothing sends without your per-send consent')<html.indexOf('id="chat-log"'));
+ok('clutter slogans removed front door',!/Jarvis|elf on shelf|file builds itself/.test(html)&&!/Jarvis|elf on shelf/.test(read('accessible.html')+read('accessible.txt')));
+ok('kit/skills routes absent in v2',!fs.existsSync(path.join(dir,'kit'))&&!fs.existsSync(path.join(dir,'skills-store'))&&!html.includes('href="kit/')&&!html.includes('href="skills-store/'));
+ok('service-first mirrored accessible/llms/api',read('accessible.txt').includes('Legal paperwork help: tell ELF what happened')&&read('llms.txt').includes('general legal information; not a lawyer')&&JSON.parse(read('api.json')).subject_profile.includes('general legal information, not a lawyer'));
 const D=require(path.join(dir,'phase2.js'));
 const letter=D.buildLetter({name:'Alex Example',to:'City Records Office',subject:'Request',facts:'On March 3 an officer refused his badge number on my porch. My neighbor saw it.',outcome:'a record number'});
 ok('own-name letter drafts real letter',letter.ok&&letter.text.includes('From: Alex Example')&&letter.text.includes('refused his badge')&&letter.text.includes('record number'));
