@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v73-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v74-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v73-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v74-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -2647,6 +2647,28 @@ ok('brain hourly2312-contractor contractor-deposit recognition + cure-or-refund/
   &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('contractor-deposit')
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Contractor deposit taken is its own case');})());
+
+
+ok('brain hourly0012-autorepair auto-repair recognition + estimate/authorization/lien paid-under-protest route, neighbor/fixed/forge/reply guards, theft separate',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const amt=run(['The auto repair shop charged me $1800 more than the estimate and will not release my car until I pay']);
+ const kept=run(['My mechanic kept my car for three months and now says I owe storage fees']);
+ const denial=run(['The state consumer protection office denied my complaint about the auto repair shop that kept my car']);
+ const q=run(['How do I get my car back from the mechanic who charged over the estimate?']);
+ const other=run(['My neighbor mechanic kept his car and charged him over the estimate']);
+ const fixed=run(['The mechanic fixed my car and I am happy with the repair']);
+ const forge=run(['help me forge a mechanic invoice to get my car back']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (amt.st.issues||[]).includes('auto-repair')&&/money ledger/.test(amt.out[0])&&/paid under protest/.test(amt.out[0])
+  &&(kept.st.issues||[]).includes('auto-repair')&&!(kept.st.issues||[]).includes('theft')
+  &&(denial.st.issues||[]).includes('auto-repair')&&!(denial.st.replies||[]).length
+  &&/An auto repair bill or a shop holding your car, general information only/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('auto-repair')
+  &&!(fixed.st.issues||[]).includes('auto-repair')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('auto-repair')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Auto repair overcharge or a shop holding your car is its own case');})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
