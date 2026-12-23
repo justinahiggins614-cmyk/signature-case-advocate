@@ -1,6 +1,6 @@
 /* ELF 2.0 service worker — scoped to /v2/ only. Network-first so fixes
    land immediately; cache is the offline fallback. Never touches classic ELF. */
-var CACHE='elf2-v2.4.36';
+var CACHE='elf2-v2.4.37';
 var SHELL=['./','./index.html','./accessible.html','./design-preview.html',
  './design-tokens.css','./design-system.css','./components.css','./animations.css',
  './responsive.css','./accessibility.css','./theme.js','./navigation.js','./app.js',

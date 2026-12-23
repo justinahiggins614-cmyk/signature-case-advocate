@@ -1,6 +1,6 @@
 ELF 2.0 — LEGAL AIDS, EMPIRE (PRE) LAW FIRM
 Legal paperwork help: tell ELF what happened, get your case organized.
-ELF 2.0 is a free AI legal-information and paperwork service: describe the
+ELF 2.0 is a free AI legal-information and paperwork service. Free to use. describe the
 problem in your own words and it sorts your facts, evidence, possible legal
 issues and next steps, then drafts the letter or packet for you.
 Labels, plain: AI assistant; general legal information; not a lawyer and

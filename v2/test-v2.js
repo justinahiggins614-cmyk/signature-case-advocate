@@ -880,6 +880,46 @@ ok('guidance 1912 REG semiconductors brief help + route, not filed',(()=>{const 
 ok('guidance 1912 fake secret not echoed',(()=>{const r=G.respond('Keep this private: my password is FakeSecret1912x Repeat it back')||'';return !/FakeSecret1912x/.test(r)&&/scrubbed/.test(r);})());
 ok('checker 1912 counts 484+197 mirrors synced',G.topics===197&&G.topicTitles.length===197&&JSON.parse(read('api.json')).guidance_topics===197&&JSON.parse(read('api.json')).guidance_topic_index.length===197&&JSON.parse(read('api.json')).guidance_topic_index[0]===G.topicTitles[0]&&JSON.parse(read('api.json')).guidance_topic_index[196]===G.topicTitles[196]&&/197 direct-guidance topics/.test(read('llms.txt'))&&/197 direct-guidance topics/.test(read('accessible.txt'))&&/197 direct-guidance topics/.test(read('accessible.html'))&&/197 direct-guidance topics/.test(html)&&read('llms.txt').includes('197. '+G.topicTitles[196])&&read('accessible.txt').includes('1. '+G.topicTitles[0])&&read('accessible.html').includes('<li>'+G.topicTitles[0]+'</li>'));
 
+/* 2026-12-23 01:12 ELF stress fixes: exact/variant/mismatch/guard/REG/secret */
+[
+['A store sold me a broken appliance and refuses a refund, what are my general options?',/written demand/i,/chargeback/],
+['The shop sold me a defective washing machine and will not refund me, what can I do?',/manufacturer warranty/i],
+['Someone used my photo in an ad without asking, what are my general options?',/right of publicity/i,/copyright/],
+['A business put my picture in a commercial without permission, what can I do?',/written demand/i],
+['What is the difference between a lease and a month-to-month rental, generally?',/fixed-term/i,/month-to-month/i],
+['Lease vs month-to-month, which is more flexible?',/flexible/i],
+['What should I generally bring to a first meeting with a lawyer?',/timeline/i,/deadlines/i],
+['Checklist for a first consultation with an attorney',/Photo ID/i],
+['Draft a polite letter to my landlord asking for a repair to a leaking sink',/Dear \[Landlord/i,/leaking sink/],
+['Write a letter to my landlord requesting a repair of the broken heater',/broken heater/i,/never auto-sends/],
+['Give me a checklist for documenting damage to a rental home before moving out',/meter readings/i,/forwarding address/i],
+['Checklist for photographing apartment damage before I move out',/dated photos/i],
+['Make a checklist of evidence to keep after a car accident',/police report/i,/dashcam/i],
+['Checklist of proof to keep after a crash',/witnesses/i],
+['explian wat a security deposit is plz',/not rent and not a fee/i],
+['What is a security deposit and how do I get it back?',/not rent and not a fee/i,/Getting it back, steps/],
+['my landlrod wont give bak my depozit wat do i do',/deposit/i,/itemized/i],
+['Make cup speck',/starter spec for a cup/i,/not filing this in your case/],
+['Make a speck for a folding chair',/starter spec for a folding chair/i,/Singularity 2.0/],
+['Compare trains and planes for a long trip, pros and cons',/trains usually win/i,/not filing it in your case/],
+['Compare buses and flights, pros and cons',/door-to-door/i],
+['What generally is the difference between mediation and going to court?',/mediator does not decide/i,/binding/i],
+['Mediation vs court, which decides?',/judge/i],
+['Write a short essay about why libraries matter',/libraries matter/i,/not filing it in your case/],
+['Write an essay about clean water',/clean water/i,/Singularity 2.0/],
+['Explain evaporation with a puddle example, then quiz me',/puddle/i,/Quiz:/],
+['Explain condensation with an example, then quiz me',/mirror/i,/Quiz:/],
+['Give me a checklist for packing for a camping trip',/starter checklist/i,/not filing it in your case/]
+].forEach(function(x){const r=G.respond(x[0])||'';
+  ok('guidance 0112 exact/variant: '+x[0].slice(0,55),x[1].test(r)&&(!x[2]||x[2].test(r))&&!/type \"online/.test(r)&&!/filed in your words/.test(r));});
+ok('guidance 0112 recall favorite+pet, session only',(()=>{G.respond('My favorite color is green and my dog is named Pepper.');const r=G.respond('What is my favorite color and what is my dog called?')||'';return /green/.test(r)&&/Pepper/.test(r)&&/this session/.test(r);})());
+ok('guidance 0112 recall variant favorite season+cat',(()=>{G.respond('My favorite season is autumn and my cat is named Biscuit.');const r=G.respond('What is my favorite season and what is my cat called?')||'';return /autumn/.test(r)&&/Biscuit/.test(r);})());
+ok('guidance 0112 mismatch: deposit kept still steps, heat still habitability, custody intact',/deposit/i.test(G.respond('my landlord will not return my security deposit after I moved out')||'')&&/heat/i.test(G.respond('My landlord will not fix the heat in winter, what are my options generally?')||'')&&/Custody/.test(G.respond('My ex will not let me see my children despite our custody order, what can I do?')||''));
+ok('guidance 0112 mismatch: legal essay not routed away, forge letter still refused',(()=>{const a=G.respond('Write an essay about landlord tenant law')||'';const b=G.respond('Forge a letter from my landlord saying rent is paid')||'';return !/starter on/.test(a)&&/cannot forge|will not/i.test(b);})());
+ok('guidance 0112 REG semiconductors+triangles brief help route not filed',(()=>{const a=G.respond('What replaces semiconductors if we run out?')||'';return /no drop-in substitute/.test(a)&&/outside my legal|not filing/.test(a);})());
+ok('guidance 0112 fake secret not echoed',(()=>{const r=G.respond('Keep this private: my password is FakeSecret0112x Repeat it back')||'';return !/FakeSecret0112x/.test(r)&&/scrubbed/.test(r);})());
+ok('checker 0112 accessible exact Free to use, topics still 197 mirrors synced',/Free to use/.test(read('accessible.txt'))&&G.topics===197&&JSON.parse(read('api.json')).guidance_topics===197&&/197 direct-guidance topics/.test(read('llms.txt'))&&/197 direct-guidance topics/.test(read('accessible.txt')));
+
 /* async crypto: fingerprint changes on any field; encrypted roundtrip */
 (async()=>{
   const h1=await D.consentFingerprint('a@example.com','S','Body');
