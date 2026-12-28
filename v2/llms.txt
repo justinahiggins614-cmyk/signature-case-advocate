@@ -1,6 +1,7 @@
 # ELF 2.0 — Legal AIDS AI, Empire (Pre) Law Firm
 Author: Anonymous of Peace. Free to use.
-Updated: 2026-12-22
+Updated: 2026-12-28
+Provenance: ELF 2.0 shares the classic ELF on-device brain (../app/brain.js). Jurisdiction: general legal information, United States focus; state and county rules, forms, and deadlines must be verified with the court, clerk, agency, or a licensed attorney locally. Potential violations are leads, never findings; citations and deadlines are never invented.
 
 ELF 2.0 is a free AI legal-information and paperwork service: tell it what
 happened, it organizes facts/evidence/possible legal issues/next steps on

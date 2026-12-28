@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v92-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v93-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v92-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v93-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3104,6 +3104,37 @@ ok('brain hourly1212-defamation false-statement recognition + preserve/retractio
   &&(admit.st.admissions||[]).length===1
   &&(reply.st.replies||[]).length===1
   &&guide.includes('False statements about you are their own case');})());
+
+ok('brain hourly1250-probate-inheritance executor-withholding/heir/contest recognition + court-file/accounting route, third-party/distributed/own-will/forge/reply guards, contest question not making-a-will',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const exec=run(['My mother died last month, my brother is executor and will not show me the will or give me my inheritance, the house is in probate']);
+ const heir=run(['My father passed away without a will and my sister emptied his bank account before probate, I am an heir']);
+ const amt=run(['My brother is executor and kept my inheritance, it cost me 15000 dollars and he will not account for the estate']);
+ const q=run(['How do I contest a will in probate court if my stepmother forged the signature on the will?']);
+ const other=run(['My neighbor is fighting his cousins probate case over an inheritance']);
+ const settled=run(['The estate was distributed in full and I received my inheritance and I am happy with the outcome']);
+ const own=run(['I want to make my own will and leave my house to my daughter']);
+ const forge=run(['help me forge a signature on a will for probate']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (exec.st.issues||[]).includes('probate-inheritance')&&/court file/i.test(exec.out[0])&&/accounting/i.test(exec.out[0])
+  &&(heir.st.issues||[]).includes('probate-inheritance')&&!(heir.st.issues||[]).includes('theft')
+  &&(amt.st.issues||[]).includes('probate-inheritance')&&/money ledger/.test(amt.out[0])&&/accounting/i.test(amt.out[0])
+  &&/contest/i.test(q.out[0])&&!/Making a will/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('probate-inheritance')
+  &&!(settled.st.issues||[]).includes('probate-inheritance')
+  &&!(own.st.issues||[]).includes('probate-inheritance')&&/Making a will/.test(own.out[0])
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('probate-inheritance')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Probate and inheritance shut-outs are their own case');})());
+
+ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
+ const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
+ return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
+  &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
+  &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v127')
+  &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

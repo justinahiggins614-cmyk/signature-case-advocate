@@ -18,7 +18,7 @@
   "honest_labels": "AI assistant giving general legal information. Local conversational brain on device today; cloud LLM queued (Cloudflare, encrypted server-side key). Not a licensed lawyer, not legal advice, no privilege. Potential violations are leads, never findings. Free to use.",
   "violation_types": 484,
   "guidance_topics": 197,
-  "updated": "2026-12-22",
+  "updated": "2026-12-28",
   "free_label": "Free to use",
   "guidance_topic_index": [
     "Wrong medication from the pharmacy — safety first, then records and complaint routes",
@@ -218,5 +218,7 @@
     "Custody / visitation — direct guidance",
     "Children removed / child protective services",
     "Landlord/tenant — direct guidance"
-  ]
+  ],
+  "provenance": "ELF 2.0 shares the classic ELF on-device brain (../app/brain.js); guidance topics are an on-device index, violation types come from the Signature Law Library catalog.",
+  "jurisdiction": "General legal information, United States focus; state and county rules, forms, and deadlines must be verified locally. Never invented citations or deadlines."
 }

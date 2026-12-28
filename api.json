@@ -1,12 +1,12 @@
 {
-  "name": "ELF 2.0 \u2014 Legal AIDS AI",
+  "name": "ELF 2.0 — Legal AIDS AI",
   "author": "Anonymous of Peace",
   "free": true,
   "url": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/",
   "classic": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/",
   "llms": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/llms.txt",
   "subject_profile": {
-    "subject": "legal only \u2014 violation recognition and resolution",
+    "subject": "legal only — violation recognition and resolution",
     "rule": "LLM-smart but subject focused; off-subject brief help + route to ecosystem specialist, never dead-end",
     "brain": "local today; cloud LLM queued Cloudflare",
     "not_a_licensed_lawyer": true
@@ -21,5 +21,9 @@
     "universal_maker": true,
     "media": "image/video intake on-device only, no cloud vision",
     "legal_elf_stays_legal_only": true
-  }
+  },
+  "updated": "2026-12-28",
+  "provenance": "ELF classic + 2.0 + phone app share one on-device brain (app/brain.js); profession ELFs are networked siblings, legal ELF stays legal-only.",
+  "jurisdiction": "General legal information, United States focus; deadlines, forms, and rules are state and county specific and must be verified with the court, clerk, agency, or a licensed attorney in the user jurisdiction. Citations, case numbers, and deadlines are never invented.",
+  "source_discipline": "Potential violations are leads, never findings; citations and deadlines are never invented. Official court/agency records outrank ELF summaries; user words are kept verbatim and labeled; stored vs Signature-generated content is labeled."
 }

@@ -1,5 +1,8 @@
 # ELF 2.0 — Empire (Pre) Law Firm, The Legal AIDS AI
 By Anonymous of Peace. Free to use. Legal-only, subject-focused.
+Updated: 2026-12-28
+Provenance: ELF classic, ELF 2.0, and the phone app share one on-device brain (app/brain.js); profession ELFs are networked siblings and the legal ELF stays legal-only.
+Jurisdiction and source discipline: general legal information, United States focus; deadlines, forms, and rules are state and county specific and must be verified with the court, clerk, agency, or a licensed attorney in the user jurisdiction. Potential violations are leads, never findings; official records outrank ELF summaries; citations, case numbers, and deadlines are never invented.
 Specialized Legal Violation Recognition and Resolution AI: recognize potential violations, verify, document, communicate, resolve. Not a licensed lawyer; potential violations only, never findings, never invented citations.
 Subject profile: LLM-smart pattern (checked files -> pulled data -> looked online -> reorganized -> delivered) focused deep on law; off-subject routes to ecosystem specialist. Local brain today, cloud LLM queued (Cloudflare, encrypted server-side key).
 Privacy: case data on device; rant scan local, only jurisdiction + issue keywords query Law Library. No analytics. Other users cannot see your questions/cases.

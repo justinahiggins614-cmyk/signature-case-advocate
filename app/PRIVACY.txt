@@ -1,5 +1,5 @@
 ELF — Legal AIDS AI — Privacy Policy
-Effective 2026-12-18. Author: Anonymous of Peace.
+Effective 2026-12-18. Updated 2026-12-28. Author: Anonymous of Peace.
 No account. No tracking. No ads. No data collected by us.
 Your chats, notes and packages are stored on your phone only (IndexedDB/localStorage) and can be exported or cleared in the app.
 Online lookup is optional and off unless you type 'online …' with the checkbox on; then only that query is sent to the lookup provider (Wikipedia for Singularity; ELF sends nothing and only shows official links).
@@ -9,3 +9,4 @@ Contact: via the app website.
 Cloud brain (optional, off by default): only if you connect a backend you control/deploy and send a message does that message plus case context you include leave this phone to that backend and its AI provider, under their policies. ELF never connects or sends case data on its own. Disconnect anytime; local/offline mode then resumes.
 Speech recognition/transcription may use your browser/device provider and may not work offline; the original recording is authoritative, a transcript can contain errors.
 A SHA-256 hash detects later file changes; it does not by itself prove when a recording was made or that contents are authentic.
+Export and erase, precisely: an export is a file you download and control; plain-text and plain JSON exports are NOT encrypted, so store them like case papers. Erasing in one ELF surface erases only that surface storage in this browser (classic ELF, ELF 2.0 elf2: storage, and the phone app are separate); it does not delete exports you already downloaded, browser backups, or anything you sent yourself. Clearing browser site data can erase all of it at once. Export first if you may need the record; erase is not undoable inside ELF.

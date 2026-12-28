@@ -57,7 +57,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.gold{background:linear-gradient(
 .preview figure.big{width:min(100%,520px)}
 .preview img,.preview video{width:100%;height:140px}
 .preview figure.big img,.preview figure.big video{height:auto;max-height:60vh;object-fit:contain}
-.preview .note{width:100%;margin-top:8px;min-height:44px}
+.preview .note{width:100%;margin-top:8px;min-height:48px}
 .media-meta{color:var(--mut);font-size:12px;margin:6px 0}
 .calcvis{display:grid;gap:8px;margin:12px 0}
 .calcvis .bar-row{grid-template-columns:minmax(100px,1fr) 2fr minmax(70px,auto)}

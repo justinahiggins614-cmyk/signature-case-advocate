@@ -26,9 +26,9 @@
 .btn-primary{background:var(--grad);color:#fff;box-shadow:0 12px 30px rgba(184,134,11,.35)}
 .btn-ghost{background:var(--surface);border:1px solid var(--line)}
 .btn-danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
-.btn-sm{padding:9px 16px;font-size:14px;min-height:44px}
+.btn-sm{padding:9px 16px;font-size:14px;min-height:48px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);
-  color:var(--text);border-radius:var(--r-pill);padding:9px 14px;font:600 13px var(--font);cursor:pointer;min-height:44px}
+  color:var(--text);border-radius:var(--r-pill);padding:9px 14px;font:600 13px var(--font);cursor:pointer;min-height:48px}
 .chip:hover{background:var(--surface2)}
 /* Cards / stats / grids */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4);margin:var(--s5) 0}
@@ -60,7 +60,7 @@
 .msg .who{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
 .msg .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .msg .acts button{border:1px solid var(--line);background:var(--surface);color:var(--text);
-  border-radius:var(--r-pill);padding:6px 12px;font:600 12px var(--font);cursor:pointer;min-height:36px}
+  border-radius:var(--r-pill);padding:6px 12px;font:600 12px var(--font);cursor:pointer;min-height:48px}
 .msg.you .acts button{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}
 .typing{display:inline-flex;gap:5px;padding:14px 18px}
 .typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
@@ -74,7 +74,7 @@
 .search{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);
   border-radius:var(--r-pill);padding:6px;backdrop-filter:var(--blur)}
 .search input{flex:1;border:0;background:transparent;color:var(--text);font:500 16px var(--font);
-  padding:8px 14px;min-width:0;min-height:44px}
+  padding:8px 14px;min-width:0;min-height:48px}
 .search input:focus{outline:none}
 .field{margin-bottom:var(--s4)}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;padding:13px 16px;border-radius:var(--r-md);
