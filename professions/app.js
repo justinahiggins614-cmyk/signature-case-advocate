@@ -85,7 +85,7 @@ root.__elfMedia=function(){return media;};
 if($("hub")){var q=$("q"),sel=$("field");
  Object.keys(D.fields).sort().forEach(function(f){var o=document.createElement("option");o.value=f;o.textContent=f;sel.appendChild(o);});
  function render(){var t=q.value.toLowerCase(),f=sel.value;
-  $("grid").innerHTML=D.professions.filter(function(p){return(!f||p.field===f)&&(!t||(p.name+" "+p.field+" "+p.service+" "+p.issues.join(" ")).toLowerCase().indexOf(t)>-1);})
+  $("grid").innerHTML=D.professions.slice().sort(function(a,b){return a.field.localeCompare(b.field)||a.name.localeCompare(b.name);}).filter(function(p){return(!f||p.field===f)&&(!t||(p.name+" "+p.field+" "+p.service+" "+p.issues.join(" ")).toLowerCase().indexOf(t)>-1);})
   .map(function(p){return '<article class="card"><small>'+esc(p.field)+'</small><h3>'+esc(p.name)+' ELF</h3><p class="mut">Give the problem, photos or video. Get: '+esc(p.service)+'.</p><a class="btn" href="elf.html?id='+p.id+'">Open '+esc(p.name)+' ELF</a></article>';}).join("")||"<p>No match — use the universal maker below, any profession works.</p>";
   $("count").textContent=D.professions.length+" profession ELFs, "+Object.keys(D.fields).length+" fields. Legal ELF stays legal-only; these are its networked siblings.";}
  q.oninput=render;sel.onchange=render;render();
@@ -93,7 +93,7 @@ if($("hub")){var q=$("q"),sel=$("field");
   location.href="elf.html?id=custom&name="+encodeURIComponent(name)+"&field="+encodeURIComponent($("customField").value||"Custom");};}
 /* elf page */
 if($("elfPage")){var params=new URLSearchParams(location.search),id=params.get("id")||"plumber";
- var prof=id==="custom"?makeCustom(params.get("name"),params.get("field")):(D.professions.filter(function(p){return p.id===id;})[0]||D.professions[0]);
+ var prof=id==="custom"?makeCustom(params.get("name"),params.get("field")):(D.professions.slice().sort(function(a,b){return a.field.localeCompare(b.field)||a.name.localeCompare(b.name);}).filter(function(p){return p.id===id;})[0]||D.professions[0]);
  var fld=D.fields[prof.field]||{guardrail:"General organization help; licensed work needs licensed professionals.",safety:"Stop if unsafe; emergency services for immediate danger."};
  document.title=prof.name+" ELF";
  $("title").textContent=prof.name+" ELF";$("sub").textContent="Give the problem — describe it, add photos or video. Get a guided fix/resolution plan, calculator, records organizer and a consent-gated message draft. "+prof.service+".";
