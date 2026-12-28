@@ -41,5 +41,13 @@ t('original page plain+link',fs.existsSync(path.join(__dirname,'original.html'))
 t('sw offline scoped',/profession-elf-/.test(fs.readFileSync(path.join(__dirname,'sw.js'),'utf8')));
 t('install+manifest wiring',/beforeinstallprompt/.test(app)&&/manifestLink/.test(app)&&/serviceWorker/.test(app));
 
+
+const DB=require('./db.js');const pl2=D.professions.find(p=>p.id==='plumber');
+const recs=DB.recordsFor(pl2,D.fields[pl2.field]);
+t('own database records',recs.length>=14&&recs.every(r=>r.id&&r.kind&&r.title));
+t('db ai search',DB.searchDb(recs,'leak records escalation').length>0);
+t('database pages exist',fs.existsSync(path.join(__dirname,'database.html'))&&fs.existsSync(path.join(__dirname,'database-original.html'))&&fs.existsSync(path.join(__dirname,'db.js')));
+t('registry database linked',reg.capabilities.every(c=>c.database&&c.database.v2&&c.database.phone_app_linked));
+
 console.log(`professions tests: ${pass} pass, ${fail} fail`);
 process.exit(fail?1:0);

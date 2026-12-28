@@ -43,7 +43,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=software-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=software-engineer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-devops-engineer",
@@ -83,7 +89,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=devops-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=devops-engineer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-data-analyst",
@@ -123,7 +135,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=data-analyst",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=data-analyst",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-cybersecurity-analyst",
@@ -163,7 +181,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=cybersecurity-analyst",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=cybersecurity-analyst",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-doctor-visit",
@@ -203,7 +227,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=doctor-visit",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=doctor-visit",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-nurse",
@@ -243,7 +273,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=nurse",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=nurse",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-pharmacist-info",
@@ -283,7 +319,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=pharmacist-info",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=pharmacist-info",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-dentist-visit",
@@ -323,7 +365,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=dentist-visit",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=dentist-visit",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-accountant",
@@ -363,7 +411,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=accountant",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=accountant",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-bookkeeper",
@@ -403,7 +457,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=bookkeeper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=bookkeeper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-project-manager",
@@ -443,7 +503,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=project-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=project-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-hr-specialist",
@@ -483,7 +549,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=hr-specialist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=hr-specialist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-civil-engineer",
@@ -523,7 +595,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=civil-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=civil-engineer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-mechanical-engineer",
@@ -563,7 +641,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=mechanical-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=mechanical-engineer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-electrical-engineer",
@@ -603,7 +687,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=electrical-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=electrical-engineer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-architect",
@@ -643,7 +733,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=architect",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=architect",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-chef",
@@ -683,7 +779,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=chef",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=chef",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-restaurant-manager",
@@ -723,7 +825,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=restaurant-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=restaurant-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-retail-manager",
@@ -763,7 +871,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=retail-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=retail-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-hair-stylist",
@@ -803,7 +917,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=hair-stylist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=hair-stylist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-legal-case",
@@ -843,7 +963,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=legal-case",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=legal-case",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-police-report-organizer",
@@ -883,7 +1009,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=police-report-organizer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=police-report-organizer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-permit-clerk-helper",
@@ -923,7 +1055,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=permit-clerk-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=permit-clerk-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-fire-safety",
@@ -963,7 +1101,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=fire-safety",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=fire-safety",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-graphic-designer",
@@ -1003,7 +1147,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=graphic-designer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=graphic-designer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-video-editor",
@@ -1043,7 +1193,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=video-editor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=video-editor",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-photographer",
@@ -1083,7 +1239,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=photographer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=photographer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-writer-editor",
@@ -1123,7 +1285,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=writer-editor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=writer-editor",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-lab-scientist",
@@ -1163,7 +1331,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=lab-scientist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=lab-scientist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-environmental-scientist",
@@ -1203,7 +1377,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=environmental-scientist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=environmental-scientist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-math-tutor-scientist",
@@ -1243,7 +1423,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=math-tutor-scientist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=math-tutor-scientist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-geologist",
@@ -1283,7 +1469,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=geologist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=geologist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-plumber",
@@ -1324,7 +1516,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=plumber",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=plumber",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-electrician",
@@ -1364,7 +1562,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=electrician",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=electrician",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-contractor",
@@ -1404,7 +1608,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=contractor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=contractor",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-hvac-technician",
@@ -1444,7 +1654,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=hvac-technician",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=hvac-technician",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-content-creator",
@@ -1484,7 +1700,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=content-creator",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=content-creator",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-gig-driver",
@@ -1524,7 +1746,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=gig-driver",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=gig-driver",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-ai-consultant",
@@ -1564,7 +1792,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=ai-consultant",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=ai-consultant",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-online-seller",
@@ -1604,7 +1838,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=online-seller",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=online-seller",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-mechanic",
@@ -1644,7 +1884,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=mechanic",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=mechanic",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-truck-dispatcher",
@@ -1684,7 +1930,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=truck-dispatcher",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=truck-dispatcher",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-fleet-manager",
@@ -1724,7 +1976,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=fleet-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=fleet-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-mover",
@@ -1764,7 +2022,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=mover",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=mover",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-teacher",
@@ -1804,7 +2068,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=teacher",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=teacher",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-tutor",
@@ -1844,7 +2114,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=tutor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=tutor",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-school-counselor-helper",
@@ -1884,7 +2160,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=school-counselor-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=school-counselor-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-trainer-educator",
@@ -1924,7 +2206,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=trainer-educator",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=trainer-educator",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-personal-trainer",
@@ -1964,7 +2252,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=personal-trainer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=personal-trainer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-coach",
@@ -2004,7 +2298,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=coach",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=coach",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-physical-therapy-info",
@@ -2044,7 +2344,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=physical-therapy-info",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=physical-therapy-info",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-sports-manager",
@@ -2084,7 +2390,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=sports-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=sports-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-production-manager",
@@ -2124,7 +2436,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=production-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=production-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-quality-inspector",
@@ -2164,7 +2482,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=quality-inspector",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=quality-inspector",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-machinist",
@@ -2204,7 +2528,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=machinist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=machinist",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-warehouse-lead",
@@ -2244,7 +2574,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=warehouse-lead",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=warehouse-lead",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-farmer",
@@ -2284,7 +2620,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=farmer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=farmer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-vet-visit",
@@ -2324,7 +2666,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=vet-visit",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=vet-visit",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-food-producer",
@@ -2364,7 +2712,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=food-producer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=food-producer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-landscaper",
@@ -2404,7 +2758,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=landscaper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=landscaper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-social-worker-helper",
@@ -2444,7 +2804,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=social-worker-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=social-worker-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-nonprofit-manager",
@@ -2484,7 +2850,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=nonprofit-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=nonprofit-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-caregiver",
@@ -2524,7 +2896,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=caregiver",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=caregiver",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-community-organizer",
@@ -2564,7 +2942,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=community-organizer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=community-organizer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-solar-installer-helper",
@@ -2604,7 +2988,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=solar-installer-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=solar-installer-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-utility-bill-helper",
@@ -2644,7 +3034,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=utility-bill-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=utility-bill-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-environmental-cleanup",
@@ -2684,7 +3080,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=environmental-cleanup",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=environmental-cleanup",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-energy-auditor-helper",
@@ -2724,7 +3126,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=energy-auditor-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=energy-auditor-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-realtor",
@@ -2764,7 +3172,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=realtor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=realtor",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-property-manager",
@@ -2804,7 +3218,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=property-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=property-manager",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-home-inspector-helper",
@@ -2844,7 +3264,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=home-inspector-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=home-inspector-helper",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   },
   {
    "capability_id": "elf-profession-mortgage-organizer",
@@ -2884,7 +3310,13 @@
    "status": "live-pending-verify",
    "version": "1.0",
    "author": "Anonymous of Peace",
-   "free": true
+   "free": true,
+   "database": {
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database-original.html?id=mortgage-organizer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/database.html?id=mortgage-organizer",
+    "db_ai": "local record search in database page",
+    "phone_app_linked": true
+   }
   }
  ]
 }

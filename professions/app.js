@@ -74,6 +74,7 @@ root.__elfMedia=function(){return media;};
   if(ml&&pid!=="custom")ml.href="manifests/"+pid+"-"+ver+".webmanifest";
   var ov=document.getElementById("otherVersion");
   if(ov){ov.href=(isOrig?"elf.html":"original.html")+location.search;ov.textContent=isOrig?"Open 2.0 version":"Open original version";}
+  var dbl=document.getElementById("dbLink");if(dbl)dbl.href="database.html?id="+pid;
   var ask=document.getElementById("askSingularity");
   if(ask)ask.href="https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q="+encodeURIComponent(pid.replace(/-/g," ")+" ELF help");
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
