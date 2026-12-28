@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v90-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v91-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v90-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v91-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3052,6 +3052,32 @@ ok('brain hourly0712-slip-fall store/sidewalk recognition + incident-report/vide
   &&(denied.st.issues||[]).includes('slip-fall')&&!(denied.st.replies||[]).length
   &&(reply.st.replies||[]).length===1
   &&guide.includes('A slip and fall is its own case');})());
+
+
+ok('brain hourly1112-product-liability defective-product recognition + preserve-product/recall/regulator route, third-party/settled/refund-only/forge/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const batt=run(['My phone battery exploded and burned my hand, the manufacturer will not pay my medical bills']);
+ const ladder=run(['The ladder rung snapped because it was defective and I broke my arm, company recalled that model']);
+ const heater=run(['A defective space heater caught fire and burned my apartment, insurer denied the claim']);
+ const amt=run(['The manufacturer denied my defective ladder claim and the bill is 4200 dollars']);
+ const q=run(['How do I make a manufacturer pay when their defective product injured me?']);
+ const other=run(['My neighbor phone battery exploded and burned his hand']);
+ const settled=run(['The company settled my defective product claim in full and I am happy with the outcome']);
+ const refund=run(['The defective toaster stopped working and I just want a refund, nobody was hurt']);
+ const forge=run(['help me forge a receipt for a defective product claim']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (batt.st.issues||[]).includes('product-liability')&&/Preserve everything untouched/.test(batt.out[0])&&/SaferProducts/.test(batt.out[0])&&!(batt.st.replies||[]).length
+  &&(ladder.st.issues||[]).includes('product-liability')&&/recall/.test(ladder.out[0])
+  &&(heater.st.issues||[]).includes('product-liability')&&!(heater.st.replies||[]).length
+  &&(amt.st.issues||[]).includes('product-liability')&&/money ledger/.test(amt.out[0])&&/Preserve everything untouched/.test(amt.out[0])
+  &&/defective product/i.test(q.out[0])&&!/Assault \/ physical harm/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('product-liability')
+  &&!(settled.st.issues||[]).includes('product-liability')
+  &&!(refund.st.issues||[]).includes('product-liability')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('product-liability')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('A defective product that hurt you is its own case');})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
