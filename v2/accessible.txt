@@ -52,7 +52,7 @@ AI-READABLE LINKS
 - llms.txt: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/llms.txt
 - api.json: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/api.json
 - Accessible text: https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/accessible.txt
-Updated: 2026-12-22
+Updated: 2026-12-28
 
 GUIDANCE TOPIC INDEX (197 direct-guidance topics, enumerated)
 1. Wrong medication from the pharmacy — safety first, then records and complaint routes
