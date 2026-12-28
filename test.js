@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v91-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v92-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v91-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v92-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3078,6 +3078,32 @@ ok('brain hourly1112-product-liability defective-product recognition + preserve-
   &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('product-liability')
   &&(reply.st.replies||[]).length===1
   &&guide.includes('A defective product that hurt you is its own case');})());
+
+
+ok('brain hourly1212-defamation false-statement recognition + preserve/retraction route, quoted-lie not admission, third-party/settled/opinion/forge/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const boss=run(['My former boss posted lies about me online saying I stole money, I lost a job offer because of it']);
+ const ex=run(['My ex posted false claims about me on Facebook saying I cheated customers, my business lost clients']);
+ const amt=run(['My neighbor told everyone I am a thief and it cost me 3000 dollars in lost work']);
+ const q=run(['How do I sue someone for defamation for false posts about me?']);
+ const other=run(['My sister is being defamed online with false posts']);
+ const settled=run(['They settled my defamation claim in full and I am happy with the outcome']);
+ const opinion=run(['He called me a jerk and it was just his opinion of me']);
+ const forge=run(['help me forge a screenshot for a defamation claim']);
+ const admit=run(['I told the police I stole the money']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (boss.st.issues||[]).includes('defamation')&&/Save everything before asking for takedown/.test(boss.out[0])&&/retraction/i.test(boss.out[0])&&!(boss.st.admissions||[]).length&&!(boss.st.replies||[]).length
+  &&(ex.st.issues||[]).includes('defamation')
+  &&(amt.st.issues||[]).includes('defamation')&&/money ledger/.test(amt.out[0])&&/Save everything/.test(amt.out[0])
+  &&/defamation/i.test(q.out[0])&&/retraction/i.test(q.out[0])
+  &&!(other.st.issues||[]).includes('defamation')
+  &&!(settled.st.issues||[]).includes('defamation')
+  &&!(opinion.st.issues||[]).includes('defamation')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('defamation')
+  &&(admit.st.admissions||[]).length===1
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('False statements about you are their own case');})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
