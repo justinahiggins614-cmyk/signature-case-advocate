@@ -1,0 +1,19 @@
+{
+ "name": "Nurse ELF original",
+ "short_name": "Nurse ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=nurse",
+ "start_url": "../original.html?id=nurse",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Nurse ELF original: organize care tasks, handover and patient questions. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/nurse.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

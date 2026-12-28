@@ -1,0 +1,19 @@
+{
+ "name": "Caregiver ELF original",
+ "short_name": "Caregiver ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=caregiver",
+ "start_url": "../original.html?id=caregiver",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Caregiver ELF original: organize care schedules, meds questions and family updates. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/caregiver.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

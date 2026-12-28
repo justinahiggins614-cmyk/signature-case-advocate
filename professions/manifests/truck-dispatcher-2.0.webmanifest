@@ -1,0 +1,19 @@
+{
+ "name": "Truck Dispatcher ELF 2.0",
+ "short_name": "Truck Dispatcher ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=truck-dispatcher",
+ "start_url": "../elf.html?id=truck-dispatcher",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Truck Dispatcher ELF 2.0: plan loads, routes, drivers and delivery records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/truck-dispatcher.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

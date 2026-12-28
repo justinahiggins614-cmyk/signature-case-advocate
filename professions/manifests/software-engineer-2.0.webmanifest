@@ -1,0 +1,19 @@
+{
+ "name": "Software Engineer ELF 2.0",
+ "short_name": "Software Engineer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=software-engineer",
+ "start_url": "../elf.html?id=software-engineer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Software Engineer ELF 2.0: debug, plan and document software work. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/software-engineer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

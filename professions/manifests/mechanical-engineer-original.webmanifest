@@ -1,0 +1,19 @@
+{
+ "name": "Mechanical Engineer ELF original",
+ "short_name": "Mechanical Enginee ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=mechanical-engineer",
+ "start_url": "../original.html?id=mechanical-engineer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Mechanical Engineer ELF original: plan machine fixes, tolerances and maintenance. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/mechanical-engineer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

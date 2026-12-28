@@ -1,0 +1,19 @@
+{
+ "name": "Production Manager ELF original",
+ "short_name": "Production Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=production-manager",
+ "start_url": "../original.html?id=production-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Production Manager ELF original: plan output, downtime, quality and staffing. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/production-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

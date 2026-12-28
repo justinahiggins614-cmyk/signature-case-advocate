@@ -1,0 +1,19 @@
+{
+ "name": "Community Organizer ELF original",
+ "short_name": "Community Organize ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=community-organizer",
+ "start_url": "../original.html?id=community-organizer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Community Organizer ELF original: plan meetings, outreach and issue campaigns. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/community-organizer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

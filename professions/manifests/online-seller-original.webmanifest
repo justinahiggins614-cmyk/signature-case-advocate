@@ -1,0 +1,19 @@
+{
+ "name": "Online Seller ELF original",
+ "short_name": "Online Seller ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=online-seller",
+ "start_url": "../original.html?id=online-seller",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Online Seller ELF original: organize listings, orders, returns and disputes. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/online-seller.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

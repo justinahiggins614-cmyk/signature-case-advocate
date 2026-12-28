@@ -1,0 +1,19 @@
+{
+ "name": "Hair Stylist ELF 2.0",
+ "short_name": "Hair Stylist ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=hair-stylist",
+ "start_url": "../elf.html?id=hair-stylist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Hair Stylist ELF 2.0: plan appointments, formulas and client records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/hair-stylist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

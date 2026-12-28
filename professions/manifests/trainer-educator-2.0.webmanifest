@@ -1,0 +1,19 @@
+{
+ "name": "Corporate Trainer ELF 2.0",
+ "short_name": "Corporate Trainer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=trainer-educator",
+ "start_url": "../elf.html?id=trainer-educator",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Corporate Trainer ELF 2.0: build training plans, materials and assessments. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/trainer-educator.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

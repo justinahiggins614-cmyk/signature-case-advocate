@@ -1,0 +1,19 @@
+{
+ "name": "Mortgage Organizer ELF original",
+ "short_name": "Mortgage Organizer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=mortgage-organizer",
+ "start_url": "../original.html?id=mortgage-organizer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Mortgage Organizer ELF original: organize documents, quotes and closing checklist. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/mortgage-organizer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

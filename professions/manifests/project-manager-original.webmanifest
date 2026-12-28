@@ -1,0 +1,19 @@
+{
+ "name": "Project Manager ELF original",
+ "short_name": "Project Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=project-manager",
+ "start_url": "../original.html?id=project-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Project Manager ELF original: plan scope, schedule, risks and status. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/project-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

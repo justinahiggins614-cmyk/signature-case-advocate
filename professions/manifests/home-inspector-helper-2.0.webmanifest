@@ -1,0 +1,19 @@
+{
+ "name": "Home Inspection Helper ELF 2.0",
+ "short_name": "Home Inspection He ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=home-inspector-helper",
+ "start_url": "../elf.html?id=home-inspector-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Home Inspection Helper ELF 2.0: organize inspection findings and repair priorities. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/home-inspector-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

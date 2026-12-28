@@ -1,0 +1,19 @@
+{
+ "name": "Video Editor ELF original",
+ "short_name": "Video Editor ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=video-editor",
+ "start_url": "../original.html?id=video-editor",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Video Editor ELF original: organize footage, cuts, captions and exports. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/video-editor.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

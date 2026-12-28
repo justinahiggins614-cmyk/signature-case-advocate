@@ -1,0 +1,19 @@
+{
+ "name": "Legal Case (route to Legal ELF) ELF original",
+ "short_name": "Legal Case (route  ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=legal-case",
+ "start_url": "../original.html?id=legal-case",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Legal Case (route to Legal ELF) ELF original: route legal matters to the legal ELF with records organized. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/legal-case.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

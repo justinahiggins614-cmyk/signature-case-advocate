@@ -1,0 +1,19 @@
+{
+ "name": "Landscaper ELF original",
+ "short_name": "Landscaper ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=landscaper",
+ "start_url": "../original.html?id=landscaper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Landscaper ELF original: plan planting, irrigation, maintenance and quotes. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/landscaper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Restaurant Manager ELF original",
+ "short_name": "Restaurant Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=restaurant-manager",
+ "start_url": "../original.html?id=restaurant-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Restaurant Manager ELF original: organize shifts, stock, complaints and service recovery. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/restaurant-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

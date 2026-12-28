@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profession ELF</title><link id="manifestLink" rel="manifest" href="manifests/plumber-2.0.webmanifest"><meta name="theme-color" content="#050b1d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="style.css"></head><body>
+<header><p><a href="index.html">← All profession ELFs</a> · <a href="https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/">Singularity main AI</a> · <a href="https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/jobs/">Jobs</a></p>
+<h1 id="title">Profession ELF</h1><p class="row"><button id="installBtn" type="button">Install this profession app</button> <a id="otherVersion" class="btn" href="#">Other version</a> <a id="askSingularity" class="btn" href="https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/">Ask Singularity main AI</a></p><p><small id="installNote">Separate phone app for this profession and version. If install prompt does not appear, use browser menu: Install app / Add to Home Screen.</small></p><p id="sub"></p></header>
+<main id="elfPage">
+<section class="glass warn"><h2>1. Safety first</h2><p id="safety"></p><p class="mut" id="guardrail"></p>
+<label><input type="checkbox" id="safetyOk" style="min-height:auto"> I read the safety note; no immediate danger, or I have called emergency/qualified help.</label></section>
+
+<section class="glass"><h2>2. Chat intake — describe it, show it</h2>
+<div class="chat" id="chat" aria-live="polite"></div>
+<div id="chips" style="margin:10px 0"></div>
+<div class="row"><input id="chatInput" placeholder="What happened? e.g. leak under sink since Tuesday, $40 part quoted" aria-label="Chat message">
+<button id="send">Send</button></div>
+<h3>Photo / video chat intake</h3>
+<p class="mut">Take or attach a photo or video of the problem. It previews here and <strong>stays on your device</strong> — never uploaded, and this local ELF cannot see or analyze it, so describe what it shows in chat. <span id="mediaCount"></span></p>
+<div class="row">
+<label class="btn" style="text-align:center">📷 Take photo<input id="photoInput" type="file" accept="image/*" capture="environment" hidden></label>
+<label class="btn" style="text-align:center">🎥 Take video<input id="videoInput" type="file" accept="video/*" capture="environment" hidden></label>
+<label class="btn" style="text-align:center">Attach photo/video<input id="fileInput" type="file" accept="image/*,video/*" multiple hidden></label>
+</div><div class="preview" id="preview" style="margin-top:12px"></div></section>
+
+<section class="glass"><h2>3. Structured questions</h2>
+<label>Describe the issue</label><textarea id="describe" rows="3" style="width:100%"></textarea>
+<div class="row"><div><label>When did it start?</label><input id="when" style="width:100%"></div>
+<div><label>Severity / urgency</label><select id="severity" style="width:100%"><option>Low</option><option>Medium</option><option>High</option><option>Emergency — escalate now</option></select></div>
+<div><label>Deadline</label><input id="deadline" style="width:100%"></div></div>
+<label>Already tried</label><input id="tried" style="width:100%">
+<p class="mut">Records to gather: <span id="records"></span></p></section>
+
+<section class="glass"><h2>4. Tools, parts, materials + calculator</h2>
+<p class="mut">Enter your numbers (hours/units/cases, rate/price, extra). Real math, on device.</p>
+<div class="row"><input id="ca" type="number" placeholder="Amount 1" aria-label="Amount 1"><input id="cb" type="number" placeholder="Rate / per" aria-label="Rate"><input id="cc" type="number" placeholder="Extra / capacity" aria-label="Extra">
+<button id="calcBtn">Calculate</button></div><p id="calcOut" aria-live="polite"></p></section>
+
+<section class="glass"><h2>5. Guided fix / resolution plan</h2>
+<div class="row"><button id="planBtn" class="gold">Build my plan</button><button id="dlPlan">Download plan (.txt)</button></div>
+<textarea id="plan" rows="14" style="width:100%;margin-top:12px" aria-label="Your plan"></textarea>
+<p class="mut">Verify step is inside the plan: test against the original symptom, record result, escalate to <span id="party"></span> if unsafe, licensed, worsening or beyond your tools.</p></section>
+
+<section class="glass"><h2>6. Message draft — your consent, never auto-sent</h2>
+<button id="draftBtn">Draft message to responsible party</button>
+<textarea id="draft" rows="6" style="width:100%;margin-top:12px" aria-label="Message draft"></textarea>
+<label><input type="checkbox" id="consent" style="min-height:auto"> I reviewed this draft and I will send it myself.</label>
+<div class="row"><button id="copyDraft" disabled>Copy draft</button><button id="dlDraft" disabled>Download draft</button></div></section>
+
+<section class="glass"><h2>Network</h2><p>
+<a href="https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/">Singularity main AI</a> ·
+<a href="https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/jobs/">Jobs service page</a> ·
+<a href="https://justinahiggins614-cmyk.github.io/signature-anything-maker-2-0/">Anything Maker</a>
+<a id="lawLink" style="display:none" href="https://justinahiggins614-cmyk.github.io/signature-law-library/"> · Law Library</a>
+· <a href="../v2/">Legal ELF</a> · <a href="accessible.html">Accessible</a></p></section>
+</main><footer><small>Local rule brain, not an LLM. No cloud vision. Media never leaves this device. Not a licensed professional.</small></footer>
+<script src="data.js"></script><script src="app.js"></script></body></html>

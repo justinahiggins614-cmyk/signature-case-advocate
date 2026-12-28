@@ -1,0 +1,19 @@
+{
+ "name": "HR Specialist ELF original",
+ "short_name": "HR Specialist ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=hr-specialist",
+ "start_url": "../original.html?id=hr-specialist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "HR Specialist ELF original: organize hiring, onboarding and workplace issue records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/hr-specialist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

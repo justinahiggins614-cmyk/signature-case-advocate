@@ -1,0 +1,19 @@
+{
+ "name": "Warehouse Lead ELF original",
+ "short_name": "Warehouse Lead ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=warehouse-lead",
+ "start_url": "../original.html?id=warehouse-lead",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Warehouse Lead ELF original: organize receiving, picking, stock and safety. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/warehouse-lead.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

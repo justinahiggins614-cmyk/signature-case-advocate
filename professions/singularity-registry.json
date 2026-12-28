@@ -1,0 +1,2890 @@
+{
+ "registry": "profession-elfs",
+ "date": "2026-12-27",
+ "count": 72,
+ "note": "Registry-ready export for Singularity main AI capability router; each profession separate original+2.0 phone app.",
+ "capabilities": [
+  {
+   "capability_id": "elf-profession-software-engineer",
+   "name": "Software Engineer ELF",
+   "field": "Software & IT",
+   "description": "debug, plan and document software work",
+   "keywords": [
+    "bug/crash",
+    "feature build",
+    "performance",
+    "deployment",
+    "code review",
+    "software engineer",
+    "software & it"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=software-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=software-engineer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Software%20Engineer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/software-engineer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/software-engineer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/software-engineer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-devops-engineer",
+   "name": "DevOps Engineer ELF",
+   "field": "Software & IT",
+   "description": "plan deploys, incidents and infrastructure changes",
+   "keywords": [
+    "outage",
+    "deploy failure",
+    "scaling",
+    "backup/restore",
+    "devops engineer",
+    "software & it"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=devops-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=devops-engineer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=DevOps%20Engineer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/devops-engineer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/devops-engineer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/devops-engineer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-data-analyst",
+   "name": "Data Analyst ELF",
+   "field": "Software & IT",
+   "description": "clean data, build reports and check numbers",
+   "keywords": [
+    "dirty data",
+    "report build",
+    "metric mismatch",
+    "dashboard",
+    "data analyst",
+    "software & it"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=data-analyst",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=data-analyst",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Data%20Analyst%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/data-analyst-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/data-analyst-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/data-analyst.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-cybersecurity-analyst",
+   "name": "Cybersecurity Analyst ELF",
+   "field": "Software & IT",
+   "description": "organize a security incident and hardening checklist",
+   "keywords": [
+    "suspicious login",
+    "malware worry",
+    "phishing",
+    "access review",
+    "cybersecurity analyst",
+    "software & it"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=cybersecurity-analyst",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=cybersecurity-analyst",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Cybersecurity%20Analyst%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/cybersecurity-analyst-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/cybersecurity-analyst-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/cybersecurity-analyst.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-doctor-visit",
+   "name": "Doctor Visit Organizer ELF",
+   "field": "Healthcare",
+   "description": "organize symptoms, records and questions for your clinician",
+   "keywords": [
+    "symptom timeline",
+    "test results to discuss",
+    "referral",
+    "second opinion prep",
+    "doctor visit organizer",
+    "healthcare"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=doctor-visit",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=doctor-visit",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Doctor%20Visit%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/doctor-visit-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/doctor-visit-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/doctor-visit.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-nurse",
+   "name": "Nurse ELF",
+   "field": "Healthcare",
+   "description": "organize care tasks, handover and patient questions",
+   "keywords": [
+    "handover",
+    "care plan",
+    "medication questions for clinician",
+    "discharge prep",
+    "nurse",
+    "healthcare"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=nurse",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=nurse",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Nurse%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/nurse-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/nurse-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/nurse.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-pharmacist-info",
+   "name": "Pharmacist Information ELF",
+   "field": "Healthcare",
+   "description": "organize medication questions for a pharmacist",
+   "keywords": [
+    "side-effect question",
+    "interaction question",
+    "refill problem",
+    "storage",
+    "pharmacist information",
+    "healthcare"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=pharmacist-info",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=pharmacist-info",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Pharmacist%20Information%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/pharmacist-info-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/pharmacist-info-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/pharmacist-info.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-dentist-visit",
+   "name": "Dentist Visit Organizer ELF",
+   "field": "Healthcare",
+   "description": "organize dental pain timeline and treatment questions",
+   "keywords": [
+    "tooth pain",
+    "broken tooth",
+    "quote questions",
+    "aftercare",
+    "dentist visit organizer",
+    "healthcare"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=dentist-visit",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=dentist-visit",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Dentist%20Visit%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/dentist-visit-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/dentist-visit-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/dentist-visit.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-accountant",
+   "name": "Accountant ELF",
+   "field": "Business, Finance & Ops",
+   "description": "organize books, receipts and questions for your accountant",
+   "keywords": [
+    "missing receipts",
+    "reconciliation",
+    "invoice dispute",
+    "year-end prep",
+    "accountant",
+    "business, finance & ops"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=accountant",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=accountant",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Accountant%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/accountant-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/accountant-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/accountant.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-bookkeeper",
+   "name": "Bookkeeper ELF",
+   "field": "Business, Finance & Ops",
+   "description": "sort transactions and close the month cleanly",
+   "keywords": [
+    "uncategorized spend",
+    "bank mismatch",
+    "payroll records",
+    "sales tax records",
+    "bookkeeper",
+    "business, finance & ops"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=bookkeeper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=bookkeeper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Bookkeeper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/bookkeeper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/bookkeeper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/bookkeeper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-project-manager",
+   "name": "Project Manager ELF",
+   "field": "Business, Finance & Ops",
+   "description": "plan scope, schedule, risks and status",
+   "keywords": [
+    "slipping deadline",
+    "scope creep",
+    "blocked task",
+    "stakeholder update",
+    "project manager",
+    "business, finance & ops"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=project-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=project-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Project%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/project-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/project-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/project-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-hr-specialist",
+   "name": "HR Specialist ELF",
+   "field": "Business, Finance & Ops",
+   "description": "organize hiring, onboarding and workplace issue records",
+   "keywords": [
+    "hiring pipeline",
+    "onboarding",
+    "policy question",
+    "workplace complaint records",
+    "hr specialist",
+    "business, finance & ops"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=hr-specialist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=hr-specialist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=HR%20Specialist%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/hr-specialist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/hr-specialist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/hr-specialist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-civil-engineer",
+   "name": "Civil Engineer ELF",
+   "field": "Engineering",
+   "description": "organize site, drainage and structure project records",
+   "keywords": [
+    "drainage",
+    "road/driveway",
+    "retaining wall",
+    "permit questions",
+    "civil engineer",
+    "engineering"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=civil-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=civil-engineer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Civil%20Engineer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/civil-engineer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/civil-engineer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/civil-engineer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-mechanical-engineer",
+   "name": "Mechanical Engineer ELF",
+   "field": "Engineering",
+   "description": "plan machine fixes, tolerances and maintenance",
+   "keywords": [
+    "vibration",
+    "overheating",
+    "part failure",
+    "maintenance plan",
+    "mechanical engineer",
+    "engineering"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=mechanical-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=mechanical-engineer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Mechanical%20Engineer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mechanical-engineer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mechanical-engineer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/mechanical-engineer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-electrical-engineer",
+   "name": "Electrical Engineer ELF",
+   "field": "Engineering",
+   "description": "organize load, circuit and equipment questions",
+   "keywords": [
+    "load calculation",
+    "tripping breaker",
+    "equipment sizing",
+    "controls",
+    "electrical engineer",
+    "engineering"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=electrical-engineer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=electrical-engineer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Electrical%20Engineer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/electrical-engineer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/electrical-engineer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/electrical-engineer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-architect",
+   "name": "Architect ELF",
+   "field": "Engineering",
+   "description": "organize design brief, plans and permit questions",
+   "keywords": [
+    "layout brief",
+    "addition",
+    "code questions",
+    "contractor bids",
+    "architect",
+    "engineering"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=architect",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=architect",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Architect%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/architect-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/architect-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/architect.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-chef",
+   "name": "Chef ELF",
+   "field": "Hospitality, Retail & Personal",
+   "description": "plan menus, prep, costing and kitchen fixes",
+   "keywords": [
+    "menu costing",
+    "prep plan",
+    "equipment issue",
+    "food safety",
+    "chef",
+    "hospitality, retail & personal"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=chef",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=chef",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Chef%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/chef-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/chef-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/chef.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-restaurant-manager",
+   "name": "Restaurant Manager ELF",
+   "field": "Hospitality, Retail & Personal",
+   "description": "organize shifts, stock, complaints and service recovery",
+   "keywords": [
+    "staffing gap",
+    "stock shortage",
+    "guest complaint",
+    "cost creep",
+    "restaurant manager",
+    "hospitality, retail & personal"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=restaurant-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=restaurant-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Restaurant%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/restaurant-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/restaurant-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/restaurant-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-retail-manager",
+   "name": "Retail Manager ELF",
+   "field": "Hospitality, Retail & Personal",
+   "description": "organize stock, displays, returns and loss records",
+   "keywords": [
+    "stock mismatch",
+    "return dispute",
+    "display plan",
+    "shrinkage",
+    "retail manager",
+    "hospitality, retail & personal"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=retail-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=retail-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Retail%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/retail-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/retail-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/retail-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-hair-stylist",
+   "name": "Hair Stylist ELF",
+   "field": "Hospitality, Retail & Personal",
+   "description": "plan appointments, formulas and client records",
+   "keywords": [
+    "color correction plan",
+    "booking gaps",
+    "product choice",
+    "complaint",
+    "hair stylist",
+    "hospitality, retail & personal"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=hair-stylist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=hair-stylist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Hair%20Stylist%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/hair-stylist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/hair-stylist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/hair-stylist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-legal-case",
+   "name": "Legal Case (route to Legal ELF) ELF",
+   "field": "Law, Government & Safety",
+   "description": "route legal matters to the legal ELF with records organized",
+   "keywords": [
+    "police conduct",
+    "landlord/tenant",
+    "consumer dispute",
+    "records request",
+    "legal case (route to legal elf)",
+    "law, government & safety"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=legal-case",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=legal-case",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Legal%20Case%20(route%20to%20Legal%20ELF)%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/legal-case-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/legal-case-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/legal-case.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-police-report-organizer",
+   "name": "Police Report Organizer ELF",
+   "field": "Law, Government & Safety",
+   "description": "organize facts and evidence for a report",
+   "keywords": [
+    "theft",
+    "damage",
+    "harassment",
+    "lost property",
+    "police report organizer",
+    "law, government & safety"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=police-report-organizer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=police-report-organizer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Police%20Report%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/police-report-organizer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/police-report-organizer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/police-report-organizer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-permit-clerk-helper",
+   "name": "Permit & Government Forms Helper ELF",
+   "field": "Law, Government & Safety",
+   "description": "organize forms, documents and agency follow-up",
+   "keywords": [
+    "permit application",
+    "benefits form",
+    "license renewal",
+    "records request",
+    "permit & government forms helper",
+    "law, government & safety"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=permit-clerk-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=permit-clerk-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Permit%20&%20Government%20Forms%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/permit-clerk-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/permit-clerk-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/permit-clerk-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-fire-safety",
+   "name": "Fire Safety Organizer ELF",
+   "field": "Law, Government & Safety",
+   "description": "plan alarms, exits and inspection readiness",
+   "keywords": [
+    "alarm fault",
+    "exit blocked",
+    "inspection prep",
+    "extinguisher dates",
+    "fire safety organizer",
+    "law, government & safety"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=fire-safety",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=fire-safety",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Fire%20Safety%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/fire-safety-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/fire-safety-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/fire-safety.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-graphic-designer",
+   "name": "Graphic Designer ELF",
+   "field": "Media, Arts & Design",
+   "description": "brief, design, revise and deliver artwork",
+   "keywords": [
+    "logo brief",
+    "revision chaos",
+    "print setup",
+    "brand kit",
+    "graphic designer",
+    "media, arts & design"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=graphic-designer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=graphic-designer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Graphic%20Designer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/graphic-designer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/graphic-designer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/graphic-designer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-video-editor",
+   "name": "Video Editor ELF",
+   "field": "Media, Arts & Design",
+   "description": "organize footage, cuts, captions and exports",
+   "keywords": [
+    "rough cut",
+    "captioning",
+    "export settings",
+    "revision notes",
+    "video editor",
+    "media, arts & design"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=video-editor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=video-editor",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Video%20Editor%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/video-editor-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/video-editor-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/video-editor.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-photographer",
+   "name": "Photographer ELF",
+   "field": "Media, Arts & Design",
+   "description": "plan shoots, selects, delivery and print",
+   "keywords": [
+    "shoot plan",
+    "culling",
+    "color fix",
+    "print order",
+    "photographer",
+    "media, arts & design"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=photographer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=photographer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Photographer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/photographer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/photographer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/photographer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-writer-editor",
+   "name": "Writer & Editor ELF",
+   "field": "Media, Arts & Design",
+   "description": "outline, draft, edit and fact-check writing",
+   "keywords": [
+    "outline",
+    "rewrite",
+    "fact check",
+    "submission",
+    "writer & editor",
+    "media, arts & design"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=writer-editor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=writer-editor",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Writer%20&%20Editor%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/writer-editor-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/writer-editor-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/writer-editor.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-lab-scientist",
+   "name": "Lab Scientist ELF",
+   "field": "Science",
+   "description": "organize experiments, data and lab records",
+   "keywords": [
+    "experiment plan",
+    "data anomaly",
+    "equipment calibration",
+    "report",
+    "lab scientist",
+    "science"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=lab-scientist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=lab-scientist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Lab%20Scientist%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/lab-scientist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/lab-scientist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/lab-scientist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-environmental-scientist",
+   "name": "Environmental Scientist ELF",
+   "field": "Science",
+   "description": "organize sampling, site data and reports",
+   "keywords": [
+    "sampling plan",
+    "contamination worry",
+    "permit data",
+    "report",
+    "environmental scientist",
+    "science"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=environmental-scientist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=environmental-scientist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Environmental%20Scientist%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/environmental-scientist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/environmental-scientist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/environmental-scientist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-math-tutor-scientist",
+   "name": "Research Analyst ELF",
+   "field": "Science",
+   "description": "check calculations, models and evidence",
+   "keywords": [
+    "model check",
+    "statistics question",
+    "literature summary",
+    "units error",
+    "research analyst",
+    "science"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=math-tutor-scientist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=math-tutor-scientist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Research%20Analyst%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/math-tutor-scientist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/math-tutor-scientist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/math-tutor-scientist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-geologist",
+   "name": "Geologist ELF",
+   "field": "Science",
+   "description": "organize site observations and sample records",
+   "keywords": [
+    "rock/soil ID questions",
+    "site survey",
+    "water table",
+    "sample log",
+    "geologist",
+    "science"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=geologist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=geologist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Geologist%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/geologist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/geologist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/geologist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-plumber",
+   "name": "Plumber ELF",
+   "field": "Trades & Construction",
+   "description": "diagnose leaks, blockages and water problems, guided fix or escalation",
+   "keywords": [
+    "leak",
+    "blocked drain",
+    "no hot water",
+    "low pressure",
+    "running toilet",
+    "plumber",
+    "trades & construction"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=plumber",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=plumber",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Plumber%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/plumber-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/plumber-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/plumber.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-electrician",
+   "name": "Electrician ELF",
+   "field": "Trades & Construction",
+   "description": "organize electrical faults safely and plan licensed work",
+   "keywords": [
+    "dead outlet",
+    "tripping breaker",
+    "lighting install plan",
+    "panel questions",
+    "electrician",
+    "trades & construction"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=electrician",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=electrician",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Electrician%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/electrician-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/electrician-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/electrician.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-contractor",
+   "name": "General Contractor ELF",
+   "field": "Trades & Construction",
+   "description": "scope, estimate, schedule and document a build/renovation",
+   "keywords": [
+    "estimate",
+    "change order",
+    "delay",
+    "quality defect",
+    "general contractor",
+    "trades & construction"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=contractor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=contractor",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=General%20Contractor%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/contractor-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/contractor-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/contractor.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-hvac-technician",
+   "name": "HVAC Technician ELF",
+   "field": "Trades & Construction",
+   "description": "diagnose heating/cooling faults and maintenance",
+   "keywords": [
+    "no cooling",
+    "no heat",
+    "strange noise",
+    "filter/maintenance",
+    "hvac technician",
+    "trades & construction"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=hvac-technician",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=hvac-technician",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=HVAC%20Technician%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/hvac-technician-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/hvac-technician-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/hvac-technician.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-content-creator",
+   "name": "Content Creator ELF",
+   "field": "Creator, Gig & AI-Era",
+   "description": "plan, produce and organize channel content",
+   "keywords": [
+    "content calendar",
+    "script",
+    "thumbnail brief",
+    "sponsor deliverable",
+    "content creator",
+    "creator, gig & ai-era"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=content-creator",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=content-creator",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Content%20Creator%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/content-creator-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/content-creator-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/content-creator.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-gig-driver",
+   "name": "Gig Driver ELF",
+   "field": "Creator, Gig & AI-Era",
+   "description": "organize trips, earnings, expenses and disputes",
+   "keywords": [
+    "pay dispute",
+    "deactivation appeal records",
+    "expense tracking",
+    "vehicle issue",
+    "gig driver",
+    "creator, gig & ai-era"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=gig-driver",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=gig-driver",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Gig%20Driver%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/gig-driver-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/gig-driver-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/gig-driver.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-ai-consultant",
+   "name": "AI Consultant ELF",
+   "field": "Creator, Gig & AI-Era",
+   "description": "scope AI tools, prompts, workflows and honest limits",
+   "keywords": [
+    "workflow automation",
+    "prompt design",
+    "tool choice",
+    "quality check",
+    "ai consultant",
+    "creator, gig & ai-era"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=ai-consultant",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=ai-consultant",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=AI%20Consultant%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/ai-consultant-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/ai-consultant-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/ai-consultant.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-online-seller",
+   "name": "Online Seller ELF",
+   "field": "Creator, Gig & AI-Era",
+   "description": "organize listings, orders, returns and disputes",
+   "keywords": [
+    "listing fix",
+    "return dispute",
+    "shipping loss",
+    "account warning",
+    "online seller",
+    "creator, gig & ai-era"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=online-seller",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=online-seller",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Online%20Seller%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/online-seller-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/online-seller-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/online-seller.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-mechanic",
+   "name": "Auto Mechanic ELF",
+   "field": "Transport & Logistics",
+   "description": "diagnose car symptoms and plan repair with records",
+   "keywords": [
+    "won't start",
+    "brake noise",
+    "overheating",
+    "warning light",
+    "auto mechanic",
+    "transport & logistics"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=mechanic",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=mechanic",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Auto%20Mechanic%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mechanic-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mechanic-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/mechanic.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-truck-dispatcher",
+   "name": "Truck Dispatcher ELF",
+   "field": "Transport & Logistics",
+   "description": "plan loads, routes, drivers and delivery records",
+   "keywords": [
+    "late load",
+    "route plan",
+    "driver hours records",
+    "delivery dispute",
+    "truck dispatcher",
+    "transport & logistics"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=truck-dispatcher",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=truck-dispatcher",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Truck%20Dispatcher%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/truck-dispatcher-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/truck-dispatcher-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/truck-dispatcher.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-fleet-manager",
+   "name": "Fleet Manager ELF",
+   "field": "Transport & Logistics",
+   "description": "organize vehicles, maintenance and costs",
+   "keywords": [
+    "maintenance due",
+    "fuel cost",
+    "downtime",
+    "inspection records",
+    "fleet manager",
+    "transport & logistics"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=fleet-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=fleet-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Fleet%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/fleet-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/fleet-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/fleet-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-mover",
+   "name": "Mover & Relocation ELF",
+   "field": "Transport & Logistics",
+   "description": "plan packing, inventory, transport and claims",
+   "keywords": [
+    "packing plan",
+    "inventory",
+    "damage claim",
+    "schedule",
+    "mover & relocation",
+    "transport & logistics"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=mover",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=mover",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Mover%20&%20Relocation%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mover-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mover-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/mover.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-teacher",
+   "name": "Teacher ELF",
+   "field": "Education",
+   "description": "plan lessons, grading, parent communication records",
+   "keywords": [
+    "lesson plan",
+    "grading backlog",
+    "parent message draft",
+    "classroom issue",
+    "teacher",
+    "education"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=teacher",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=teacher",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Teacher%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/teacher-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/teacher-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/teacher.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-tutor",
+   "name": "Tutor ELF",
+   "field": "Education",
+   "description": "diagnose learning gaps and plan sessions",
+   "keywords": [
+    "homework stuck",
+    "exam prep",
+    "reading practice",
+    "math gaps",
+    "tutor",
+    "education"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=tutor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=tutor",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Tutor%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/tutor-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/tutor-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/tutor.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-school-counselor-helper",
+   "name": "School Counselor Helper ELF",
+   "field": "Education",
+   "description": "organize student support plans and referrals",
+   "keywords": [
+    "support plan",
+    "referral",
+    "schedule conflict",
+    "resource list",
+    "school counselor helper",
+    "education"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=school-counselor-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=school-counselor-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=School%20Counselor%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/school-counselor-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/school-counselor-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/school-counselor-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-trainer-educator",
+   "name": "Corporate Trainer ELF",
+   "field": "Education",
+   "description": "build training plans, materials and assessments",
+   "keywords": [
+    "course outline",
+    "assessment",
+    "onboarding training",
+    "feedback",
+    "corporate trainer",
+    "education"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=trainer-educator",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=trainer-educator",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Corporate%20Trainer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/trainer-educator-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/trainer-educator-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/trainer-educator.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-personal-trainer",
+   "name": "Personal Trainer ELF",
+   "field": "Sports & Fitness",
+   "description": "plan workouts, progression and client records",
+   "keywords": [
+    "program design",
+    "plateau",
+    "form check plan",
+    "schedule",
+    "personal trainer",
+    "sports & fitness"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=personal-trainer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=personal-trainer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Personal%20Trainer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/personal-trainer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/personal-trainer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/personal-trainer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-coach",
+   "name": "Sports Coach ELF",
+   "field": "Sports & Fitness",
+   "description": "plan practice, lineup and player development",
+   "keywords": [
+    "practice plan",
+    "injury return questions",
+    "lineup",
+    "parent communication",
+    "sports coach",
+    "sports & fitness"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=coach",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=coach",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Sports%20Coach%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/coach-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/coach-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/coach.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-physical-therapy-info",
+   "name": "Physical Therapy Information ELF",
+   "field": "Sports & Fitness",
+   "description": "organize rehab questions and exercise logs for your therapist",
+   "keywords": [
+    "exercise log",
+    "pain timeline",
+    "appointment prep",
+    "home program questions",
+    "physical therapy information",
+    "sports & fitness"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=physical-therapy-info",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=physical-therapy-info",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Physical%20Therapy%20Information%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/physical-therapy-info-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/physical-therapy-info-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/physical-therapy-info.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-sports-manager",
+   "name": "Sports Team Manager ELF",
+   "field": "Sports & Fitness",
+   "description": "organize fixtures, kit, travel and budgets",
+   "keywords": [
+    "fixture clash",
+    "kit order",
+    "travel plan",
+    "budget",
+    "sports team manager",
+    "sports & fitness"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=sports-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=sports-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Sports%20Team%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/sports-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/sports-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/sports-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-production-manager",
+   "name": "Production Manager ELF",
+   "field": "Manufacturing",
+   "description": "plan output, downtime, quality and staffing",
+   "keywords": [
+    "downtime",
+    "quality defect",
+    "schedule slip",
+    "material shortage",
+    "production manager",
+    "manufacturing"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=production-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=production-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Production%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/production-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/production-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/production-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-quality-inspector",
+   "name": "Quality Inspector ELF",
+   "field": "Manufacturing",
+   "description": "organize inspection, defects and corrective action",
+   "keywords": [
+    "defect pattern",
+    "measurement dispute",
+    "audit prep",
+    "rework plan",
+    "quality inspector",
+    "manufacturing"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=quality-inspector",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=quality-inspector",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Quality%20Inspector%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/quality-inspector-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/quality-inspector-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/quality-inspector.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-machinist",
+   "name": "Machinist ELF",
+   "field": "Manufacturing",
+   "description": "plan setups, tooling, tolerances and fixes",
+   "keywords": [
+    "tool wear",
+    "tolerance miss",
+    "setup sheet",
+    "material choice",
+    "machinist",
+    "manufacturing"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=machinist",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=machinist",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Machinist%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/machinist-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/machinist-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/machinist.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-warehouse-lead",
+   "name": "Warehouse Lead ELF",
+   "field": "Manufacturing",
+   "description": "organize receiving, picking, stock and safety",
+   "keywords": [
+    "stock mismatch",
+    "picking errors",
+    "dock schedule",
+    "damage records",
+    "warehouse lead",
+    "manufacturing"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=warehouse-lead",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=warehouse-lead",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Warehouse%20Lead%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/warehouse-lead-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/warehouse-lead-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/warehouse-lead.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-farmer",
+   "name": "Farmer ELF",
+   "field": "Agriculture, Food & Animals",
+   "description": "plan crops, livestock records, inputs and sales",
+   "keywords": [
+    "crop issue",
+    "livestock records",
+    "input costing",
+    "equipment fault",
+    "farmer",
+    "agriculture, food & animals"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=farmer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=farmer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Farmer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/farmer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/farmer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/farmer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-vet-visit",
+   "name": "Vet Visit Organizer ELF",
+   "field": "Agriculture, Food & Animals",
+   "description": "organize pet symptoms and questions for the vet",
+   "keywords": [
+    "symptom timeline",
+    "appetite change",
+    "medication questions",
+    "follow-up",
+    "vet visit organizer",
+    "agriculture, food & animals"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=vet-visit",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=vet-visit",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Vet%20Visit%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/vet-visit-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/vet-visit-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/vet-visit.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-food-producer",
+   "name": "Food Producer ELF",
+   "field": "Agriculture, Food & Animals",
+   "description": "organize batches, labels, safety and sales",
+   "keywords": [
+    "batch records",
+    "label questions",
+    "shelf-life plan",
+    "recall readiness",
+    "food producer",
+    "agriculture, food & animals"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=food-producer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=food-producer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Food%20Producer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/food-producer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/food-producer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/food-producer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-landscaper",
+   "name": "Landscaper ELF",
+   "field": "Agriculture, Food & Animals",
+   "description": "plan planting, irrigation, maintenance and quotes",
+   "keywords": [
+    "plant dying",
+    "irrigation fault",
+    "quote",
+    "season plan",
+    "landscaper",
+    "agriculture, food & animals"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=landscaper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=landscaper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Landscaper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/landscaper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/landscaper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/landscaper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-social-worker-helper",
+   "name": "Social Worker Helper ELF",
+   "field": "Social & Nonprofit",
+   "description": "organize support plans, resources and referrals",
+   "keywords": [
+    "resource search",
+    "support plan",
+    "referral",
+    "follow-up",
+    "social worker helper",
+    "social & nonprofit"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=social-worker-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=social-worker-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Social%20Worker%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/social-worker-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/social-worker-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/social-worker-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-nonprofit-manager",
+   "name": "Nonprofit Manager ELF",
+   "field": "Social & Nonprofit",
+   "description": "organize programs, volunteers, grants and reports",
+   "keywords": [
+    "grant deadline",
+    "volunteer rota",
+    "donor records",
+    "program report",
+    "nonprofit manager",
+    "social & nonprofit"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=nonprofit-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=nonprofit-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Nonprofit%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/nonprofit-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/nonprofit-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/nonprofit-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-caregiver",
+   "name": "Caregiver ELF",
+   "field": "Social & Nonprofit",
+   "description": "organize care schedules, meds questions and family updates",
+   "keywords": [
+    "care schedule",
+    "appointment prep",
+    "family update draft",
+    "respite plan",
+    "caregiver",
+    "social & nonprofit"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=caregiver",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=caregiver",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Caregiver%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/caregiver-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/caregiver-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/caregiver.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-community-organizer",
+   "name": "Community Organizer ELF",
+   "field": "Social & Nonprofit",
+   "description": "plan meetings, outreach and issue campaigns",
+   "keywords": [
+    "meeting plan",
+    "outreach list",
+    "issue research",
+    "event",
+    "community organizer",
+    "social & nonprofit"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=community-organizer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=community-organizer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Community%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/community-organizer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/community-organizer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/community-organizer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-solar-installer-helper",
+   "name": "Solar Helper ELF",
+   "field": "Energy & Environment",
+   "description": "organize solar quotes, production and fault records",
+   "keywords": [
+    "production drop",
+    "quote comparison",
+    "inverter fault",
+    "battery questions",
+    "solar helper",
+    "energy & environment"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=solar-installer-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=solar-installer-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Solar%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/solar-installer-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/solar-installer-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/solar-installer-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-utility-bill-helper",
+   "name": "Utility Bill Helper ELF",
+   "field": "Energy & Environment",
+   "description": "check bills, usage spikes and assistance options",
+   "keywords": [
+    "high bill",
+    "usage spike",
+    "payment plan",
+    "meter question",
+    "utility bill helper",
+    "energy & environment"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=utility-bill-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=utility-bill-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Utility%20Bill%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/utility-bill-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/utility-bill-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/utility-bill-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-environmental-cleanup",
+   "name": "Cleanup Organizer ELF",
+   "field": "Energy & Environment",
+   "description": "plan safe cleanup, disposal and records",
+   "keywords": [
+    "debris",
+    "dumping report",
+    "recycling",
+    "site restoration",
+    "cleanup organizer",
+    "energy & environment"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=environmental-cleanup",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=environmental-cleanup",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Cleanup%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/environmental-cleanup-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/environmental-cleanup-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/environmental-cleanup.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-energy-auditor-helper",
+   "name": "Home Energy Helper ELF",
+   "field": "Energy & Environment",
+   "description": "find energy waste and plan upgrades",
+   "keywords": [
+    "drafts",
+    "insulation",
+    "heating cost",
+    "appliance usage",
+    "home energy helper",
+    "energy & environment"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=energy-auditor-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=energy-auditor-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Home%20Energy%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/energy-auditor-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/energy-auditor-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/energy-auditor-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-realtor",
+   "name": "Realtor ELF",
+   "field": "Real Estate",
+   "description": "organize listings, showings, offers and disclosures",
+   "keywords": [
+    "listing prep",
+    "offer comparison",
+    "showing feedback",
+    "disclosure questions",
+    "realtor",
+    "real estate"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=realtor",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=realtor",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Realtor%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/realtor-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/realtor-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/realtor.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-property-manager",
+   "name": "Property Manager ELF",
+   "field": "Real Estate",
+   "description": "organize tenants, maintenance, rent and notices records",
+   "keywords": [
+    "maintenance request",
+    "rent arrears records",
+    "inspection",
+    "lease question",
+    "property manager",
+    "real estate"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=property-manager",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=property-manager",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Property%20Manager%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/property-manager-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/property-manager-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/property-manager.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-home-inspector-helper",
+   "name": "Home Inspection Helper ELF",
+   "field": "Real Estate",
+   "description": "organize inspection findings and repair priorities",
+   "keywords": [
+    "roof issue",
+    "moisture",
+    "safety defect",
+    "repair quotes",
+    "home inspection helper",
+    "real estate"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=home-inspector-helper",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=home-inspector-helper",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Home%20Inspection%20Helper%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/home-inspector-helper-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/home-inspector-helper-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/home-inspector-helper.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  },
+  {
+   "capability_id": "elf-profession-mortgage-organizer",
+   "name": "Mortgage Organizer ELF",
+   "field": "Real Estate",
+   "description": "organize documents, quotes and closing checklist",
+   "keywords": [
+    "document checklist",
+    "quote comparison",
+    "closing delay",
+    "escrow question",
+    "mortgage organizer",
+    "real estate"
+   ],
+   "inputs": [
+    "description",
+    "photo/video on device",
+    "structured answers"
+   ],
+   "outputs": [
+    "guided plan txt",
+    "calculator result",
+    "consent-gated message draft"
+   ],
+   "invocation": {
+    "type": "url",
+    "original": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=mortgage-organizer",
+    "v2": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=mortgage-organizer",
+    "singularity_route": "https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/?q=Mortgage%20Organizer%20ELF"
+   },
+   "phone_app": {
+    "original_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mortgage-organizer-original.webmanifest",
+    "v2_manifest": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifests/mortgage-organizer-2.0.webmanifest",
+    "icon": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/icons/mortgage-organizer.svg",
+    "separate_identity": true
+   },
+   "status": "live-pending-verify",
+   "version": "1.0",
+   "author": "Anonymous of Peace",
+   "free": true
+  }
+ ]
+}

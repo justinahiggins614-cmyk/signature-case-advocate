@@ -1,0 +1,19 @@
+{
+ "name": "Auto Mechanic ELF 2.0",
+ "short_name": "Auto Mechanic ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=mechanic",
+ "start_url": "../elf.html?id=mechanic",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Auto Mechanic ELF 2.0: diagnose car symptoms and plan repair with records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/mechanic.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

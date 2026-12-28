@@ -1,0 +1,19 @@
+{
+ "name": "Photographer ELF original",
+ "short_name": "Photographer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=photographer",
+ "start_url": "../original.html?id=photographer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Photographer ELF original: plan shoots, selects, delivery and print. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/photographer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

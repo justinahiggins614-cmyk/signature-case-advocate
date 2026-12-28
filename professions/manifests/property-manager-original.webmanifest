@@ -1,0 +1,19 @@
+{
+ "name": "Property Manager ELF original",
+ "short_name": "Property Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=property-manager",
+ "start_url": "../original.html?id=property-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Property Manager ELF original: organize tenants, maintenance, rent and notices records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/property-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Physical Therapy Information ELF original",
+ "short_name": "Physical Therapy I ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=physical-therapy-info",
+ "start_url": "../original.html?id=physical-therapy-info",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Physical Therapy Information ELF original: organize rehab questions and exercise logs for your therapist. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/physical-therapy-info.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

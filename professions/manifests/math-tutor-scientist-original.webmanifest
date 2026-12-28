@@ -1,0 +1,19 @@
+{
+ "name": "Research Analyst ELF original",
+ "short_name": "Research Analyst ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=math-tutor-scientist",
+ "start_url": "../original.html?id=math-tutor-scientist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Research Analyst ELF original: check calculations, models and evidence. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/math-tutor-scientist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

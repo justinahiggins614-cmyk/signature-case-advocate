@@ -1,0 +1,19 @@
+{
+ "name": "Accountant ELF original",
+ "short_name": "Accountant ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=accountant",
+ "start_url": "../original.html?id=accountant",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Accountant ELF original: organize books, receipts and questions for your accountant. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/accountant.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

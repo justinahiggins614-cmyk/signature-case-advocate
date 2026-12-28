@@ -1,0 +1,19 @@
+{
+ "name": "Civil Engineer ELF original",
+ "short_name": "Civil Engineer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=civil-engineer",
+ "start_url": "../original.html?id=civil-engineer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Civil Engineer ELF original: organize site, drainage and structure project records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/civil-engineer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

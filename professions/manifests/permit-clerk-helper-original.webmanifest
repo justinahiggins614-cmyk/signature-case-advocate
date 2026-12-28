@@ -1,0 +1,19 @@
+{
+ "name": "Permit & Government Forms Helper ELF original",
+ "short_name": "Permit & Governmen ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=permit-clerk-helper",
+ "start_url": "../original.html?id=permit-clerk-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Permit & Government Forms Helper ELF original: organize forms, documents and agency follow-up. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/permit-clerk-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Police Report Organizer ELF original",
+ "short_name": "Police Report Orga ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=police-report-organizer",
+ "start_url": "../original.html?id=police-report-organizer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Police Report Organizer ELF original: organize facts and evidence for a report. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/police-report-organizer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

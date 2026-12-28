@@ -1,0 +1,19 @@
+{
+ "name": "General Contractor ELF original",
+ "short_name": "General Contractor ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=contractor",
+ "start_url": "../original.html?id=contractor",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "General Contractor ELF original: scope, estimate, schedule and document a build/renovation. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/contractor.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

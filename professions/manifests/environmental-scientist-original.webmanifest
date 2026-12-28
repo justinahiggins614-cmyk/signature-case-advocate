@@ -1,0 +1,19 @@
+{
+ "name": "Environmental Scientist ELF original",
+ "short_name": "Environmental Scie ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=environmental-scientist",
+ "start_url": "../original.html?id=environmental-scientist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Environmental Scientist ELF original: organize sampling, site data and reports. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/environmental-scientist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

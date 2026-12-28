@@ -1,0 +1,19 @@
+{
+ "name": "AI Consultant ELF original",
+ "short_name": "AI Consultant ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=ai-consultant",
+ "start_url": "../original.html?id=ai-consultant",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "AI Consultant ELF original: scope AI tools, prompts, workflows and honest limits. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/ai-consultant.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Farmer ELF 2.0",
+ "short_name": "Farmer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=farmer",
+ "start_url": "../elf.html?id=farmer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Farmer ELF 2.0: plan crops, livestock records, inputs and sales. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/farmer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

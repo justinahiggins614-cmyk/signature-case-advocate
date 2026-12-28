@@ -1,0 +1,19 @@
+{
+ "name": "Quality Inspector ELF original",
+ "short_name": "Quality Inspector ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=quality-inspector",
+ "start_url": "../original.html?id=quality-inspector",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Quality Inspector ELF original: organize inspection, defects and corrective action. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/quality-inspector.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

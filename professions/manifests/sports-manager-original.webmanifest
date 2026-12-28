@@ -1,0 +1,19 @@
+{
+ "name": "Sports Team Manager ELF original",
+ "short_name": "Sports Team Manage ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=sports-manager",
+ "start_url": "../original.html?id=sports-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Sports Team Manager ELF original: organize fixtures, kit, travel and budgets. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/sports-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

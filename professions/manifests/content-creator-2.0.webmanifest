@@ -1,0 +1,19 @@
+{
+ "name": "Content Creator ELF 2.0",
+ "short_name": "Content Creator ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=content-creator",
+ "start_url": "../elf.html?id=content-creator",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Content Creator ELF 2.0: plan, produce and organize channel content. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/content-creator.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Gig Driver ELF original",
+ "short_name": "Gig Driver ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=gig-driver",
+ "start_url": "../original.html?id=gig-driver",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Gig Driver ELF original: organize trips, earnings, expenses and disputes. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/gig-driver.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

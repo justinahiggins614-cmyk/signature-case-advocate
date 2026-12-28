@@ -1,0 +1,19 @@
+{
+ "name": "School Counselor Helper ELF original",
+ "short_name": "School Counselor H ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=school-counselor-helper",
+ "start_url": "../original.html?id=school-counselor-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "School Counselor Helper ELF original: organize student support plans and referrals. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/school-counselor-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

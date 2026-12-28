@@ -1,0 +1,19 @@
+{
+ "name": "Lab Scientist ELF original",
+ "short_name": "Lab Scientist ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=lab-scientist",
+ "start_url": "../original.html?id=lab-scientist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Lab Scientist ELF original: organize experiments, data and lab records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/lab-scientist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "DevOps Engineer ELF 2.0",
+ "short_name": "DevOps Engineer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=devops-engineer",
+ "start_url": "../elf.html?id=devops-engineer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "DevOps Engineer ELF 2.0: plan deploys, incidents and infrastructure changes. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/devops-engineer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

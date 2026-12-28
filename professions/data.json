@@ -1,0 +1,1237 @@
+{
+ "version": "1.0",
+ "date": "2026-12-27",
+ "author": "Anonymous of Peace",
+ "free": true,
+ "honest": "Local rule brain on this device. Not an LLM, no cloud vision: photos/videos you attach stay on your device and are never uploaded or analyzed by a model here. Cloud AI pending. Never a licensed professional.",
+ "fields": {
+  "Software & IT": {
+   "guardrail": "Never share passwords, keys or tokens in chat; this ELF never asks for them. Code help is general engineering support, not a security audit.",
+   "safety": "Back up before changes; test on a copy, never first on production."
+  },
+  "Healthcare": {
+   "guardrail": "Information and organization only: no diagnosis, no dosing, no treatment decisions. Prepare questions and records for a licensed clinician.",
+   "safety": "Emergency symptoms: call emergency services now. Do not wait on this page."
+  },
+  "Business, Finance & Ops": {
+   "guardrail": "Organize and educate only; no personalized regulated financial, tax or legal advice and no licensed-professional claim.",
+   "safety": "Verify figures against source documents before acting or sending."
+  },
+  "Engineering": {
+   "guardrail": "Design support and organization only; stamped/certified engineering requires a licensed engineer.",
+   "safety": "Safety-critical work needs qualified review before building or operating."
+  },
+  "Hospitality, Retail & Personal": {
+   "guardrail": "Service organization help; follow local health, licensing and consumer rules for your business.",
+   "safety": "Food, chemical and equipment safety first; stop if unsure."
+  },
+  "Law, Government & Safety": {
+   "guardrail": "General information and organization, not legal advice and not a licensed lawyer. Legal cases belong in the legal ELF.",
+   "safety": "Immediate danger: call emergency services first."
+  },
+  "Media, Arts & Design": {
+   "guardrail": "Creative production help; check rights/licences before publishing anyone else's work.",
+   "safety": "Keep originals and backups; export before overwriting."
+  },
+  "Science": {
+   "guardrail": "Research organization and calculation help; results are not peer-reviewed findings.",
+   "safety": "Lab safety rules and institutional approvals govern any physical work."
+  },
+  "Trades & Construction": {
+   "guardrail": "Guidance for planning and simple safe tasks; gas, mains electrical, structural and permit work needs licensed professionals.",
+   "safety": "Shut off water/power/gas before work where relevant; if you smell gas or see sparking, leave and call emergency/utility."
+  },
+  "Creator, Gig & AI-Era": {
+   "guardrail": "Platform and income organization; platform terms and tax rules still apply to you.",
+   "safety": "Never share account credentials or accept off-platform payment pressure."
+  },
+  "Transport & Logistics": {
+   "guardrail": "Planning and records help; road, aviation and maritime rules and licences govern operation.",
+   "safety": "Never use while driving/operating. Safety checks before departure."
+  },
+  "Education": {
+   "guardrail": "Learning and teaching support; school policies and safeguarding rules govern student data.",
+   "safety": "Protect student privacy; no sensitive student data in shared exports."
+  },
+  "Sports & Fitness": {
+   "guardrail": "General fitness organization, not medical advice; pain or injury needs a clinician.",
+   "safety": "Stop on pain, dizziness or chest symptoms and seek care."
+  },
+  "Manufacturing": {
+   "guardrail": "Production planning help; machine guarding and lockout rules govern the floor.",
+   "safety": "Lock out/tag out before maintenance; PPE on."
+  },
+  "Agriculture, Food & Animals": {
+   "guardrail": "Farm/food/animal organization; veterinary diagnosis and treatment belong to a licensed vet; food rules apply.",
+   "safety": "Animal emergencies and food-safety risks: qualified help first."
+  },
+  "Social & Nonprofit": {
+   "guardrail": "Case organization help; mandated reporting and safeguarding duties still apply.",
+   "safety": "Immediate risk to a person: emergency/safeguarding route first."
+  },
+  "Energy & Environment": {
+   "guardrail": "Planning and records; utility, environmental and permit rules govern field work.",
+   "safety": "Treat lines/equipment as live until proven dead by qualified testing."
+  },
+  "Real Estate": {
+   "guardrail": "Organization and education; contracts and agency duties need licensed professionals where required.",
+   "safety": "Verify title, permits and disclosures from source records."
+  }
+ },
+ "professions": [
+  {
+   "id": "software-engineer",
+   "name": "Software Engineer",
+   "field": "Software & IT",
+   "service": "debug, plan and document software work",
+   "issues": [
+    "bug/crash",
+    "feature build",
+    "performance",
+    "deployment",
+    "code review"
+   ],
+   "records": "repo, error text, logs without secrets, version",
+   "calc": "project",
+   "party": "team lead / vendor support",
+   "legal": false
+  },
+  {
+   "id": "devops-engineer",
+   "name": "DevOps Engineer",
+   "field": "Software & IT",
+   "service": "plan deploys, incidents and infrastructure changes",
+   "issues": [
+    "outage",
+    "deploy failure",
+    "scaling",
+    "backup/restore"
+   ],
+   "records": "service name, timeline, metrics, change log",
+   "calc": "throughput",
+   "party": "cloud/vendor support",
+   "legal": false
+  },
+  {
+   "id": "data-analyst",
+   "name": "Data Analyst",
+   "field": "Software & IT",
+   "service": "clean data, build reports and check numbers",
+   "issues": [
+    "dirty data",
+    "report build",
+    "metric mismatch",
+    "dashboard"
+   ],
+   "records": "source file description, definitions, date range",
+   "calc": "throughput",
+   "party": "data owner",
+   "legal": false
+  },
+  {
+   "id": "cybersecurity-analyst",
+   "name": "Cybersecurity Analyst",
+   "field": "Software & IT",
+   "service": "organize a security incident and hardening checklist",
+   "issues": [
+    "suspicious login",
+    "malware worry",
+    "phishing",
+    "access review"
+   ],
+   "records": "timeline, affected accounts (no passwords), alerts",
+   "calc": "caseload",
+   "party": "IT security / provider abuse desk",
+   "legal": false
+  },
+  {
+   "id": "doctor-visit",
+   "name": "Doctor Visit Organizer",
+   "field": "Healthcare",
+   "service": "organize symptoms, records and questions for your clinician",
+   "issues": [
+    "symptom timeline",
+    "test results to discuss",
+    "referral",
+    "second opinion prep"
+   ],
+   "records": "medication list, dates, prior results, questions",
+   "calc": "caseload",
+   "party": "clinic / clinician",
+   "legal": false
+  },
+  {
+   "id": "nurse",
+   "name": "Nurse",
+   "field": "Healthcare",
+   "service": "organize care tasks, handover and patient questions",
+   "issues": [
+    "handover",
+    "care plan",
+    "medication questions for clinician",
+    "discharge prep"
+   ],
+   "records": "care notes, schedules, instructions received",
+   "calc": "caseload",
+   "party": "charge nurse / clinician",
+   "legal": false
+  },
+  {
+   "id": "pharmacist-info",
+   "name": "Pharmacist Information",
+   "field": "Healthcare",
+   "service": "organize medication questions for a pharmacist",
+   "issues": [
+    "side-effect question",
+    "interaction question",
+    "refill problem",
+    "storage"
+   ],
+   "records": "medication names/doses as prescribed, pharmacy",
+   "calc": "caseload",
+   "party": "pharmacist / prescriber",
+   "legal": false
+  },
+  {
+   "id": "dentist-visit",
+   "name": "Dentist Visit Organizer",
+   "field": "Healthcare",
+   "service": "organize dental pain timeline and treatment questions",
+   "issues": [
+    "tooth pain",
+    "broken tooth",
+    "quote questions",
+    "aftercare"
+   ],
+   "records": "dates, photos you take, quotes, x-ray availability",
+   "calc": "project",
+   "party": "dental office",
+   "legal": false
+  },
+  {
+   "id": "accountant",
+   "name": "Accountant",
+   "field": "Business, Finance & Ops",
+   "service": "organize books, receipts and questions for your accountant",
+   "issues": [
+    "missing receipts",
+    "reconciliation",
+    "invoice dispute",
+    "year-end prep"
+   ],
+   "records": "statements, invoices, receipts, periods",
+   "calc": "rate",
+   "party": "accountant / tax authority help line",
+   "legal": true
+  },
+  {
+   "id": "bookkeeper",
+   "name": "Bookkeeper",
+   "field": "Business, Finance & Ops",
+   "service": "sort transactions and close the month cleanly",
+   "issues": [
+    "uncategorized spend",
+    "bank mismatch",
+    "payroll records",
+    "sales tax records"
+   ],
+   "records": "bank export, receipts, chart of accounts",
+   "calc": "throughput",
+   "party": "accountant / business owner",
+   "legal": false
+  },
+  {
+   "id": "project-manager",
+   "name": "Project Manager",
+   "field": "Business, Finance & Ops",
+   "service": "plan scope, schedule, risks and status",
+   "issues": [
+    "slipping deadline",
+    "scope creep",
+    "blocked task",
+    "stakeholder update"
+   ],
+   "records": "milestones, owners, dependencies, budget",
+   "calc": "project",
+   "party": "sponsor / client",
+   "legal": false
+  },
+  {
+   "id": "hr-specialist",
+   "name": "HR Specialist",
+   "field": "Business, Finance & Ops",
+   "service": "organize hiring, onboarding and workplace issue records",
+   "issues": [
+    "hiring pipeline",
+    "onboarding",
+    "policy question",
+    "workplace complaint records"
+   ],
+   "records": "job spec, dates, policy, notes",
+   "calc": "caseload",
+   "party": "HR lead / employment counsel where legal",
+   "legal": true
+  },
+  {
+   "id": "civil-engineer",
+   "name": "Civil Engineer",
+   "field": "Engineering",
+   "service": "organize site, drainage and structure project records",
+   "issues": [
+    "drainage",
+    "road/driveway",
+    "retaining wall",
+    "permit questions"
+   ],
+   "records": "site photos, measurements, plans, permits",
+   "calc": "materials",
+   "party": "licensed engineer / permitting office",
+   "legal": true
+  },
+  {
+   "id": "mechanical-engineer",
+   "name": "Mechanical Engineer",
+   "field": "Engineering",
+   "service": "plan machine fixes, tolerances and maintenance",
+   "issues": [
+    "vibration",
+    "overheating",
+    "part failure",
+    "maintenance plan"
+   ],
+   "records": "model/serial, measurements, photos, manuals",
+   "calc": "materials",
+   "party": "manufacturer / licensed engineer",
+   "legal": false
+  },
+  {
+   "id": "electrical-engineer",
+   "name": "Electrical Engineer",
+   "field": "Engineering",
+   "service": "organize load, circuit and equipment questions",
+   "issues": [
+    "load calculation",
+    "tripping breaker",
+    "equipment sizing",
+    "controls"
+   ],
+   "records": "panel photos by qualified person, ratings, loads",
+   "calc": "materials",
+   "party": "licensed electrician / engineer",
+   "legal": false
+  },
+  {
+   "id": "architect",
+   "name": "Architect",
+   "field": "Engineering",
+   "service": "organize design brief, plans and permit questions",
+   "issues": [
+    "layout brief",
+    "addition",
+    "code questions",
+    "contractor bids"
+   ],
+   "records": "measurements, photos, zoning info, budget",
+   "calc": "project",
+   "party": "architect of record / permitting office",
+   "legal": true
+  },
+  {
+   "id": "chef",
+   "name": "Chef",
+   "field": "Hospitality, Retail & Personal",
+   "service": "plan menus, prep, costing and kitchen fixes",
+   "issues": [
+    "menu costing",
+    "prep plan",
+    "equipment issue",
+    "food safety"
+   ],
+   "records": "recipes, prices, covers, storage temps",
+   "calc": "materials",
+   "party": "supplier / health inspector guidance",
+   "legal": false
+  },
+  {
+   "id": "restaurant-manager",
+   "name": "Restaurant Manager",
+   "field": "Hospitality, Retail & Personal",
+   "service": "organize shifts, stock, complaints and service recovery",
+   "issues": [
+    "staffing gap",
+    "stock shortage",
+    "guest complaint",
+    "cost creep"
+   ],
+   "records": "rosters, invoices, sales, complaint notes",
+   "calc": "caseload",
+   "party": "owner / supplier",
+   "legal": false
+  },
+  {
+   "id": "retail-manager",
+   "name": "Retail Manager",
+   "field": "Hospitality, Retail & Personal",
+   "service": "organize stock, displays, returns and loss records",
+   "issues": [
+    "stock mismatch",
+    "return dispute",
+    "display plan",
+    "shrinkage"
+   ],
+   "records": "counts, receipts, photos, policy",
+   "calc": "commission",
+   "party": "owner / supplier",
+   "legal": false
+  },
+  {
+   "id": "hair-stylist",
+   "name": "Hair Stylist",
+   "field": "Hospitality, Retail & Personal",
+   "service": "plan appointments, formulas and client records",
+   "issues": [
+    "color correction plan",
+    "booking gaps",
+    "product choice",
+    "complaint"
+   ],
+   "records": "client history, photos with consent, products",
+   "calc": "rate",
+   "party": "salon owner / product support",
+   "legal": false
+  },
+  {
+   "id": "legal-case",
+   "name": "Legal Case (route to Legal ELF)",
+   "field": "Law, Government & Safety",
+   "service": "route legal matters to the legal ELF with records organized",
+   "issues": [
+    "police conduct",
+    "landlord/tenant",
+    "consumer dispute",
+    "records request"
+   ],
+   "records": "timeline, evidence, letters, deadlines",
+   "calc": "caseload",
+   "party": "legal ELF / attorney",
+   "legal": true
+  },
+  {
+   "id": "police-report-organizer",
+   "name": "Police Report Organizer",
+   "field": "Law, Government & Safety",
+   "service": "organize facts and evidence for a report",
+   "issues": [
+    "theft",
+    "damage",
+    "harassment",
+    "lost property"
+   ],
+   "records": "timeline, photos, serial numbers, witnesses",
+   "calc": "caseload",
+   "party": "non-emergency line / records office",
+   "legal": true
+  },
+  {
+   "id": "permit-clerk-helper",
+   "name": "Permit & Government Forms Helper",
+   "field": "Law, Government & Safety",
+   "service": "organize forms, documents and agency follow-up",
+   "issues": [
+    "permit application",
+    "benefits form",
+    "license renewal",
+    "records request"
+   ],
+   "records": "IDs list, forms, deadlines, reference numbers",
+   "calc": "caseload",
+   "party": "agency office",
+   "legal": true
+  },
+  {
+   "id": "fire-safety",
+   "name": "Fire Safety Organizer",
+   "field": "Law, Government & Safety",
+   "service": "plan alarms, exits and inspection readiness",
+   "issues": [
+    "alarm fault",
+    "exit blocked",
+    "inspection prep",
+    "extinguisher dates"
+   ],
+   "records": "photos, dates, floor plan",
+   "calc": "materials",
+   "party": "fire department non-emergency / inspector",
+   "legal": false
+  },
+  {
+   "id": "graphic-designer",
+   "name": "Graphic Designer",
+   "field": "Media, Arts & Design",
+   "service": "brief, design, revise and deliver artwork",
+   "issues": [
+    "logo brief",
+    "revision chaos",
+    "print setup",
+    "brand kit"
+   ],
+   "records": "brief, sizes, brand assets, deadlines",
+   "calc": "rate",
+   "party": "client / printer",
+   "legal": false
+  },
+  {
+   "id": "video-editor",
+   "name": "Video Editor",
+   "field": "Media, Arts & Design",
+   "service": "organize footage, cuts, captions and exports",
+   "issues": [
+    "rough cut",
+    "captioning",
+    "export settings",
+    "revision notes"
+   ],
+   "records": "footage list, script, brand assets",
+   "calc": "project",
+   "party": "client / platform support",
+   "legal": false
+  },
+  {
+   "id": "photographer",
+   "name": "Photographer",
+   "field": "Media, Arts & Design",
+   "service": "plan shoots, selects, delivery and print",
+   "issues": [
+    "shoot plan",
+    "culling",
+    "color fix",
+    "print order"
+   ],
+   "records": "shot list, selects, releases, sizes",
+   "calc": "rate",
+   "party": "client / print lab",
+   "legal": false
+  },
+  {
+   "id": "writer-editor",
+   "name": "Writer & Editor",
+   "field": "Media, Arts & Design",
+   "service": "outline, draft, edit and fact-check writing",
+   "issues": [
+    "outline",
+    "rewrite",
+    "fact check",
+    "submission"
+   ],
+   "records": "draft, sources, style guide, deadline",
+   "calc": "rate",
+   "party": "editor / publisher",
+   "legal": false
+  },
+  {
+   "id": "lab-scientist",
+   "name": "Lab Scientist",
+   "field": "Science",
+   "service": "organize experiments, data and lab records",
+   "issues": [
+    "experiment plan",
+    "data anomaly",
+    "equipment calibration",
+    "report"
+   ],
+   "records": "protocol, raw data, calibration dates",
+   "calc": "throughput",
+   "party": "lab manager / PI",
+   "legal": false
+  },
+  {
+   "id": "environmental-scientist",
+   "name": "Environmental Scientist",
+   "field": "Science",
+   "service": "organize sampling, site data and reports",
+   "issues": [
+    "sampling plan",
+    "contamination worry",
+    "permit data",
+    "report"
+   ],
+   "records": "site photos, sample IDs, chain of custody",
+   "calc": "materials",
+   "party": "regulator / accredited lab",
+   "legal": true
+  },
+  {
+   "id": "math-tutor-scientist",
+   "name": "Research Analyst",
+   "field": "Science",
+   "service": "check calculations, models and evidence",
+   "issues": [
+    "model check",
+    "statistics question",
+    "literature summary",
+    "units error"
+   ],
+   "records": "data, formulas, sources",
+   "calc": "rate",
+   "party": "peer reviewer / institution",
+   "legal": false
+  },
+  {
+   "id": "geologist",
+   "name": "Geologist",
+   "field": "Science",
+   "service": "organize site observations and sample records",
+   "issues": [
+    "rock/soil ID questions",
+    "site survey",
+    "water table",
+    "sample log"
+   ],
+   "records": "photos, location, measurements",
+   "calc": "materials",
+   "party": "licensed geologist / agency",
+   "legal": false
+  },
+  {
+   "id": "plumber",
+   "name": "Plumber",
+   "field": "Trades & Construction",
+   "service": "diagnose leaks, blockages and water problems, guided fix or escalation",
+   "issues": [
+    "leak",
+    "blocked drain",
+    "no hot water",
+    "low pressure",
+    "running toilet"
+   ],
+   "records": "photos/video of fixture, shutoff location, model numbers",
+   "calc": "materials",
+   "party": "licensed plumber / water utility",
+   "legal": false
+  },
+  {
+   "id": "electrician",
+   "name": "Electrician",
+   "field": "Trades & Construction",
+   "service": "organize electrical faults safely and plan licensed work",
+   "issues": [
+    "dead outlet",
+    "tripping breaker",
+    "lighting install plan",
+    "panel questions"
+   ],
+   "records": "photos from outside panel only, breaker labels, loads",
+   "calc": "materials",
+   "party": "licensed electrician / utility",
+   "legal": false
+  },
+  {
+   "id": "contractor",
+   "name": "General Contractor",
+   "field": "Trades & Construction",
+   "service": "scope, estimate, schedule and document a build/renovation",
+   "issues": [
+    "estimate",
+    "change order",
+    "delay",
+    "quality defect"
+   ],
+   "records": "plans, photos, contract, invoices",
+   "calc": "project",
+   "party": "client / permitting office / counsel where legal",
+   "legal": true
+  },
+  {
+   "id": "hvac-technician",
+   "name": "HVAC Technician",
+   "field": "Trades & Construction",
+   "service": "diagnose heating/cooling faults and maintenance",
+   "issues": [
+    "no cooling",
+    "no heat",
+    "strange noise",
+    "filter/maintenance"
+   ],
+   "records": "model/serial, thermostat photos, filter size",
+   "calc": "materials",
+   "party": "licensed HVAC tech / manufacturer",
+   "legal": false
+  },
+  {
+   "id": "content-creator",
+   "name": "Content Creator",
+   "field": "Creator, Gig & AI-Era",
+   "service": "plan, produce and organize channel content",
+   "issues": [
+    "content calendar",
+    "script",
+    "thumbnail brief",
+    "sponsor deliverable"
+   ],
+   "records": "analytics, brief, assets, deadlines",
+   "calc": "rate",
+   "party": "platform support / sponsor",
+   "legal": false
+  },
+  {
+   "id": "gig-driver",
+   "name": "Gig Driver",
+   "field": "Creator, Gig & AI-Era",
+   "service": "organize trips, earnings, expenses and disputes",
+   "issues": [
+    "pay dispute",
+    "deactivation appeal records",
+    "expense tracking",
+    "vehicle issue"
+   ],
+   "records": "trip records, screenshots, mileage",
+   "calc": "route",
+   "party": "platform support",
+   "legal": false
+  },
+  {
+   "id": "ai-consultant",
+   "name": "AI Consultant",
+   "field": "Creator, Gig & AI-Era",
+   "service": "scope AI tools, prompts, workflows and honest limits",
+   "issues": [
+    "workflow automation",
+    "prompt design",
+    "tool choice",
+    "quality check"
+   ],
+   "records": "process map, examples, data sensitivity",
+   "calc": "rate",
+   "party": "client / vendor support",
+   "legal": false
+  },
+  {
+   "id": "online-seller",
+   "name": "Online Seller",
+   "field": "Creator, Gig & AI-Era",
+   "service": "organize listings, orders, returns and disputes",
+   "issues": [
+    "listing fix",
+    "return dispute",
+    "shipping loss",
+    "account warning"
+   ],
+   "records": "order IDs, photos, tracking, policy",
+   "calc": "commission",
+   "party": "marketplace support",
+   "legal": false
+  },
+  {
+   "id": "mechanic",
+   "name": "Auto Mechanic",
+   "field": "Transport & Logistics",
+   "service": "diagnose car symptoms and plan repair with records",
+   "issues": [
+    "won't start",
+    "brake noise",
+    "overheating",
+    "warning light"
+   ],
+   "records": "photos/video of symptom, codes, service history",
+   "calc": "materials",
+   "party": "repair shop / manufacturer",
+   "legal": false
+  },
+  {
+   "id": "truck-dispatcher",
+   "name": "Truck Dispatcher",
+   "field": "Transport & Logistics",
+   "service": "plan loads, routes, drivers and delivery records",
+   "issues": [
+    "late load",
+    "route plan",
+    "driver hours records",
+    "delivery dispute"
+   ],
+   "records": "load docs, locations, times",
+   "calc": "route",
+   "party": "carrier / shipper",
+   "legal": false
+  },
+  {
+   "id": "fleet-manager",
+   "name": "Fleet Manager",
+   "field": "Transport & Logistics",
+   "service": "organize vehicles, maintenance and costs",
+   "issues": [
+    "maintenance due",
+    "fuel cost",
+    "downtime",
+    "inspection records"
+   ],
+   "records": "vehicle list, odometers, invoices",
+   "calc": "throughput",
+   "party": "dealer / service provider",
+   "legal": false
+  },
+  {
+   "id": "mover",
+   "name": "Mover & Relocation",
+   "field": "Transport & Logistics",
+   "service": "plan packing, inventory, transport and claims",
+   "issues": [
+    "packing plan",
+    "inventory",
+    "damage claim",
+    "schedule"
+   ],
+   "records": "room photos, inventory, contract",
+   "calc": "route",
+   "party": "moving company / insurer",
+   "legal": true
+  },
+  {
+   "id": "teacher",
+   "name": "Teacher",
+   "field": "Education",
+   "service": "plan lessons, grading, parent communication records",
+   "issues": [
+    "lesson plan",
+    "grading backlog",
+    "parent message draft",
+    "classroom issue"
+   ],
+   "records": "curriculum, roster counts (no sensitive data), dates",
+   "calc": "class",
+   "party": "school admin / counselor",
+   "legal": false
+  },
+  {
+   "id": "tutor",
+   "name": "Tutor",
+   "field": "Education",
+   "service": "diagnose learning gaps and plan sessions",
+   "issues": [
+    "homework stuck",
+    "exam prep",
+    "reading practice",
+    "math gaps"
+   ],
+   "records": "work samples, goals, schedule",
+   "calc": "class",
+   "party": "parent / school",
+   "legal": false
+  },
+  {
+   "id": "school-counselor-helper",
+   "name": "School Counselor Helper",
+   "field": "Education",
+   "service": "organize student support plans and referrals",
+   "issues": [
+    "support plan",
+    "referral",
+    "schedule conflict",
+    "resource list"
+   ],
+   "records": "notes within policy, dates, contacts",
+   "calc": "caseload",
+   "party": "counselor / safeguarding lead",
+   "legal": false
+  },
+  {
+   "id": "trainer-educator",
+   "name": "Corporate Trainer",
+   "field": "Education",
+   "service": "build training plans, materials and assessments",
+   "issues": [
+    "course outline",
+    "assessment",
+    "onboarding training",
+    "feedback"
+   ],
+   "records": "audience, goals, materials",
+   "calc": "class",
+   "party": "HR / manager",
+   "legal": false
+  },
+  {
+   "id": "personal-trainer",
+   "name": "Personal Trainer",
+   "field": "Sports & Fitness",
+   "service": "plan workouts, progression and client records",
+   "issues": [
+    "program design",
+    "plateau",
+    "form check plan",
+    "schedule"
+   ],
+   "records": "goals, equipment, limitations noted",
+   "calc": "class",
+   "party": "clinician where pain/injury",
+   "legal": false
+  },
+  {
+   "id": "coach",
+   "name": "Sports Coach",
+   "field": "Sports & Fitness",
+   "service": "plan practice, lineup and player development",
+   "issues": [
+    "practice plan",
+    "injury return questions",
+    "lineup",
+    "parent communication"
+   ],
+   "records": "roster, schedule, drill list",
+   "calc": "class",
+   "party": "league / clinician where injury",
+   "legal": false
+  },
+  {
+   "id": "physical-therapy-info",
+   "name": "Physical Therapy Information",
+   "field": "Sports & Fitness",
+   "service": "organize rehab questions and exercise logs for your therapist",
+   "issues": [
+    "exercise log",
+    "pain timeline",
+    "appointment prep",
+    "home program questions"
+   ],
+   "records": "instructions received, dates, symptoms",
+   "calc": "caseload",
+   "party": "physical therapist / clinician",
+   "legal": false
+  },
+  {
+   "id": "sports-manager",
+   "name": "Sports Team Manager",
+   "field": "Sports & Fitness",
+   "service": "organize fixtures, kit, travel and budgets",
+   "issues": [
+    "fixture clash",
+    "kit order",
+    "travel plan",
+    "budget"
+   ],
+   "records": "calendar, roster, invoices",
+   "calc": "project",
+   "party": "league / venue",
+   "legal": false
+  },
+  {
+   "id": "production-manager",
+   "name": "Production Manager",
+   "field": "Manufacturing",
+   "service": "plan output, downtime, quality and staffing",
+   "issues": [
+    "downtime",
+    "quality defect",
+    "schedule slip",
+    "material shortage"
+   ],
+   "records": "counts, defect photos, shift logs",
+   "calc": "throughput",
+   "party": "plant manager / supplier",
+   "legal": false
+  },
+  {
+   "id": "quality-inspector",
+   "name": "Quality Inspector",
+   "field": "Manufacturing",
+   "service": "organize inspection, defects and corrective action",
+   "issues": [
+    "defect pattern",
+    "measurement dispute",
+    "audit prep",
+    "rework plan"
+   ],
+   "records": "photos, measurements, specs",
+   "calc": "throughput",
+   "party": "quality manager / customer",
+   "legal": false
+  },
+  {
+   "id": "machinist",
+   "name": "Machinist",
+   "field": "Manufacturing",
+   "service": "plan setups, tooling, tolerances and fixes",
+   "issues": [
+    "tool wear",
+    "tolerance miss",
+    "setup sheet",
+    "material choice"
+   ],
+   "records": "drawings, measurements, machine model",
+   "calc": "materials",
+   "party": "supervisor / tooling supplier",
+   "legal": false
+  },
+  {
+   "id": "warehouse-lead",
+   "name": "Warehouse Lead",
+   "field": "Manufacturing",
+   "service": "organize receiving, picking, stock and safety",
+   "issues": [
+    "stock mismatch",
+    "picking errors",
+    "dock schedule",
+    "damage records"
+   ],
+   "records": "counts, photos, orders",
+   "calc": "throughput",
+   "party": "operations manager / carrier",
+   "legal": false
+  },
+  {
+   "id": "farmer",
+   "name": "Farmer",
+   "field": "Agriculture, Food & Animals",
+   "service": "plan crops, livestock records, inputs and sales",
+   "issues": [
+    "crop issue",
+    "livestock records",
+    "input costing",
+    "equipment fault"
+   ],
+   "records": "field photos, dates, quantities, soil info",
+   "calc": "materials",
+   "party": "extension service / vet / supplier",
+   "legal": false
+  },
+  {
+   "id": "vet-visit",
+   "name": "Vet Visit Organizer",
+   "field": "Agriculture, Food & Animals",
+   "service": "organize pet symptoms and questions for the vet",
+   "issues": [
+    "symptom timeline",
+    "appetite change",
+    "medication questions",
+    "follow-up"
+   ],
+   "records": "photos/video, dates, food/meds, vaccine records",
+   "calc": "caseload",
+   "party": "veterinarian / emergency vet",
+   "legal": false
+  },
+  {
+   "id": "food-producer",
+   "name": "Food Producer",
+   "field": "Agriculture, Food & Animals",
+   "service": "organize batches, labels, safety and sales",
+   "issues": [
+    "batch records",
+    "label questions",
+    "shelf-life plan",
+    "recall readiness"
+   ],
+   "records": "recipes, batch IDs, temps, suppliers",
+   "calc": "materials",
+   "party": "health department / lab",
+   "legal": true
+  },
+  {
+   "id": "landscaper",
+   "name": "Landscaper",
+   "field": "Agriculture, Food & Animals",
+   "service": "plan planting, irrigation, maintenance and quotes",
+   "issues": [
+    "plant dying",
+    "irrigation fault",
+    "quote",
+    "season plan"
+   ],
+   "records": "site photos, measurements, plant list",
+   "calc": "materials",
+   "party": "nursery / irrigation supplier",
+   "legal": false
+  },
+  {
+   "id": "social-worker-helper",
+   "name": "Social Worker Helper",
+   "field": "Social & Nonprofit",
+   "service": "organize support plans, resources and referrals",
+   "issues": [
+    "resource search",
+    "support plan",
+    "referral",
+    "follow-up"
+   ],
+   "records": "needs list, dates, agency contacts",
+   "calc": "caseload",
+   "party": "agency / safeguarding lead",
+   "legal": false
+  },
+  {
+   "id": "nonprofit-manager",
+   "name": "Nonprofit Manager",
+   "field": "Social & Nonprofit",
+   "service": "organize programs, volunteers, grants and reports",
+   "issues": [
+    "grant deadline",
+    "volunteer rota",
+    "donor records",
+    "program report"
+   ],
+   "records": "budgets, dates, outcomes",
+   "calc": "project",
+   "party": "board / funder",
+   "legal": true
+  },
+  {
+   "id": "caregiver",
+   "name": "Caregiver",
+   "field": "Social & Nonprofit",
+   "service": "organize care schedules, meds questions and family updates",
+   "issues": [
+    "care schedule",
+    "appointment prep",
+    "family update draft",
+    "respite plan"
+   ],
+   "records": "care plan, contacts, instructions",
+   "calc": "caseload",
+   "party": "clinician / care agency",
+   "legal": false
+  },
+  {
+   "id": "community-organizer",
+   "name": "Community Organizer",
+   "field": "Social & Nonprofit",
+   "service": "plan meetings, outreach and issue campaigns",
+   "issues": [
+    "meeting plan",
+    "outreach list",
+    "issue research",
+    "event"
+   ],
+   "records": "contacts with consent, dates, materials",
+   "calc": "project",
+   "party": "partner organizations",
+   "legal": false
+  },
+  {
+   "id": "solar-installer-helper",
+   "name": "Solar Helper",
+   "field": "Energy & Environment",
+   "service": "organize solar quotes, production and fault records",
+   "issues": [
+    "production drop",
+    "quote comparison",
+    "inverter fault",
+    "battery questions"
+   ],
+   "records": "bills, production screenshots, model numbers",
+   "calc": "materials",
+   "party": "installer / utility",
+   "legal": false
+  },
+  {
+   "id": "utility-bill-helper",
+   "name": "Utility Bill Helper",
+   "field": "Energy & Environment",
+   "service": "check bills, usage spikes and assistance options",
+   "issues": [
+    "high bill",
+    "usage spike",
+    "payment plan",
+    "meter question"
+   ],
+   "records": "bills, meter photos, dates",
+   "calc": "rate",
+   "party": "utility company",
+   "legal": true
+  },
+  {
+   "id": "environmental-cleanup",
+   "name": "Cleanup Organizer",
+   "field": "Energy & Environment",
+   "service": "plan safe cleanup, disposal and records",
+   "issues": [
+    "debris",
+    "dumping report",
+    "recycling",
+    "site restoration"
+   ],
+   "records": "photos, location, quantities",
+   "calc": "materials",
+   "party": "local authority / licensed disposal",
+   "legal": true
+  },
+  {
+   "id": "energy-auditor-helper",
+   "name": "Home Energy Helper",
+   "field": "Energy & Environment",
+   "service": "find energy waste and plan upgrades",
+   "issues": [
+    "drafts",
+    "insulation",
+    "heating cost",
+    "appliance usage"
+   ],
+   "records": "bills, photos, measurements",
+   "calc": "materials",
+   "party": "licensed contractor / utility program",
+   "legal": false
+  },
+  {
+   "id": "realtor",
+   "name": "Realtor",
+   "field": "Real Estate",
+   "service": "organize listings, showings, offers and disclosures",
+   "issues": [
+    "listing prep",
+    "offer comparison",
+    "showing feedback",
+    "disclosure questions"
+   ],
+   "records": "property facts, photos, deadlines",
+   "calc": "commission",
+   "party": "broker / attorney where legal",
+   "legal": true
+  },
+  {
+   "id": "property-manager",
+   "name": "Property Manager",
+   "field": "Real Estate",
+   "service": "organize tenants, maintenance, rent and notices records",
+   "issues": [
+    "maintenance request",
+    "rent arrears records",
+    "inspection",
+    "lease question"
+   ],
+   "records": "lease, photos, payment records, notices",
+   "calc": "caseload",
+   "party": "owner / attorney where legal",
+   "legal": true
+  },
+  {
+   "id": "home-inspector-helper",
+   "name": "Home Inspection Helper",
+   "field": "Real Estate",
+   "service": "organize inspection findings and repair priorities",
+   "issues": [
+    "roof issue",
+    "moisture",
+    "safety defect",
+    "repair quotes"
+   ],
+   "records": "inspection report, photos, quotes",
+   "calc": "materials",
+   "party": "licensed inspector / contractor",
+   "legal": false
+  },
+  {
+   "id": "mortgage-organizer",
+   "name": "Mortgage Organizer",
+   "field": "Real Estate",
+   "service": "organize documents, quotes and closing checklist",
+   "issues": [
+    "document checklist",
+    "quote comparison",
+    "closing delay",
+    "escrow question"
+   ],
+   "records": "statements list, quotes, deadlines (no credentials)",
+   "calc": "project",
+   "party": "lender / closing attorney",
+   "legal": true
+  }
+ ]
+}

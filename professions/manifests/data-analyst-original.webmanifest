@@ -1,0 +1,19 @@
+{
+ "name": "Data Analyst ELF original",
+ "short_name": "Data Analyst ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=data-analyst",
+ "start_url": "../original.html?id=data-analyst",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Data Analyst ELF original: clean data, build reports and check numbers. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/data-analyst.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

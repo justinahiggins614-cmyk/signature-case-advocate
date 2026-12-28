@@ -1,0 +1,19 @@
+{
+ "name": "Solar Helper ELF 2.0",
+ "short_name": "Solar Helper ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=solar-installer-helper",
+ "start_url": "../elf.html?id=solar-installer-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Solar Helper ELF 2.0: organize solar quotes, production and fault records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/solar-installer-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

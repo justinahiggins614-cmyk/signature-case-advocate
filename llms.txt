@@ -12,3 +12,9 @@ Privacy: case data on device; rant scan local, only jurisdiction + issue keyword
 - Violation Catalog (484 types): https://justinahiggins614-cmyk.github.io/signature-law-library/violations.html
 - Singularity 2.0: https://justinahiggins614-cmyk.github.io/technological-singularity-2-0/
 - Anything Maker 2.0: https://justinahiggins614-cmyk.github.io/signature-anything-maker-2-0/
+
+## Profession ELFs (networked siblings; legal ELF stays legal-only)
+- Hub (72 profession ELFs, 18 fields, universal maker): https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/
+- Example plumber: https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=plumber
+- Accessible: https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/accessible.txt
+Local rule brain, image/video intake stays on device, no cloud vision, consent-gated drafts, never licensed-professional claim.

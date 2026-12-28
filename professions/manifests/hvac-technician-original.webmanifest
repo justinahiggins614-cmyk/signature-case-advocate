@@ -1,0 +1,19 @@
+{
+ "name": "HVAC Technician ELF original",
+ "short_name": "HVAC Technician ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=hvac-technician",
+ "start_url": "../original.html?id=hvac-technician",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "HVAC Technician ELF original: diagnose heating/cooling faults and maintenance. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/hvac-technician.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

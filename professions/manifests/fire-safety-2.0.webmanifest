@@ -1,0 +1,19 @@
+{
+ "name": "Fire Safety Organizer ELF 2.0",
+ "short_name": "Fire Safety Organi ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=fire-safety",
+ "start_url": "../elf.html?id=fire-safety",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Fire Safety Organizer ELF 2.0: plan alarms, exits and inspection readiness. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/fire-safety.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

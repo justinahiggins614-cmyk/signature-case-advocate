@@ -1,0 +1,19 @@
+{
+ "name": "Nonprofit Manager ELF original",
+ "short_name": "Nonprofit Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=nonprofit-manager",
+ "start_url": "../original.html?id=nonprofit-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Nonprofit Manager ELF original: organize programs, volunteers, grants and reports. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/nonprofit-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

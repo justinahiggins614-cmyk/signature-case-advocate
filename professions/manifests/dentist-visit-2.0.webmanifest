@@ -1,0 +1,19 @@
+{
+ "name": "Dentist Visit Organizer ELF 2.0",
+ "short_name": "Dentist Visit Orga ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=dentist-visit",
+ "start_url": "../elf.html?id=dentist-visit",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Dentist Visit Organizer ELF 2.0: organize dental pain timeline and treatment questions. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/dentist-visit.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

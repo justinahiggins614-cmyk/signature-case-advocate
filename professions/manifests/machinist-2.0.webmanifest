@@ -1,0 +1,19 @@
+{
+ "name": "Machinist ELF 2.0",
+ "short_name": "Machinist ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=machinist",
+ "start_url": "../elf.html?id=machinist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Machinist ELF 2.0: plan setups, tooling, tolerances and fixes. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/machinist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

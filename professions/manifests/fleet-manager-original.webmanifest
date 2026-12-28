@@ -1,0 +1,19 @@
+{
+ "name": "Fleet Manager ELF original",
+ "short_name": "Fleet Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=fleet-manager",
+ "start_url": "../original.html?id=fleet-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Fleet Manager ELF original: organize vehicles, maintenance and costs. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/fleet-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

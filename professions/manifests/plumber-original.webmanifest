@@ -1,0 +1,19 @@
+{
+ "name": "Plumber ELF original",
+ "short_name": "Plumber ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=plumber",
+ "start_url": "../original.html?id=plumber",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Plumber ELF original: diagnose leaks, blockages and water problems, guided fix or escalation. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/plumber.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

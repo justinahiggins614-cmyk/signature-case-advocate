@@ -1,0 +1,19 @@
+{
+ "name": "Retail Manager ELF original",
+ "short_name": "Retail Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=retail-manager",
+ "start_url": "../original.html?id=retail-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Retail Manager ELF original: organize stock, displays, returns and loss records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/retail-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Writer & Editor ELF 2.0",
+ "short_name": "Writer & Editor ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=writer-editor",
+ "start_url": "../elf.html?id=writer-editor",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Writer & Editor ELF 2.0: outline, draft, edit and fact-check writing. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/writer-editor.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

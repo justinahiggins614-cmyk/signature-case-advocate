@@ -1,0 +1,19 @@
+{
+ "name": "Architect ELF original",
+ "short_name": "Architect ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=architect",
+ "start_url": "../original.html?id=architect",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Architect ELF original: organize design brief, plans and permit questions. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/architect.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

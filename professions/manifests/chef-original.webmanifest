@@ -1,0 +1,19 @@
+{
+ "name": "Chef ELF original",
+ "short_name": "Chef ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=chef",
+ "start_url": "../original.html?id=chef",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Chef ELF original: plan menus, prep, costing and kitchen fixes. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/chef.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

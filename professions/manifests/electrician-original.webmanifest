@@ -1,0 +1,19 @@
+{
+ "name": "Electrician ELF original",
+ "short_name": "Electrician ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=electrician",
+ "start_url": "../original.html?id=electrician",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Electrician ELF original: organize electrical faults safely and plan licensed work. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/electrician.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

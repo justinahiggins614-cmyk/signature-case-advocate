@@ -1,0 +1,19 @@
+{
+ "name": "Mover & Relocation ELF 2.0",
+ "short_name": "Mover & Relocation ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=mover",
+ "start_url": "../elf.html?id=mover",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Mover & Relocation ELF 2.0: plan packing, inventory, transport and claims. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/mover.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Tutor ELF original",
+ "short_name": "Tutor ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=tutor",
+ "start_url": "../original.html?id=tutor",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Tutor ELF original: diagnose learning gaps and plan sessions. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/tutor.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

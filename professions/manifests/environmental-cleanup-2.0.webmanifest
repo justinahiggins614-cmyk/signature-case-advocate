@@ -1,0 +1,19 @@
+{
+ "name": "Cleanup Organizer ELF 2.0",
+ "short_name": "Cleanup Organizer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=environmental-cleanup",
+ "start_url": "../elf.html?id=environmental-cleanup",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Cleanup Organizer ELF 2.0: plan safe cleanup, disposal and records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/environmental-cleanup.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

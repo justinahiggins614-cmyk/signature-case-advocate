@@ -1,0 +1,19 @@
+{
+ "name": "Project Manager ELF 2.0",
+ "short_name": "Project Manager ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=project-manager",
+ "start_url": "../elf.html?id=project-manager",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Project Manager ELF 2.0: plan scope, schedule, risks and status. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/project-manager.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

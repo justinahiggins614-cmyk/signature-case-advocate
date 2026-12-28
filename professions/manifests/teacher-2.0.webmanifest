@@ -1,0 +1,19 @@
+{
+ "name": "Teacher ELF 2.0",
+ "short_name": "Teacher ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=teacher",
+ "start_url": "../elf.html?id=teacher",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Teacher ELF 2.0: plan lessons, grading, parent communication records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/teacher.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

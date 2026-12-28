@@ -1,0 +1,19 @@
+{
+ "name": "Personal Trainer ELF original",
+ "short_name": "Personal Trainer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=personal-trainer",
+ "start_url": "../original.html?id=personal-trainer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Personal Trainer ELF original: plan workouts, progression and client records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/personal-trainer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

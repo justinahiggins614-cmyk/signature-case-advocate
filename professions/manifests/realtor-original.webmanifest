@@ -1,0 +1,19 @@
+{
+ "name": "Realtor ELF original",
+ "short_name": "Realtor ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=realtor",
+ "start_url": "../original.html?id=realtor",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Realtor ELF original: organize listings, showings, offers and disclosures. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/realtor.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

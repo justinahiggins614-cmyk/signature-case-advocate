@@ -1,0 +1,19 @@
+{
+ "name": "Cybersecurity Analyst ELF 2.0",
+ "short_name": "Cybersecurity Anal ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=cybersecurity-analyst",
+ "start_url": "../elf.html?id=cybersecurity-analyst",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Cybersecurity Analyst ELF 2.0: organize a security incident and hardening checklist. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/cybersecurity-analyst.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

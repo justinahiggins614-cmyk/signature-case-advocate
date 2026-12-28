@@ -1,0 +1,19 @@
+{
+ "name": "Vet Visit Organizer ELF original",
+ "short_name": "Vet Visit Organize ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=vet-visit",
+ "start_url": "../original.html?id=vet-visit",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Vet Visit Organizer ELF original: organize pet symptoms and questions for the vet. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/vet-visit.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

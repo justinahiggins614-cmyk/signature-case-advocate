@@ -1,0 +1,19 @@
+{
+ "name": "Pharmacist Information ELF 2.0",
+ "short_name": "Pharmacist Informa ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=pharmacist-info",
+ "start_url": "../elf.html?id=pharmacist-info",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Pharmacist Information ELF 2.0: organize medication questions for a pharmacist. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/pharmacist-info.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

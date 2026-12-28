@@ -1,0 +1,19 @@
+{
+ "name": "Utility Bill Helper ELF 2.0",
+ "short_name": "Utility Bill Helpe ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=utility-bill-helper",
+ "start_url": "../elf.html?id=utility-bill-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Utility Bill Helper ELF 2.0: check bills, usage spikes and assistance options. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/utility-bill-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

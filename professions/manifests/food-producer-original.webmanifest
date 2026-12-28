@@ -1,0 +1,19 @@
+{
+ "name": "Food Producer ELF original",
+ "short_name": "Food Producer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=food-producer",
+ "start_url": "../original.html?id=food-producer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Food Producer ELF original: organize batches, labels, safety and sales. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/food-producer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

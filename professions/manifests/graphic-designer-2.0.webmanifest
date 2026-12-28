@@ -1,0 +1,19 @@
+{
+ "name": "Graphic Designer ELF 2.0",
+ "short_name": "Graphic Designer ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=graphic-designer",
+ "start_url": "../elf.html?id=graphic-designer",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Graphic Designer ELF 2.0: brief, design, revise and deliver artwork. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/graphic-designer.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

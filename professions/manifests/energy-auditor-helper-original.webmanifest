@@ -1,0 +1,19 @@
+{
+ "name": "Home Energy Helper ELF original",
+ "short_name": "Home Energy Helper ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=energy-auditor-helper",
+ "start_url": "../original.html?id=energy-auditor-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Home Energy Helper ELF original: find energy waste and plan upgrades. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/energy-auditor-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

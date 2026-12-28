@@ -1,0 +1,19 @@
+{
+ "name": "Sports Coach ELF original",
+ "short_name": "Sports Coach ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=coach",
+ "start_url": "../original.html?id=coach",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Sports Coach ELF original: plan practice, lineup and player development. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/coach.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

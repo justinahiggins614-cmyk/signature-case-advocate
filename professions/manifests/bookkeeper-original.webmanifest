@@ -1,0 +1,19 @@
+{
+ "name": "Bookkeeper ELF original",
+ "short_name": "Bookkeeper ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/original.html?id=bookkeeper",
+ "start_url": "../original.html?id=bookkeeper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "Bookkeeper ELF original: sort transactions and close the month cleanly. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/bookkeeper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

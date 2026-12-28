@@ -1,0 +1,19 @@
+{
+ "name": "Social Worker Helper ELF 2.0",
+ "short_name": "Social Worker Help ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=social-worker-helper",
+ "start_url": "../elf.html?id=social-worker-helper",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Social Worker Helper ELF 2.0: organize support plans, resources and referrals. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/social-worker-helper.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

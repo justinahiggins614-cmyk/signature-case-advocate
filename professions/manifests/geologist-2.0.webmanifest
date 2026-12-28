@@ -1,0 +1,19 @@
+{
+ "name": "Geologist ELF 2.0",
+ "short_name": "Geologist ELF",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=geologist",
+ "start_url": "../elf.html?id=geologist",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Geologist ELF 2.0: organize site observations and sample records. Free. Media stays on device.",
+ "icons": [
+  {
+   "src": "../icons/geologist.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}
