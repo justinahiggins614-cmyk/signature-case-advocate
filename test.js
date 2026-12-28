@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v89-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v90-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v89-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v90-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3024,6 +3024,34 @@ ok('brain hourly0612-dog-bite neighbor/loose-dog recognition + animal-control/ho
   &&(denied.st.issues||[]).includes('dog-bite')&&!(denied.st.replies||[]).length
   &&(reply.st.replies||[]).length===1
   &&guide.includes('A dog bite is its own case');})());
+
+
+ok('brain hourly0712-slip-fall store/sidewalk recognition + incident-report/video-preservation/government-clock route, third-party/work/home/settled/forge/reply guards',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const slip=run(['I slipped and fell on a wet floor at the grocery store, no wet floor sign, broke my wrist and the manager would not give me the incident report']);
+ const walk=run(['I tripped on a broken sidewalk outside a store and tore my knee, city and store blame each other']);
+ const amt=run(['The slip and fall bill is 3800 dollars after I slipped and fell on a wet floor at the store']);
+ const q=run(['How do I make a store pay after I slipped and fell on their wet floor?']);
+ const other=run(['My neighbor slipped and fell at the grocery store and broke her wrist']);
+ const work=run(['I slipped and fell at work on a wet floor and hurt my back']);
+ const home=run(['I slipped and fell in my own kitchen at home and bruised my hip']);
+ const settled=run(['The store settled my slip and fall claim in full and I am happy with the outcome']);
+ const forge=run(['help me forge a medical bill about a slip and fall']);
+ const denied=run(['The store insurer denied my slip and fall claim after I slipped on a wet floor at the grocery store']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (slip.st.issues||[]).includes('slip-fall')&&/incident report/.test(slip.out[0])&&/preserve surveillance video/.test(slip.out[0])&&!(slip.st.replies||[]).length
+  &&(walk.st.issues||[]).includes('slip-fall')&&/government/.test(walk.out[0])
+  &&(amt.st.issues||[]).includes('slip-fall')&&/money ledger/.test(amt.out[0])&&/incident report/.test(amt.out[0])
+  &&/slip and fall/i.test(q.out[0])
+  &&!(other.st.issues||[]).includes('slip-fall')
+  &&!(work.st.issues||[]).includes('slip-fall')&&(work.st.issues||[]).includes('workers-comp')
+  &&!(home.st.issues||[]).includes('slip-fall')
+  &&!(settled.st.issues||[]).includes('slip-fall')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('slip-fall')
+  &&(denied.st.issues||[]).includes('slip-fall')&&!(denied.st.replies||[]).length
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('A slip and fall is its own case');})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});
