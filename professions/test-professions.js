@@ -49,5 +49,22 @@ t('db ai search',DB.searchDb(recs,'leak records escalation').length>0);
 t('database pages exist',fs.existsSync(path.join(__dirname,'database.html'))&&fs.existsSync(path.join(__dirname,'database-original.html'))&&fs.existsSync(path.join(__dirname,'db.js')));
 t('registry database linked',reg.capabilities.every(c=>c.database&&c.database.v2&&c.database.phone_app_linked));
 
+
+/* Interactive visual wave 2026-12-27 */
+const hub2=hub, elf2=elf, orig=fs.readFileSync(path.join(__dirname,'original.html'),'utf8'), css=fs.readFileSync(path.join(__dirname,'style.css'),'utf8');
+t('18 field icons original svg',Object.keys(A.FIELD_ICONS).length===18&&Object.keys(D.fields).every(f=>A.fieldIcon(f).includes('<svg')));
+t('hub hero visual + stats',/hero-visual/.test(hub2)&&/<svg/.test(hub2)&&/144/.test(hub2));
+t('hub field tiles + chart + sort',/fieldTiles/.test(hub2)&&/fieldChart/.test(hub2)&&/sortBy/.test(hub2)&&/fieldTiles/.test(app)&&/bar-fill/.test(app));
+t('stepper progress both versions',/class="stepper"/.test(elf2)&&/class="stepper"/.test(orig)&&/progressFill/.test(elf2)&&/progress/.test(app)&&/of 6 steps ready/.test(app));
+t('prof hero icon + field badge',/profIcon/.test(elf2)&&/fieldBadge/.test(elf2)&&/icons\/"\+prof\.id/.test(app));
+t('media annotation notes',/data-note/.test(app)&&/Annotation note/.test(app)&&/data-big/.test(app));
+const planNote=A.buildPlan(pl,{describe:'leak',safety:'s',guardrail:'g'},[{name:'a.jpg',note:'drip at left joint'}]);
+t('media note in plan',/your note: drip at left joint/.test(planNote));
+t('calc visual parts',Array.isArray(A.calc('materials',3,10,20).parts)&&A.calc('materials',3,10,20).parts.length===3&&/calcVis/.test(elf2));
+t('plan document preview + copy',/planPreview/.test(elf2)&&/planPreview/.test(orig)&&/copyPlan/.test(app));
+t('severity meter',/sevmeter/.test(elf2)&&/sevUpdate/.test(app));
+t('reduced motion + mobile',/prefers-reduced-motion/.test(css)&&/@media\(max-width:640px\)/.test(css));
+t('visual classes no text-only',/\.tile/.test(css)&&/\.step\.done/.test(css)&&/\.planpreview/.test(css)&&/\.prof-hero/.test(css));
+
 console.log(`professions tests: ${pass} pass, ${fail} fail`);
 process.exit(fail?1:0);

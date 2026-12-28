@@ -1,0 +1,13 @@
+Profession ELFs changelog
+=========================
+
+2026-12-27 — Interactive visual wave (Justin: cooler, cutting edge, graphic, interactive; visual too)
+- Hub: hero network graphic + stats, 18 original field icons, tap-to-filter field tiles,
+  coverage bar chart, sort field/name, card icons + issue chips, live result count.
+- Each ELF original + 2.0: visual guided-fix stepper (6 steps, progress bar, completion
+  from real inputs), profession icon + field badge hero, flow chips, severity meter,
+  richer photo/video preview (size/type, enlarge, annotation note into plan, device only,
+  no cloud vision), visual calculator breakdown bars, plan document preview + copy.
+- Reduced-motion respected, mobile layouts, legal ELF look/function preserved.
+- Tests: professions suite expanded; classic + v2 suites must pass before push.
+Rollback: git revert <this commit> && git push origin main
