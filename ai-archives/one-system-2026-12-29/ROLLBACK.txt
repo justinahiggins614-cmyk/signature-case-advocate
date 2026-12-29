@@ -1,0 +1,1 @@
+Rollback: git revert <new-commit> (narrow, ff). Prior commit in PRIOR-COMMIT.txt. Prior files preserved in this folder.

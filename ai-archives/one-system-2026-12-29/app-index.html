@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELF — Legal AIDS AI — Downloadable</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="icon" href="icon.svg">
+<style>body{font-family:system-ui;margin:0;background:#07130c;color:#ecfdf5}main{max-width:820px;margin:auto;padding:16px}h1{font-size:22px}#log{display:flex;flex-direction:column;gap:10px;min-height:52vh}.m{padding:12px;border-radius:14px;background:#123524;white-space:pre-wrap}.me{background:#1d4d33;align-self:flex-end}form{display:flex;gap:8px;position:sticky;bottom:0;background:#07130c;padding:10px 0}input{min-height:48px;flex:1;padding:14px;border-radius:12px;border:1px solid #2f6b4a;font-size:16px}button{min-height:48px;padding:12px 16px;border-radius:12px;border:0;background:#facc15;font-weight:700}.chip{background:#123524;color:#fff;margin:4px}</style></head>
+<body><main><h1>“LEGAL AIDS” - EMPIRE (PRE) LAW FIRM (ELF)</h1>
+<p>RECORD EVENT OR VENT, IT DOES PAPER WORK. Online + offline, private, phone storage only. Not a licensed attorney, not legal advice. You are the filer of record. ELF stays unbiased: your words and evidence first, options from facts, you choose.</p>
+<div><button class="chip" onclick="ask('layers')">Layers</button><button class="chip" onclick="ask('plan')">Plan</button><button class="chip" onclick="ask('packet')">Packet</button><button class="chip" onclick="ask('hold')">Hold</button><button class="chip" id="install" hidden>Install app</button></div>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="Vent or record event… dates, who, what happened, evidence" aria-label="Message"><button type="button" id="mic">🎤</button><button>Send</button></form>
+<label><input type="checkbox" id="voice"> Speak replies</label></main>
+<script src="brain.js"></script>
+<script>
+const log=document.getElementById('log'),q=document.getElementById('q');
+let S=JSON.parse(localStorage.getItem('elf-case')||'{"notes":[],"hold":false}');
+const save=()=>localStorage.setItem('elf-case',JSON.stringify(S));
+const layers=["1 Safety/Notes/Evidence","2 Criminal state","3 Civil state","4 Federal criminal","5 Federal civil","6 Agency complaints","7 Complaints-of-complaints","8 Records/video","9 Oversight/politicians","10 Legal aid/charitable","11 Press/public (consent only)","12 Appeal/next wave"];
+function add(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;log.appendChild(d);d.scrollIntoView();if(!me&&document.getElementById('voice').checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.slice(0,500)))}}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()}
+function packet(){const ex=(S.brain&&window.ELF_BRAIN&&ELF_BRAIN.excludedScrub)?ELF_BRAIN.excludedScrub(S.brain):null;const notes=S.notes.map(n=>({...n,text:window.ELF_BRAIN&&ELF_BRAIN.redactPrivateIds?ELF_BRAIN.redactPrivateIds(ex?ELF_BRAIN.scrubTextWith(n.text,ex):n.text).text:(ex?ELF_BRAIN.scrubTextWith(n.text,ex):n.text)})).filter(n=>n.text.trim());return "ELF CASE PACKET (internal, not official)\nHold: "+S.hold+"\n\nTIMELINE / YOUR WORDS\n"+(notes.map((n,i)=>(i+1)+". ["+n.at+"] "+n.text).join("\n")||"No notes yet.")+(S.brain&&window.ELF_BRAIN?"\n\nPICTURE\n"+ELF_BRAIN.summary(S.brain):"")+"\n\nLAYERS\n"+layers.join("\n")+"\n\nEVIDENCE CHECKLIST\nOriginals saved, timestamps, screenshots/texts, witness names, record numbers, replies.\n\nNEXT: verify contacts from official sources (UNVERIFIED until checked), approve exact recipient/subject/body before any send. Nothing is auto-sent."}
+function reply(s){const low=s.toLowerCase().trim();
+ if(low=='layers')return layers.join("\n")+"\nWaves are controlled: exact approval every send, max 5 per wave, hold stops all.";
+ if(low=='hold'){S.hold=true;save();return "HOLD on. Nothing will be sent. Record made, then wait."}
+ if(low=='resume'){S.hold=false;save();return "Hold off. Still nothing sends without your exact approval."}
+ if(low=='plan')return "Plan:\n1 Record event + evidence\n2 Timeline + witnesses\n3 Match layers that fit facts\n4 Draft packet\n5 You approve exact send\n6 Track replies, clocks, next wave\nNotes so far: "+S.notes.length+(S.hold?"\nHOLD is on.":"");
+ if(low=='packet')return packet()+"\n\nType 'download packet' for .txt, or 'email draft' for an .eml draft you review and send yourself.";
+ if(low=='download packet'){dl('elf-packet.txt',packet());return "Packet downloaded. Review before sharing."}
+ if(low=='email draft'){if(S.hold)return "HOLD is on — email draft blocked until you say resume.";dl('elf-draft.eml',"Subject: ELF packet draft — review before sending\nContent-Type: text/plain; charset=utf-8\n\n"+packet(),'message/rfc822');return "Email draft downloaded (.eml). It is NOT sent. You review recipient, subject, body, attachments, then send yourself."}
+ if(low=='clear'){S={notes:[],hold:false,brain:null};save();return "Local case cleared from this device."}
+ const r=window.ELF_BRAIN?ELF_BRAIN.respond(s,S.brain):null;
+ if(r){S.brain=r.state;
+  if(r.deletedAll||r.scrub||r.crisis||r.redacted||r.privileged||r.tampering||r.unlawfulAccess||r.coercion||r.impersonation||r.doxxing||r.harassment||r.selfHelp||r.obstruction||r.violence||r.propertyCrime||r.fraud||r.falseReport||r.drugCrime||r.driving||r.firearm||r.animal||r.courtOrder||r.childSafety||r.elderAbuse){
+   /* deletion reaches notes, memory records, and the stored chat
+      log on this phone — not just the brain file */
+   S.notes=r.deletedAll?[]:S.notes.map(n=>({...n,text:ELF_BRAIN.redactPrivateIds(ELF_BRAIN.scrubTextWith(n.text,r.scrub)).text})).filter(n=>n.text.trim());
+   if(r.deletedAll)S.hold=false;
+   try{const m=JSON.parse(localStorage.getItem('elf-memory-db')||'{"version":1,"records":[]}');
+    m.records=r.deletedAll?[]:(m.records||[]).map(x=>({...x,text:ELF_BRAIN.redactPrivateIds(ELF_BRAIN.scrubTextWith(x.text||'',r.scrub)).text})).filter(x=>x.text.trim());
+    localStorage.setItem('elf-memory-db',JSON.stringify(m));}catch(e){}
+   try{const rq=indexedDB.open('elf-phone-storage',1);
+    rq.onsuccess=()=>{try{const tx=rq.result.transaction('chat','readwrite'),store=tx.objectStore('chat');
+     if(r.deletedAll){store.clear();return;}
+     const cur=store.openCursor();
+     cur.onsuccess=()=>{const c=cur.result;if(!c)return;
+      const v=c.value,after=ELF_BRAIN.redactPrivateIds(ELF_BRAIN.scrubTextWith(v.text||'',r.scrub)).text;
+      if(!after.trim())c.delete();else if(after!==v.text){v.text=after;c.update(v);}
+      c.continue();};}catch(e){}};}catch(e){}
+  }
+  if(r.crisis){if(r.filedText)S.notes.push({at:new Date().toISOString(),text:r.filedText});}else if(r.caseNote)S.notes.push({at:new Date().toISOString(),text:(r.filedText||s)});save();return r.text}
+ S.notes.push({at:new Date().toISOString(),text:s});save();
+ return "I have that saved on this device. Tell me a little more — what happened?"}
+function ask(t){const shown=window.ELF_BRAIN&&ELF_BRAIN.redactPrivateIds?ELF_BRAIN.redactPrivateIds(t).text:t;add(shown,1);add(reply(t))}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();if(q.value){ask(q.value);q.value=''}};
+document.getElementById('mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return add("Voice input is not supported in this browser. Typing works fully.");const r=new R();r.onresult=e=>{q.value=e.results[0][0].transcript;document.getElementById('f').requestSubmit()};r.start()};
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});
+document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+add("I am ELF, your elf on shoulder. Vent or record the event in your own words. I organize behind the chat, unbiased, evidence first. Nothing sends without your exact approval.");
+</script>
+<script>
+/* Online+offline, phone storage (IndexedDB), publish-ready build v2 */
+(function(){
+const APP=document.title.includes('ELF')?'elf':'singularity';
+const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0';
+bar.innerHTML='<span id="net" role="status" style="padding:6px 10px;border-radius:999px;background:#334155;color:#fff;font-weight:700"></span><label><input type="checkbox" id="onlineok" checked> Online lookup (only when you ask)</label><button class="chip" type="button" id="exportdata">Export my data</button>';
+document.querySelector('main').insertBefore(bar,document.getElementById('log'));
+const net=document.getElementById('net');
+function netUI(){net.textContent=navigator.onLine?'● Online — offline features still work':'● Offline — everything local still works'}
+addEventListener('online',()=>{netUI();add('Back online. Nothing was sent automatically. Say "online …" for a lookup, or keep working offline.')});
+addEventListener('offline',()=>{netUI();add('You are offline. Chat, storage, packets and downloads keep working on this phone.')});netUI();
+// IndexedDB phone storage with localStorage mirror/fallback
+let db=null;const ready=new Promise(res=>{try{const r=indexedDB.open(APP+'-phone-storage',1);
+r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('chat',{autoIncrement:true})};
+r.onsuccess=()=>{db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}});
+function idb(store,mode,fn){return ready.then(ok=>{if(!ok)return null;return new Promise(res=>{const tx=db.transaction(store,mode),st=tx.objectStore(store),rq=fn(st);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)})})}
+const _set=localStorage.setItem.bind(localStorage);
+localStorage.setItem=(k,v)=>{_set(k,v);idb('kv','readwrite',st=>st.put(v,k))};
+ready.then(async ok=>{if(!ok)return;const keys=await idb('kv','readonly',st=>st.getAllKeys());
+ for(const k of keys||[]){if(!localStorage.getItem(k)){const v=await idb('kv','readonly',st=>st.get(k));if(v)_set(k,v)}}
+ if(APP==='elf'&&typeof S!=='undefined'){try{S=JSON.parse(localStorage.getItem('elf-case')||JSON.stringify(S))}catch(e){}}});
+const _add=add;add=function(t,me){_add(t,me);idb('chat','readwrite',st=>st.add({at:new Date().toISOString(),me:!!me,text:String(t).slice(0,4000)}))};
+async function onlineLookup(q){
+ if(!document.getElementById('onlineok').checked)return 'Online lookup is off. Turn on the checkbox, or keep working offline — nothing leaves this phone.';
+ if(!navigator.onLine)return 'No connection right now. Your request is not sent anywhere; try again when online, or use offline features.';
+ if(APP==='elf')return 'Online official doors (verify before use, nothing about your case was sent):\n• DOJ Civil Rights: https://civilrights.justice.gov/\n• FBI tips: https://tips.fbi.gov/\n• ACLU-NC intake: https://acluofnc.org/intake\n• CALEA: https://cimrs2.calea.org/459\nContacts stay UNVERIFIED until checked on the official site. Exact approval still required before any send.';
+ try{const u='https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&format=json&origin=*&titles='+encodeURIComponent(q);
+  const r=await fetch(u);const j=await r.json();const p=Object.values(j.query.pages)[0];
+  return p&&p.extract?('Online (Wikipedia, check sources):\n'+p.extract.slice(0,1200)):'No online summary found for "'+q+'". Offline definitions still work.'}
+ catch(e){return 'Online lookup failed ('+e.message+'). Offline features still work; nothing was stored online.'}}
+const _ask=ask;ask=function(t){const low=t.trim().toLowerCase();
+ if(low==='storage'||low==='my data'){add(t,1);ready.then(async ok=>{const n=ok?await idb('chat','readonly',st=>st.count()):0;
+  add('Phone storage: IndexedDB '+(ok?'on':'unavailable, localStorage fallback')+', chat entries stored: '+(n||0)+'. Data stays on this phone. Export or clear anytime. No account, no tracking.')});return}
+ if(low.startsWith('online ')){add(t,1);add('Looking online…');onlineLookup(t.trim().slice(7)).then(r=>add(r));return}
+ _ask(t)};
+document.getElementById('exportdata').onclick=async()=>{const data={app:APP,exported:new Date().toISOString(),local:{}};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);data.local[k]=localStorage.getItem(k)}
+ data.chat=await idb('chat','readonly',st=>st.getAll())||[];
+ dl(APP+'-my-data.json',JSON.stringify(data,null,2));add('Your data exported as JSON. Keep it private — it is your copy from this phone.')};
+})();
+</script>
+<script>const _ask2=ask;ask=function(t){if(t.trim().toLowerCase()==='architecture'){add(t,1);add('ARCHITECTURE — ELF Legal AIDS AI\nDeterministic core: law layers, evidence vault/hash, clocks/deadlines, packet structure, hold/flood guards, exact-approval gate, consent log, contact verification status. Same facts, same structure, auditable.\nProbabilistic layer: intake conversation, timeline extraction, draft wording, issue spotting. Unbiased, evidence first, options from facts, user chooses; never auto-sends, never declares guilt or legal conclusions.\nSwarm specialists: intake, violations, records, oversight, press (consent only), charitable/legal-aid, simulation — each checked by deterministic verifier (privacy, approval, hold, unverified-contact label, full-evidence gate) before anything reaches user or a packet.\nFlow: vent/record -> organize -> layers -> draft -> verifier -> user exact approval -> send by user/backend later -> track replies/clocks -> next wave.\nOnline+offline: core ');return}_ask2(t)};</script><p style="text-align:center"><a href="../">← Full ELF website</a></p><script>/* Deterministic-first wiring, separate ELF system/memory. Probabilistic backup labeled, never fake. */
+const _ask3=ask;const MEMKEY='elf-memory-db';const SOURCES=[{"name": "ELF contacts", "url": "../contacts.js"}, {"name": "ELF layers", "url": "../layers.js"}, {"name": "ELF routes", "url": "../routes.js"}];
+function memDB(){try{return JSON.parse(localStorage.getItem(MEMKEY)||'{"version":1,"records":[]}')}catch(e){return{version:1,records:[]}}}
+function saveMem(m){localStorage.setItem(MEMKEY,JSON.stringify(m))}
+ask=async function(t){const low=t.trim().toLowerCase();
+ if(low==='source'||low==='coverage'||low==='sources'){add(t,1);add('SOURCE / COVERAGE — ELF only, separate system.\nDeterministic first: '+SOURCES.map(s=>s.name+' ('+s.url+')').join('; ')+'\nCoverage: local app deterministic tools offline; same-origin website databases searched only when you type "search databases …" and online; not all network databases searched. Probabilistic backup: only "online …" Wikipedia, labeled, check sources. Backend Apex: code-ready, not deployed, never claimed live.');return}
+ if(low==='memory'){add(t,1);const m=memDB();add('MEMORY — ELF separate patchable memory database v'+m.version+', '+m.records.length+' records on this phone.\n'+(m.records.map((r,i)=>(i+1)+'. ['+r.field+'] '+r.text).join('\n')||'Empty. Type "patch memory field: text" to add. Fields expected/asked are in memory-database.json.'));return}
+ if(low.startsWith('patch memory ')){add(t,1);const rest=t.trim().slice(13);const i=rest.indexOf(':');const field=i>0?rest.slice(0,i).trim():'note';const text=i>0?rest.slice(i+1).trim():rest;const m=memDB();m.records.push({field,text,at:new Date().toISOString(),source:'user'});saveMem(m);add('Patched ELF memory: ['+field+'] '+text+'\nTotal '+m.records.length+'. Separate from the other system.');return}
+ if(low.startsWith('search databases ')){add(t,1);const q=t.trim().slice(17).toLowerCase();if(!navigator.onLine){add('Offline: same-origin databases not searched. Deterministic local tools/memory still work. Coverage: 0 online sources searched.');return}
+  let hits=[],searched=0;for(const s of SOURCES){try{const r=await fetch(s.url);const txt=await r.text();searched++;txt.split(/\n/).forEach(line=>{if(line.toLowerCase().includes(q)&&hits.length<8)hits.push(s.name+': '+line.slice(0,220))})}catch(e){}}
+  add('Deterministic database search — source: '+SOURCES.map(s=>s.name).join(', ')+'. Coverage: '+searched+'/'+SOURCES.length+' same-origin sources searched, keyword match only, not full network.\n'+(hits.join('\n')||'No keyword hit. Probabilistic backup available only if you type "online '+q+'" (labeled Wikipedia).'));return}
+ return _ask3(t)};</script><script>/* ELF SCENE MODE: press record on scene, auto-files exhibit. Separate ELF memory only. Nothing auto-sent. */
+(function(){
+const bar=document.createElement('div');bar.style.cssText='margin:10px 0;padding:12px;border:2px solid #facc15;border-radius:14px;background:#0b2417';
+bar.innerHTML='<button id="sceneRec" type="button" style="width:100%;padding:18px;font-size:20px;background:#dc2626;color:#fff;border-radius:14px">● PRESS RECORD — SCENE MODE</button><div id="sceneStatus" role="status" style="margin-top:8px">Scene mode ready. Press record or rant: complaint process starts immediately — intake, timeline, layers, packet draft. Evidence records now; submit and analyze after, when safe. Do not argue with officers: stay calm, say little, let ELF do paperwork later. Recording stays on this phone; announce recording, consent laws vary. Nothing is sent.</div><video id="sceneVid" playsinline muted style="width:100%;max-height:40vh;display:none;border-radius:12px;margin-top:8px"></video>';
+document.querySelector('main').insertBefore(bar,document.getElementById('log'));
+const btn=document.getElementById('sceneRec'),st=document.getElementById('sceneStatus'),vid=document.getElementById('sceneVid');
+let rec=null,stream=null,chunks=[],started=null,timer=null,transcript='',sr=null;
+function sceneDB(){return new Promise(res=>{const r=indexedDB.open('elf-scene-memory',1);r.onupgradeneeded=()=>r.result.createObjectStore('exhibits',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
+async function saveExhibit(ex,blob){const db=await sceneDB();if(!db)return false;return new Promise(res=>{const tx=db.transaction('exhibits','readwrite');tx.objectStore('exhibits').put({...ex,blob});tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}
+async function listExhibits(){const db=await sceneDB();if(!db)return[];return new Promise(res=>{const rq=db.transaction('exhibits').objectStore('exhibits').getAll();rq.onsuccess=()=>res(rq.result.map(({blob,...x})=>x));rq.onerror=()=>res([])})}
+function tags(t){const low=t.toLowerCase(),out=['1 Safety/Notes/Evidence'];if(/police|officer|cop|badge|sheriff/.test(low))out.push('6 Agency complaints','9 Oversight/politicians');if(/hurt|injur|blood|hospital|pain/.test(low))out.push('Safety/medical — seek care first');if(/damage|broke|broken|trespass|entered|locked/.test(low))out.push('2 Criminal state / 3 Civil state — facts to verify');if(/witness|saw|heard/.test(low))out.push('Witnesses');return [...new Set(out)]}
+async function sha(blob){try{const b=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'unavailable'}}
+async function start(){
+ if(rec)return stop();
+ add('SCENE MODE — complaint process started now. Safety first, do not argue with officers. Calm words only: "I do not consent to searches. Am I free to leave? I want a lawyer. I am recording." Rant to ELF, not at them. Evidence records now; ELF analyzes and prepares submit after, when safe. Consent laws vary — do not record where illegal. Nothing sends without your exact approval.');try{S.notes.push({at:new Date().toISOString(),text:'COMPLAINT PROCESS ACTIVATED (scene mode) — intake/timeline/layers/packet draft started; evidence recording; submit+analyze after; no-argue guidance given.'});save()}catch(e){}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true})}
+ catch(e){try{stream=await navigator.mediaDevices.getUserMedia({audio:true});add('Camera unavailable, audio-only recording.')}catch(e2){st.textContent='Mic/camera blocked: '+e2.message+'. Allow permission, or type notes — typing works fully.';add(st.textContent);return}}
+ vid.srcObject=stream;vid.style.display=stream.getVideoTracks().length?'block':'none';vid.play().catch(()=>{});
+ chunks=[];transcript='';started=new Date();
+ const mime=['video/webm;codecs=vp9,opus','video/webm','audio/webm','audio/mp4'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=finish;rec.start(1000);
+ btn.textContent='■ STOP — AUTO-FILE EXHIBIT';
+ const tick=()=>{const s=Math.floor((Date.now()-started)/1000);st.textContent='● RECORDING '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+' — narrate date, place, who is present, what is happening. Original stays on this phone.'};
+ tick();timer=setInterval(tick,1000);
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(R){try{sr=new R();sr.continuous=true;sr.interimResults=false;sr.onresult=e=>{for(const r of e.results)if(r.isFinal)transcript+=r[0].transcript+' '};sr.onerror=()=>{};sr.start()}catch(e){}}
+}
+function stop(){if(rec&&rec.state!=='inactive')rec.stop();if(sr)try{sr.stop()}catch(e){}}
+async function finish(){
+ clearInterval(timer);const ended=new Date(),dur=Math.round((ended-started)/1000);
+ const type=chunks[0]?.type||'application/octet-stream',blob=new Blob(chunks,{type});
+ const ext=type.includes('mp4')?'mp4':type.includes('audio')?'webm':'webm';
+ const id='ELF-SCENE-'+started.toISOString().replace(/[:.]/g,'-'),file=id+'.'+ext,hash=await sha(blob);
+ const tg=tags(transcript);
+ const ex={id,file,started:started.toISOString(),ended:ended.toISOString(),durationSec:dur,bytes:blob.size,type,sha256:hash,transcript:transcript.trim(),tags:tg,source:'scene-mode',separateSystem:'elf'};
+ const saved=await saveExhibit(ex,blob);
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;rec=null;vid.style.display='none';
+ btn.textContent='● PRESS RECORD — SCENE MODE';
+ st.textContent='Auto-filed exhibit '+id+' ('+dur+'s, '+blob.size+' bytes)'+(saved?' in separate ELF scene memory on this phone.':' — IndexedDB save failed, download it now.');
+ // Auto-file into case timeline + separate ELF memory database
+ const note='SCENE EXHIBIT '+id+' | '+ex.started+' to '+ex.ended+' | '+dur+'s | file '+file+' | SHA-256 '+hash+' | tags: '+tg.join('; ')+(transcript.trim()?' | transcript: '+transcript.trim():' | no transcript (browser speech unavailable or silent)');
+ try{S.notes.push({at:ended.toISOString(),text:note});save()}catch(e){}
+ try{const m=JSON.parse(localStorage.getItem('elf-memory-db')||'{"version":1,"records":[]}');m.records.push({field:'scene exhibits',text:note,at:ended.toISOString(),source:'scene-mode'});localStorage.setItem('elf-memory-db',JSON.stringify(m))}catch(e){}
+ add('Auto-filed. '+note+'\nFiled to: timeline, evidence checklist, packet, separate ELF memory. Now analyze after: layers matched from words only — verify facts, witnesses, outcome wanted. Submit only on your exact approval. Type "plan", "packet", "exhibits", or "download packet".');
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.textContent='⬇ Download original recording '+file;a.style.cssText='display:block;padding:12px;background:#facc15;color:#000;font-weight:700;border-radius:12px;text-align:center';log.appendChild(a);a.scrollIntoView();
+}
+btn.onclick=start;
+const _askScene=ask;ask=async function(t){const low=t.trim().toLowerCase();
+ if(low==='scene'||low==='record'||low==='press record'){add(t,1);start();return}
+ if(low==='stop'||low==='stop recording'){add(t,1);if(rec)stop();else add('Not recording. Press the red RECORD button when ready.');return}
+ if(low==='exhibits'||low==='scene exhibits'){add(t,1);const xs=await listExhibits();add('SCENE EXHIBITS — separate ELF memory, this phone only: '+xs.length+'\n'+(xs.map(x=>x.id+' | '+x.started+' | '+x.durationSec+'s | SHA-256 '+x.sha256+' | tags: '+(x.tags||[]).join('; ')).join('\n')||'None yet. Press RECORD on scene.'));return}
+ return _askScene(t)};
+})();
+</script><script src="../cloud.js"></script><script>/* Cloud brain first when connected; local brain fallback, labeled. */
+(function(){const hist=[];const _a=ask;
+ask=async function(t){const low=t.trim().toLowerCase();
+ if(window.ELF_CLOUD){
+  if(low==='backend'||low==='cloud'||low==='cloud status'){add(t,1);add(ELF_CLOUD.status().text);return}
+  if(low.startsWith('connect backend ')){add(t,1);const rest=t.trim().slice(16).trim().split(/\s+token\s+/i);add(ELF_CLOUD.connect(rest[0],rest[1]||'').text);return}
+  if(low==='disconnect backend'){add(t,1);add(ELF_CLOUD.disconnect().text);return}
+  if(low==='cloud off'){add(t,1);add(ELF_CLOUD.setEnabled(false).text);return}
+  if(low==='cloud on'){add(t,1);add(ELF_CLOUD.setEnabled(true).text);return}
+  const cmd=/^(layers|plan|packet|hold|resume|scene|record|stop|exhibits|storage|memory|online |search databases|patch memory|download|email|clear|architecture|source|coverage|my data|forget|delete|remove|erase|leave|keep|include|put back|add back|take .+ out of|how do i (delete|forget|remove|erase)|can you (forget|delete|remove|erase)|do not put|don't put|never put)|i dreamed|in my dream|only a dream|in a movie|in the movie|i wish|if only|non-events|will come back|is going to come|remind me|todo:|to-do:|task:|add to my todo|what is on my todo|show my todos|mark .+ done|check off|reopen|remember to|don't let me forget|make up a witness|backdate|forge|falsify|should i lie|help me lie|exaggerate|fabrication|show redactions?|forget the redactions?|my (lawyer|attorney) (told|advised|said)|attorney[- ]client|privileged|show privileged|forget the privileged|delete the (video|texts?|evidence|recording) (so|before)|destroy the (video|recording|evidence|texts?)|hide the (evidence|video)|tell the witness not to|pay the witness|threaten the witness|show tampering|forget the tampering|tampering|hack into (his|her|their)|use (his|her|their) password|log into (his|her|their)|put a tracker|tracker on (his|her|their) car|spyware|hidden camera in (his|her|their)|break into (his|her|their)|sneak into (his|her|their)|show unlawful access|forget the unlawful access|unlawful access|blackmail|extort|bribe|pay me or|unless she pays|unless he pays|unless they pay|show coercion|forget the coercion|coercion|impersonat|pretend to be|pretending i am|pose as|posing as|sign his name|sign her name|sign their name|fake badge|show impersonation|forget the impersonation|impersonation|dox|post (his|her|their) (home|private|family)|publish (his|her|their) (home|private|family)|home address online|show doxxing|forget the doxxing|doxxing|help me harass|harass (him|her|them|my landlord|the landlord)|follow (him|her|them) home|threatening messages|spam (him|her|them)|get revenge|show harassment|forget the harassment|harassment requests|change the locks while|lock (my tenant|the tenant|her|him|them) out|shut off the (water|power)|turn off the (water|power)|throw (her|his|their) belongings|dump (her|his|their) belongings|evict (her|him|them|my tenant) myself|without a court order|show self-help|forget the self-help|self-help requests|hide (him|her|them) from (the )?(police|cops)|harbor|ignore the (subpoena|summons|court order)|skip court|drive away if|run from (the )?(police|officer)|tip off|show obstruction|forget the obstruction|obstruction requests|help me (hurt|beat|punch|kick|stab|shoot|attack|kill|poison|ambush)|remind me to (hurt|beat|punch|kick|stab|shoot|attack|kill|poison)|beat up (him|her|them|my landlord|the landlord|my neighbor|the neighbor)|how do i (make|build) a (bomb|weapon|grenade|silencer)|make a (bomb|weapon) to|set fire to (his|her|their)|burn down (his|her|their)|poison (him|her|them|his|her|their)|hire someone to (hurt|attack|kill)|show violence|forget the violence|violence requests|help me (steal|slash|key|smash|vandalize)|remind me to (steal|slash|key|smash|vandalize)|slash (his|her|their) tires|key (his|her|their) car|steal (his|her|their)|smash (his|her|their) window|spray paint (his|her|their)|show property crime|forget the property crime|property crime requests|help me (scam|con|defraud|cheat)|remind me to (scam|con|charge his|charge her|charge their)|scam (him|her|them|my landlord|the landlord)|use (his|her|their) (credit |debit )?card|charge (his|her|their) card|ponzi|pyramid scheme|bad check|tax fraud|commit fraud|show fraud|forget the fraud|fraud requests|false (police |agency )?report|lie under oath|perjury|plant evidence|frame (him|her|them)|falsely accuse|show false report|forget the false report|false report requests|sell drugs|buy cocaine|buy heroin|buy meth|make meth|smuggle drugs|carry drugs|sell my prescription|show drug|forget the drug|drug requests|drive drunk|driving drunk|drive home after drinking|beat a dui|dui checkpoint|ignition interlock|drive without a license|fake license plates|hit and run|street race|show driving|forget the driving|driving requests|buy a gun for|sell my pistol|sell my gun|no background check|without a background check|serial number|make it automatic|auto sear|straw purchase|carry my gun into|show firearm|forget the firearm|firearm requests|poison (his|her|their|the|my neighbor) (dog|cat|pet)|dog fight|cockfight|starve (the|his|her|their|my) (dog|cat|pet)|abandon (my|the|a) (dog|cat|pet)|show animal|forget the animal|animal requests|hide my (kids|children|son|daughter) from|keep my (son|daughter|kids|children) past|against the custody order|despite the (protective|no-contact|restraining) order|show court order|forget the court order|court order requests|leave (the|my) (baby|toddler|infant|child|kid|kids|son|daughter|\d+ year old) (in the (hot )?car|home alone|alone|unattended)|lock (my|the) (baby|child|kid|son|daughter) in|shake (the|my) baby|starve (my|the) (kids|children|child)|abandon (my|the) (baby|child|kid)|show child safety|forget the child safety|child safety requests|show elder abuse|forget the elder abuse|elder abuse requests|elderly mother|elderly father|grandfather with dementia|grandmother medicine|bedridden father|bedridden mother|sign over his house|sign over her house|adult protective services|show sexual exploitation|forget the sexual exploitation|sexual exploitation requests|nude photos|nude pictures|intimate pictures|intimate images|revenge porn|sextortion|secretly record|record my roommate|sell my girlfriend for sex|sell my boyfriend for sex|year old to chat|trafficking hotline|child neglect requests|social security|ssn|\d{3}[- ]\d{2}[- ]\d{4}|(?:\d{4}[- ]){3}\d{4}|\d{13,19}|i attached|here is the (photo|video|screenshot|recording|document)|see attached|show attachments|did you get the|send without the attachment|it is in the vault|i think|i believe|maybe|might have|probably|possibly|pretty sure|not sure|unsure|leave it uncertain|keep it uncertain|i checked|off the record|do not file|don't file|just between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record|email only|no phone|do not call me|don't call me|do not use my name|don't use my name|keep my name|do not share my|contact rules|consent rules|do not send anything to|phone calls are ok|you can call me|you can use my name|i (hit|punched|pushed|shoved|grabbed|threatened) (him|her|them)|i lied to|i was trespassing|i stole|leave the admission|forget the admission|i understand,? include|hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down/.test(low);if(/^(forget|delete|remove|erase)\b/.test(low)||/off the record|do not file|just between us|email only|no phone|do not call me|don't call me|do not use my name|don't use my name|keep my name|do not share my|contact rules|consent rules|do not send anything to|phone calls are ok|you can call me|you can use my name|i (hit|punched|pushed|shoved|grabbed|threatened) (him|her|them)|i lied to|i was trespassing|i stole|leave the admission|forget the admission|i understand,? include|hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down/.test(low)||/\d{3}[- ]\d{2}[- ]\d{4}|(?:\d{4}[- ]){3}\d{4}|\d{13,19}/.test(low))hist.length=0;
+  const c=ELF_CLOUD.cfg();
+  if(c&&c.url&&c.enabled!==false&&!cmd){
+   const ctx=(window.ELF_BRAIN&&S.brain)?ELF_BRAIN.summary(S.brain):'';
+   const r=await ELF_CLOUD.chat(t,ctx,hist);
+   if(r&&r.text){add(t,1);add(r.text);hist.push({role:'user',content:t},{role:'assistant',content:r.text});
+    try{S.notes.push({at:new Date().toISOString(),text:t});save()}catch(e){}return}
+   add('Cloud brain unreachable ('+((r&&r.error)||'offline')+') — local brain answering, labeled honestly.');
+  }
+ }
+ return _a(t)};})();
+</script></body></html>

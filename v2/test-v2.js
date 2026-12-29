@@ -784,7 +784,7 @@ ok('chatgpt 1312 robots+sitemap+jsonld present',fs.existsSync(path.join(dir,'rob
   ok('guidance 1512 exact/variant: '+x[0].slice(0,55),x[1].test(r)&&(!x[2]||x[2].test(r))&&!/type "online/.test(r));});
 ok('guidance 1512 rent/lease recall',(()=>{G.respond('My rent is $1,425 a month and my lease ends June 30.');const r=G.respond('How much is my rent and when does my lease end?')||'';return /\$1,425/.test(r)&&/June 30/.test(r)&&/lease ends/.test(r);})());
 ok('guidance 1512 facts vs unverified lead in footer',/unverified lead, not a finding/.test(G.respond('I got a pay-or-quit notice taped to my door')||''));
-ok('checker 1512 counts 484+197 mirrors+static labels',G.topics===197&&JSON.parse(read('api.json')).guidance_topics===197&&JSON.parse(read('api.json')).guidance_topic_index.length===197&&/197 direct-guidance topics/.test(html)&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/not encrypted/.test(html)&&/cloud brain is not connected/.test(html)&&/unverified lead/.test(html));
+ok('checker 1512 counts 484+197 mirrors+static labels',G.topics===197&&JSON.parse(read('api.json')).guidance_topics===197&&JSON.parse(read('api.json')).guidance_topic_index.length===197&&/197 direct-guidance topics/.test(html)&&/By Anonymous of Peace/.test(html)&&/Free to use/.test(html)&&/484 violation types/.test(html)&&/not encrypted/.test(html)&&/ELF 2.0 chat stays on-device/.test(html)&&/guarded cloud/.test(html)&&/unverified lead/.test(html));
 
 
 /* 2026-12-22 16:12 stress fixes: 20 non-pass, generalized exact+variant */

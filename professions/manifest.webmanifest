@@ -1,0 +1,14 @@
+{
+ "name": "Profession ELFs — an ELF for every profession",
+ "short_name": "Profession ELFs",
+ "id": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/",
+ "start_url": "index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#050b1d",
+ "theme_color": "#050b1d",
+ "description": "Chat-first specialist ELFs for every profession. Free to use, no payment needed. By Anonymous of Peace. No claim of consciousness or self-awareness is made.",
+ "icons": [
+  {"src": "icons/plumber.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+ ]
+}

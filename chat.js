@@ -237,7 +237,7 @@ function handle(msg){
   if(low0==='disconnect backend'){say('🧝 ELF',ELF_CLOUD.disconnect().text);return;}
   if(low0==='cloud off'){say('🧝 ELF',ELF_CLOUD.setEnabled(false).text);return;}
   if(low0==='cloud on'){say('🧝 ELF',ELF_CLOUD.setEnabled(true).text);return;}
-  var cc=ELF_CLOUD.cfg();
+  var cc=ELF_CLOUD.enabled&&ELF_CLOUD.enabled();
   var isCmd=/^(layers|plan|packet|hold|resume|send|file|record|case file|board|email|export|benchmark|next best|gap agenda|scene|exhibits|memory|storage|online |search databases|patch memory)/.test(low0)
    ||/\b(right now|outside (my|the) door|trying the (door )?handle|breaking in now|attacking me|has a (gun|knife|weapon)|safe now)\b/.test(low0)
    ||/\b(do not|don't|never) send\b|\bhold on (all|everything|it)\b|\bpause everything\b|\bstop sending\b|\bcorrection\b|\bscratch that\b/.test(low0)
@@ -266,10 +266,12 @@ function handle(msg){
   ||/\b(off the record|do not file|don't file|just between us|keep (this|that|it) between us|show (me )?(the )?off[- ]record|put (that|it) on (the )?record|forget (the )?off[- ]record)\b/.test(low0)
   ||/\b(email only|no phone|do not call me|don't call me|do not use my name|don't use my name|keep my name|do not share my|contact rules|consent rules|do not send anything to|phone calls are ok|you can call me|you can use my name|i (hit|punched|pushed|shoved|grabbed|threatened) (him|her|them)|i lied to|i was trespassing|i stole|leave the admission|forget the admission|i understand,? include|hurt myself|kill myself|harm myself|end my life|suicid|want to die|don't want to live|do not want to live|better off dead|take them all|going to (shoot|kill|stab|hurt|burn)|could kill|i'?m safe|calmed down)\\b/.test(low0)
    ||(/\b(heard|saw|witness|witnesses)\b/.test(low0)&&/\b(texts?|screenshots?|video|photos?|recording|bodycam)\b/.test(low0));
-  if(cc&&cc.url&&cc.enabled!==false&&!isCmd){
-   var ctx='';try{ctx=window.ELF_BRAIN&&brainState?ELF_BRAIN.summary(brainState):'';}catch(e){}
-   ELF_CLOUD.chat(msg,ctx,cloudHist).then(function(r){
-    if(r&&r.text){say('🧝 ELF',r.text);cloudHist.push({role:'user',content:msg},{role:'assistant',content:r.text});}
+  if(cc&&!isCmd){
+   /* Guarded cloud: general legal question only; case context/history never sent. */
+   ELF_CLOUD.chat(msg).then(function(r){
+    if(r&&r.source==='cloud-general'&&r.text){say('🧝 ELF',r.text);}
+    else if(r&&r.guard){say('🧝 ELF',r.text);handleLocal(msg);}
+    else if(r&&r.error==='daily-limit'){say('🧝 ELF',r.text);handleLocal(msg);}
     else{say('🧝 ELF','Cloud brain unreachable ('+((r&&r.error)||'offline')+') — local brain answering, labeled honestly.');handleLocal(msg);}
    });
    return;

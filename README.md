@@ -3,7 +3,7 @@
 
 FULLY PRO BONO. Main page is just a chat with ELF (rant / ask case law / add evidence / update; ELF organizes behind the chat, package under the conversation, one-tap decisions, record button, sign-in only saving/signing/sending). Second page system.html is the full ELF system. Guide: how-to-use.txt.
 
-The Legal AIDS AI is its AI. Fully pro bono, free forever.
+The Legal AIDS AI is its AI. Fully pro bono. Free to use, no payment needed.
 
 🧝 ELF — the elf on your shoulder: EMPIRE (PRE) LAW FIRM initials, a small helper always with you, whispering guidance as your secretary bot.
 
@@ -11,7 +11,7 @@ The Legal AIDS AI is its AI. Fully pro bono, free forever.
 
 Deterministic/probabilistic even swarm boundless ecosystem Singularity AI secretary and case creator and researcher and manager and emailer. EMPIRE (PRE) LAW FIRM is not a law firm, not lawyers — pre-law organizing/advocacy, user filer of record. Specialist swarm: Organizer, Cross-Referencer, Researcher, Wave Planner, Packet Builder, Tracker/Manager, Emailer.
 
-By Anonymous of Peace. Free forever. Not a lawyer/law firm; no guaranteed outcomes; user is filer of record; legitimate channels only.
+By Anonymous of Peace. Free to use, no payment needed. No claim of consciousness or self-awareness is made. Not a lawyer/law firm; no guaranteed outcomes; user is filer of record; legitimate channels only.
 
 Live: https://justinahiggins614-cmyk.github.io/signature-case-advocate/
 
@@ -33,3 +33,21 @@ Violations explorer + expert analysis (`violations.js`, 2026-12-17): browse/sear
 
 ## V2 upgrades (2026-12-17)
 Attorney-style whole picture then questions; jurisdiction violations file per case (every level, event location, primary-source research); IndexedDB evidence vault + manifest/verify; UUID internal ID, JAH-CASE internal-only; ELF-only service-worker caches; submission states with proof, never auto-filed; dashboard/timeline/readiness; document versioning + QC; agency directory; Evidence Auditor/QC/Accessibility specialists. Cloud auth/encryption/sync + attorney template review queued honest, not live.
+
+## Cloud guard (2026-12-29) + test-count provenance
+
+ELF is legal-only, separate from Singularity/Maker/Math (linked, not mixed).
+Cloud help in classic ELF + phone app is OPT-IN ("cloud on"); local mode is
+the default and sends nothing. When on, only a scrubbed general
+legal-information question is sent to the shared cloud worker
+(https://signature-singularity-ai.justinahiggins614.workers.dev, daily
+limit, local fallback on limit/error). Case details, names, addresses,
+evidence, case context and chat history are never sent; case-specific and
+non-legal messages stay local. ELF is not a licensed lawyer; jurisdiction
+matters; nothing is auto-sent or filed; per-send consent stands.
+ELF 2.0 chat stays on-device. Kit/Skills Store are not part of ELF (404).
+
+Test counts are derived by running the suites, not hand-claimed:
+`node test.js` (classic), `node v2/test-v2.js` (ELF 2.0),
+`node professions/test-professions.js` (professions). Counts in commit
+messages are the pass totals printed by those runs on that date.

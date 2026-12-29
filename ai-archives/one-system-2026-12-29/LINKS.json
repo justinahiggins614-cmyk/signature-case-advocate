@@ -1,0 +1,22 @@
+[
+ {
+  "name": "ELF classic (legal-only)",
+  "url": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/",
+  "status": "LIVE-pending-verify-after-push"
+ },
+ {
+  "name": "ELF 2.0 (legal-only)",
+  "url": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/",
+  "status": "LIVE-pending-verify-after-push"
+ },
+ {
+  "name": "Profession ELFs",
+  "url": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/",
+  "status": "LIVE-pending-verify-after-push"
+ },
+ {
+  "name": "Profession ELFs manifest",
+  "url": "https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifest.webmanifest",
+  "status": "LIVE-pending-verify-after-push"
+ }
+]

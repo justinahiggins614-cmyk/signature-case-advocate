@@ -266,7 +266,7 @@ ok('chat persona manner: tracks/answers/moves ball, honest limits, never nothing
 ok('chat classifies rant/caselaw/evidence/update/next/daily',["'rant'","'caselaw'","'evidence'","'update'","'next'","'daily'"].every(k=>chatSrc.includes(k)));
 ok('chat sign-in prompt only legal/save/send',chatSrc.includes('signInPrompt')&&chatSrc.includes('filer of record'));
 ok('chat package under chat + one-tap decisions',chatSrc.includes('packageCard')&&chatSrc.includes('Yes — build my package')&&chatIdx.includes('chat-package'));
-ok('chat honest backend design, no fake live brain',chatIdx.includes('cloud Singularity brain')&&chatIdx.includes('design, not live yet'));
+ok('chat honest backend design, no fake live brain',chatIdx.includes('opt-in and guarded')&&chatIdx.includes('case details, names, addresses')&&chatIdx.includes('design, not live yet'));
 ok('accessible/howto describe chat main + system second',acc.includes('just a chat with ELF')&&acc.includes('system.html')&&fs.readFileSync(__dirname+'/how-to-use.txt','utf8').includes('JUST CHAT'));
 ok('sw shell includes system+chat',fs.readFileSync(__dirname+'/sw.js','utf8').includes('system.html')&&fs.readFileSync(__dirname+'/sw.js','utf8').includes('chat.js'));
 
@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v108-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v109-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -619,7 +619,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
  const ver=CL.verify('I sent the complaint for you.');
  const w=fs.readFileSync(__dirname+'/backend/worker.js','utf8');
  const app=fs.readFileSync(__dirname+'/app/index.html','utf8');
- return !st.connected&&/not connected yet/.test(st.text)&&/local brain/.test(st.text)
+ return !st.connected&&st.mode==='local'&&/local mode \(default\)/.test(st.text)&&/Nothing you type is sent/.test(st.text)
   &&!bad.ok&&good.ok&&CL.cfg().url==='https://elf.example.workers.dev'
   &&/nothing has been sent/.test(ver)
   &&w.includes('LLM_KEY')&&w.includes('timingSafeEqual')&&w.includes("origin === allowed")
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v108-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v109-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3497,8 +3497,50 @@ ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, p
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v142')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v143')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
+
+ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
+ global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
+ delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
+ const fs2=require('fs');const rd=p=>fs2.readFileSync(__dirname+'/'+p,'utf8');
+ // local default never sends
+ let calls=0;const mockOk=async(url,opts)=>{calls++;global.__lastBody=opts.body;global.__lastUrl=url;
+   return{ok:true,status:200,text:async()=>'data: '+JSON.stringify({choices:[{delta:{content:'General answer. Jurisdiction matters.'}}]})+'\n\n'};};
+ const localRes=await CL.chat('How does eviction notice law work?', 'CASE CTX SECRET', [{role:'user',content:'hist secret'}], {fetch:mockOk});
+ const localNeverSent = localRes===null && calls===0 && !CL.enabled();
+ CL.setEnabled(true);
+ const good=await CL.chat('How does eviction notice law generally work?','CASE CTX SECRET NAME 123 Main Street',[{role:'user',content:'hist secret'}],{fetch:mockOk});
+ const body=global.__lastBody||'';
+ const sentClean = good.source==='cloud-general' && /not a licensed lawyer/.test(good.text)
+   && global.__lastUrl.endsWith('/api/chat') && !body.includes('CASE CTX') && !body.includes('hist secret')
+   && !body.includes('Main Street') && body.includes('legal information only') && body.includes('jurisdiction');
+ // guards: case-specific, identifiers, name, non-legal stay local (no fetch)
+ const before=calls;
+ const g1=await CL.chat('My landlord locked me out yesterday, what law applies?',null,null,{fetch:mockOk});
+ const g2=await CL.chat('How does court filing work for jane@example.org at 123 Main Street?',null,null,{fetch:mockOk});
+ const g3=await CL.chat('How does eviction law work for John Smith?',null,null,{fetch:mockOk});
+ const g4=await CL.chat('How do I bake bread?',null,null,{fetch:mockOk});
+ const guardsHold = calls===before && g1.guard==='case-specific' && g2.guard==='identifiers'
+   && g3.guard==='possible-name' && g4.guard==='not-legal';
+ // 429 + error fallback shapes
+ const r429=await CL.chat('How does eviction notice law generally work?',null,null,{fetch:async()=>({ok:false,status:429,text:async()=>''})});
+ const rErr=await CL.chat('How does eviction notice law generally work?',null,null,{fetch:async()=>{throw new Error('boom')}});
+ const fallbackOk = r429.error==='daily-limit' && /Daily cloud limit/.test(r429.text) && /local brain/.test(r429.text) && !!rErr.error;
+ CL.setEnabled(false);
+ const offRes=await CL.chat('How does eviction notice law generally work?',null,null,{fetch:mockOk});
+ const sysOk=/NOT a licensed lawyer/.test(CL.SYSTEM)&&/jurisdiction/.test(CL.SYSTEM)
+   &&/closing values note only/.test(CL.SYSTEM)&&/per-send consent/.test(CL.SYSTEM)
+   &&!/CMPD/.test(CL.SYSTEM);
+ const pagesOk=rd('index.html').includes('No claim of consciousness or self-awareness is made')
+   &&rd('v2/index.html').includes('No claim of consciousness or self-awareness is made')
+   &&rd('professions/index.html').includes('manifest.webmanifest')
+   &&rd('professions/index.html').includes('No claim of consciousness')
+   &&JSON.parse(rd('professions/manifest.webmanifest')).short_name==='Profession ELFs'
+   &&rd('README.md').includes('test-count provenance')&&rd('README.md').includes('Anonymous of Peace')
+   &&!rd('chat.js').includes('ELF_CLOUD.chat(msg,ctx')&&!rd('app/index.html').includes('ELF_CLOUD.chat(t,ctx');
+ return localNeverSent&&sentClean&&guardsHold&&fallbackOk&&offRes===null&&sysOk&&pagesOk;
+})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL async: '+e.stack);process.exit(1);});

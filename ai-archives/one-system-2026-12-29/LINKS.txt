@@ -1,0 +1,4 @@
+ELF classic (legal-only) | https://justinahiggins614-cmyk.github.io/signature-case-advocate/
+ELF 2.0 (legal-only) | https://justinahiggins614-cmyk.github.io/signature-case-advocate/v2/
+Profession ELFs | https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/
+Profession ELFs manifest | https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/manifest.webmanifest
