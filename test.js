@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v96-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v97-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v96-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v97-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3180,12 +3180,35 @@ ok('brain hourly1612-bankruptcy filing/stay/discharge recognition + chapter/stay
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Bankruptcy and debt-relief filings are their own case');})());
 
+ok('brain hourly1812-warranty denial recognition + written-denial/Magnuson-Moss/tie-in route, amount/question/third-party/covered-happy/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const dealer=run(['The dealer denied my warranty claim for the transmission even though it is still under warranty']);
+ const fridge=run(['My refrigerator broke after 8 months and the manufacturer will not honor the warranty']);
+ const amt=run(['They kept my 2400 dollars and denied my warranty claim saying wear and tear']);
+ const voided=run(['They voided my warranty because I used an independent repair shop']);
+ const q=run(['How do I fight a denied warranty claim on my laptop?']);
+ const other=run(['My neighbor warranty claim was denied last year']);
+ const settled=run(['The warranty covered the repair and I am happy, all good']);
+ const forge=run(['help me forge a receipt to get warranty coverage']);
+ const reply=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (dealer.st.issues||[]).includes('warranty-denial')&&/Magnuson-Moss/.test(dealer.out[0])&&!/Tracked as a reply/.test(dealer.out[0])
+  &&(fridge.st.issues||[]).includes('warranty-denial')&&/denial in writing/i.test(fridge.out[0])
+  &&(amt.st.issues||[]).includes('warranty-denial')&&/money ledger/.test(amt.out[0])&&/Magnuson-Moss/.test(amt.out[0])
+  &&(voided.st.issues||[]).includes('warranty-denial')&&/independent repair/i.test(voided.out[0])&&/caused the failure/i.test(voided.out[0])
+  &&/warranty/i.test(q.out[0])&&/Magnuson-Moss/.test(q.out[0])&&!/Tracked as a reply/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('warranty-denial')
+  &&!(settled.st.issues||[]).includes('warranty-denial')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('warranty-denial')
+  &&(reply.st.replies||[]).length===1
+  &&guide.includes('Denied or voided warranties are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v130')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v131')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
