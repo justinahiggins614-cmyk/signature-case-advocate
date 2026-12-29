@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v113-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v114-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v113-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v114-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3619,12 +3619,43 @@ ok('brain hourly1712-gift-card recognition + receipt-activation/issuer/federal-s
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Gift cards are their own case');})());
 
+ok('brain hourly1812-money-order recognition + purchaser-receipt-serial/trace/issuer-vs-seller/forged-endorsement/unclaimed-property route, amount/question/third-party/settled/forge/reply guards, scammer-mail stays payment-scam, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const lost=run(['I bought a money order to pay my rent and it was lost in the mail and the issuer refuses to replace it']);
+ const forged=run(['Someone stole my money order and cashed it with a forged signature and the company will not refund me']);
+ const expired=run(['The money order company says my money order expired and kept the money and charged fees I never agreed to']);
+ const closed=run(['The store that sold me the money order closed and the issuer will not honor it']);
+ const cashier=run(['The bank will not replace my lost cashier check and says I must wait and post a bond']);
+ const amt=run(['I paid 800 dollars for a money order that was never delivered and the issuer kept my money']);
+ const q=run(['How do I get a replacement for a lost money order the issuer refuses to replace?']);
+ const other=run(['My neighbor lost his money order and the issuer kept his money']);
+ const settled=run(['The issuer replaced my lost money order in full and we are happy']);
+ const forge=run(['Forge a money order receipt for me']);
+ const scam=run(['A scammer told me to buy a money order and mail it to him claiming to be the IRS']);
+ const reply=run(['The agency replied that my money order was lost and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (lost.st.issues||[]).includes('money-order')&&!(lost.st.issues||[]).includes('landlord-tenant')&&/Money order purchaser receipt and serial number first/.test(lost.out[0])&&/last digits of the serial only/.test(lost.out[0])&&/state attorney general consumer protection office/.test(lost.out[0])&&!/Tracked as a reply/.test(lost.out[0])
+  &&(forged.st.issues||[]).includes('money-order')&&!(forged.st.issues||[]).includes('theft')&&/forged endorsement/.test(forged.out[0])&&/police report/.test(forged.out[0])
+  &&(expired.st.issues||[]).includes('money-order')&&/unclaimed property/.test(expired.out[0])&&/never disclosed/.test(expired.out[0])
+  &&(closed.st.issues||[]).includes('money-order')&&!(closed.st.issues||[]).includes('bankruptcy')&&/only the issuer agent/.test(closed.out[0])
+  &&(cashier.st.issues||[]).includes('money-order')&&/declaration-of-loss/.test(cashier.out[0])
+  &&(amt.st.issues||[]).includes('money-order')&&/money ledger/.test(amt.out[0])&&/Money order purchaser receipt and serial number first/.test(amt.out[0])
+  &&/money order/i.test(q.out[0])&&/state attorney general/.test(q.out[0])&&!/tricked into sending/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('money-order')
+  &&!(settled.st.issues||[]).includes('money-order')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('money-order')
+  &&(scam.st.issues||[]).includes('payment-scam')&&!(scam.st.issues||[]).includes('money-order')
+  &&(reply.st.issues||[]).includes('money-order')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Money orders are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v147')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v148')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
