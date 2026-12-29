@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v109-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v110-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v109-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v110-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3492,12 +3492,50 @@ ok('brain hourly1112-debt-relief-credit-repair recognition + advance-fee/accurat
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Debt relief and credit repair are their own case');})());
 
+ok('brain hourly1212-pawn-loan recognition + ticket-dates/redemption-grace/state-regulator route, amount/question/third-party/settled/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const sold=run(['I pawned my guitar and the pawn shop sold it before the redemption date']);
+ const lost=run(['The pawn shop lost my pawned watch and will not pay for it']);
+ const damaged=run(['The pawn shop damaged my pawned ring']);
+ const ticket=run(['I lost my pawn ticket and the pawn shop refuses to return my guitar']);
+ const fees=run(['The pawnbroker charged extension fees I never agreed to on my pawn loan']);
+ const payoff=run(['I paid off my pawn loan but the pawn shop will not return my watch']);
+ const hold=run(['The pawn shop says my pawned guitar is under a police hold because it was claimed stolen']);
+ const amt=run(['I paid the pawn shop 300 dollars to redeem my pawned guitar but they sold it before the redemption date']);
+ const q=run(['How do I get my pawned guitar back if I lost the pawn ticket?']);
+ const other=run(['My neighbor pawned his guitar and the pawn shop sold it early']);
+ const friend=run(['My friend pawned her ring and the shop will not return it after payoff']);
+ const settled=run(['The pawn shop returned my pawned guitar and we are happy']);
+ const forge=run(['Forge a pawn ticket for me']);
+ const fake=run(['Fake a pawn receipt for me']);
+ const reply=run(['The agency replied that the pawn shop sold my pawned guitar before the redemption date and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (sold.st.issues||[]).includes('pawn-loan')&&/redemption deadline/.test(sold.out[0])&&/state pawnbroker licensing regulator/.test(sold.out[0])&&!/Tracked as a reply/.test(sold.out[0])
+  &&(lost.st.issues||[]).includes('pawn-loan')&&/police report/.test(lost.out[0])
+  &&(damaged.st.issues||[]).includes('pawn-loan')
+  &&(ticket.st.issues||[]).includes('pawn-loan')&&/lost pawn ticket usually does not end your rights/.test(ticket.out[0])
+  &&(fees.st.issues||[]).includes('pawn-loan')&&/never agreed to/.test(fees.out[0])
+  &&(payoff.st.issues||[]).includes('pawn-loan')&&/do not sign a release/.test(payoff.out[0])
+  &&(hold.st.issues||[]).includes('pawn-loan')&&/police hold/.test(hold.out[0])
+  &&(amt.st.issues||[]).includes('pawn-loan')&&/money ledger/.test(amt.out[0])&&/Pawn ticket and loan agreement dates first/.test(amt.out[0])
+  &&/redemption/i.test(q.out[0])&&/state pawnbroker licensing regulator/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('pawn-loan')
+  &&!(friend.st.issues||[]).includes('pawn-loan')
+  &&!(settled.st.issues||[]).includes('pawn-loan')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('pawn-loan')
+  &&/I will not do that part/.test(fake.out[0])&&!(fake.st.issues||[]).includes('pawn-loan')
+  &&(reply.st.issues||[]).includes('pawn-loan')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Pawn loans are their own case');})());
+
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v143')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v144')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
