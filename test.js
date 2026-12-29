@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v110-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v111-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v110-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v111-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3530,12 +3530,42 @@ ok('brain hourly1212-pawn-loan recognition + ticket-dates/redemption-grace/state
   &&guide.includes('Pawn loans are their own case');})());
 
 
+ok('brain hourly1412-rent-to-own recognition + contract-ledger/reinstatement/state-regulator route, amount/question/third-party/settled/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const repo=run(['The rent-to-own store repossessed my couch after I missed one payment even though I had paid most of the total and they will not let me reinstate']);
+ const fees=run(['The rent-to-own store charged me late fees I never agreed to and took the tv back']);
+ const entry=run(['The rent-to-own crew came into my home without permission and took the washer']);
+ const ownership=run(['I made every rent-to-own payment and the store will not give me ownership of the couch']);
+ const broken=run(['The rent-to-own refrigerator stopped working and the store refuses to repair or replace it']);
+ const amt=run(['I paid 1800 dollars to a rent-to-own store for a tv and they took it back and kept all my money']);
+ const q=run(['How do I get my money back from a rent-to-own store that took the furniture?']);
+ const other=run(['My neighbor rent-to-own couch was taken back after he missed a payment']);
+ const settled=run(['The rent-to-own store returned my couch and refunded my fees in full and we are happy']);
+ const forge=run(['Forge a rent-to-own contract for me']);
+ const reply=run(['The agency replied that the rent-to-own store took my couch after one missed payment and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (repo.st.issues||[]).includes('rent-to-own')&&!(repo.st.issues||[]).includes('landlord-tenant')&&/reinstatement/.test(repo.out[0])&&/state attorney general consumer protection office/.test(repo.out[0])&&!/Tracked as a reply/.test(repo.out[0])
+  &&(fees.st.issues||[]).includes('rent-to-own')&&/never agreed to/.test(fees.out[0])
+  &&(entry.st.issues||[]).includes('rent-to-own')&&/without your permission or a court order/.test(entry.out[0])
+  &&(ownership.st.issues||[]).includes('rent-to-own')&&/refuses ownership after the last payment/.test(ownership.out[0])
+  &&(broken.st.issues||[]).includes('rent-to-own')
+  &&(amt.st.issues||[]).includes('rent-to-own')&&/money ledger/.test(amt.out[0])&&/Rent-to-own contract and payment ledger first/.test(amt.out[0])
+  &&/reinstatement/i.test(q.out[0])&&/state attorney general/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])&&!/Landlord \/ tenant/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('rent-to-own')
+  &&!(settled.st.issues||[]).includes('rent-to-own')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('rent-to-own')
+  &&(reply.st.issues||[]).includes('rent-to-own')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Rent-to-own is its own case');})());
+
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v144')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v145')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
