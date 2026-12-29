@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v111-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v112-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v111-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v112-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3560,12 +3560,40 @@ ok('brain hourly1412-rent-to-own recognition + contract-ledger/reinstatement/sta
   &&guide.includes('Rent-to-own is its own case');})());
 
 
+
+ok('brain hourly1512-layaway recognition + terms-receipts/state-law/bankruptcy-claim route, amount/question/third-party/settled/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const cancelled=run(['The store cancelled my layaway on the furniture and kept all my payments and will not refund me']);
+ const fees=run(['The store charged me a layaway cancellation fee and restocking fee I never agreed to']);
+ const sold=run(['I paid every layaway payment and the store sold my held couch to someone else and refuses to give me the item']);
+ const closed=run(['The store closed and filed bankruptcy while holding my layaway money for a tv']);
+ const amt=run(['I paid 900 dollars in layaway payments for a couch and the store cancelled it and kept all my money']);
+ const q=run(['How do I get my money back from a store that cancelled my layaway?']);
+ const other=run(['My neighbor layaway couch was cancelled and the store kept his payments']);
+ const settled=run(['The store refunded my layaway payments in full and we are happy']);
+ const forge=run(['Forge a layaway receipt for me']);
+ const reply=run(['The agency replied that the store cancelled my layaway and kept my payments and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (cancelled.st.issues||[]).includes('layaway')&&/no single federal layaway law/.test(cancelled.out[0])&&/state attorney general consumer protection office/.test(cancelled.out[0])&&!/Tracked as a reply/.test(cancelled.out[0])
+  &&(fees.st.issues||[]).includes('layaway')&&/never disclosed/.test(fees.out[0])
+  &&(sold.st.issues||[]).includes('layaway')
+  &&(closed.st.issues||[]).includes('layaway')&&/bankruptcy claim/.test(closed.out[0])
+  &&(amt.st.issues||[]).includes('layaway')&&/money ledger/.test(amt.out[0])&&/Layaway terms and payment receipts first/.test(amt.out[0])
+  &&/layaway/i.test(q.out[0])&&/state attorney general/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('layaway')
+  &&!(settled.st.issues||[]).includes('layaway')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('layaway')
+  &&(reply.st.issues||[]).includes('layaway')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Layaway is its own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v145')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v146')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
