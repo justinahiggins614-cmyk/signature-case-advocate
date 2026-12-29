@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v107-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v108-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v107-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v108-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3469,12 +3469,35 @@ ok('brain hourly1012-bail-bond recognition + premium-vs-collateral/exoneration/r
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Bail bonds are their own case');})());
 
+ok('brain hourly1112-debt-relief-credit-repair recognition + advance-fee/accurate-items/suit-deadline route, amount/question/third-party/settled/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const settledNothing=run(['The debt settlement company took my monthly payments for a year and never settled anything and now a creditor sued me']);
+ const credit=run(['I paid a credit repair company upfront and they promised to remove accurate late payments and did nothing']);
+ const amt=run(['I paid the debt settlement company 6000 dollars over a year and they never settled anything']);
+ const q=run(['How do I get my money back from a debt settlement company?']);
+ const other=run(['My neighbor debt settlement company took his payments and never settled anything']);
+ const settled=run(['The debt settlement company refunded my fees in full and we are happy']);
+ const forge=run(['Forge a debt settlement agreement for me']);
+ const reply=run(['The agency replied that the debt settlement dispute is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (settledNothing.st.issues||[]).includes('debt-relief-credit-repair')&&/summons/.test(settledNothing.out[0])&&/Telemarketing Sales Rule/.test(settledNothing.out[0])&&!/Tracked as a reply/.test(settledNothing.out[0])
+  &&(credit.st.issues||[]).includes('debt-relief-credit-repair')&&/Credit Repair Organizations Act/.test(credit.out[0])&&/accurate, timely negative information/.test(credit.out[0])
+  &&(amt.st.issues||[]).includes('debt-relief-credit-repair')&&/money ledger/.test(amt.out[0])&&/Paper and clocks first/.test(amt.out[0])
+  &&/advance/i.test(q.out[0])&&/Consumer Financial Protection Bureau/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('debt-relief-credit-repair')
+  &&!(settled.st.issues||[]).includes('debt-relief-credit-repair')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('debt-relief-credit-repair')
+  &&(reply.st.issues||[]).includes('debt-relief-credit-repair')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Debt relief and credit repair are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v141')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v142')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
