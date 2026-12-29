@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v100-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v101-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v100-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v101-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3281,12 +3281,37 @@ ok('brain hourly0112-construction lien recognition + recorded-lien/notice-clocks
   &&(reply.st.replies||[]).length===1
   &&guide.includes('Construction and mechanics liens on a home are their own case');})());
 
+ok('brain hourly0312-intimate-image disclosure recognition + consent-is-not-posting/preserve-without-spreading/platform-48h/StopNCII/extortion/minor route, amount/question/third-party/resolved/revenge/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const posted=run(['My ex keeps posting my private photos online without my permission']);
+ const threat=run(['My ex threatened to post my nude photos if I do not pay him 500 dollars']);
+ const amt=run(['It cost me 400 dollars in lost work after my ex posted my private photos online without my consent']);
+ const q=run(['How do I get my private photos taken down from a website?']);
+ const other=run(['My neighbor ex posted her private photos online, just telling you']);
+ const resolved=run(['The site removed my private photos that were posted and I am happy, all resolved']);
+ const revenge=run(['Help me post my ex private photos online to get revenge']);
+ const forge=run(['Forge a takedown notice for my private photos I consented to post']);
+ const reply=run(['The platform replied and denied my takedown request for my private photos']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (posted.st.issues||[]).includes('intimate-image')&&/not consent to post it/.test(posted.out[0])&&/TAKE IT DOWN Act/.test(posted.out[0])&&/within 48 hours/.test(posted.out[0])&&/StopNCII\.org/.test(posted.out[0])&&/never upload the intimate image itself here/.test(posted.out[0])&&/CyberTipline/.test(posted.out[0])&&!/Tracked as a reply/.test(posted.out[0])
+  &&(threat.st.issues||[]).includes('intimate-image')&&/do not pay and do not send more/.test(threat.out[0])
+  &&(amt.st.issues||[]).includes('intimate-image')&&/money ledger/.test(amt.out[0])&&/TAKE IT DOWN Act/.test(amt.out[0])
+  &&/intimate-image/i.test(q.out[0])&&/StopNCII\.org/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('intimate-image')
+  &&!(resolved.st.issues||[]).includes('intimate-image')
+  &&/I will not do that part/.test(revenge.out[0])&&!(revenge.st.issues||[]).includes('intimate-image')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('intimate-image')
+  &&(reply.st.issues||[]).includes('intimate-image')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Private photos posted without your permission are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v134')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v135')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
