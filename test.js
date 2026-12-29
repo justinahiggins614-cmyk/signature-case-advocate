@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v112-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v113-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v112-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v113-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3588,12 +3588,43 @@ ok('brain hourly1512-layaway recognition + terms-receipts/state-law/bankruptcy-c
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Layaway is its own case');})());
 
+ok('brain hourly1712-gift-card recognition + receipt-activation/issuer/federal-state/CFPB-FTC-AG/bankruptcy-claim route, amount/question/third-party/settled/forge/reply guards, scammer-code stays payment-scam, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const drained=run(['I bought a gift card for my sister and when she tried to use it the balance was drained to zero before she ever used it and the store refuses to help']);
+ const inactive=run(['The prepaid gift card I received was never activated and the store will not activate it or refund it']);
+ const fees=run(['My gift card expired after two months and dormancy fees ate the whole balance and none of that was disclosed']);
+ const closed=run(['The store closed and filed bankruptcy while holding my gift card balance']);
+ const refused=run(['The store refuses to honor my gift card balance even though I have the receipt']);
+ const amt=run(['I paid 100 dollars for a gift card and it was drained before use and the store kept my money']);
+ const q=run(['How do I get my money back for a gift card that was drained before I used it?']);
+ const other=run(['My neighbor gift card was drained before he used it and the store kept his money']);
+ const settled=run(['The store replaced my drained gift card in full and we are happy']);
+ const forge=run(['Forge a gift card activation record for me']);
+ const scam=run(['A scammer claiming to be from the IRS told me to buy gift cards and read him the codes and PIN']);
+ const reply=run(['The agency replied that my gift card was drained before use and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (drained.st.issues||[]).includes('gift-card')&&!(drained.st.issues||[]).includes('payment-scam')&&/Gift card receipt and activation record first/.test(drained.out[0])&&/last digits only/.test(drained.out[0])&&/state attorney general consumer protection office/.test(drained.out[0])&&!/Tracked as a reply/.test(drained.out[0])
+  &&(inactive.st.issues||[]).includes('gift-card')&&/issuer/.test(inactive.out[0])
+  &&(fees.st.issues||[]).includes('gift-card')&&/Federal gift-card rules generally restrict/.test(fees.out[0])&&/never disclosed/.test(fees.out[0])
+  &&(closed.st.issues||[]).includes('gift-card')&&!(closed.st.issues||[]).includes('bankruptcy')&&/bankruptcy claim/.test(closed.out[0])
+  &&(refused.st.issues||[]).includes('gift-card')
+  &&(amt.st.issues||[]).includes('gift-card')&&/money ledger/.test(amt.out[0])&&/Gift card receipt and activation record first/.test(amt.out[0])
+  &&/gift card/i.test(q.out[0])&&/state attorney general/.test(q.out[0])&&!/tricked into sending/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('gift-card')
+  &&!(settled.st.issues||[]).includes('gift-card')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('gift-card')
+  &&(scam.st.issues||[]).includes('payment-scam')&&!(scam.st.issues||[]).includes('gift-card')
+  &&(reply.st.issues||[]).includes('gift-card')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Gift cards are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v146')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v147')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
