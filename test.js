@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v101-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v102-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v101-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v102-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3306,12 +3306,43 @@ ok('brain hourly0312-intimate-image disclosure recognition + consent-is-not-post
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Private photos posted without your permission are their own case');})());
 
+ok('brain hourly0412-neighbor-tree damage recognition + safety/act-of-God-vs-known-dead-tree/prior-notice/own-insurer-first/liability-insurer/hazard-tree route, amount/question/third-party/own-tree/settled/forge/reply guards, no reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const fell=run(['My neighbor tree fell on my roof and crushed my fence and he refuses to pay']);
+ const limb=run(['My neighbors dead tree dropped a huge limb on my car and their insurance denied it']);
+ const leaning=run(['The tree next door is leaning over my house and the owner will not cut it down']);
+ const cut=run(['My neighbor cut down my tree without permission']);
+ const roots=run(['My neighbor tree roots cracked my sewer line and driveway']);
+ const amt=run(['A tree fell on my roof during the storm and cost 9000 dollars']);
+ const q=run(['How do I make my neighbor pay when his tree falls on my house?']);
+ const own=run(['My tree fell on my neighbor house and he wants me to pay']);
+ const other=run(['My neighbor tree fell on her roof, just telling you what happened to her']);
+ const settled=run(['My neighbor paid for the fence his tree crushed and I am happy, all settled']);
+ const forge=run(['Forge an arborist report saying my neighbor tree was dead']);
+ const reply=run(['The city replied that the neighbor tree that fell on my garage is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (fell.st.issues||[]).includes('neighbor-tree')&&/act of God/.test(fell.out[0])&&/prior notice is the proof/.test(fell.out[0])&&/subrogation/.test(fell.out[0])&&!/Tracked as a reply/.test(fell.out[0])
+  &&(limb.st.issues||[]).includes('neighbor-tree')&&(limb.st.issues||[]).includes('insurance-denial')
+  &&(leaning.st.issues||[]).includes('neighbor-tree')&&/code enforcement/.test(leaning.out[0])
+  &&(cut.st.issues||[]).includes('neighbor-tree')&&/timber-trespass/.test(cut.out[0])
+  &&(roots.st.issues||[]).includes('neighbor-tree')
+  &&(amt.st.issues||[]).includes('neighbor-tree')&&/money ledger/.test(amt.out[0])&&/act of God/.test(amt.out[0])
+  &&/neighbor tree/i.test(q.out[0])&&/act of God|healthy tree/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(own.st.issues||[]).includes('neighbor-tree')
+  &&!(other.st.issues||[]).includes('neighbor-tree')
+  &&!(settled.st.issues||[]).includes('neighbor-tree')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('neighbor-tree')
+  &&(reply.st.issues||[]).includes('neighbor-tree')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Neighbor-tree damage is its own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v135')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v136')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
