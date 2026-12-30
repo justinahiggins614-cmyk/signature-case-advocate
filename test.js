@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v120-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v121-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v120-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v121-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3823,12 +3823,41 @@ ok('brain hourly0012-payment-app recognition + transaction-record/freeze-reason/
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Payment apps are their own case');})());
 
+ok('brain hourly0112-mortgage-servicing recognition + payment-history/notice-of-error/force-placed/escrow route, amount/question/third-party/settled/forge/reply guards, scammer stays payment-scam, no sent-or-reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const suspense=run(['My mortgage servicer put my payment in suspense and says I am late even though I paid on time']);
+ const force=run(['My mortgage company force placed insurance even though I already have homeowners insurance and charged me']);
+ const escrow=run(['My escrow payment jumped and the servicer will not explain the shortage or fix the tax payment']);
+ const sent=run(['I sent a notice of error to my mortgage servicer and they still say I am late']);
+ const amt=run(['I paid 1800 dollars for my mortgage payment and the servicer put it in suspense and charged a late fee']);
+ const q=run(['How do I report a mortgage servicer that misapplied my payment?']);
+ const other=run(['My neighbor mortgage servicer put his payment in suspense and says he is late']);
+ const settled=run(['The mortgage servicer fixed it and refunded the late fee in full and we are happy']);
+ const forge=run(['Forge a mortgage statement for me']);
+ const scam=run(['A scammer posing as my mortgage servicer told me to wire my mortgage payment to a new account']);
+ const reply=run(['The agency replied that the mortgage servicer denied my escrow dispute and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (suspense.st.issues||[]).includes('mortgage-servicing')&&/Payment history first/.test(suspense.out[0])&&/notice of error/.test(suspense.out[0])&&!/Tracked as a reply/.test(suspense.out[0])
+  &&(force.st.issues||[]).includes('mortgage-servicing')&&/declarations page/.test(force.out[0])
+  &&(escrow.st.issues||[]).includes('mortgage-servicing')&&/escrow analysis/.test(escrow.out[0])
+  &&(sent.st.issues||[]).includes('mortgage-servicing')&&!/Tracked as sent BY YOU/.test(sent.out[0])
+  &&(amt.st.issues||[]).includes('mortgage-servicing')&&/money ledger/.test(amt.out[0])&&/Payment history first/.test(amt.out[0])
+  &&/mortgage/i.test(q.out[0])&&/Consumer Financial Protection Bureau/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('mortgage-servicing')
+  &&!(settled.st.issues||[]).includes('mortgage-servicing')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('mortgage-servicing')
+  &&(scam.st.issues||[]).includes('payment-scam')&&!(scam.st.issues||[]).includes('mortgage-servicing')
+  &&(reply.st.issues||[]).includes('mortgage-servicing')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Mortgage servicing is its own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v154')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v155')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
