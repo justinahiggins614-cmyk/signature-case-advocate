@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v116-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v117-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v116-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v117-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3708,12 +3708,40 @@ ok('brain hourly2012-check-cashing recognition + check-copy/receipt/posted-fee/r
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Check-cashing stores are their own case');})());
 
+
+ok('brain hourly2112-remittance recognition + receipt/disclosure/trace/error-notice/CFPB route, amount/question/third-party/settled/forge/reply guards, scammer wire stays payment-scam, no sent-or-reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const lost=run(['I sent money to my mother in another country through a money transfer company and it never arrived']);
+ const short=run(['The money transfer service gave my family less than the receipt promised because of a worse exchange rate and fees never disclosed']);
+ const cancel=run(['I cancelled an international money transfer within minutes but the company refused to refund me']);
+ const amt=run(['I paid 900 dollars to send money overseas and the transfer company says it was picked up by someone else']);
+ const q=run(['How do I report a money transfer company that lost my remittance?']);
+ const other=run(['My neighbor money transfer company lost his remittance']);
+ const settled=run(['The money transfer company refunded my remittance in full and we are happy']);
+ const forge=run(['Forge a money transfer receipt for me']);
+ const scam=run(['A scammer told me to wire money overseas to claim a prize']);
+ const reply=run(['The agency replied that the money transfer company lost my remittance and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (lost.st.issues||[]).includes('remittance')&&!/Tracked as sent BY YOU/.test(lost.out[0])&&/Transfer receipt and disclosure first/.test(lost.out[0])&&/demand in writing a trace/.test(lost.out[0])
+  &&(short.st.issues||[]).includes('remittance')&&/never disclosed before payment is the complaint/.test(short.out[0])
+  &&(cancel.st.issues||[]).includes('remittance')&&!(cancel.st.issues||[]).includes('consumer')&&/proof of the cancellation time/.test(cancel.out[0])
+  &&(amt.st.issues||[]).includes('remittance')&&/money ledger/.test(amt.out[0])&&/Transfer receipt and disclosure first/.test(amt.out[0])
+  &&/remittance/i.test(q.out[0])&&/attorney general/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('remittance')
+  &&!(settled.st.issues||[]).includes('remittance')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('remittance')
+  &&(scam.st.issues||[]).includes('payment-scam')&&!(scam.st.issues||[]).includes('remittance')
+  &&(reply.st.issues||[]).includes('remittance')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('International money transfers are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v150')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v151')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
