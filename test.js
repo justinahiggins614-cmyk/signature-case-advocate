@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v119-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v120-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v119-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v120-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3794,12 +3794,41 @@ ok('brain hourly2312-buy-now-pay-later recognition + agreement/return-paper/auto
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Buy now pay later is its own case');})());
 
+ok('brain hourly0012-payment-app recognition + transaction-record/freeze-reason/unauthorized-vs-induced/wrong-recipient route, amount/question/third-party/settled/forge/reply guards, scammer stays payment-scam, no sent-or-reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const frozen=run(['My payment app froze my account and will not let me withdraw my balance']);
+ const unauth=run(['Someone sent themselves money from my payment app without my permission and the company denied my claim']);
+ const wrong=run(['I sent money through a payment app to the wrong person and the company refuses to help get it back']);
+ const sent=run(['I sent a dispute to the payment app company and they froze my account anyway']);
+ const amt=run(['I paid 400 dollars into a payment app and they froze my account and will not release my balance']);
+ const q=run(['How do I report a payment app that froze my account?']);
+ const other=run(['My neighbor payment app froze his account and will not let him withdraw']);
+ const settled=run(['The payment app refunded me in full and we are happy']);
+ const forge=run(['Forge a payment app statement for me']);
+ const scam=run(['A scammer told me to send money through a payment app for guaranteed money']);
+ const reply=run(['The agency replied that the payment app company denied my dispute and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (frozen.st.issues||[]).includes('payment-app')&&/Transaction record first/.test(frozen.out[0])&&/exact reason/.test(frozen.out[0])
+  &&(unauth.st.issues||[]).includes('payment-app')&&/different wrong from an induced one/.test(unauth.out[0])
+  &&(wrong.st.issues||[]).includes('payment-app')&&/not reversible by the company/.test(wrong.out[0])
+  &&(sent.st.issues||[]).includes('payment-app')&&!/Tracked as sent BY YOU/.test(sent.out[0])
+  &&(amt.st.issues||[]).includes('payment-app')&&/money ledger/.test(amt.out[0])&&/Transaction record first/.test(amt.out[0])
+  &&/payment app/i.test(q.out[0])&&/attorney general/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('payment-app')
+  &&!(settled.st.issues||[]).includes('payment-app')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('payment-app')
+  &&(scam.st.issues||[]).includes('payment-scam')&&!(scam.st.issues||[]).includes('payment-app')
+  &&(reply.st.issues||[]).includes('payment-app')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Payment apps are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-28'&&vapi.updated==='2026-12-28'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-28')&&rd2('v2/llms.txt').includes('Updated: 2026-12-28')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v153')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v154')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
