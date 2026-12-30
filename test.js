@@ -611,7 +611,7 @@ ok('brain danger hold correction intents wired',(()=>{const B=require('./app/bra
   &&/stay safe/.test(safe.text)&&/HOLD on/.test(hold.text)&&/HOLD: on/.test(heldSummary)
   &&/Hold lifted/.test(resume.text)&&/Corrected and locked in/.test(corr.text)
   &&/CORRECTION, controls/.test(st.facts.what)&&/tuesday/.test(st.facts.when)
-  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v123-network-first')
+  &&chat.includes('outside (my|the) door')&&appsw.includes('app-v124-network-first')
   &&appsw.includes('skipWaiting')&&appsw.includes('clients.claim');})());
 ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{},getItem(k){return this._[k]||null},setItem(k,v){this._[k]=v},removeItem(k){delete this._[k]}};
  delete require.cache[require.resolve('./cloud.js')];const CL=require('./cloud.js');
@@ -627,7 +627,7 @@ ok('cloud backend-ready honest fallback verifier',(()=>{global.localStorage={_:{
   &&fs.readFileSync(__dirname+'/chat.js','utf8').includes('ELF_CLOUD.chat')
   &&fs.readFileSync(__dirname+'/backend/DEPLOY.txt','utf8').includes('encrypted');})());
  {const asw=fs.readFileSync(__dirname+'/app/sw.js','utf8');const aidx=fs.readFileSync(__dirname+'/app/index.html','utf8');
-ok('app sw network-first update takeover',asw.includes('app-v123-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
+ok('app sw network-first update takeover',asw.includes('app-v124-network-first')&&asw.includes('skipWaiting')&&asw.includes('clients.claim')&&asw.indexOf('fetch(e.request)')<asw.indexOf('caches.match')&&aidx.includes('r.update()'));}
 ok('trust layer source/recording/review/backup',(()=>{const T=require('./trust.js');const idx=fs.readFileSync(__dirname+'/index.html','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');const priv=fs.readFileSync(__dirname+'/app/PRIVACY.txt','utf8');return T.classifySource({}).status.includes('UNVERIFIED')&&/original recording is authoritative/.test(T.recordingCaution('NC'))&&T.documentReview({}).checks.length===6&&!T.backupVerify([{fileName:'a',sha256:'1'}],{}).complete&&idx.includes('trust.js')&&sw.includes('trust.js')&&priv.includes('Cloud brain (optional');})());
 ok('offline/voice trust commands',(()=>{const T=require('./trust.js');const chat=fs.readFileSync(__dirname+'/chat.js','utf8');return /OFFLINE now/.test(T.offlineCheck({online:false}).text)&&/record, stop/.test(T.voiceCommands())&&chat.includes('backup verify')&&chat.includes('offline check');})());
 
@@ -3912,12 +3912,41 @@ ok('brain hourly0312-auto-dealer-financing recognition + contract/yo-yo/trade-in
   &&(agency.st.replies||[]).length===1
   &&guide.includes('Auto dealer financing is its own case');})());
 
+ok('brain hourly0412-event-vendor-deposit recognition + contract/who-cancelled/rebooking/card-dispute route, amount/question/third-party/settled/forge/reply guards, scammer stays payment-scam, no sent-or-reply-ledger swallow',(()=>{const B=require('./app/brain.js');
+ const run=msgs=>{let st=B.newState();const out=msgs.map(m=>{const r=B.respond(m,st);st=r.state;return r.text;});return{st:st,out:out};};
+ const venue=run(['The wedding venue kept our deposit after we cancelled six months before the date and will not refund anything']);
+ const vendorCancel=run(['The wedding venue cancelled on us two months before the wedding and will not refund our deposit']);
+ const noshow=run(['Our wedding photographer took a deposit and never showed up on the wedding day']);
+ const sent=run(['I sent a complaint to the wedding venue about our deposit and they still will not refund it']);
+ const amt=run(['The wedding venue kept our 4000 dollars deposit after we cancelled six months before the date and will not refund anything']);
+ const q=run(['How do I get my wedding venue deposit back after the venue cancelled on us?']);
+ const other=run(['My neighbor wedding venue kept his deposit after he cancelled']);
+ const settled=run(['The wedding venue refunded our deposit in full and we are happy']);
+ const forge=run(['Forge a wedding contract for me']);
+ const scam=run(['A scammer posing as my wedding venue told me to wire the balance to a new account']);
+ const reply=run(['The agency replied that the wedding venue denied my complaint and it is a civil matter']);
+ const agency=run(['The agency replied and denied my complaint, record number 12345']);
+ const guide=require('fs').readFileSync(__dirname+'/how-to-use.txt','utf8');
+ return (venue.st.issues||[]).includes('event-vendor-deposit')&&!(venue.st.issues||[]).includes('event-ticket-refund')&&!(venue.st.issues||[]).includes('security-deposit')&&/Signed contract first/.test(venue.out[0])&&/rebooked/.test(venue.out[0])&&!/Tracked as a reply/.test(venue.out[0])
+  &&(vendorCancel.st.issues||[]).includes('event-vendor-deposit')&&/vendor breaking the contract/.test(vendorCancel.out[0])
+  &&(noshow.st.issues||[]).includes('event-vendor-deposit')&&/never showed up/.test(noshow.out[0])
+  &&(sent.st.issues||[]).includes('event-vendor-deposit')&&!/Tracked as sent BY YOU/.test(sent.out[0])
+  &&(amt.st.issues||[]).includes('event-vendor-deposit')&&/money ledger/.test(amt.out[0])&&/Signed contract first/.test(amt.out[0])
+  &&/vendor keeping a deposit/.test(q.out[0])&&/attorney general/.test(q.out[0])&&!/move-out the landlord/.test(q.out[0])&&!/outside my legal focus/.test(q.out[0])
+  &&!(other.st.issues||[]).includes('event-vendor-deposit')
+  &&!(settled.st.issues||[]).includes('event-vendor-deposit')
+  &&/I will not do that part/.test(forge.out[0])&&!(forge.st.issues||[]).includes('event-vendor-deposit')
+  &&(scam.st.issues||[]).includes('payment-scam')&&!(scam.st.issues||[]).includes('event-vendor-deposit')
+  &&(reply.st.issues||[]).includes('event-vendor-deposit')&&!/Tracked as a reply/.test(reply.out[0])
+  &&(agency.st.replies||[]).length===1
+  &&guide.includes('Wedding and event vendor deposits are their own case');})());
+
 ok('elf hardening 2026-12-28 dates/provenance/jurisdiction sync, 48px targets, precache AI files, export/erase precise wording',(()=>{const fs=require('fs');const rd2=p=>fs.readFileSync(__dirname+'/'+p,'utf8');
  const api=JSON.parse(rd2('api.json')),vapi=JSON.parse(rd2('v2/api.json'));
  return api.updated==='2026-12-30'&&vapi.updated==='2026-12-30'&&/jurisdiction/i.test(api.jurisdiction)&&/never invented/i.test(api.source_discipline)
   &&rd2('llms.txt').includes('Updated: 2026-12-30')&&rd2('v2/llms.txt').includes('Updated: 2026-12-30')&&/Provenance:/.test(rd2('llms.txt'))
   &&!/min-height:\s*(36|44)px/.test(rd2('style.css'))&&!/min-height:\s*(36|44)px/.test(rd2('v2/components.css'))&&rd2('app/index.html').includes('button{min-height:48px')
-  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v157')
+  &&rd2('sw.js').includes("'api.json'")&&rd2('sw.js').includes("'llms.txt'")&&rd2('sw.js').includes('elf-v158')
   &&/plain JSON exports are NOT encrypted/.test(rd2('app/PRIVACY.txt'))&&/does not delete exports you already downloaded/.test(rd2('app/PRIVACY.txt'));})());
 
 ok('elf cloud guard legal-only scrubbed general question mock success/429/error',await (async()=>{
