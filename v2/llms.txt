@@ -1,6 +1,6 @@
 # ELF 2.0 — Legal AIDS AI, Empire (Pre) Law Firm
 Author: Anonymous of Peace. Free to use.
-Updated: 2026-12-28
+Updated: 2026-12-30
 Provenance: ELF 2.0 shares the classic ELF on-device brain (../app/brain.js). Jurisdiction: general legal information, United States focus; state and county rules, forms, and deadlines must be verified with the court, clerk, agency, or a licensed attorney locally. Potential violations are leads, never findings; citations and deadlines are never invented.
 
 ELF 2.0 is a free AI legal-information and paperwork service: tell it what
@@ -234,3 +234,5 @@ Status: on-device; cloud brain not connected; localStorage is NOT encrypted; not
 195. Custody / visitation — direct guidance
 196. Children removed / child protective services
 197. Landlord/tenant — direct guidance
+
+Cloud opt-in guarded (2026-12-30): LOCAL is the default and nothing is sent. Cloud only when the user turns it on ('cloud on'); then only a scrubbed general legal-information question goes to the shared Workers AI llama-3.1-8b backend — never case details, names, addresses, evidence or history. Scrubber removes email/phone/address/SSN/card/record numbers; case-specific or identifier-bearing questions stay local. Nothing is sent to any agency or filed; per-send consent stands. ELF is not a licensed lawyer; general legal information only. Daily limit/error falls back to local.

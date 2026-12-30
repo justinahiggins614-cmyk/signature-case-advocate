@@ -37,4 +37,4 @@ BOUNDARIES, PLAIN
 - The on-device brain is shared with classic ELF, including its guards:
   fabrication, impersonation, doxxing, harassment and self-help eviction
   requests are refused with the lawful route.
-- A cloud brain is not connected in 2.0 yet. ELF says so rather than faking it.
+- Cloud opt-in guarded (2026-12-30): LOCAL is the default and nothing is sent. Cloud only when the user turns it on ('cloud on'); then only a scrubbed general legal-information question goes to the shared Workers AI llama-3.1-8b backend — never case details, names, addresses, evidence or history. Scrubber removes email/phone/address/SSN/card/record numbers; case-specific or identifier-bearing questions stay local. Nothing is sent to any agency or filed; per-send consent stands. ELF is not a licensed lawyer; general legal information only. Daily limit/error falls back to local.

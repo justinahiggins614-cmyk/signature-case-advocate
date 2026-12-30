@@ -1,10 +1,10 @@
 # ELF 2.0 — Empire (Pre) Law Firm, The Legal AIDS AI
 By Anonymous of Peace. Free to use. Legal-only, subject-focused.
-Updated: 2026-12-28
+Updated: 2026-12-30
 Provenance: ELF classic, ELF 2.0, and the phone app share one on-device brain (app/brain.js); profession ELFs are networked siblings and the legal ELF stays legal-only.
 Jurisdiction and source discipline: general legal information, United States focus; deadlines, forms, and rules are state and county specific and must be verified with the court, clerk, agency, or a licensed attorney in the user jurisdiction. Potential violations are leads, never findings; official records outrank ELF summaries; citations, case numbers, and deadlines are never invented.
 Specialized Legal Violation Recognition and Resolution AI: recognize potential violations, verify, document, communicate, resolve. Not a licensed lawyer; potential violations only, never findings, never invented citations.
-Subject profile: LLM-smart pattern (checked files -> pulled data -> looked online -> reorganized -> delivered) focused deep on law; off-subject routes to ecosystem specialist. Local brain today, cloud LLM queued (Cloudflare, encrypted server-side key).
+Subject profile: LLM-smart pattern (checked files -> pulled data -> looked online -> reorganized -> delivered) focused deep on law; off-subject routes to ecosystem specialist. Local default; cloud opt-in guarded (see below).
 Privacy: case data on device; rant scan local, only jurisdiction + issue keywords query Law Library. No analytics. Other users cannot see your questions/cases.
 
 ## Links
@@ -21,3 +21,5 @@ Privacy: case data on device; rant scan local, only jurisdiction + issue keyword
 - Example plumber: https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/elf.html?id=plumber
 - Accessible: https://justinahiggins614-cmyk.github.io/signature-case-advocate/professions/accessible.txt
 Local rule brain, image/video intake stays on device, no cloud vision, consent-gated drafts, never licensed-professional claim.
+
+Cloud opt-in guarded (2026-12-30): LOCAL is the default and nothing is sent. Cloud only when the user turns it on ('cloud on'); then only a scrubbed general legal-information question goes to the shared Workers AI llama-3.1-8b backend — never case details, names, addresses, evidence or history. Scrubber removes email/phone/address/SSN/card/record numbers; case-specific or identifier-bearing questions stay local. Nothing is sent to any agency or filed; per-send consent stands. ELF is not a licensed lawyer; general legal information only. Daily limit/error falls back to local.

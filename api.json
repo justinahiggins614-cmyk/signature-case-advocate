@@ -8,7 +8,7 @@
   "subject_profile": {
     "subject": "legal only — violation recognition and resolution",
     "rule": "LLM-smart but subject focused; off-subject brief help + route to ecosystem specialist, never dead-end",
-    "brain": "local today; cloud LLM queued Cloudflare",
+    "brain": "local default; cloud opt-in guarded (scrubbed general legal-info only, nothing sent/filed)",
     "not_a_licensed_lawyer": true
   },
   "law_library": "https://justinahiggins614-cmyk.github.io/signature-law-library/",
@@ -22,8 +22,9 @@
     "media": "image/video intake on-device only, no cloud vision",
     "legal_elf_stays_legal_only": true
   },
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "provenance": "ELF classic + 2.0 + phone app share one on-device brain (app/brain.js); profession ELFs are networked siblings, legal ELF stays legal-only.",
   "jurisdiction": "General legal information, United States focus; deadlines, forms, and rules are state and county specific and must be verified with the court, clerk, agency, or a licensed attorney in the user jurisdiction. Citations, case numbers, and deadlines are never invented.",
-  "source_discipline": "Potential violations are leads, never findings; citations and deadlines are never invented. Official court/agency records outrank ELF summaries; user words are kept verbatim and labeled; stored vs Signature-generated content is labeled."
+  "source_discipline": "Potential violations are leads, never findings; citations and deadlines are never invented. Official court/agency records outrank ELF summaries; user words are kept verbatim and labeled; stored vs Signature-generated content is labeled.",
+  "cloud_opt_in_guarded": "Cloud opt-in guarded (2026-12-30): LOCAL is the default and nothing is sent. Cloud only when the user turns it on ('cloud on'); then only a scrubbed general legal-information question goes to the shared Workers AI llama-3.1-8b backend — never case details, names, addresses, evidence or history. Scrubber removes email/phone/address/SSN/card/record numbers; case-specific or identifier-bearing questions stay local. Nothing is sent to any agency or filed; per-send consent stands. ELF is not a licensed lawyer; general legal information only. Daily limit/error falls back to local."
 }
